@@ -1053,7 +1053,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         return sim.getLast10SecReplayData(raceConfig.playerEquippedGear);
       },
       skipIntro: () => {
+        if (introRemaining <= 0) return;
         introRemaining = 0;
+        camDirector.endShot();
       },
     };
 
