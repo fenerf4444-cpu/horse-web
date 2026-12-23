@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { HIPPODROMES, HORSES, JOCKEYS } from '../data/roster';
+import { signatureOf } from '../data/signatures';
 import { SpatialAudioEngine, unlockSharedAudioContext } from '../engine/AudioEngine';
 import { CameraDirector } from '../engine/CameraDirector';
 import { RaceController } from '../engine/RaceController';
@@ -20,6 +21,7 @@ import {
 } from '../engine/RaceSimulationEngine';
 import { TrackGeometryEngine } from '../engine/TrackGeometryEngine';
 import { detectWebGLCapabilities } from '../engine/WebGLCaps';
+import { formatRaceTime, formatTurfMargin } from '../utils/timeFormat';
 import {
   CameraMode,
   CommentaryEvent,
@@ -29,16 +31,29 @@ import {
   PhotoFinishEntry,
   PlayerInputState,
   RaceResultSummary,
+  RunningStyle,
   SavedRaceReplay,
   StartGateState,
 } from '../types/game';
+
+export interface PhotoReveal {
+  url: string;
+  rows: { place: number; name: string; silk: string; isPlayer: boolean; gap: string }[];
+}
 
 export interface HudSnapshot {
   /** Opening flyover before the stalls; the simulation is not running yet. */
   intro: boolean;
   introTitle?: string;
   /** Directed shot on screen, used for letterbox bars. */
-  cinematic: 'overtake' | 'finish' | 'intro' | null;
+  cinematic: 'overtake' | 'finish' | 'intro' | 'break' | 'home' | null;
+  /** Counts up whenever the picture is about to cut; drives the wipe that hides the cut. */
+  wipeSeq?: number;
+  /** Latest signature move of the player, or of a rival close enough to matter. */
+  signature?: { seq: number; name: string; horse: string; byPlayer: boolean } | null;
+  photo?: PhotoReveal | null;
+  /** Counts up on the winning nose, for the camera flash. */
+  flashSeq?: number;
   overtakeStreak: number;
   lane: number;
   laneCount: number;
@@ -125,6 +140,7 @@ export interface RaceControllerHandle {
   silenceCommentaryAndSfx: () => void;
   buildLast10SecReplay: () => SavedRaceReplay | null;
   skipIntro: () => void;
+  skipPhoto: () => void;
 }
 
 interface RaceCanvas3DProps {
@@ -146,6 +162,9 @@ interface RaceCanvas3DProps {
 const CAMERA_CYCLE: CameraMode[] = ['follow', 'drone', 'jockey', 'tv', 'orbit360'];
 const INTRO_SECONDS = 5.2;
 const OVERTAKE_SHOT_SECONDS = 2.5;
+const PHOTO_SECONDS = 5;
+/** Front-runners travel proud and high, closers low and long. */
+const CARRIAGE: Record<RunningStyle, number> = { front_runner: 0.07, balanced: 0.02, stalker: -0.02, closer: -0.06 };
 const _viewPoint = new THREE.Vector3();
 const _focusVec = new THREE.Vector3();
 const _noseWorldPos = new THREE.Vector3();
@@ -409,6 +428,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         silenceCommentaryAndSfx: () => {},
         buildLast10SecReplay: () => savedReplay,
         skipIntro: () => {},
+        skipPhoto: () => {},
       };
 
       let frameId = 0;
@@ -506,6 +526,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               whipSide: hs.whipSide ?? 'right',
               whipTriggerCount: hs.whipTriggerCount ?? 0,
               headToHeadStretch: duelStretch,
+              carriage: CARRIAGE[meta.profile.style],
             });
             proxyHorses.push({
               id: hs.id,
@@ -1057,6 +1078,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         introRemaining = 0;
         camDirector.endShot();
       },
+      skipPhoto: () => {
+        photoUntil = 0;
+      },
     };
 
     let frameId = 0;
@@ -1074,6 +1098,16 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let overtakeStreak = 0;
     let nextOvertakeShotAt = 6;
     let wireShotPlayed = false;
+    let breakShotPlayed = false;
+    let homeShotPlayed = false;
+    let holdWireUntil = 0;
+    let wireFlashSeq = 0;
+    let playerHomeAt = 0;
+    let photo: PhotoReveal | null = null;
+    let photoShown = false;
+    let photoUntil = 0;
+    let signature: HudSnapshot['signature'] = null;
+    let signatureUntil = 0;
     let introRemaining = settingsRef.current.reducedCameraMotion ? 0 : INTRO_SECONDS;
     let introShot = 0;
     const banter = new BanterDirector(raceConfig.weather);
@@ -1089,6 +1123,44 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     const viewProj = new THREE.Matrix4();
     const inView = (h: HorseSimState) => frustum.containsPoint(_viewPoint.set(h.worldX, h.worldY + 1.6, h.worldZ));
     const gateFocus = sim.track.sampleHorsePosition(0, (sim.track.config.laneCount - 1) / 2);
+    const announceSignature = (h: HorseSimState, player: HorseSimState) => {
+      if (!h.isPlayer && (Math.abs(h.distance - player.distance) > 9 || elapsedTotal < signatureUntil)) return;
+      const move = signatureOf(h.profile);
+      signature = { seq: (signature?.seq ?? 0) + 1, name: move.name, horse: h.profile.name, byPlayer: h.isPlayer };
+      signatureUntil = elapsedTotal + 2.4;
+      if (settingsRef.current.banterEnabled) banter.signature(h, move.shout);
+      if (h.isPlayer) {
+        audio.playSprintWhoosh();
+        audio.playHorseSnort(1);
+      }
+    };
+    /** Official picture with the margins, once the player is home and the race was theirs to win. */
+    const updatePhoto = (player: HorseSimState) => {
+      if (photo) {
+        if (elapsedTotal > photoUntil) photo = null;
+        return;
+      }
+      if (photoShown || !player.finished || player.rank > 4 || !winnerWireSnapshotUrl) return;
+      if (playerHomeAt === 0) playerHomeAt = elapsedTotal;
+      const home = sim.horses.filter((h) => h.finished).sort((a, b) => a.rank - b.rank);
+      const waited = elapsedTotal - playerHomeAt;
+      if (waited < 1 || (home.length < 3 && waited < 1.9)) return;
+      photoShown = true;
+      camDirector.endShot();
+      photoUntil = elapsedTotal + PHOTO_SECONDS;
+      const first = home[0].finishTimeSec ?? 0;
+      photo = {
+        url: winnerWireSnapshotUrl,
+        rows: home.slice(0, Math.max(3, player.rank)).map((h) => ({
+          place: h.rank,
+          name: h.profile.name,
+          silk: h.jockey.silkPrimary,
+          isPlayer: h.isPlayer,
+          gap: h === home[0] ? formatRaceTime(first) : formatTurfMargin((h.finishTimeSec ?? first) - first),
+        })),
+      };
+      audio.playPhotoShutter();
+    };
     const playDirectorCut = (player: HorseSimState, wallDt: number) => {
       const cfg = settingsRef.current;
       const remaining = raceConfig.distanceMeters - player.distance;
@@ -1110,6 +1182,18 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           audio.playSprintWhoosh();
         }
       }
+      const directed = cfg.cinematicOvertakes && !cfg.reducedCameraMotion && camDirector.mode !== 'orbit360';
+      if (!breakShotPlayed && sim.phase === 'racing') {
+        breakShotPlayed = true;
+        if (directed) camDirector.playShot({ kind: 'break', subject: player, origin: _viewPoint.set(player.worldX, player.worldY, player.worldZ).clone(), headingRad: player.headingRad }, 2.1, false);
+      }
+      if (!homeShotPlayed && sim.phase === 'racing' && remaining < 400) {
+        homeShotPlayed = true;
+        if (directed && player.distance > 450 && !camDirector.activeShot) {
+          camDirector.playShot({ kind: 'home', subject: player }, 2.3);
+          nextOvertakeShotAt = Math.max(nextOvertakeShotAt, elapsedTotal + 6);
+        }
+      }
       // Fixed camera on the winning post for the last strides.
       if (!wireShotPlayed && sim.phase === 'racing' && remaining < 24 && player.rank <= 4 && !cfg.reducedCameraMotion) {
         wireShotPlayed = true;
@@ -1121,14 +1205,17 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             halfWidth: sim.track.config.trackWidth / 2,
             subject: player,
           },
-          3.4
+          3.6
         );
       }
       const shot = camDirector.activeShot;
       const p = camDirector.shotProgress;
       const target =
         shot === 'overtake' ? (p < 0.76 ? 0.3 : 0.3 + ((p - 0.76) / 0.24) * 0.7)
-        : shot === 'wire' ? (player.finished && p > 0.72 ? 0.9 : 0.42)
+        : shot === 'wire' ? (elapsedTotal < holdWireUntil ? 0.07 : player.finished && p > 0.72 ? 0.9 : 0.42)
+        : shot === 'break' ? 0.4 + 0.5 * p
+        : shot === 'home' ? 0.5 + 0.5 * Math.max(0, (p - 0.8) / 0.2)
+        : photo ? 0.15
         : 1;
       timeScale += (target - timeScale) * Math.min(1, wallDt * 11);
     };
@@ -1450,6 +1537,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               camDirector,
               settingsRef.current.vibrationEnabled
             );
+            for (const ev of sim.events.signatureEvents) announceSignature(ev.horse, sim.getPlayerHorse());
 
             if (!prevGateLocked && sim.startGate.locked && sim.phase === 'countdown') {
               prevGateLocked = true;
@@ -1544,6 +1632,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               whipSide: hSim.whipSide ?? 'right',
               whipTriggerCount: hSim.whipTriggerCount ?? 0,
               headToHeadStretch: duelStretch,
+              carriage: CARRIAGE[hSim.profile.style],
               lateralVelocity: hSim.lateralVelocity,
               horseLookYaw: pose.horseLookYaw,
               horseTalk: pose.horseTalk,
@@ -1566,36 +1655,39 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             false
           );
 
-          const captureCanvasResized = (maxW = 900, maxH = 506, quality = 0.86): string | undefined => {
+          /** One landscape still of the live scene, whatever shape the screen has. */
+          const renderStill = (width: number, height: number, quality: number, aim: () => void): string | undefined => {
+            const size = renderer.getSize(new THREE.Vector2());
+            const ratio = renderer.getPixelRatio();
+            savedCamPos.copy(camera.position);
+            savedCamQuat.copy(camera.quaternion);
+            const { fov, near, aspect } = camera;
+            renderer.setPixelRatio(1);
+            renderer.setSize(width, height, false);
+            camera.aspect = width / height;
+            aim();
+            camera.updateProjectionMatrix();
+            rigMap.forEach((rig) => rig.updateLod?.(camera));
+            renderer.render(sceneBundle.scene, camera);
+            let url: string | undefined;
             try {
-              const src = renderer.domElement;
-              const sw = src.width || 1;
-              const sh = src.height || 1;
-              const scale = Math.min(1, maxW / sw, maxH / sh);
-              const tw = Math.max(320, Math.round(sw * scale));
-              const th = Math.max(180, Math.round(sh * scale));
-              const tmp = document.createElement('canvas');
-              tmp.width = tw;
-              tmp.height = th;
-              const ctx = tmp.getContext('2d');
-              if (!ctx) return src.toDataURL('image/jpeg', quality);
-              ctx.drawImage(src, 0, 0, tw, th);
-              return tmp.toDataURL('image/jpeg', quality);
+              url = renderer.domElement.toDataURL('image/jpeg', quality);
             } catch {
-              return undefined;
+              url = undefined;
             }
+            renderer.setPixelRatio(ratio);
+            renderer.setSize(size.x, size.y, false);
+            camera.position.copy(savedCamPos);
+            camera.quaternion.copy(savedCamQuat);
+            camera.fov = fov;
+            camera.near = near;
+            camera.aspect = aspect;
+            camera.updateProjectionMatrix();
+            return url;
           };
 
           const capturePhotoFinishFrame = () => {
             if (disposed || isContextLost || renderer.getContext().isContextLost()) return undefined;
-            savedCamPos.copy(camera.position);
-            savedCamQuat.copy(camera.quaternion);
-            const savedFov = camera.fov;
-            const prevPixelRatio = renderer.getPixelRatio();
-            if (!isSoftwareGl) {
-              renderer.setPixelRatio(Math.max(prevPixelRatio, Math.min(maxDprCap, window.devicePixelRatio || 1.5)));
-            }
-
             // Hide foreground inner rail finish post so camera sees horses & mirror wire cleanly
             const prevInnerPostVis = sceneBundle.photoInnerPostGroup.visible;
             sceneBundle.photoInnerPostGroup.visible = false;
@@ -1636,16 +1728,21 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               noseTargetForCam = _noseWorldPos;
             }
 
-            camDirector.applyInstantPhotoFinishPose(camera, {
-              leader: photoWinner,
-              track: sim.track,
-              finishLinePos: sceneBundle.finishLinePos,
-              finishLineHeading: sceneBundle.finishLineHeading,
-              noseWorldPos: noseTargetForCam,
+            const url = renderStill(1280, 720, 0.86, () => {
+              camDirector.applyInstantPhotoFinishPose(camera, {
+                leader: photoWinner,
+                track: sim.track,
+                finishLinePos: sceneBundle.finishLinePos,
+                finishLineHeading: sceneBundle.finishLineHeading,
+                noseWorldPos: noseTargetForCam,
+              });
+              // The lens stands behind the running rail; start the picture on the track side of it.
+              const nx = Math.sin(sceneBundle.finishLineHeading);
+              const nz = -Math.cos(sceneBundle.finishLineHeading);
+              const out =
+                (camera.position.x - sceneBundle.finishLinePos.x) * nx + (camera.position.z - sceneBundle.finishLinePos.z) * nz;
+              camera.near = Math.max(0.2, out - sim.track.config.trackWidth / 2 + 0.6);
             });
-            rigMap.forEach((rig) => rig.updateLod?.(camera));
-            renderer.render(sceneBundle.scene, camera);
-            const url = captureCanvasResized(920, 518, 0.88);
 
             // Restore exact live positions & foreground inner post visibility
             for (let i = 0; i < savedRigPos.length; i++) {
@@ -1655,39 +1752,25 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             }
             sceneBundle.photoInnerPostGroup.visible = prevInnerPostVis;
 
-            renderer.setPixelRatio(prevPixelRatio);
-            camera.position.copy(savedCamPos);
-            camera.quaternion.copy(savedCamQuat);
-            camera.fov = savedFov;
-            camera.updateProjectionMatrix();
             return url;
           };
 
           const captureVictoryHeroFrame = (winnerHorse: HorseSimState) => {
             if (disposed || isContextLost || renderer.getContext().isContextLost()) return undefined;
-            savedCamPos.copy(camera.position);
-            savedCamQuat.copy(camera.quaternion);
-            const savedFov = camera.fov;
-            const prevPixelRatio = renderer.getPixelRatio();
-            if (!isSoftwareGl) {
-              renderer.setPixelRatio(Math.max(prevPixelRatio, Math.min(maxDprCap, window.devicePixelRatio || 1.5)));
-            }
-            camDirector.applyVictorySnapshotPose(camera, winnerHorse);
-            rigMap.forEach((rig) => rig.updateLod?.(camera));
-            renderer.render(sceneBundle.scene, camera);
-            const url = captureCanvasResized(854, 480, 0.86);
-            renderer.setPixelRatio(prevPixelRatio);
-            camera.position.copy(savedCamPos);
-            camera.quaternion.copy(savedCamQuat);
-            camera.fov = savedFov;
-            camera.updateProjectionMatrix();
-            return url;
+            return renderStill(854, 480, 0.86, () => camDirector.applyVictorySnapshotPose(camera, winnerHorse));
           };
 
           // Capture the REAL Photo-Finish at the exact instant Rank 1 crosses the finish wire!
           if (!winnerWireSnapshotUrl && sim.horses.some((h) => h.finished)) {
             winnerWireSnapshotUrl = capturePhotoFinishFrame();
             raceController.notifyFinish();
+            if (camDirector.activeShot === 'wire') {
+              // The picture almost stops as the first nose reaches the line.
+              holdWireUntil = elapsedTotal + 0.85;
+              timeScale = 0.07;
+              wireFlashSeq += 1;
+              audio.playPhotoShutter();
+            }
           }
 
           // Capture 3/4 Hero Victory Snapshot when player wins a Career Trophy
@@ -1726,6 +1809,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
 
           const runnerUp = sim.getRunnerUp();
           playDirectorCut(player, dt);
+          updatePhoto(player);
           camDirector.update({
             camera,
             dt,
@@ -1755,10 +1839,11 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               const rig = rigMap.get(line.speakerId);
               return rig ? (line.voice === 'horse' ? rig.horseAnchor : rig.jockeyAnchor) : null;
             });
+            if (photo) bubbles?.clear();
           } else bubbles?.clear();
 
           // Record and finalize standings seamlessly once cooldown finishes, WITHOUT cutting away from live 3D track!
-          if ((sim.postFinishReady || sim.phase === 'finished') && !resultDispatched) {
+          if ((sim.postFinishReady || sim.phase === 'finished') && !resultDispatched && !photo) {
             resultDispatched = true;
             raceController.notifyFinish();
 
@@ -1853,7 +1938,13 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
                 ? 'overtake'
                 : shotKind === 'wire'
                   ? 'finish'
-                  : 'intro',
+                  : shotKind === 'break' || shotKind === 'home'
+                    ? shotKind
+                    : 'intro',
+          wipeSeq: camDirector.wipeSeq,
+          flashSeq: wireFlashSeq,
+          signature: elapsedTotal < signatureUntil ? signature : null,
+          photo,
           overtakeStreak,
           lane: player.lane,
           laneCount: sim.track.config.laneCount,

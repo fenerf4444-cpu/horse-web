@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { JOCKEYS } from '../data/roster';
+import { createCrowdFlair } from './environment/crowdFlair';
 import { DynamicWeatherState, GraphicsQuality, HorseSimState, SurfaceType, WeatherType } from '../types/game';
 import { createSkyDome, getAtmosphere, sunDirection } from './environment/atmosphere';
 import { TrackEffects } from './environment/effects';
@@ -129,10 +131,18 @@ export function buildRaceEnvironment(params: {
     uniforms: wind,
     limit: isSoftwareGl ? 1400 : quality === 'low' ? 1800 : quality === 'medium' ? 3200 : 5200,
   });
+  const flair = createCrowdFlair({
+    track,
+    seats: stand.seats,
+    silks: JOCKEYS.map((j) => [j.silkPrimary, j.silkSecondary]),
+    atmosphere: atm,
+    uniforms: wind,
+    detail: isSoftwareGl ? 0.6 : Math.max(0.35, detail),
+  });
   const trees = createTrees({ track, atmosphere: atm, loadTexture, uniforms: wind, density: detail });
   scene.add(
     ground.mesh, createRails(track, paint), stand.group, boards.mesh, posts.group, posts.inner,
-    gate.group, video.group, lights.group, horizon.group, flags.mesh, crowd.mesh, trees
+    gate.group, video.group, lights.group, horizon.group, flags.mesh, crowd.mesh, flair.group, trees
   );
   if (detail > 0.5 && !isSoftwareGl) {
     const grass = createGrass({
@@ -218,6 +228,8 @@ export function buildRaceEnvironment(params: {
     const wanted = !gateOpened ? 0.18 : remaining > 700 ? 0.2 : remaining > 0 ? 0.3 + 0.7 * (1 - remaining / 700) : 0.95;
     mood += (wanted - mood) * Math.min(1, dt * 1.5);
     crowd.setExcitement(mood);
+    flair.setExcitement(mood);
+    if (gateOpened && remaining <= 0 && !isReplay) flair.celebrate();
 
     if (isReplay) {
       gate.group.visible = false;
@@ -266,7 +278,7 @@ export function buildRaceEnvironment(params: {
       disposed = true;
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
-        if (!m.isMesh && !(o as THREE.Sprite).isSprite) return;
+        if (!m.isMesh && !(o as THREE.Sprite).isSprite && !(o as THREE.Points).isPoints) return;
         if (m.geometry) m.geometry.dispose();
         (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x?.dispose());
         if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();

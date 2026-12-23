@@ -37,7 +37,7 @@ import {
   SurfaceType,
   TrophyGalleryEntry,
 } from '../types/game';
-import { formatTurfMargin } from './PostRaceModal';
+import { formatTurfMargin } from '../utils/timeFormat';
 import { Showcase3DCanvas } from './Showcase3DCanvas';
 
 interface DailyBonusModalProps {

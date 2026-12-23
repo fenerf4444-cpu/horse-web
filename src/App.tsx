@@ -858,7 +858,7 @@ export default function App() {
       <div className="relative w-full h-[100dvh] overflow-hidden bg-[#101c34]">
         <div className="absolute inset-0 overflow-hidden">
           <video
-            src="./assets/aistudio/92d685be-eaea-4d32-9dad-fab1a2423c76_074fb189.mp4"
+            src="./media/intro.mp4"
             autoPlay
             loop
             muted
@@ -888,7 +888,7 @@ export default function App() {
         {introDone && (
           <div
             key={titleRevealKey}
-            className="relative z-10 h-full flex flex-col justify-between p-4 sm:p-10 lg:p-14 pointer-events-none"
+            className="relative z-10 h-full flex flex-col justify-between p-4 sm:p-10 lg:p-14 short:p-4 pointer-events-none"
           >
             {/* Top-right clay audio trigger when autoplay awaits first tap */}
             <div className="flex justify-end pointer-events-auto">
@@ -909,24 +909,25 @@ export default function App() {
             </div>
 
             <div className="max-w-xl my-auto pointer-events-auto">
-              <div className="anim-title-kicker inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full clay-card-soft text-[11px] sm:text-xs font-extrabold text-sky-900">
+              <div className="short:hidden anim-title-kicker inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full clay-card-soft text-[11px] sm:text-xs font-extrabold text-sky-900">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span>Türkiye Pist Şampiyonası · {CAREER_STAGES.length} Etap</span>
               </div>
 
-              <h1 className="mt-3 font-display-turf font-black italic uppercase leading-[0.88] text-white text-5xl sm:text-8xl tracking-tight drop-shadow-[0_6px_18px_rgba(12,26,56,0.55)]">
-                <span className="block anim-title-primary">HİPODROM</span>
-                <span className="block text-4xl sm:text-7xl text-amber-300 tracking-[0.1em] mt-1 anim-title-secondary">
-                  LEGENDS
-                </span>
+              <h1 className="mt-3 anim-title-primary">
+                <img
+                  src="./brand/horsetjk.svg"
+                  alt="horsetjk"
+                  className="w-[min(70vw,460px)] short:w-[170px] drop-shadow-[0_6px_18px_rgba(12,26,56,0.55)]"
+                />
               </h1>
 
-              <p className="mt-3 text-xs sm:text-sm text-sky-50/95 max-w-md leading-relaxed font-medium anim-title-body drop-shadow">
+              <p className="short:hidden mt-3 text-xs sm:text-sm text-sky-50/95 max-w-md leading-relaxed font-medium anim-title-body drop-shadow">
                 11 şehir hipodromu, 110 bölge yarışı ve 12 etaplı Şampiyonluk Turu. Dokun, ritmi yakala, zafere koş!
               </p>
 
               {/* Active Stable Clay Badge */}
-              <div className="mt-3.5 inline-flex items-center gap-2.5 px-4 py-2 rounded-full clay-card text-xs font-bold anim-title-body">
+              <div className="short:hidden mt-3.5 inline-flex items-center gap-2.5 px-4 py-2 rounded-full clay-card text-xs font-bold anim-title-body">
                 <span className="font-extrabold text-amber-600">{currentHorse.name}</span>
                 <span className="text-slate-300" aria-hidden="true">·</span>
                 <span className="text-sky-700">{currentJockey.name}</span>
@@ -991,7 +992,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="anim-title-controls inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 rounded-2xl clay-card-dark text-[11px] font-semibold text-sky-100 max-w-fit pointer-events-auto">
+            <div className="anim-title-controls short:py-1 inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 rounded-2xl clay-card-dark text-[11px] font-semibold text-sky-100 max-w-fit pointer-events-auto">
               <span>Sürükle / A-D: Yönlendir</span>
               <span aria-hidden="true">·</span>
               <span>Dizgin: Tempo</span>
@@ -999,6 +1000,9 @@ export default function App() {
               <span>Sür: Hız</span>
               <span aria-hidden="true">·</span>
               <span>Kamçı: Sprint</span>
+              <span className="basis-full text-sky-100/75 font-medium">
+                Bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur.
+              </span>
             </div>
           </div>
         )}
@@ -1115,9 +1119,8 @@ export default function App() {
             }}
             className="min-h-[44px] px-3.5 py-2 clay-btn-cream clay-press font-display-turf font-black italic text-base sm:text-xl tracking-wide text-slate-900 whitespace-nowrap shrink-0 flex items-center gap-1.5"
           >
-            <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-            <span className="sm:hidden">HİPODROM</span>
-            <span className="hidden sm:inline">HİPODROM LEGENDS</span>
+            <img src="./brand/icon.svg" alt="" className="w-7 h-7 -ml-1 shrink-0" />
+            <span>horse<span className="text-amber-600">tjk</span></span>
           </button>
 
           {/* Desktop Quick Nav Pill Rail */}

@@ -95,6 +95,30 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
     );
   }
 
+  if (hud.photo) {
+    return (
+      <div className="lrh lrh-photo" onPointerDown={() => ctl()?.skipPhoto()}>
+        <div className="lrh-shot">
+          <img src={hud.photo.url} alt="Fotofiniş karesi" />
+          <i className="lrh-scan" />
+          <i className="lrh-wire" />
+          <strong>Fotofiniş</strong>
+        </div>
+        <ol>
+          {hud.photo.rows.map((r, i) => (
+            <li key={r.place} className={r.isPlayer ? 'me' : ''} style={{ animationDelay: `${1.5 + i * 0.32}s` }}>
+              <em>{r.place}</em>
+              <i style={{ background: r.silk }} />
+              <span>{r.name}</span>
+              <small>{r.gap}</small>
+            </li>
+          ))}
+        </ol>
+        <button type="button" onClick={() => ctl()?.skipPhoto()}>Geç</button>
+      </div>
+    );
+  }
+
   const countdown = hud.phase === 'countdown';
   const racing = hud.phase === 'racing';
   const done = hud.phase === 'cooldown' || hud.phase === 'finished';
@@ -118,6 +142,15 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   return (
     <div className={`lrh ${settings.leftHandedMobile ? 'lrh-left' : ''} ${cinematic ? 'lrh-cine' : ''} ${settings.hudTextScale === 'large' ? 'lrh-large' : ''}`}>
       <div className="lrh-bars" />
+      {hud.cinematic === 'home' && <div className="lrh-pass">Son 400 metre!</div>}
+      {!!hud.flashSeq && <div className="lrh-flash" />}
+      {!!hud.wipeSeq && <div className="lrh-wipe" key={`w${hud.wipeSeq}`}><i /></div>}
+      {hud.signature && (
+        <div className={`lrh-sign ${hud.signature.byPlayer ? 'mine' : ''}`} key={`s${hud.signature.seq}`}>
+          <strong>{hud.signature.name}</strong>
+          <span>{hud.signature.horse}</span>
+        </div>
+      )}
       {hud.isSprinting && !cinematic && <div className="lrh-speed" />}
       {hud.contactSide && hud.contactFlash > 0.05 && (
         <div className={`lrh-bump lrh-bump-${hud.contactSide}`} style={{ opacity: hud.contactFlash * 0.8 }} />
@@ -161,8 +194,8 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
       )}
       {tutorialStep && !cinematic && <p className="lrh-tip">{tutorialStep}</p>}
       {hud.cinematic === 'overtake' && <div className="lrh-pass">{hud.rank === 1 ? 'Liderliği aldın!' : `${hud.rank}. sıraya yükseldin!`}</div>}
-      {pop && !cinematic && <div key={pop.id} className={`lrh-pop lrh-${pop.tone}`}>{pop.text}</div>}
-      {racing && !cinematic && !pop && hud.specialFinalAvailable && <div className="lrh-pop lrh-final">Şimdi! Kamçıyla bitir!</div>}
+      {pop && !cinematic && !hud.signature?.byPlayer && <div key={`p${pop.id}`} className={`lrh-pop lrh-${pop.tone}`}>{pop.text}</div>}
+      {racing && !cinematic && !pop && !hud.signature?.byPlayer && hud.specialFinalAvailable && <div className="lrh-pop lrh-final">Şimdi! Kamçıyla bitir!</div>}
       {racing && !cinematic && hud.laneAdvice && (
         <div className={`lrh-advice ${hud.laneAdvice === 'inside_open' ? 'in' : 'out'}`}>{hud.laneAdvice === 'inside_open' ? 'Sol boş' : 'Sağ boş'}</div>
       )}

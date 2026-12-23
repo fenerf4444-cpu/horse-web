@@ -126,6 +126,24 @@ export function createGround(params: {
           vec3 b = textureGrad(tTurf, vec2(p.y, -p.x) * 0.093, dx.yx * 0.093, dy.yx * 0.093).rgb;
           return a * mix(vec3(0.72), b * 5.2, 0.55) * (0.78 + 0.4 * macro);
         }
+        /** Hoof cups scattered over trodden ground: xy = slope, z = depth. */
+        vec3 gHoof(vec2 p, float amount) {
+          vec3 r = vec3(0.0);
+          vec2 id = floor(p);
+          for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+            vec2 c = id + vec2(float(x), float(y));
+            float k = gHash(c);
+            if (k > amount) continue;
+            vec2 d = p - c - vec2(gHash(c + 3.7), gHash(c + 9.1));
+            float a = gHash(c + 5.3) * 0.9 - 0.45;
+            d = mat2(cos(a), sin(a), -sin(a), cos(a)) * d / vec2(0.31, 0.24);
+            float l = length(d) + (gNoise(p * 11.0) - 0.5) * 0.55;
+            float wall = smoothstep(1.0, 0.72, l) * smoothstep(0.45, 0.72, l);
+            r.xy += d / max(l, 0.05) * (wall - 0.45 * smoothstep(1.35, 1.1, l) * smoothstep(0.95, 1.1, l));
+            r.z = max(r.z, smoothstep(0.95, 0.6, l));
+          }
+          return r;
+        }
         vec3 gN;  float gRough; float gSpecAO;`
       )
       .replace(
@@ -159,7 +177,7 @@ export function createGround(params: {
           vec2 tn = textureGrad(tTurfN, p * 0.42, dx * 0.42, dy * 0.42).xy * 2.0 - 1.0;
 
           // ---- harrowed sand --------------------------------------------------------------------------
-          float ran = uSurface < 0.5 ? 0.0 : (1.0 - smoothstep(uPack.x - 1.5, uPack.x + 1.5, mod(uPack.y - s, uLap)))
+          float ran = (1.0 - smoothstep(uPack.x - 1.5, uPack.x + 1.5, mod(uPack.y - s, uLap)))
             * exp(-pow((lat - uPack.z) / max(1.5, uPack.w), 2.0));
           vec3 da = textureGrad(tDirt, p * 0.36, dx * 0.36, dy * 0.36).rgb;
           vec3 db = textureGrad(tDirt, p.yx * 0.071, dx.yx * 0.071, dy.yx * 0.071).rgb;
@@ -173,16 +191,36 @@ export function createGround(params: {
           dirt *= 1.0 + 0.075 * ridge * ridgeFade - 0.12 * passBand * (1.0 - ran);
           float churn = gNoise(p * 5.2) * 0.6 + gNoise(p * 11.0) * 0.4;
           dirt *= 1.0 - ran * (0.10 + 0.34 * smoothstep(0.62, 0.3, churn));
+          // Loose crumbs and pebbles the photo texture is too soft to show up close.
+          float near = clamp(1.0 - px * 55.0, 0.0, 1.0);
+          float crumb = gNoise(p * 46.0) * 0.6 + gNoise(p * 97.0) * 0.4;
+          dirt *= 1.0 + (crumb - 0.5) * 0.42 * near;
+          dirt = mix(dirt, dirt * 1.75 + 0.02, step(0.985, gHash(floor(p * 34.0))) * near * 0.7);
+          // Damp patches left by the water cart.
+          dirt *= 1.0 - 0.16 * smoothstep(0.45, 0.75, gNoise(vec2(s * 0.05, lat * 0.45)) * 0.7 + n2 * 0.3);
+          float trod = clamp(ran * 0.75 + (uSurface > 1.5 ? 0.0 : 0.10), 0.0, 1.0) * max(course, courseSoft);
+          vec3 hoof = px < 0.05 ? gHoof(p * 2.5, trod * mix(0.7, 0.4, raceTurf)) * (1.0 - smoothstep(0.02, 0.05, px)) : vec3(0.0);
+          dirt *= 1.0 - hoof.z * 0.30;
           vec2 dn = textureGrad(tDirtN, p * 0.36, dx * 0.36, dy * 0.36).xy * 2.0 - 1.0;
           dn *= 1.5 + ran * 1.6;
+          dn += vec2(gNoise(p * 46.0 + vec2(0.35, 0.0)) - gNoise(p * 46.0), gNoise(p * 46.0) - gNoise(p * 46.0 + vec2(0.0, 0.35))) * 0.9 * near;
+          vec2 pit = vec2(hoof.x, -hoof.y) * 0.85;
 
           // ---- paving ---------------------------------------------------------------------------------
           vec3 pave = textureGrad(tConcrete, p * 0.16, dx * 0.16, dy * 0.16).rgb * vec3(0.86, 0.84, 0.8);
           vec2 slab = abs(fract(p / 3.0) - 0.5);
           pave *= 1.0 - 0.35 * smoothstep(0.485 - px * 0.3, 0.497, max(slab.x, slab.y));
 
+          // Turf the field has galloped over: bruised, scuffed, with divots down to the soil.
+          float blade = gNoise(p * vec2(31.0, 38.0)) * 0.55 + gNoise(p * 79.0) * 0.45;
+          turf *= 1.0 + (blade - 0.5) * 0.5 * near;
+          float scuff = raceTurf * trod;
+          turf = mix(turf, vec3(dot(turf, vec3(0.3, 0.6, 0.1))) * vec3(1.02, 0.92, 0.62), scuff * 0.35 * smoothstep(0.35, 0.7, churn));
+          float divot = hoof.z * raceTurf * smoothstep(0.35, 0.75, gNoise(p * 7.0) + 0.15);
+          turf = mix(turf, vec3(0.115, 0.078, 0.045) * (0.7 + 0.6 * crumb), divot * 0.85);
+
           vec3 col = mix(turf, dirt, isDirt);
-          vec2 nn = mix(tn * vec2(0.9, -0.9), dn * vec2(1.0, -1.0), isDirt);
+          vec2 nn = mix(tn * vec2(0.9, -0.9) + pit * 0.7 * raceTurf, dn * vec2(1.0, -1.0) + pit, isDirt);
           // worn strip along the running rail
           float rail = exp(-pow((lat + uHalfW + 0.2) / 0.5, 2.0)) + exp(-pow((lat - uHalfW - 0.2) / 0.5, 2.0));
           col *= 1.0 - 0.22 * rail;

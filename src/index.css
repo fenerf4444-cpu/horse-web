@@ -3,7 +3,7 @@
 /* Phones held sideways: too short to stack the horse above the menu. */
 @custom-variant short (@media (orientation: landscape) and (max-height: 520px));
 /* Small phones held upright. */
-@custom-variant compact (@media (max-height: 720px));
+@custom-variant compact (@media (max-height: 820px));
 
 @theme {
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;

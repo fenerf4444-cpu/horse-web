@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { signatureOf } from '../data/signatures';
 import {
   Check,
   ChevronDown,
@@ -385,7 +386,7 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
             </span>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid auto-rows-max content-start grid-cols-1 sm:grid-cols-2 gap-2">
             {HIPPODROMES.map((hippo) => {
               const prog = getRegionalProgress(save, hippo.id);
               const wins = Object.values(prog.races).filter((r) => r.wins > 0).length;
@@ -801,7 +802,7 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
           </div>
 
           {/* Horse Cards: Tap any horse to immediately launch the race */}
-          <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid auto-rows-max content-start grid-cols-1 sm:grid-cols-2 gap-2">
             {HORSES.map((horse) => {
               const upgrades = getHorseUpgrades(save, horse.id);
               const eff = applyUpgradesToStats(horse.stats, upgrades, save.highestUnlockedStage);
@@ -864,6 +865,10 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
                         {perf.overallScore} Puan
                       </div>
                     </div>
+                  </div>
+
+                  <div className="text-[12px] leading-snug font-semibold text-slate-600">
+                    <strong className="font-extrabold text-amber-700">{signatureOf(horse).name}.</strong> {signatureOf(horse).how}
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70 text-[10.5px] font-mono font-extrabold text-slate-700 tabular-nums">

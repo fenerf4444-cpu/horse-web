@@ -25,7 +25,7 @@ floor.receiveShadow = true;
 scene.add(floor);
 const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
 
-type Shot = { horse?: number; jockey?: number; cam: [number, number, number]; look: [number, number, number]; fov?: number; settle?: number; seq?: number; p?: Partial<HorseAnimParams> };
+type Shot = { horse?: number; jockey?: number; cam: [number, number, number]; look: [number, number, number]; fov?: number; settle?: number; seq?: number; mask?: boolean; p?: Partial<HorseAnimParams> };
 (window as unknown as { shot: (s: Shot[]) => Promise<string> }).shot = async (shots) => {
   await preloadHorseGlbModel();
   const cv = document.createElement('canvas');
@@ -50,6 +50,16 @@ type Shot = { horse?: number; jockey?: number; cam: [number, number, number]; lo
     cam.lookAt(...s.look);
     cam.updateMatrixWorld();
     rig.updateLod(cam);
+    if (s.mask) {
+      // Black cut-out on white, the source of the logo silhouette.
+      scene.background = new THREE.Color('#fff');
+      scene.environmentIntensity = sun.intensity = 0;
+      floor.visible = false;
+      rig.root.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+        if (m && !Array.isArray(m) && m.transparent) o.visible = false;
+      });
+    }
     r.render(scene, cam);
     g.drawImage(r.domElement, (i % cols) * innerWidth, Math.floor(i / cols) * innerHeight);
     scene.remove(rig.root);

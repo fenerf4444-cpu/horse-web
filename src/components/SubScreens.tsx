@@ -25,7 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { playUiSound } from '../engine/AudioEngine';
-import { formatTurfMargin } from './PostRaceModal';
+import { formatTurfMargin } from '../utils/timeFormat';
 import { formatRaceTime } from '../utils/timeFormat';
 import {
   ACHIEVEMENTS,

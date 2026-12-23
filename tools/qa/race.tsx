@@ -67,7 +67,7 @@ function autopilot(h: HudSnapshot) {
   if ((h.remainingMeters < 380 && !h.isSprinting && h.sprintCharges > 0) || (h.blockedAhead && h.sprintCharges > 3)) c.triggerSprint();
 }
 
-w.run = async (o: { seconds?: number; fps?: number; auto?: boolean; until?: string; max?: number }) => {
+w.run = async (o: { seconds?: number; fps?: number; auto?: boolean; until?: string; max?: number; draw?: boolean }) => {
   const fps = o.fps ?? 30;
   const stop = o.until ? (new Function('h', `return (${o.until})`) as (h: HudSnapshot) => boolean) : null;
   const total = Math.round((o.seconds ?? o.max ?? 60) * fps);
@@ -80,7 +80,7 @@ w.run = async (o: { seconds?: number; fps?: number; auto?: boolean; until?: stri
     if (o.auto !== false && w.hud) autopilot(w.hud);
   };
   for (; i < total; i++) {
-    draw = false;
+    draw = o.draw === true;
     step();
     if (i % 20 === 0) await new Promise((r) => setTimeout(r, 0));
     if (stop && w.hud && stop(w.hud)) break;

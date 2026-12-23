@@ -8,6 +8,7 @@ import {
   SurfaceType,
   WeatherType,
 } from '../types/game';
+import { GallopRunner, RaceSamples } from './RaceSamples';
 import { analyzeRacePerformance } from './AnalysisEngine';
 
 let sharedAudioContext: AudioContext | null = null;
@@ -59,133 +60,29 @@ export class CrowdAtmosphere {
   private ctx: AudioContext | null = null;
   private sfxGain: GainNode | null = null;
   private clapBuffer: AudioBuffer | null = null;
-  private noiseBuffer: AudioBuffer | null = null;
 
-  private crowdLowGain: GainNode | null = null;
-  private crowdLowFilter: BiquadFilterNode | null = null;
-  private crowdCheerGain: GainNode | null = null;
-  private crowdCheerFormantA: BiquadFilterNode | null = null;
-
+  private samples: RaceSamples | null = null;
   private lastApplauseTime = 0;
   private lastCheerBurstTime = 0;
-  private lastCloseAccentTime = 0;
   private stretchTriggered = { m400: false, m200: false, m100: false };
 
   public init(
     ctx: AudioContext,
     sfxGain: AudioNode,
-    noiseBuffer: AudioBuffer,
-    clapBuffer: AudioBuffer
+    clapBuffer: AudioBuffer,
+    samples: RaceSamples
   ) {
+    this.samples = samples;
     this.ctx = ctx;
     this.sfxGain = sfxGain as GainNode;
-    this.noiseBuffer = noiseBuffer;
     this.clapBuffer = clapBuffer;
     this.resetMilestones();
-
-    // Layer 1: Distant Grandstand Low Rumble Bed
-    const crowdLowSrc = ctx.createBufferSource();
-    crowdLowSrc.buffer = noiseBuffer;
-    crowdLowSrc.loop = true;
-    const crowdLowFilter = ctx.createBiquadFilter();
-    crowdLowFilter.type = 'bandpass';
-    crowdLowFilter.frequency.value = 300;
-    crowdLowFilter.Q.value = 0.65;
-    this.crowdLowFilter = crowdLowFilter;
-
-    this.crowdLowGain = ctx.createGain();
-    this.crowdLowGain.gain.value = 0.056;
-    crowdLowSrc.connect(crowdLowFilter);
-    crowdLowFilter.connect(this.crowdLowGain);
-    this.crowdLowGain.connect(sfxGain);
-    crowdLowSrc.start(ctx.currentTime + 0.02);
-
-    // Layer 2: Mid Multi-Formant Vocal Cheer Bank with Organic LFO Swell
-    const crowdCheerSrc = ctx.createBufferSource();
-    crowdCheerSrc.buffer = noiseBuffer;
-    crowdCheerSrc.loop = true;
-    crowdCheerSrc.playbackRate.value = 1.03;
-
-    const cheerFormantA = ctx.createBiquadFilter();
-    cheerFormantA.type = 'bandpass';
-    cheerFormantA.frequency.value = 910;
-    cheerFormantA.Q.value = 1.3;
-    this.crowdCheerFormantA = cheerFormantA;
-
-    const cheerFormantB = ctx.createBiquadFilter();
-    cheerFormantB.type = 'bandpass';
-    cheerFormantB.frequency.value = 1820;
-    cheerFormantB.Q.value = 1.75;
-
-    const cheerLfo = ctx.createOscillator();
-    cheerLfo.frequency.value = 0.42;
-    const cheerLfoDepth = ctx.createGain();
-    cheerLfoDepth.gain.value = 160;
-    cheerLfo.connect(cheerLfoDepth);
-    cheerLfoDepth.connect(cheerFormantA.frequency);
-    cheerLfo.start(ctx.currentTime + 0.02);
-
-    this.crowdCheerGain = ctx.createGain();
-    this.crowdCheerGain.gain.value = 0.032;
-    crowdCheerSrc.connect(cheerFormantA);
-    crowdCheerSrc.connect(cheerFormantB);
-    cheerFormantA.connect(this.crowdCheerGain);
-    cheerFormantB.connect(this.crowdCheerGain);
-    this.crowdCheerGain.connect(sfxGain);
-    crowdCheerSrc.start(ctx.currentTime + 0.02);
   }
 
   public resetMilestones() {
     this.stretchTriggered = { m400: false, m200: false, m100: false };
     this.lastApplauseTime = 0;
     this.lastCheerBurstTime = 0;
-    this.lastCloseAccentTime = 0;
-  }
-
-  private playCloseCheerAccent(intensity: number, pan: number, crowdVolume: number, duckLevel: number) {
-    if (!this.ctx || !this.sfxGain || !this.noiseBuffer) return;
-    if (this.ctx.state !== 'running') return;
-    const t = this.ctx.currentTime + 0.015;
-    const dur = 0.38 + Math.random() * 0.28;
-
-    const src = this.ctx.createBufferSource();
-    src.buffer = this.noiseBuffer;
-    src.playbackRate.value = 1.12 + Math.random() * 0.24;
-
-    // Layer 3: Close grandstand vocal excitement ("Wooo!" / bright rail cheer crest)
-    const bp = this.ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    const baseF = 1150 + Math.random() * 480;
-    bp.frequency.setValueAtTime(baseF, t);
-    bp.frequency.exponentialRampToValueAtTime(baseF * 1.38, t + dur * 0.42);
-    bp.frequency.exponentialRampToValueAtTime(baseF * 0.85, t + dur);
-    bp.Q.value = 3.2;
-
-    const g = this.ctx.createGain();
-    const peak = Math.min(0.11, 0.042 + intensity * 0.068) * crowdVolume * duckLevel;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(Math.max(0.0003, peak), t + dur * 0.22);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-
-    let panner: StereoPannerNode | null = null;
-    src.connect(bp);
-    bp.connect(g);
-    if (typeof this.ctx.createStereoPanner === 'function') {
-      panner = this.ctx.createStereoPanner();
-      panner.pan.value = Math.max(-0.85, Math.min(0.85, pan));
-      g.connect(panner);
-      panner.connect(this.sfxGain);
-    } else {
-      g.connect(this.sfxGain);
-    }
-
-    src.onended = () => {
-      src.disconnect();
-      bp.disconnect();
-      g.disconnect();
-      panner?.disconnect();
-    };
-    src.start(t, Math.random() * 1.5, dur + 0.04);
   }
 
   private playApplauseClap(intensity: number, pan: number, crowdVolume: number, duckLevel: number) {
@@ -223,36 +120,8 @@ export class CrowdAtmosphere {
     src.start(t);
   }
 
-  public triggerRoarWave(intensity: number, durationSec: number, crowdVolume: number, duckLevel: number) {
-    if (!this.ctx || !this.sfxGain || !this.noiseBuffer) return;
-    if (this.ctx.state !== 'running') return;
-    const t = this.ctx.currentTime + 0.014;
-
-    const src = this.ctx.createBufferSource();
-    src.buffer = this.noiseBuffer;
-
-    const formant = this.ctx.createBiquadFilter();
-    formant.type = 'bandpass';
-    formant.frequency.setValueAtTime(580 + Math.random() * 200, t);
-    formant.frequency.linearRampToValueAtTime(1140 + intensity * 380, t + durationSec * 0.35);
-    formant.Q.value = 1.2;
-
-    const g = this.ctx.createGain();
-    const peak = (0.092 + intensity * 0.165) * crowdVolume * duckLevel;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(peak, t + durationSec * 0.25);
-    g.gain.exponentialRampToValueAtTime(0.0005, t + durationSec);
-
-    src.connect(formant);
-    formant.connect(g);
-    g.connect(this.sfxGain);
-    src.onended = () => {
-      src.disconnect();
-      formant.disconnect();
-      g.disconnect();
-    };
-
-    src.start(t, Math.random() * 1.4, durationSec + 0.06);
+  public triggerRoarWave(intensity: number, crowdVolume: number, duckLevel: number) {
+    this.samples?.playSurge((0.16 + intensity * 0.42) * crowdVolume * duckLevel);
   }
 
   public update(params: {
@@ -270,7 +139,7 @@ export class CrowdAtmosphere {
     horsesAheadCount?: number;
     mix?: DynamicMixerOutput;
   }) {
-    if (!this.ctx || !this.crowdLowGain || !this.crowdCheerGain) return;
+    if (!this.ctx || !this.samples) return;
     if (this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
 
@@ -296,51 +165,34 @@ export class CrowdAtmosphere {
           ? 1.06
           : Math.max(0.68, 0.96 - chaseFactor * 0.25));
 
-    if (this.crowdLowFilter) {
-      const targetLowHz =
-        params.mix?.crowdLowFreqHz ??
-        (isLeading ? 345 : 248 + (1 - chaseFactor) * 52 + stretchFactor * 60);
-      this.crowdLowFilter.frequency.setTargetAtTime(targetLowHz, now, 0.22);
-    }
-    if (this.crowdCheerFormantA) {
-      const targetCheerHz =
-        params.mix?.crowdCheerFormantHz ??
-        (isLeading
-          ? 990 + stretchFactor * 140
-          : 810 + (1 - chaseFactor) * 90 + stretchFactor * 170);
-      this.crowdCheerFormantA.frequency.setTargetAtTime(targetCheerHz, now, 0.24);
-    }
-
     const lowTarget =
-      (0.068 * params.crowdDensity + stretchFactor * 0.25 * params.crowdDensity + battleFactor * 0.085) *
+      (0.1 * params.crowdDensity + stretchFactor * 0.16 * params.crowdDensity) *
       roleLowMult *
       params.crowdVolume *
       params.duckLevel;
     const cheerTarget =
-      (0.036 * params.crowdDensity +
-        stretchFactor * 0.28 * params.crowdDensity +
-        (params.isSprinting ? 0.075 : 0) +
-        battleFactor * 0.085) *
+      (stretchFactor * 0.62 * params.crowdDensity +
+        (params.isSprinting ? 0.04 : 0) +
+        battleFactor * (0.04 + stretchFactor * 0.16)) *
       roleCheerMult *
       params.crowdVolume *
       params.duckLevel;
 
-    this.crowdLowGain.gain.setTargetAtTime(lowTarget, now, 0.16);
-    this.crowdCheerGain.gain.setTargetAtTime(cheerTarget, now, 0.15);
+    this.samples.setCrowd(lowTarget, cheerTarget);
 
     if (params.muted || params.crowdVolume <= 0.05) return;
 
     if (params.remainingMeters <= 400 && !this.stretchTriggered.m400) {
       this.stretchTriggered.m400 = true;
-      this.triggerRoarWave(0.75, 1.4, params.crowdVolume, params.duckLevel);
+      this.triggerRoarWave(0.75, params.crowdVolume, params.duckLevel);
     }
     if (params.remainingMeters <= 200 && !this.stretchTriggered.m200) {
       this.stretchTriggered.m200 = true;
-      this.triggerRoarWave(0.88, 1.6, params.crowdVolume, params.duckLevel);
+      this.triggerRoarWave(0.88, params.crowdVolume, params.duckLevel);
     }
     if (params.remainingMeters <= 100 && !this.stretchTriggered.m100) {
       this.stretchTriggered.m100 = true;
-      this.triggerRoarWave(0.98, 1.8, params.crowdVolume, params.duckLevel);
+      this.triggerRoarWave(0.98, params.crowdVolume, params.duckLevel);
     }
 
     // Mobile-safe applause cadence: smooth stereo claps without CPU audio-thread underruns
@@ -362,25 +214,15 @@ export class CrowdAtmosphere {
           params.duckLevel
         );
       }
-      const swellInterval = Math.max(0.75, 1.65 - excitement * 0.75);
+      const swellInterval = Math.max(2.4, 5.2 - excitement * 2.6);
       if (now - this.lastCheerBurstTime >= swellInterval) {
         this.lastCheerBurstTime = now;
-        this.triggerRoarWave(excitement, 0.95, params.crowdVolume, params.duckLevel);
-      }
-      if ((params.remainingMeters <= 260 || isNeckAndNeck) && now - this.lastCloseAccentTime >= Math.max(0.65, 1.45 - excitement * 0.6)) {
-        this.lastCloseAccentTime = now;
-        this.playCloseCheerAccent(
-          excitement,
-          (Math.random() - 0.5) * 1.5,
-          params.crowdVolume,
-          params.duckLevel
-        );
+        this.triggerRoarWave(excitement, params.crowdVolume, params.duckLevel);
       }
     }
   }
 }
 
-export type GallopAudioLayer = 'normal_gallop' | 'power_gallop';
 
 export interface DynamicMixerInput {
   playerRank: number;
@@ -409,8 +251,6 @@ export interface DynamicMixerOutput {
   jockeyIntensity: number;
   jockeyUrgeGainScale: number;
   jockeyUrgeCooldownSec: number;
-  hoofPackBoost: number;
-  hoofClarityScale: number;
 }
 
 /**
@@ -505,8 +345,6 @@ export function dynamicMixer(input: DynamicMixerInput): DynamicMixerOutput {
         ? Math.max(2.95, 3.85 - chaseFactor * 0.75)
         : 5.85;
 
-  const hoofPackBoost = isLeading ? 0.94 : Math.min(1.3, 1.04 + horsesAhead * 0.055);
-  const hoofClarityScale = isLeading ? 1.14 : 0.95;
 
   return {
     role,
@@ -522,8 +360,6 @@ export function dynamicMixer(input: DynamicMixerInput): DynamicMixerOutput {
     jockeyIntensity,
     jockeyUrgeGainScale,
     jockeyUrgeCooldownSec,
-    hoofPackBoost,
-    hoofClarityScale,
   };
 }
 
@@ -556,8 +392,9 @@ export class SpatialAudioEngine {
   private windGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private clapBuffer: AudioBuffer | null = null;
-  private hoofShearBuffer: AudioBuffer | null = null;
-  private hoofImpactBuffer: AudioBuffer | null = null;
+  private samples: RaceSamples | null = null;
+  private readonly listenerAt = { x: 0, z: 0 };
+  private readonly listenerDir = { x: 1, z: 0 };
 
   public readonly crowdAtmosphere = new CrowdAtmosphere();
 
@@ -566,20 +403,11 @@ export class SpatialAudioEngine {
   private muted = false;
   private duckLevel = 1.0;
 
-  // Polyphony guard prevents Android Chrome audio-thread buffer underruns ("cızırtı")
-  private hoofWindowStartSec = 0;
-  private hoofWindowCount = 0;
-  private activeHoofVoices = 0;
-  private readonly maxConcurrentHoofVoices = 8;
 
   // Dynamic Race-Position & Camera Audio Mixer state
-  private raceMixRole: 'leading' | 'dueling' | 'chasing' = 'leading';
-  private hoofPackBoost = 1.0;
-  private hoofClarityScale = 1.0;
   private lastJockeyUrgeSec = 0;
   private lastSaddleCreakSec = 0;
   private currentCameraMode: CameraMode = 'follow';
-  private useSpatialPanner = false;
   private commentarySpeaking = false;
   private pausedSilenced = false;
 
@@ -721,34 +549,9 @@ export class SpatialAudioEngine {
         clapData[i] = (w - prevC * 0.65) * env * 0.65;
       }
 
-      const shearLen = Math.floor(sr * 0.095);
-      this.hoofShearBuffer = this.ctx.createBuffer(1, shearLen, sr);
-      const shearData = this.hoofShearBuffer.getChannelData(0);
-      let prevS = 0;
-      for (let i = 0; i < shearLen; i++) {
-        const t = i / shearLen;
-        const attack = t < 0.10 ? 0.5 - 0.5 * Math.cos((t / 0.10) * Math.PI) : 1;
-        const decay = Math.pow(1 - t, 2.1);
-        const w = Math.random() * 2 - 1;
-        prevS = prevS * 0.80 + w * 0.20;
-        shearData[i] = prevS * attack * decay * 0.68;
-      }
-
-      const impactLen = Math.floor(sr * 0.042);
-      this.hoofImpactBuffer = this.ctx.createBuffer(1, impactLen, sr);
-      const impactData = this.hoofImpactBuffer.getChannelData(0);
-      let prevImp = 0;
-      for (let i = 0; i < impactLen; i++) {
-        const t = i / impactLen;
-        const env = Math.sin(Math.min(1, t / 0.08) * Math.PI * 0.5) * Math.pow(1 - t, 3.0);
-        const bodyWave = Math.sin(t * Math.PI * 2 * 3.1) * 0.55 + Math.sin(t * Math.PI * 2 * 6.4) * 0.24;
-        const w = Math.random() * 2 - 1;
-        prevImp = prevImp * 0.82 + w * 0.18;
-        impactData[i] = (bodyWave * 0.65 + prevImp * 0.35) * env * 0.72;
-      }
-
       // Initialize CrowdAtmosphere Subsystem on crowdBus
-      this.crowdAtmosphere.init(this.ctx, this.crowdBus, this.noiseBuffer, this.clapBuffer);
+      this.samples = new RaceSamples(this.ctx, this.hoofBus, this.crowdBus);
+      this.crowdAtmosphere.init(this.ctx, this.crowdBus, this.clapBuffer, this.samples);
 
       // Continuous Rhythmic Equine Breath & Pant Loop on breathBus
       const breathSrc = this.ctx.createBufferSource();
@@ -855,7 +658,10 @@ export class SpatialAudioEngine {
     cameraMode: CameraMode = 'follow'
   ) {
     this.currentCameraMode = cameraMode;
-    this.useSpatialPanner = cameraMode === 'drone' || cameraMode === 'tv';
+    this.listenerAt.x = pos.x;
+    this.listenerAt.z = pos.z;
+    this.listenerDir.x = forward.x;
+    this.listenerDir.z = forward.z;
     if (!this.ctx || this.ctx.state !== 'running') return;
     const listener = this.ctx.listener;
     const now = this.ctx.currentTime;
@@ -899,7 +705,6 @@ export class SpatialAudioEngine {
 
     if (params.cameraMode) {
       this.currentCameraMode = params.cameraMode;
-      this.useSpatialPanner = params.cameraMode === 'drone' || params.cameraMode === 'tv';
     }
 
     const rank = params.playerRank ?? 1;
@@ -922,9 +727,6 @@ export class SpatialAudioEngine {
     });
 
     // Apply dynamic stem mixer role
-    this.raceMixRole = mix.role;
-    this.hoofPackBoost = mix.hoofPackBoost;
-    this.hoofClarityScale = mix.hoofClarityScale;
 
     this.crowdAtmosphere.update({
       remainingMeters: params.remainingMeters,
@@ -1141,201 +943,11 @@ export class SpatialAudioEngine {
     }
   }
 
-  public playHoofbeat(
-    surface: SurfaceType,
-    isWet: boolean,
-    pan: number,
-    gainScale: number,
-    speedKmh = 52,
-    inFinalStretch = false,
-    isSprinting = false,
-    beatIdx = 0,
-    spatialPos?: { x: number; y: number; z: number }
-  ) {
-    const hoofDest = this.hoofBus ?? this.sfxMasterGain;
-    if (!this.ctx || !hoofDest || !this.hoofShearBuffer || this.muted || this.pausedSilenced) return;
-    if (this.ctx.state !== 'running') return;
-
-    // Hard voice-pool budget + rapid burst throttle prevents Android Chrome crackles
-    if (this.activeHoofVoices >= this.maxConcurrentHoofVoices && gainScale < 0.75) return;
-    const now = this.ctx.currentTime;
-    if (now - this.hoofWindowStartSec > 0.028) {
-      this.hoofWindowStartSec = now;
-      this.hoofWindowCount = 0;
-    }
-    const maxPackVoices = this.raceMixRole === 'chasing' ? 3 : 2;
-    if (this.hoofWindowCount >= maxPackVoices && gainScale < 0.70) return;
-    if (this.hoofWindowCount >= 4) return;
-    this.hoofWindowCount += 1;
-
-    const t = now + 0.012 + Math.random() * 0.004;
-    const layer: GallopAudioLayer =
-      inFinalStretch || isSprinting || speedKmh >= 58 ? 'power_gallop' : 'normal_gallop';
-    const powerBlend =
-      layer === 'power_gallop'
-        ? Math.min(
-            1,
-            (inFinalStretch ? 0.55 : 0) +
-              (isSprinting ? 0.45 : 0) +
-              Math.max(0, (speedKmh - 54) / 11) * 0.5
-          )
-        : 0;
-
-    // Speed-reactive pitch progression (+0.92 .. +1.22) layered onto Muybridge 4-beat gallop cadence
-    const speedPitch = 0.92 + Math.max(0, Math.min(1, (speedKmh - 24) / 42)) * 0.24;
-    const beatPitchMult = [0.87, 0.96, 1.05, 1.13][Math.max(0, Math.min(3, beatIdx))];
-    const beatWeightMult = beatIdx === 3 ? 1.16 : beatIdx === 0 ? 1.06 : beatIdx === 2 ? 0.98 : 0.89;
-    const isPlayerApprox = gainScale >= 0.85 && Math.abs(pan) < 0.16;
-    const stemGainMult = isPlayerApprox ? this.hoofClarityScale : this.hoofPackBoost;
-    const clampedGain = Math.min(
-      1.16,
-      gainScale * stemGainMult * beatWeightMult * (0.86 + powerBlend * 0.26)
-    );
-
-    let spatialPanner: PannerNode | null = null;
-    let stereoPanner: StereoPannerNode | null = null;
-    if (
-      spatialPos &&
-      this.useSpatialPanner &&
-      typeof this.ctx.createPanner === 'function'
-    ) {
-      spatialPanner = this.ctx.createPanner();
-      spatialPanner.panningModel = 'equalpower';
-      spatialPanner.distanceModel = 'inverse';
-      spatialPanner.refDistance = 5.5;
-      spatialPanner.maxDistance = 68;
-      spatialPanner.rolloffFactor = 1.4;
-      if (spatialPanner.positionX) {
-        spatialPanner.positionX.setValueAtTime(spatialPos.x, t);
-        spatialPanner.positionY.setValueAtTime(spatialPos.y, t);
-        spatialPanner.positionZ.setValueAtTime(spatialPos.z, t);
-      } else if (typeof spatialPanner.setPosition === 'function') {
-        spatialPanner.setPosition(spatialPos.x, spatialPos.y, spatialPos.z);
-      }
-      spatialPanner.connect(hoofDest);
-    } else if (typeof this.ctx.createStereoPanner === 'function') {
-      stereoPanner = this.ctx.createStereoPanner();
-      stereoPanner.pan.value = Math.max(-0.9, Math.min(0.9, pan));
-      stereoPanner.connect(hoofDest);
-    }
-    const busOut: AudioNode = spatialPanner ?? stereoPanner ?? hoofDest;
-
-    this.activeHoofVoices += 1;
-
-    // Layer 1: Grounded Earth / Turf Chest Thud (zero step discontinuity)
-    const osc = this.ctx.createOscillator();
-    const oscGain = this.ctx.createGain();
-    osc.type = 'triangle';
-    const surfaceBaseFreq = surface === 'turf' ? 84 : surface === 'dirt' ? 112 : 102;
-    const freq = surfaceBaseFreq * beatPitchMult * (0.94 + Math.random() * 0.12) * (0.94 + speedPitch * 0.08);
-    osc.frequency.setValueAtTime(freq, t);
-    osc.frequency.exponentialRampToValueAtTime(surface === 'turf' ? 31 : 36, t + 0.076);
-
-    const thudVol = Math.max(0.002, (0.26 + powerBlend * 0.10) * clampedGain * this.duckLevel);
-    oscGain.gain.setValueAtTime(0.0001, t);
-    oscGain.gain.linearRampToValueAtTime(thudVol, t + 0.005);
-    oscGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
-    osc.connect(oscGain);
-    oscGain.connect(busOut);
-    osc.onended = () => {
-      osc.disconnect();
-      oscGain.disconnect();
-    };
-    osc.start(t);
-    osc.stop(t + 0.10);
-
-    // Layer 1b: Pre-baked Organic Hoof-Cup Body Impact (soft 4ms attack prevents pops)
-    if (this.hoofImpactBuffer) {
-      const imp = this.ctx.createBufferSource();
-      imp.buffer = this.hoofImpactBuffer;
-      imp.playbackRate.value =
-        (surface === 'dirt' ? 1.12 : surface === 'turf' ? 0.90 : 1.0) *
-        beatPitchMult *
-        (0.92 + (speedPitch - 0.92) * 0.65);
-      const impFilter = this.ctx.createBiquadFilter();
-      impFilter.type = isWet ? 'lowpass' : surface === 'synthetic' ? 'bandpass' : 'lowpass';
-      impFilter.frequency.value = isWet
-        ? 1850
-        : surface === 'dirt'
-          ? 1560
-          : surface === 'turf'
-            ? 980
-            : 1240;
-      impFilter.Q.value = surface === 'synthetic' && !isWet ? 0.85 : 0.72;
-      const impGain = this.ctx.createGain();
-      const impVol = Math.max(0.002, (0.27 + powerBlend * 0.09) * clampedGain * this.duckLevel);
-      impGain.gain.setValueAtTime(0.0001, t);
-      impGain.gain.linearRampToValueAtTime(impVol, t + 0.004);
-      impGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.048);
-      imp.connect(impFilter);
-      impFilter.connect(impGain);
-      impGain.connect(busOut);
-      imp.onended = () => {
-        imp.disconnect();
-        impFilter.disconnect();
-        impGain.disconnect();
-      };
-      imp.start(t);
-    }
-
-    // Layer 2: Power Gallop Sub-Bass Earth Impact (Final Stretch / High Speed)
-    if (powerBlend > 0.18 && clampedGain >= 0.45) {
-      const subOsc = this.ctx.createOscillator();
-      const subGain = this.ctx.createGain();
-      subOsc.type = 'sine';
-      subOsc.frequency.setValueAtTime(56 * beatPitchMult, t);
-      subOsc.frequency.exponentialRampToValueAtTime(26, t + 0.086);
-      const subVol = Math.max(0.002, 0.18 * powerBlend * clampedGain * this.duckLevel);
-      subGain.gain.setValueAtTime(0.0001, t);
-      subGain.gain.linearRampToValueAtTime(subVol, t + 0.006);
-      subGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
-      subOsc.connect(subGain);
-      subGain.connect(busOut);
-      subOsc.onended = () => {
-        subOsc.disconnect();
-        subGain.disconnect();
-      };
-      subOsc.start(t);
-      subOsc.stop(t + 0.105);
-    }
-
-    // Layer 3: Filtered Surface Turf Shear / Dirt Loam Spray / Wet Puddle Splash + Wet Reverb Send
-    const grit = this.ctx.createBufferSource();
-    grit.buffer = this.hoofShearBuffer;
-    grit.playbackRate.value =
-      (surface === 'dirt' ? 1.08 : isWet ? 1.18 : 0.90) *
-      (0.95 + beatIdx * 0.035) *
-      (0.94 + Math.random() * 0.12);
-    const gritFilter = this.ctx.createBiquadFilter();
-    gritFilter.type = isWet ? 'lowpass' : surface === 'dirt' ? 'bandpass' : 'lowpass';
-    gritFilter.frequency.value = isWet ? 1800 : surface === 'dirt' ? 1380 : 980;
-    gritFilter.Q.value = isWet ? 0.85 : 0.65;
-    const gritGain = this.ctx.createGain();
-    const gritVol = Math.max(
-      0.002,
-      (isWet ? 0.16 : surface === 'dirt' ? 0.145 : 0.12) *
-        (1 + powerBlend * 0.30) *
-        clampedGain *
-        this.duckLevel
-    );
-    gritGain.gain.setValueAtTime(0.0001, t);
-    gritGain.gain.linearRampToValueAtTime(gritVol, t + 0.005);
-    gritGain.gain.exponentialRampToValueAtTime(0.0001, t + (isWet ? 0.12 : 0.098));
-    grit.connect(gritFilter);
-    gritFilter.connect(gritGain);
-    gritGain.connect(busOut);
-    if (isWet && this.wetReverbSend && clampedGain >= 0.4) {
-      gritGain.connect(this.wetReverbSend);
-    }
-    grit.onended = () => {
-      this.activeHoofVoices = Math.max(0, this.activeHoofVoices - 1);
-      grit.disconnect();
-      gritFilter.disconnect();
-      gritGain.disconnect();
-      spatialPanner?.disconnect();
-      stereoPanner?.disconnect();
-    };
-    grit.start(t);
+  /** Drives every audible hoof from the running stride phases; call once per rendered frame. */
+  public updateGallop(runners: readonly GallopRunner[], surface: SurfaceType, wet: boolean) {
+    if (!this.samples) return;
+    if (this.muted || this.pausedSilenced) this.samples.silenceGallop();
+    else this.samples.updateGallop(runners, this.listenerAt, this.listenerDir, surface, wet);
   }
 
   /**
@@ -1755,6 +1367,26 @@ export class SpatialAudioEngine {
       };
       src.start(t, 0.2, 0.48);
     });
+  }
+
+  /** Mirror slap and shutter of the photo-finish camera. */
+  public playPhotoShutter() {
+    if (!this.ctx || !this.sfxMasterGain || !this.noiseBuffer || this.muted || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime + 0.01;
+    for (const [at, freq, len, peak] of [[0, 2600, 0.018, 0.5], [0.05, 1500, 0.03, 0.62], [0.13, 3400, 0.014, 0.34]]) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const f = this.ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.frequency.value = freq;
+      f.Q.value = 1.4;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(peak, t + at);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + at + len * 2.4);
+      src.connect(f).connect(g).connect(this.sfxMasterGain);
+      src.onended = () => g.disconnect();
+      src.start(t + at, Math.random(), len * 2.6);
+    }
   }
 
   public playReinCue() {

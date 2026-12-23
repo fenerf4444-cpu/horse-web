@@ -14,9 +14,14 @@ const _jockeyLookOffset = new THREE.Vector3();
 
 export type CinematicShot =
   | { kind: 'overtake'; subject: HorseSimState; rival: HorseSimState; variant: number }
+  | { kind: 'break'; subject: HorseSimState; origin: THREE.Vector3; headingRad: number }
+  | { kind: 'home'; subject: HorseSimState }
   | { kind: 'grandstand'; focus: THREE.Vector3; headingRad: number }
   | { kind: 'gates'; focus: THREE.Vector3; headingRad: number; span: number }
   | { kind: 'wire'; focus: THREE.Vector3; headingRad: number; halfWidth: number; subject: HorseSimState };
+
+/** Seconds between the start of a wipe and the moment it covers the whole picture. */
+const WIPE_LEAD = 0.2;
 
 export class CameraDirector {
   public mode: CameraMode = 'follow';
@@ -46,14 +51,29 @@ export class CameraDirector {
   private cutPending = false;
   private heading = 0;
 
+  private queued: { shot: CinematicShot; seconds: number; wait: number } | null = null;
+  private outroWiped = false;
+  /** Goes up a moment before every directed cut, so the overlay can hide it behind a wipe. */
+  public wipeSeq = 0;
+
   /** Cuts to a directed shot for `seconds` of wall time, then back to the selected camera. */
-  public playShot(shot: CinematicShot, seconds: number) {
+  public playShot(shot: CinematicShot, seconds: number, wipe = shot.kind === 'overtake' || shot.kind === 'home' || shot.kind === 'wire') {
+    if (wipe) {
+      this.wipeSeq += 1;
+      this.queued = { shot, seconds, wait: WIPE_LEAD };
+    } else this.startShot(shot, seconds);
+  }
+
+  private startShot(shot: CinematicShot, seconds: number) {
+    this.queued = null;
     this.shot = shot;
     this.shotTime = 0;
     this.shotLength = seconds;
+    this.outroWiped = false;
   }
 
   public endShot() {
+    this.queued = null;
     if (!this.shot) return;
     this.shot = null;
     this.cutPending = true;
@@ -69,8 +89,13 @@ export class CameraDirector {
   }
 
   private updateShot(camera: THREE.PerspectiveCamera, dt: number, halfTrack: number): boolean {
+    if (this.queued && (this.queued.wait -= dt) <= 0) this.startShot(this.queued.shot, this.queued.seconds);
     if (!this.shot) return false;
     this.shotTime += dt;
+    if (!this.outroWiped && this.shot.kind !== 'grandstand' && this.shotLength - this.shotTime < WIPE_LEAD) {
+      this.outroWiped = true;
+      this.wipeSeq += 1;
+    }
     if (this.shotTime >= this.shotLength) {
       this.endShot();
       return false;
@@ -103,6 +128,23 @@ export class CameraDirector {
       if (portrait) _desiredLook.lerp(_viewDir.set(a.worldX, _desiredLook.y, a.worldZ), 0.12);
       _desiredLook.addScaledVector(_forward, portrait ? 0.2 : 0.35);
       fov = portrait ? 60 - ease * 5 : 44 - ease * 4;
+    } else if (s.kind === 'break') {
+      // Lens in the sand right in front of the stalls as the field explodes out of them.
+      const h = s.headingRad;
+      _forward.set(Math.cos(h), 0, Math.sin(h));
+      _right.set(-Math.sin(h), 0, Math.cos(h));
+      _desiredPos.copy(s.origin).addScaledVector(_forward, 8.2 + ease * 3.2).addScaledVector(_right, 2.1 - ease * 0.7);
+      _desiredPos.y = s.origin.y + 0.5 + ease * 0.35;
+      _desiredLook.set(s.subject.worldX, s.subject.worldY + (portrait ? 1.35 : 1.5), s.subject.worldZ).addScaledVector(_right, 0.25);
+      fov = portrait ? 50 : 36;
+    } else if (s.kind === 'home') {
+      // Crane swoops down in front of the field as it straightens up for the stand.
+      const a = s.subject;
+      _forward.set(Math.cos(a.headingRad), 0, Math.sin(a.headingRad));
+      _right.set(-Math.sin(a.headingRad), 0, Math.cos(a.headingRad));
+      _desiredPos.set(a.worldX, a.worldY + 5.6 - ease * 4, a.worldZ).addScaledVector(_forward, 15 - ease * 7.5).addScaledVector(_right, -5 + ease * 2.4);
+      _desiredLook.set(a.worldX, a.worldY + 1.35, a.worldZ).addScaledVector(_forward, -2);
+      fov = portrait ? 54 : 42;
     } else if (s.kind === 'grandstand') {
       _forward.set(Math.cos(s.headingRad), 0, Math.sin(s.headingRad));
       _right.set(-Math.sin(s.headingRad), 0, Math.cos(s.headingRad));

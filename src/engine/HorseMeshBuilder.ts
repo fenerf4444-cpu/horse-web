@@ -62,6 +62,8 @@ export interface HorseAnimParams {
   whipSide?: 'left' | 'right';
   whipTriggerCount?: number;
   headToHeadStretch?: number;
+  /** Natural way of going: + carries the head high, - reaches low and long. */
+  carriage?: number;
   /** m/s sideways, + = right. Leans horse and rider into a lane change */
   lateralVelocity?: number;
   /** Radians, + = right. Horse turns its head at a rival */
@@ -557,7 +559,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     pitch[c.bone] += a * s.move;
   }
   // Racing outline: neck lowers and stretches as effort rises; checked rein lifts the head
-  const stretch = s.move * (0.10 + 0.16 * s.sprint + 0.10 * s.duel + 0.10 * s.whipKick + 0.08 * s.fatigue - 0.26 * s.rein);
+  const stretch = s.move * (0.10 + 0.16 * s.sprint + 0.10 * s.duel + 0.10 * s.whipKick + 0.08 * s.fatigue - 0.26 * s.rein - (p.carriage ?? 0));
   pitch[ix.neck1] -= stretch * 0.75;
   pitch[ix.neck2] -= stretch;
   pitch[ix.neck3] -= stretch * 0.9;
@@ -724,7 +726,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   // Bank the whole pair around the ground contact line
   rig.bodyPivot.rotation.x = s.roll;
   rig.noseAnchor.position
-    .set(1.765, 1.445, 0)
+    .set(1.66, 1.445, 0)
     .sub(t.bind[ix.head])
     .applyQuaternion(s.rot[ix.head])
     .add(s.pos[ix.head]);

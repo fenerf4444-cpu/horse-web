@@ -543,6 +543,9 @@ export interface HorseSimState {
   draftingActive: boolean;
   blockedAhead: boolean;
 
+  /** Seconds left of the signature surge; negative once spent, undefined before. */
+  signatureRemaining?: number;
+
   // Animation state
   animState: HorseAnimState;
   stridePhase: number; // 0 - 1 continuous cycle

@@ -238,12 +238,15 @@ export function createCrowd(params: {
       varying vec2 vUv; varying vec3 vShirt, vPants, vSkin; varying float vShade;
       void main() {
         ${BILLBOARD}
-        float up = step(iDat.z, uMood * 1.15 - 0.12);
+        // A Mexican wave rolls along the stand while the race is still far away.
+        float roll = (fract((iPos.x - uTime * 15.0) / 190.0) - 0.5) * 190.0 / 5.5;
+        float wave = exp(-roll * roll) * (1.0 - smoothstep(0.3, 0.45, uMood));
+        float up = max(step(iDat.z, uMood * 1.15 - 0.12), step(0.4, wave));
         // cheering people swap between two poses
         float flip = step(0.0, sin(uTime * (3.0 + iDat.z * 3.0) + iDat.z * 40.0));
-        float alt = mix(iDat.y, 6.0 + floor(fract(iDat.z * 13.7) * 2.0), flip * step(0.55, uMood));
+        float alt = mix(iDat.y, 6.0 + floor(fract(iDat.z * 13.7) * 2.0), max(flip * step(0.55, uMood), step(0.4, wave)));
         float cell = floor(mix(iDat.x, alt, up) + 0.5);
-        float hop = up * uMood * 0.16 * abs(sin(uTime * (4.2 + iDat.z * 2.0) + iDat.z * 31.0));
+        float hop = wave * 0.22 + up * uMood * 0.2 * abs(sin(uTime * (4.2 + iDat.z * 2.0) + iDat.z * 31.0));
         float size = 0.93 + 0.14 * fract(iDat.z * 5.1);
         float mir = fract(iDat.z * 9.7) < 0.5 ? uv.x : 1.0 - uv.x;
         vUv = (vec2(mod(cell, 8.0), 1.0 - floor(cell / 8.0)) + vec2(mir * 0.98 + 0.01, uv.y * 0.99 + 0.005)) * vec2(0.125, 0.5);
@@ -320,7 +323,7 @@ export function createGrass(params: {
         tMap: { value: null },
         uLight: { value: new THREE.Color(atmosphere.spriteLight) },
         uOval: { value: new THREE.Vector3(track.straightLength / 2, track.turnRadius, halfW) },
-                uApron: { value: new THREE.Vector2(params.apron[0], params.apron[1]).subScalar(track.straightLength / 2) },
+        uApron: { value: new THREE.Vector2(params.apron[0], params.apron[1]).subScalar(track.straightLength / 2) },
       },
     ]),
     vertexShader: /* glsl */ `

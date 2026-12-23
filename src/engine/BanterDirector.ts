@@ -243,6 +243,14 @@ export class BanterDirector {
     this.nextChatAt = this.clock + 9;
   }
 
+  /** The horse announces its own signature move; it cuts into small talk but not into a duel. */
+  signature(h: HorseSimState, text: string) {
+    if (this.queue.some((q) => q.voice === 'jockey')) return;
+    this.queue.length = 0;
+    this.say(0.15, 'horse', h, null, text);
+    this.nextChatAt = this.clock + 8;
+  }
+
   gateChat(horses: readonly HorseSimState[]) {
     if (this.gateChatDone || horses.length < 2) return;
     this.gateChatDone = true;

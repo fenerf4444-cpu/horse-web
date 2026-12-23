@@ -1103,7 +1103,7 @@ export const CAREER_STAGES: CareerStage[] = [
     weather: 'night',
     aiDifficulty: 1.0,
     purseXpBonus: 145,
-    trophyName: 'HİPODROM LEGENDS Enternasyonal G1 Tacı',
+    trophyName: 'horsetjk Enternasyonal G1 Tacı',
     description: '2600 metrelik görkemli Boğaziçi Arenası Enternasyonal G1 finali. Ülkenin ve dünyanın en iyilerine karşı zafer!',
     raceCategory: 'enternasyonal',
     categoryCode: 'INT G1',
