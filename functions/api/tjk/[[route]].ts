@@ -39,7 +39,7 @@ async function fetchTjkUpstream(pathFragment: string): Promise<Response> {
       signal: controller.signal,
       headers: {
         Accept: 'application/json, text/plain, */*',
-        'User-Agent': 'Mozilla/5.0 (compatible; HipodromLegends/1.0)',
+        'User-Agent': 'Mozilla/5.0 (compatible; horsetjk/1.0)',
         Referer: 'https://www.tjk.org/',
       },
     });

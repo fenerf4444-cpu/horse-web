@@ -98,6 +98,8 @@ export function createDefaultSettings(): GameSettings {
     joystickSensitivity: 1.0,
     vibrationEnabled: true,
     autoAdvanceCareer: true,
+    banterEnabled: true,
+    cinematicOvertakes: true,
     colorBlindPalette: 'none',
     hudTextScale: 'normal',
     keyBindings: { ...DEFAULT_KEY_BINDINGS },

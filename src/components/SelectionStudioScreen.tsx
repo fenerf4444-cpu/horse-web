@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { signatureOf } from '../data/signatures';
 import {
   ArrowLeft,
   Check,
@@ -240,6 +241,9 @@ export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
           ) : (
             <div className="flex flex-col gap-1.5">
               <p className="text-slate-700 leading-snug">{activeHorse.bio}</p>
+              <p className="text-slate-700 leading-snug">
+                <strong className="text-amber-700">{signatureOf(activeHorse).name}:</strong> {signatureOf(activeHorse).how}
+              </p>
               <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
                 <span>
                   Mesafe:{' '}

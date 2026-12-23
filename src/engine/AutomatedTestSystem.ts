@@ -184,10 +184,10 @@ export function runAutomatedTestSuite(): FullTestSuiteReport {
     }
     const peakSingleSprintKmh = p.maxSpeedReachedKmh;
 
-    for (let s = 0; s < 5; s++) {
+    for (let s = 0; s < p.sprint.maxCharges; s++) {
       sim.step(FIXED_DT, { ...idleInput, sprintJustPressed: true });
     }
-    const depletedToZero = startCharges === 5 && p.sprint.charges === 0;
+    const depletedToZero = startCharges === p.sprint.maxCharges && p.sprint.charges === 0;
 
     for (let i = 0; i < 340; i++) {
       sim.step(FIXED_DT, idleInput);

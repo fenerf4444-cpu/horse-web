@@ -36,3 +36,14 @@ export function formatRaceTimeSpoken(seconds: number): string {
   }
   return `${minutes} dakika ${remSec}.${hundredths} saniye`;
 }
+
+export function formatTurfMargin(gapSec: number): string {
+  if (gapSec <= 0.001) return 'Birinci';
+  if (gapSec < 0.025) return 'Burun Farkı';
+  if (gapSec < 0.055) return 'Baş Farkı';
+  if (gapSec < 0.095) return 'Boyun Farkı';
+  if (gapSec < 0.165) return 'Yarım Boy';
+  if (gapSec < 0.245) return '3/4 Boy';
+  if (gapSec < 0.34) return '1 Boy';
+  return `${(gapSec / 0.27).toFixed(1)} Boy`;
+}

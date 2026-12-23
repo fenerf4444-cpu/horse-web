@@ -12,6 +12,17 @@ const _upVec = new THREE.Vector3(0, 1, 0);
 const _resetOffset = new THREE.Vector3();
 const _jockeyLookOffset = new THREE.Vector3();
 
+export type CinematicShot =
+  | { kind: 'overtake'; subject: HorseSimState; rival: HorseSimState; variant: number }
+  | { kind: 'break'; subject: HorseSimState; origin: THREE.Vector3; headingRad: number }
+  | { kind: 'home'; subject: HorseSimState }
+  | { kind: 'grandstand'; focus: THREE.Vector3; headingRad: number }
+  | { kind: 'gates'; focus: THREE.Vector3; headingRad: number; span: number }
+  | { kind: 'wire'; focus: THREE.Vector3; headingRad: number; halfWidth: number; subject: HorseSimState };
+
+/** Seconds between the start of a wipe and the moment it covers the whole picture. */
+const WIPE_LEAD = 0.2;
+
 export class CameraDirector {
   public mode: CameraMode = 'follow';
   public reducedMotion = false;
@@ -34,6 +45,159 @@ export class CameraDirector {
   private droneElapsed = 0;
   private shakeTimer = 0;
   private shakeIntensity = 0;
+  private shot: CinematicShot | null = null;
+  private shotTime = 0;
+  private shotLength = 1;
+  private cutPending = false;
+  private heading = 0;
+
+  private queued: { shot: CinematicShot; seconds: number; wait: number } | null = null;
+  private outroWiped = false;
+  /** Goes up a moment before every directed cut, so the overlay can hide it behind a wipe. */
+  public wipeSeq = 0;
+
+  /** Cuts to a directed shot for `seconds` of wall time, then back to the selected camera. */
+  public playShot(shot: CinematicShot, seconds: number, wipe = shot.kind === 'overtake' || shot.kind === 'home' || shot.kind === 'wire') {
+    if (wipe) {
+      this.wipeSeq += 1;
+      this.queued = { shot, seconds, wait: WIPE_LEAD };
+    } else this.startShot(shot, seconds);
+  }
+
+  private startShot(shot: CinematicShot, seconds: number) {
+    this.queued = null;
+    this.shot = shot;
+    this.shotTime = 0;
+    this.shotLength = seconds;
+    this.outroWiped = false;
+  }
+
+  public endShot() {
+    this.queued = null;
+    if (!this.shot) return;
+    this.shot = null;
+    this.cutPending = true;
+  }
+
+  public get activeShot(): CinematicShot['kind'] | null {
+    return this.shot?.kind ?? null;
+  }
+
+  /** 0..1 progress of the running shot. */
+  public get shotProgress(): number {
+    return this.shot ? Math.min(1, this.shotTime / this.shotLength) : 0;
+  }
+
+  private updateShot(camera: THREE.PerspectiveCamera, dt: number, halfTrack: number): boolean {
+    if (this.queued && (this.queued.wait -= dt) <= 0) this.startShot(this.queued.shot, this.queued.seconds);
+    if (!this.shot) return false;
+    this.shotTime += dt;
+    if (!this.outroWiped && this.shot.kind !== 'grandstand' && this.shotLength - this.shotTime < WIPE_LEAD) {
+      this.outroWiped = true;
+      this.wipeSeq += 1;
+    }
+    if (this.shotTime >= this.shotLength) {
+      this.endShot();
+      return false;
+    }
+    const t = this.shotTime / this.shotLength;
+    const ease = t * t * (3 - 2 * t);
+    const portrait = (camera.aspect || 1) < 0.85;
+    const s = this.shot;
+    let fov = 40;
+    if (s.kind === 'overtake') {
+      const a = s.subject;
+      const b = s.rival;
+      const h = a.headingRad;
+      _forward.set(Math.cos(h), 0, Math.sin(h));
+      _right.set(-Math.sin(h), 0, Math.cos(h));
+      const rivalSide = b.lane >= a.lane ? 1 : -1;
+      // Even variants keep the player in the foreground, odd ones the rival being passed.
+      const camSide = s.variant % 2 === 0 ? -rivalSide : rivalSide;
+      const near = camSide === rivalSide ? b : a;
+      _desiredLook.set((a.worldX + b.worldX) / 2, 0, (a.worldZ + b.worldZ) / 2);
+      const low = s.variant % 3 === 2;
+      const ahead = (portrait ? 5.6 : 4.9) - ease * 1.5;
+      const wide = (portrait ? 3.7 : 3.9) + ease * 0.5;
+      _desiredPos
+        .set(near.worldX, near.worldY + (low ? 0.75 : 1.55) + ease * 0.2, near.worldZ)
+        .addScaledVector(_forward, ahead)
+        .addScaledVector(_right, camSide * wide);
+      _desiredLook.y = a.worldY + (portrait ? 1.08 : 1.4);
+      // Narrow screens favour the player, whose jockey is doing the talking.
+      if (portrait) _desiredLook.lerp(_viewDir.set(a.worldX, _desiredLook.y, a.worldZ), 0.12);
+      _desiredLook.addScaledVector(_forward, portrait ? 0.2 : 0.35);
+      fov = portrait ? 60 - ease * 5 : 44 - ease * 4;
+    } else if (s.kind === 'break') {
+      // Lens in the sand right in front of the stalls as the field explodes out of them.
+      const h = s.headingRad;
+      _forward.set(Math.cos(h), 0, Math.sin(h));
+      _right.set(-Math.sin(h), 0, Math.cos(h));
+      _desiredPos.copy(s.origin).addScaledVector(_forward, 8.2 + ease * 3.2).addScaledVector(_right, 2.1 - ease * 0.7);
+      _desiredPos.y = s.origin.y + 0.5 + ease * 0.35;
+      _desiredLook.set(s.subject.worldX, s.subject.worldY + (portrait ? 1.35 : 1.5), s.subject.worldZ).addScaledVector(_right, 0.25);
+      fov = portrait ? 50 : 36;
+    } else if (s.kind === 'home') {
+      // Crane swoops down in front of the field as it straightens up for the stand.
+      const a = s.subject;
+      _forward.set(Math.cos(a.headingRad), 0, Math.sin(a.headingRad));
+      _right.set(-Math.sin(a.headingRad), 0, Math.cos(a.headingRad));
+      _desiredPos.set(a.worldX, a.worldY + 5.6 - ease * 4, a.worldZ).addScaledVector(_forward, 15 - ease * 7.5).addScaledVector(_right, -5 + ease * 2.4);
+      _desiredLook.set(a.worldX, a.worldY + 1.35, a.worldZ).addScaledVector(_forward, -2);
+      fov = portrait ? 54 : 42;
+    } else if (s.kind === 'grandstand') {
+      _forward.set(Math.cos(s.headingRad), 0, Math.sin(s.headingRad));
+      _right.set(-Math.sin(s.headingRad), 0, Math.cos(s.headingRad));
+      _desiredPos
+        .copy(s.focus)
+        .addScaledVector(_forward, 34 - ease * 26)
+        .addScaledVector(_right, -(halfTrack + 6) + ease * 5);
+      _desiredPos.y = 15 - ease * 10.5;
+      _desiredLook.copy(s.focus).addScaledVector(_forward, -46).addScaledVector(_right, halfTrack + 6);
+      _desiredLook.y = 7;
+      fov = portrait ? 62 : 48;
+    } else if (s.kind === 'gates') {
+      _forward.set(Math.cos(s.headingRad), 0, Math.sin(s.headingRad));
+      _right.set(-Math.sin(s.headingRad), 0, Math.cos(s.headingRad));
+      const slide = s.span * (0.32 - ease * 0.5);
+      _desiredPos.copy(s.focus).addScaledVector(_forward, 6.4 - ease * 1.2).addScaledVector(_right, slide);
+      _desiredPos.y += 2.15;
+      _desiredLook.copy(s.focus).addScaledVector(_right, slide - s.span * 0.12);
+      _desiredLook.y += 1.55;
+      fov = portrait ? 52 : 40;
+    } else {
+      // Fixed lens beside the winning post, looking back up the straight at the drive to the line.
+      _forward.set(Math.cos(s.headingRad), 0, Math.sin(s.headingRad));
+      _right.set(-Math.sin(s.headingRad), 0, Math.cos(s.headingRad));
+      _desiredPos
+        .copy(s.focus)
+        .addScaledVector(_forward, 7.5)
+        .addScaledVector(_right, -(s.halfWidth - 0.6));
+      _desiredPos.y = 1.25;
+      _desiredLook.set(s.subject.worldX, s.subject.worldY + 1.4, s.subject.worldZ);
+      // Long lens while the field is far away, widening as it thunders in.
+      const dist = _desiredPos.distanceTo(_desiredLook);
+      const half = portrait ? 3 / Math.max(0.4, camera.aspect) : 3;
+      fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(half / Math.max(1, dist))), 13, portrait ? 60 : 44);
+    }
+    const snap = this.shotTime <= dt * 1.5;
+    if (snap) {
+      this.currentPos.copy(_desiredPos);
+      this.currentLook.copy(_desiredLook);
+    } else {
+      const k = 1 - Math.exp(-14 * dt);
+      this.currentPos.lerp(_desiredPos, k);
+      this.currentLook.lerp(_desiredLook, k);
+    }
+    this.currentRoll = 0;
+    this.currentFov = fov;
+    camera.up.set(0, 1, 0);
+    camera.position.copy(this.currentPos);
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+    camera.lookAt(this.currentLook);
+    return true;
+  }
 
   public reset(pos: THREE.Vector3, headingRad: number) {
     _forward.set(Math.cos(headingRad), 0, Math.sin(headingRad));
@@ -175,7 +339,12 @@ export class CameraDirector {
       this.reset(_resetOffset, player.headingRad);
     }
 
-    const h = player.headingRad;
+    if (this.updateShot(camera, dt, params.track.config.trackWidth * 0.5)) return;
+
+    // The horse yaws when it drifts; the camera follows the course line more calmly.
+    const turn = Math.atan2(Math.sin(player.headingRad - this.heading), Math.cos(player.headingRad - this.heading));
+    this.heading = this.cutPending || Math.abs(turn) > 1.2 ? player.headingRad : this.heading + turn * Math.min(1, dt * 6);
+    const h = this.heading;
     _forward.set(Math.cos(h), 0, Math.sin(h));
     _right.set(-Math.sin(h), 0, Math.cos(h));
 
@@ -193,30 +362,31 @@ export class CameraDirector {
     const activeMode: CameraMode = this.mode;
 
     if (activeMode === 'follow' || activeMode === 'sprint') {
-      // Hero Takip + Dinamik Geniş Açı (at silüeti ve yanındaki rakipler net ve sinematik kadrajda)
+      // Chase camera: low and close enough to feel the speed, always on the sunlit side of the horse.
+      const portrait = camAspect < 0.85;
       const sprintBlend = isSprinting || activeMode === 'sprint' ? 1 : 0;
-      const portraitNarrow = camAspect < 0.85 ? 0.56 + 0.44 * (camAspect / 0.85) : 1.0;
-      const distBack = (3.85 + (camAspect < 0.85 ? 0.55 : 0)) + speedFrac * 0.45 + sprintBlend * 0.35;
-      const height = 1.76 + (1 - sprintBlend) * 0.16;
-      const sideOffset = (1.42 + sprintBlend * 0.16) * portraitNarrow;
-      const lookAhead = camAspect < 0.85 ? 4.1 : 6.2;
+      const halfW = params.track.config.trackWidth * 0.5;
+      const lat = params.track.laneToLateralOffset(player.lane);
+      // Duck under the start gate's crossbar until the horse is clear of it.
+      const inGate = isPostFinish ? 0 : THREE.MathUtils.clamp(1 - player.distance / 9, 0, 1);
+      const distBack = (portrait ? 4.9 : 4.6) + speedFrac * 0.35 - sprintBlend * 0.5 - inGate * 1.9;
+      const height = (portrait ? 2.42 : 2.1) - sprintBlend * 0.3 - inGate * 0.55;
+      const side = Math.max(-halfW + 0.35 - lat, portrait ? -0.95 : -1.5) * (1 - inGate * 0.7);
 
       _desiredPos
-        .set(player.worldX, player.worldY, player.worldZ)
+        .set(player.worldX, player.worldY + height, player.worldZ)
         .addScaledVector(_forward, -distBack)
-        .addScaledVector(_right, sideOffset);
-      _desiredPos.y += height;
-
+        .addScaledVector(_right, side);
       _desiredLook
-        .set(player.worldX, player.worldY, player.worldZ)
-        .addScaledVector(_forward, lookAhead);
-      _desiredLook.y += 1.24;
-
+        .set(player.worldX, player.worldY + (portrait ? 1.02 : 1.3), player.worldZ)
+        .addScaledVector(_forward, portrait ? 4.4 : 6)
+        .addScaledVector(_right, side * 0.12);
+      // Lean into the bend and into lane changes.
       targetRoll = this.reducedMotion
         ? 0
-        : THREE.MathUtils.clamp(-player.curvature * 7.5, -0.055, 0.055);
-      targetFov = 51 + portraitFovBoost + speedFrac * 5.0 + sprintBlend * 4.5;
-      posDamp = sprintBlend ? 10.5 : 8.4;
+        : THREE.MathUtils.clamp(-player.curvature * 7.5 + player.lateralVelocity * 0.018, -0.06, 0.06);
+      targetFov = (portrait ? 60 : 50) + speedFrac * 5 + sprintBlend * 7;
+      posDamp = sprintBlend ? 11 : 9.5;
     } else if (activeMode === 'drone') {
       // Aerial Broadcast Drone: sweeping low-mid altitude gimbal tracking the pack & oval curves
       this.droneElapsed += dt;
@@ -267,7 +437,7 @@ export class CameraDirector {
         this.orbitAzimuth += dt * this.autoOrbitSpeed;
       }
       // Free 360 orbit around target horse (world heading completely unaffected)
-      const portraitDistMult = camAspect < 0.85 ? 1 + (0.85 - camAspect) * 0.42 : 1.0;
+      const portraitDistMult = camAspect < 0.85 ? 1 + (0.85 - camAspect) * 2.2 : 1.0;
       const effDist = this.orbitDistance * portraitDistMult;
       const angle = h + Math.PI + this.orbitAzimuth;
       const horiz = Math.cos(this.orbitElevation) * effDist;
@@ -285,15 +455,15 @@ export class CameraDirector {
       // Pro Broadcast Helmet-Cam POV: visor-stabilized over the withers, showing neck crest,
       // tossing mane, pricked ears, dynamic curve banking, and high-speed sprint tuck.
       const fwdAnchor = player.isCheckingRein
-        ? 0.24
+        ? 0.5
         : isSprinting
-          ? 0.42
-          : 0.28 + player.jockeyLean * 0.12;
+          ? 0.72
+          : 0.6 + player.jockeyLean * 0.1;
       const eyeHeight = player.isCheckingRein
-        ? 2.26
+        ? 2.5
         : isSprinting
-          ? 2.05
-          : 2.18 - player.jockeyLean * 0.12;
+          ? 2.32
+          : 2.44 - player.jockeyLean * 0.12;
 
       const strideRad = player.stridePhase * Math.PI * 2;
       const motionScale = this.reducedMotion ? 0.22 : 1.0;
@@ -317,7 +487,7 @@ export class CameraDirector {
       targetRoll = this.reducedMotion
         ? 0
         : THREE.MathUtils.clamp(-player.curvature * 16.0 - player.lateralVelocity * 0.032, -0.14, 0.14);
-      targetFov = 62 + speedFrac * 5.0 + (isSprinting ? 6.0 : 0);
+      targetFov = 62 + portraitFovBoost * 0.8 + speedFrac * 5.0 + (isSprinting ? 6.0 : 0);
       posDamp = 32;
       lookDamp = 26;
     } else if (activeMode === 'tv') {
@@ -364,7 +534,9 @@ export class CameraDirector {
       targetFov = baseFov;
       lookDamp = 7.8;
 
-      if (remaining < 210 && !isPostFinish && sep < 34) {
+      // In a replay the live distance is already spent, so the pack itself must be near the post.
+      const nearPost = Math.hypot(midX - finishLinePos.x, midZ - finishLinePos.z) < 215;
+      if (remaining < 210 && nearPost && !isPostFinish && sep < 34) {
         // Final Stretch Inner-Rail Finish Tower Pan (grandstands & finish banner directly behind horses)
         const finFwdX = Math.cos(finishLineHeading);
         const finFwdZ = Math.sin(finishLineHeading);
@@ -446,7 +618,8 @@ export class CameraDirector {
       );
     this.lastActiveMode = activeMode;
 
-    if (modeSwitched) {
+    if (modeSwitched || this.cutPending) {
+      this.cutPending = false;
       this.currentPos.copy(_desiredPos);
       this.currentLook.copy(_desiredLook);
       this.currentRoll = targetRoll;
@@ -454,6 +627,11 @@ export class CameraDirector {
       camera.fov = this.currentFov;
       camera.updateProjectionMatrix();
     } else {
+      if (activeMode === 'jockey') {
+        // Damping in world space would trail half a metre behind the helmet at a gallop.
+        this.currentPos.copy(_desiredPos);
+        this.currentLook.copy(_desiredLook);
+      }
       this.currentPos.x = THREE.MathUtils.damp(this.currentPos.x, _desiredPos.x, posDamp, dt);
       this.currentPos.y = THREE.MathUtils.damp(this.currentPos.y, _desiredPos.y, posDamp, dt);
       this.currentPos.z = THREE.MathUtils.damp(this.currentPos.z, _desiredPos.z, posDamp, dt);

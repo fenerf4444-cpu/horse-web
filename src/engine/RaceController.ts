@@ -34,7 +34,6 @@ export class RaceController {
   private prevPlayerLean = 0.58;
   private readonly listenerPos = { x: 0, y: 2, z: 0 };
   private readonly listenerForward = { x: 0, y: 0, z: -1 };
-  private readonly hoofSpatialPos = { x: 0, y: 0, z: 0 };
 
   constructor(params: {
     sim: RaceSimulationEngine;
@@ -224,26 +223,8 @@ export class RaceController {
         }
       }
 
-      // 6. Speed-layered 4-Beat Gallop Hoofbeats & Stride-Synced Equine Breathing
+      // 6. Stride-synced breathing (the hooves themselves are scheduled per frame)
       for (const hf of this.sim.events.hoofEvents) {
-        let spatialArg: { x: number; y: number; z: number } | undefined = undefined;
-        if (hf.worldX !== undefined && hf.worldY !== undefined && hf.worldZ !== undefined) {
-          this.hoofSpatialPos.x = hf.worldX;
-          this.hoofSpatialPos.y = hf.worldY;
-          this.hoofSpatialPos.z = hf.worldZ;
-          spatialArg = this.hoofSpatialPos;
-        }
-        this.audio.playHoofbeat(
-          hf.surface,
-          hf.isWet,
-          hf.pan,
-          hf.gain,
-          hf.speedKmh,
-          hf.inFinalStretch,
-          hf.isSprinting,
-          hf.beatIdx ?? 0,
-          spatialArg
-        );
         if ((hf.beatIdx ?? 0) === 3 && hf.gain >= 0.85 && Math.abs(hf.pan) < 0.16) {
           this.playerBreathCounter = (this.playerBreathCounter + 1) % 2;
           if (this.playerBreathCounter === 0 && (hf.isSprinting || hf.speedKmh >= 52 || hf.inFinalStretch)) {
@@ -285,6 +266,13 @@ export class RaceController {
       this.listenerForward.z = dz / len;
       this.audio.updateListener(this.listenerPos, this.listenerForward, camMode);
     }
+
+    const weather = this.sim.config.weather;
+    this.audio.updateGallop(
+      this.sim.horses,
+      this.sim.config.surface,
+      weather === 'light_rain' || weather === 'heavy_rain' || this.sim.dynamicWeather.trackWetness > 0.25
+    );
 
     this.audio.updateAtmosphere({
       playerSpeedKmh: player.speedKmh,

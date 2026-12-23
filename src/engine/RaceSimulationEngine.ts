@@ -1,4 +1,5 @@
 import { CAREER_STAGES, HORSES, JOCKEYS } from '../data/roster';
+import { SignatureContext, signatureOf } from '../data/signatures';
 import {
   CareerStage,
   DynamicWeatherEventType,
@@ -198,6 +199,10 @@ export class RaceSimulationEngine {
   private playerLaneChanges = 0;
   private playerLastLaneBand = -1;
   private playerSameSideWarnTimer = 0;
+  /** Relative push out of the stalls (1 = average jump). */
+  private launchKick = new Map<string, number>();
+  /** Radians the horse is turned towards the lane it is drifting to. */
+  private yawOffset = new Map<string, number>();
 
   public dynamicWeather: DynamicWeatherState;
   private weatherSchedule: {
@@ -280,6 +285,7 @@ export class RaceSimulationEngine {
       remainingMeters: number;
       involvesPlayer: boolean;
     }[];
+    signatureEvents: { horse: HorseSimState }[];
     hoofEvents: {
       horseId: string;
       surface: SurfaceType;
@@ -290,9 +296,6 @@ export class RaceSimulationEngine {
       inFinalStretch: boolean;
       isSprinting: boolean;
       beatIdx?: number;
-      worldX?: number;
-      worldY?: number;
-      worldZ?: number;
     }[];
   } = {
     gateOpened: false,
@@ -317,6 +320,7 @@ export class RaceSimulationEngine {
     aiSprintEvents: [],
     sprintIntensityEvents: [],
     duelShiftEvents: [],
+    signatureEvents: [],
     hoofEvents: [],
   };
 
@@ -854,6 +858,7 @@ export class RaceSimulationEngine {
 
   public step(dt: number, playerInput: PlayerInputState) {
     this.events.hoofEvents.length = 0;
+    this.events.signatureEvents.length = 0;
     this.events.rankChanges.length = 0;
     this.events.aiSprintEvents.length = 0;
     this.events.sprintIntensityEvents.length = 0;
@@ -1052,11 +1057,14 @@ export class RaceSimulationEngine {
 
     // Winner smoothly parades toward inner grandstand rail & sustains victory gesture
     if (h.rank === 1) {
-      h.lane += (0.8 - h.lane) * Math.min(1, dt * 0.9);
+      h.lateralVelocity = Math.max(-0.6, Math.min(0.6, (0.8 - h.lane) * 0.9));
+      h.lane += h.lateralVelocity * dt;
       h.jockeyCelebrate = Math.max(0.88, h.jockeyCelebrate);
     } else if (h.rank <= 3) {
+      h.lateralVelocity *= Math.max(0, 1 - dt * 3);
       h.jockeyCelebrate = Math.max(0.45, Math.min(0.62, h.jockeyCelebrate));
     } else {
+      h.lateralVelocity *= Math.max(0, 1 - dt * 3);
       h.jockeyCelebrate = 0;
     }
 
@@ -1093,8 +1101,10 @@ export class RaceSimulationEngine {
       } else {
         breakSpeed *= 0.92 + h.aiPlan.skillLevel * 0.12;
       }
-      h.speedKmh = breakSpeed;
-      h.speedMs = breakSpeed / 3.6;
+      // Horses jump from a standstill; a sharp break shows up as harder acceleration, not as instant speed.
+      this.launchKick.set(h.id, Math.max(0.7, Math.min(1.45, breakSpeed / 28)));
+      h.speedKmh = 6;
+      h.speedMs = h.speedKmh / 3.6;
       h.animState = 'gate_break';
     }
   }
@@ -1105,9 +1115,11 @@ export class RaceSimulationEngine {
     const curvedSteer = Math.sign(input.steer) * Math.pow(steerMag, 1.38);
     const steerSensitivity = (h.effectiveStats.cornering / 100) * h.jockey.specialty.cornerControl;
     const pocketAssist = h.blockedAhead && steerMag > 0.14 ? 1.18 : 1.0;
-    const maxLatRate = 2.65 * (0.88 + steerSensitivity * 0.24) * pocketAssist; // lanes per second
+    // A galloping thoroughbred drifts across the track, it does not hop between lanes (~4 m/s sideways at most).
+    const maxLatRate =
+      1.6 * (0.88 + steerSensitivity * 0.24) * pocketAssist * Math.min(1, h.speedMs / 9); // lanes per second
     const desiredLatVel = curvedSteer * maxLatRate;
-    const latSnap = h.blockedAhead && steerMag > 0.14 ? 11.2 : 8.8;
+    const latSnap = h.blockedAhead && steerMag > 0.14 ? 7.5 : 5.6;
     h.lateralVelocity += (desiredLatVel - h.lateralVelocity) * Math.min(1, dt * latSnap);
 
     // Subtle tired horse drift below 16% stamina; counterable via steering or opposite-side whip
@@ -1123,6 +1135,13 @@ export class RaceSimulationEngine {
       }
     } else {
       h.tiredDriftDir = 0;
+    }
+
+    // Centrifugal push: the faster you take the bend, the wider the horse wants to run.
+    if (h.curvature > 0 && h.speedMs > 10) {
+      const load = (h.speedMs * h.speedMs * h.curvature) / 1.5;
+      const grip = 1.3 - Math.min(1.1, steerSensitivity);
+      driftPush += load * grip * (h.sprint.activeBoostRemaining > 0 ? 0.34 : 0.16) * (h.isCheckingRein ? 0.3 : 1);
     }
 
     h.lane = Math.max(0, Math.min(this.track.config.laneCount - 1, h.lane + (h.lateralVelocity + driftPush) * dt));
@@ -1400,6 +1419,30 @@ export class RaceSimulationEngine {
       remaining <= 250 && h.harmony >= 66 && !h.sprint.specialFinalUsed && h.sprint.charges >= 1;
   }
 
+  private readonly signatureContext: SignatureContext = { remaining: 0, progress: 0, company: 0 };
+
+  /** Each horse gets its own surge once per race, as soon as it has earned it. */
+  private updateSignature(h: HorseSimState, dt: number): number {
+    const sig = signatureOf(h.profile);
+    if (h.signatureRemaining === undefined) {
+      if (this.phase !== 'racing' || this.raceTimeSec < 1.5 || h.finished) return 0;
+      const c = this.signatureContext;
+      c.remaining = this.config.distanceMeters - h.distance;
+      c.progress = h.distance / this.config.distanceMeters;
+      c.company = 0;
+      for (const o of this.horses) {
+        if (o !== h && Math.abs(o.distance - h.distance) < 1.3 && Math.abs(o.lane - h.lane) < 1.8) c.company += 1;
+      }
+      if (!sig.when(h, c)) return 0;
+      h.signatureRemaining = sig.seconds;
+      h.stamina = Math.min(100, h.stamina + (sig.breath ?? 0));
+      this.events.signatureEvents.push({ horse: h });
+    }
+    if (h.signatureRemaining <= 0) return 0;
+    h.signatureRemaining -= dt;
+    return sig.gain * Math.min(1, Math.max(0, h.signatureRemaining) / 0.5) * (h.blockedAhead ? 0.4 : 1);
+  }
+
   private peakTimers = new Map<string, number>();
 
   private processOpponentAI(h: HorseSimState, dt: number) {
@@ -1512,9 +1555,9 @@ export class RaceSimulationEngine {
 
     // Smooth lateral steering toward targetLane
     const laneDiff = h.targetLane - h.lane;
-    const maxLatRate = 2.1 * (0.85 + (h.effectiveStats.cornering / 100) * 0.25);
-    const desiredVel = Math.max(-maxLatRate, Math.min(maxLatRate, laneDiff * 2.2));
-    h.lateralVelocity += (desiredVel - h.lateralVelocity) * Math.min(1, dt * 6);
+    const maxLatRate = 1.35 * (0.85 + (h.effectiveStats.cornering / 100) * 0.25) * Math.min(1, h.speedMs / 9);
+    const desiredVel = Math.max(-maxLatRate, Math.min(maxLatRate, laneDiff * 1.7));
+    h.lateralVelocity += (desiredVel - h.lateralVelocity) * Math.min(1, dt * 4);
     h.lane = Math.max(0, Math.min(this.track.config.laneCount - 1, h.lane + h.lateralVelocity * dt));
   }
 
@@ -1712,8 +1755,11 @@ export class RaceSimulationEngine {
         ? ((traits.finalStretch - 85) / 100) * 1.4 * jockey.finalAttack
         : 0) + tacticFinalBonus;
 
+    const signatureBonus = this.updateSignature(h, dt);
+
     const rawTarget =
       (naturalSpeed +
+        signatureBonus +
         rhythmBonus +
         sprintBonus +
         slingshotBonus +
@@ -1739,7 +1785,12 @@ export class RaceSimulationEngine {
         : 2.75; // gradual deceleration when exiting sprint!
 
     const prevSpeedMs = h.speedMs;
-    h.speedKmh += (h.targetSpeedKmh - h.speedKmh) * Math.min(1, dt * accelRate);
+    // Muscle power is finite: thrust fades with speed, so nobody teleports to racing pace.
+    const wanted = (h.targetSpeedKmh - h.speedKmh) * Math.min(1, dt * accelRate);
+    const kick = this.raceTimeSec < 4.5 ? (this.launchKick.get(h.id) ?? 1) : 1;
+    const thrust = 7.4 * kick * (0.9 + accelNorm * 0.14) * Math.max(0.1, 1 - h.speedMs / 22.5);
+    const thrustKmh = thrust * (h.sprint.activeBoostRemaining > 0 ? 1.9 : 1) * 3.6 * dt;
+    h.speedKmh += Math.min(wanted, thrustKmh);
     h.speedKmh = Math.min(65.85, Math.max(0, h.speedKmh));
     h.speedMs = h.speedKmh / 3.6;
     h.accelerationMs2 = (h.speedMs - prevSpeedMs) / dt;
@@ -1946,7 +1997,11 @@ export class RaceSimulationEngine {
     h.worldX = sample.x;
     h.worldY = sample.y;
     h.worldZ = sample.z;
-    h.headingRad = sample.headingRad;
+    const slip = Math.atan2(h.lateralVelocity * this.track.laneWidth, Math.max(7, h.speedMs));
+    const prevYaw = this.yawOffset.get(h.id) ?? 0;
+    const yaw = prevYaw + (slip - prevYaw) * Math.min(1, dt * 7);
+    this.yawOffset.set(h.id, yaw);
+    h.headingRad = sample.headingRad + yaw;
     h.curvature = sample.curvature;
 
     // Advance stride phase proportional to speed & stride frequency bias (~2.1 to 2.75 strides/sec)
@@ -1998,9 +2053,6 @@ export class RaceSimulationEngine {
             inFinalStretch: remaining <= 420,
             isSprinting: h.sprint.activeBoostRemaining > 0,
             beatIdx,
-            worldX: h.worldX,
-            worldY: h.worldY,
-            worldZ: h.worldZ,
           });
         }
       }

@@ -1,0 +1,297 @@
+import * as THREE from 'three';
+import { HorseSimState, SurfaceType } from '../../types/game';
+import { Atmosphere } from './atmosphere';
+
+const FOOT_PHASES = [0.02, 0.16, 0.34, 0.5];
+/** Hind right, hind left, fore right, fore left. */
+const FOOT_LONG = [-0.72, -0.62, 0.5, 0.68];
+const FOOT_LAT = [0.15, -0.15, 0.12, -0.12];
+
+interface Puff {
+  x: number; y: number; z: number;
+  vx: number; vy: number; vz: number;
+  life: number; max: number; size: number; spin: number; heavy: number;
+}
+
+const blank = (): Puff => ({ x: 0, y: -50, z: 0, vx: 0, vy: 0, vz: 0, life: 0, max: 1, size: 1, spin: 0, heavy: 0 });
+
+/** Dust, clods, hoof prints and rain. Every pool is fixed-size; nothing allocates while racing. */
+export class TrackEffects {
+  public readonly group = new THREE.Group();
+  private readonly puffs: Puff[];
+  private readonly clods: Puff[];
+  private readonly puffMesh: THREE.Mesh;
+  private readonly puffPos: THREE.InstancedBufferAttribute;
+  private readonly puffDat: THREE.InstancedBufferAttribute;
+  private readonly clodMesh: THREE.InstancedMesh;
+  private readonly printMesh: THREE.Mesh;
+  private readonly printDat: THREE.InstancedBufferAttribute;
+  private readonly rainMesh: THREE.Mesh | null = null;
+  private readonly rainUniforms = { uTime: { value: 0 }, uAmount: { value: 0 } };
+  private readonly lastBeat = new Map<string, number>();
+  private readonly puffMat: THREE.ShaderMaterial;
+  private puffCursor = 0;
+  private clodCursor = 0;
+  private printCursor = 0;
+  private printCount: number;
+  private readonly m = new THREE.Matrix4();
+  private readonly q = new THREE.Quaternion();
+  private readonly e = new THREE.Euler();
+  private readonly p = new THREE.Vector3();
+  private readonly s = new THREE.Vector3();
+
+  constructor(
+    private readonly surface: SurfaceType,
+    atmosphere: Atmosphere,
+    detail: number
+  ) {
+    const puffCount = Math.round(260 * detail);
+    this.puffs = Array.from({ length: puffCount }, blank);
+    const quad = new THREE.InstancedBufferGeometry();
+    quad.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+    quad.setIndex([0, 1, 2, 0, 2, 3]);
+    this.puffPos = new THREE.InstancedBufferAttribute(new Float32Array(puffCount * 4), 4);
+    this.puffDat = new THREE.InstancedBufferAttribute(new Float32Array(puffCount * 2), 2);
+    this.puffPos.setUsage(THREE.DynamicDrawUsage);
+    this.puffDat.setUsage(THREE.DynamicDrawUsage);
+    quad.setAttribute('iPos', this.puffPos);
+    quad.setAttribute('iDat', this.puffDat);
+    quad.instanceCount = puffCount;
+    const dust = surface === 'dirt' ? '#c2a27c' : surface === 'turf' ? '#a59a78' : '#8d8478';
+    this.puffMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      fog: true,
+      uniforms: THREE.UniformsUtils.merge([
+        THREE.UniformsLib.fog,
+        {
+          uColor: { value: new THREE.Color(dust).multiply(new THREE.Color(atmosphere.spriteLight)) },
+          uStrength: { value: surface === 'dirt' ? 0.5 : 0.16 },
+        },
+      ]),
+      vertexShader: /* glsl */ `
+        #include <common>
+        #include <fog_pars_vertex>
+        attribute vec4 iPos; attribute vec2 iDat; varying vec2 vP; varying float vA; varying float vSeed;
+        void main() {
+          vA = iDat.x; vSeed = iDat.y;
+          float c = cos(iDat.y), s = sin(iDat.y);
+          vP = position.xy;
+          vec4 mvPosition = viewMatrix * vec4(iPos.xyz, 1.0);
+          mvPosition.xy += mat2(c, s, -s, c) * position.xy * iPos.w;
+          // fade when the lens is inside the cloud
+          vA *= smoothstep(0.8, 3.2, -mvPosition.z);
+          gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: /* glsl */ `
+        #include <common>
+        #include <fog_pars_fragment>
+        uniform vec3 uColor; uniform float uStrength; varying vec2 vP; varying float vA, vSeed;
+        float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+        float n(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
+          return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.0), f.x), f.y); }
+        void main() {
+          float r = length(vP);
+          float cloud = n(vP * 2.1 + vSeed * 7.0) * 0.6 + n(vP * 4.7 - vSeed * 3.0) * 0.4;
+          float a = smoothstep(1.0, 0.15, r + (0.5 - cloud) * 0.75) * vA * uStrength;
+          if (a < 0.004) discard;
+          gl_FragColor = vec4(uColor * (0.86 + 0.32 * cloud + 0.12 * vP.y), a);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          #include <fog_fragment>
+        }`,
+    });
+    this.puffMesh = new THREE.Mesh(quad, this.puffMat);
+    this.puffMesh.frustumCulled = false;
+    this.puffMesh.renderOrder = 20;
+
+    const clodCount = Math.round(130 * detail);
+    this.clods = Array.from({ length: clodCount }, blank);
+    const clodGeo = new THREE.IcosahedronGeometry(1, 0);
+    const cp = clodGeo.getAttribute('position');
+    for (let i = 0; i < cp.count; i++) {
+      const k = 0.75 + 0.45 * Math.abs(Math.sin(cp.getX(i) * 9 + cp.getY(i) * 5 + cp.getZ(i) * 7));
+      cp.setXYZ(i, cp.getX(i) * k, cp.getY(i) * k * 0.7, cp.getZ(i) * k);
+    }
+    this.clodMesh = new THREE.InstancedMesh(
+      clodGeo,
+      new THREE.MeshLambertMaterial({ color: surface === 'turf' ? '#43381f' : surface === 'dirt' ? '#7d5f42' : '#3a332c' }),
+      clodCount
+    );
+    this.clodMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.clodMesh.frustumCulled = false;
+
+    this.printCount = Math.round(1100 * detail);
+    const flat = new THREE.InstancedBufferGeometry();
+    flat.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1], 3));
+    flat.setIndex([0, 2, 1, 0, 3, 2]);
+    this.printDat = new THREE.InstancedBufferAttribute(new Float32Array(this.printCount * 4), 4);
+    this.printDat.setUsage(THREE.DynamicDrawUsage);
+    for (let i = 0; i < this.printCount; i++) this.printDat.setY(i, -50);
+    flat.setAttribute('iDat', this.printDat);
+    flat.instanceCount = this.printCount;
+    this.printMesh = new THREE.Mesh(
+      flat,
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -3,
+        polygonOffsetUnits: -3,
+        uniforms: {
+          uDark: { value: new THREE.Color(surface === 'turf' ? '#1c1a0c' : '#2a1d12') },
+          uDeep: { value: surface === 'turf' ? 0.42 : 0.62 },
+        },
+        vertexShader: /* glsl */ `
+          attribute vec4 iDat; varying vec2 vP; varying float vFar;
+          void main() {
+            float c = cos(iDat.w), s = sin(iDat.w); vP = position.xz;
+            vec2 o = mat2(c, s, -s, c) * (position.xz * vec2(0.13, 0.11));
+            vec4 mv = viewMatrix * vec4(iDat.x + o.x, iDat.y + 0.012, iDat.z + o.y, 1.0);
+            vFar = 1.0 - smoothstep(16.0, 34.0, -mv.z);
+            gl_Position = projectionMatrix * mv;
+          }`,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uDark; uniform float uDeep; varying vec2 vP; varying float vFar;
+          void main() {
+            float r = length(vP * vec2(0.95, 1.0));
+            float hole = 1.0 - smoothstep(0.45, 0.78, r);
+            float rim = smoothstep(0.66, 0.82, r) * (1.0 - smoothstep(0.82, 1.0, r)) * step(vP.x, 0.2);
+            gl_FragColor = vec4(mix(uDark, vec3(0.75, 0.62, 0.45), rim), (hole * uDeep + rim * 0.22) * vFar);
+          }`,
+      })
+    );
+    this.printMesh.frustumCulled = false;
+    this.printMesh.renderOrder = 2;
+    this.group.add(this.printMesh, this.clodMesh, this.puffMesh);
+
+    if (atmosphere.rain > 0 || detail > 0.4) {
+      const drops = Math.round(1500 * Math.max(0.4, detail));
+      const g = new THREE.InstancedBufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
+      g.setIndex([0, 1, 2, 0, 2, 3]);
+      const r = new Float32Array(drops * 3);
+      for (let i = 0; i < r.length; i++) r[i] = Math.random();
+      g.setAttribute('iRnd', new THREE.InstancedBufferAttribute(r, 3));
+      g.instanceCount = drops;
+      this.rainMesh = new THREE.Mesh(
+        g,
+        new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          uniforms: this.rainUniforms,
+          vertexShader: /* glsl */ `
+            attribute vec3 iRnd; uniform float uTime, uAmount; varying float vA;
+            void main() {
+              vec3 box = vec3(26.0, 13.0, 26.0);
+              vec3 v = vec3(1.6, -11.5 - iRnd.x * 3.0, 0.8);
+              vec3 p = mod(iRnd * box + v * uTime - cameraPosition, box) - box * 0.5 + cameraPosition;
+              vec3 up = -normalize(v) * 0.42;
+              vec3 toCam = normalize(cameraPosition - p);
+              vec3 side = normalize(cross(up, toCam)) * 0.011;
+              vA = step(iRnd.z, uAmount) * position.y;
+              gl_Position = projectionMatrix * viewMatrix * vec4(p + side * position.x + up * position.y, 1.0);
+            }`,
+          fragmentShader: `varying float vA; void main() { if (vA < 0.01) discard; gl_FragColor = vec4(0.82, 0.87, 0.93, vA * 0.38); }`,
+        })
+      );
+      this.rainMesh.frustumCulled = false;
+      this.rainMesh.renderOrder = 30;
+      this.group.add(this.rainMesh);
+    }
+  }
+
+  private spawn(pool: Puff[], cursor: number, x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number, size: number) {
+    const p = pool[cursor];
+    p.x = x; p.y = y; p.z = z;
+    p.vx = vx; p.vy = vy; p.vz = vz;
+    p.life = life; p.max = life; p.size = size;
+    p.spin = Math.random() * 6.28;
+  }
+
+  update(dt: number, time: number, horses: HorseSimState[], focus: THREE.Vector3, rain: number, wetness: number) {
+    const dusty = Math.max(0, 1 - wetness * 1.1);
+    for (const h of horses) {
+      if (h.speedKmh < 10) continue;
+      let beat = 0;
+      for (let k = 0; k < 4; k++) if (h.stridePhase >= FOOT_PHASES[k]) beat = k;
+      if (this.lastBeat.get(h.id) === beat) continue;
+      this.lastBeat.set(h.id, beat);
+      const dx = h.worldX - focus.x;
+      const dz = h.worldZ - focus.z;
+      if (dx * dx + dz * dz > 75 * 75) continue;
+      const fx = Math.cos(h.headingRad);
+      const fz = Math.sin(h.headingRad);
+      const x = h.worldX + fx * FOOT_LONG[beat] - fz * FOOT_LAT[beat];
+      const z = h.worldZ + fz * FOOT_LONG[beat] + fx * FOOT_LAT[beat];
+      this.printDat.setXYZW(this.printCursor, x, h.worldY, z, h.headingRad + (Math.random() - 0.5) * 0.3);
+      this.printCursor = (this.printCursor + 1) % this.printCount;
+      this.printDat.needsUpdate = true;
+
+      const effort = Math.min(1, h.speedKmh / 62) * (h.sprint.activeBoostRemaining > 0 ? 1.35 : 1);
+      const hind = beat < 2;
+      const throwN = this.surface === 'synthetic' ? 1 : hind ? 3 : 1;
+      for (let c = 0; c < throwN; c++) {
+        const k = 2.2 + Math.random() * 4.2 * effort;
+        this.spawn(
+          this.clods, this.clodCursor, x, h.worldY + 0.05, z,
+          -fx * k + (Math.random() - 0.5) * 1.5 + fx * h.speedMs * 0.16,
+          1.6 + Math.random() * 3.2 * effort,
+          -fz * k + (Math.random() - 0.5) * 1.5 + fz * h.speedMs * 0.16,
+          1.0, 0.018 + Math.random() * Math.random() * 0.05
+        );
+        this.clodCursor = (this.clodCursor + 1) % this.clods.length;
+      }
+      if (dusty > 0.05 && Math.random() < (this.surface === 'dirt' ? 1 : 0.5)) {
+        const drag = h.speedMs * 0.3;
+        this.spawn(
+          this.puffs, this.puffCursor, x - fx * 0.2, h.worldY + 0.12, z - fz * 0.2,
+          fx * drag + (Math.random() - 0.5) * 1.1, 0.5 + Math.random() * 0.8, fz * drag + (Math.random() - 0.5) * 1.1,
+          1.1 + Math.random() * 1.1, (0.3 + Math.random() * 0.25) * (0.6 + 0.4 * effort)
+        );
+        this.puffs[this.puffCursor].heavy = dusty;
+        this.puffCursor = (this.puffCursor + 1) % this.puffs.length;
+      }
+    }
+
+    for (let i = 0; i < this.puffs.length; i++) {
+      const p = this.puffs[i];
+      if (p.life <= 0) {
+        this.puffDat.setX(i, 0);
+        this.puffPos.setY(i, -50);
+        continue;
+      }
+      p.life -= dt;
+      const drag = Math.exp(-dt * 1.9);
+      p.vx *= drag; p.vy *= drag; p.vz *= drag;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      const t = 1 - Math.max(0, p.life) / p.max;
+      this.puffPos.setXYZW(i, p.x, p.y + t * 0.3, p.z, p.size * (1 + t * 3.6));
+      this.puffDat.setXY(i, Math.min(1, t * 7) * (1 - t) * (1 - t) * p.heavy, p.spin + t * 0.5);
+    }
+    this.puffPos.needsUpdate = true;
+    this.puffDat.needsUpdate = true;
+
+    for (let i = 0; i < this.clods.length; i++) {
+      const p = this.clods[i];
+      if (p.life > 0) {
+        p.life -= dt;
+        p.vy -= 9.81 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        if (p.y < 0.01) p.life = 0;
+      }
+      const s = p.life > 0 ? p.size : 0;
+      this.e.set(p.spin + time * 9, p.spin * 2 + time * 7, 0);
+      this.m.compose(this.p.set(p.x, p.y, p.z), this.q.setFromEuler(this.e), this.s.setScalar(s));
+      this.clodMesh.setMatrixAt(i, this.m);
+    }
+    this.clodMesh.instanceMatrix.needsUpdate = true;
+
+    if (this.rainMesh) {
+      this.rainUniforms.uTime.value = time;
+      this.rainUniforms.uAmount.value = rain;
+      this.rainMesh.visible = rain > 0.02;
+    }
+  }
+}

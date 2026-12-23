@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Volume2, VolumeX } from 'lucide-react';
 import { menuMusicEngine } from '../engine/AudioEngine';
 
-const INTRO_VIDEO_SRC = './assets/aistudio/92d685be-eaea-4d32-9dad-fab1a2423c76_074fb189.mp4';
+const INTRO_VIDEO_SRC = './media/intro.mp4';
 
 interface CinematicIntroOverlayProps {
   masterVolume: number;
@@ -101,6 +101,7 @@ export const CinematicIntroOverlay: React.FC<CinematicIntroOverlayProps> = ({
       {/* Full-Bleed Real Opening Race Video */}
       <video
         ref={videoRef}
+        poster="./media/intro.jpg"
         src={INTRO_VIDEO_SRC}
         autoPlay
         muted
@@ -137,9 +138,7 @@ export const CinematicIntroOverlay: React.FC<CinematicIntroOverlayProps> = ({
       {/* Subtle Corner Title Watermark without Covering Horses */}
       <div className="relative z-10 px-5 sm:px-10 pt-3 pointer-events-none flex justify-center sm:justify-start">
         <div className="inline-flex flex-col items-center sm:items-start">
-          <h2 className="font-display-turf font-black italic uppercase leading-none text-white text-3xl sm:text-5xl tracking-tight drop-shadow-[0_4px_14px_rgba(8,16,36,0.75)]">
-            HİPODROM <span className="text-amber-300">LEGENDS</span>
-          </h2>
+          <img src="./brand/horsetjk.svg" alt="horsetjk" className="w-44 sm:w-64 drop-shadow-[0_4px_14px_rgba(8,16,36,0.75)]" />
         </div>
       </div>
 
