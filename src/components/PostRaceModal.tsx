@@ -388,7 +388,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                     </div>
                   </div>
                   <div className="p-2 sm:p-2.5 clay-card-soft rounded-2xl">
-                    <div className="text-[10px] text-slate-500 font-bold truncate">Mük. Ritim</div>
+                    <div className="text-[10px] text-slate-500 font-bold truncate">Tempo</div>
                     <div className="font-mono text-sm sm:text-base font-black tabular-nums text-sky-700 mt-0.5">
                       %{summary.perfectRhythmRate}
                     </div>
@@ -958,7 +958,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                     </div>
                   </div>
                   <div className="p-2.5 clay-inset rounded-xl">
-                    <div className="text-[10px] text-slate-500 font-bold">Mükemmel Ritim</div>
+                    <div className="text-[10px] text-slate-500 font-bold">Doğru tempo</div>
                     <div className="font-mono text-lg font-black text-slate-900 tabular-nums mt-0.5">
                       %{summary.perfectRhythmRate}
                     </div>

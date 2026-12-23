@@ -1,0 +1,76 @@
+/** `npx tsx tools/qa/ride.ts [races]`: rides every horse with different riding habits and prints how each one fares. */
+import { CAREER_STAGES, HIPPODROMES, HORSES, JOCKEYS } from '../../src/data/roster';
+import { FIXED_DT, RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
+import { driveReserve, whipWorthIt } from '../../src/engine/pacing';
+import { HorseSimState, PlayerInputState } from '../../src/types/game';
+
+type Rider = (i: PlayerInputState, p: HorseSimState, rem: number, t: number, sim: RaceSimulationEngine) => void;
+
+const clear = (sim: RaceSimulationEngine, p: HorseSimState, lane: number) =>
+  lane >= 0 && lane < sim.track.config.laneCount &&
+  !sim.horses.some((o) => o !== p && Math.abs(o.lane - lane) < 0.95 && o.distance - p.distance > -3 && o.distance - p.distance < 7);
+const patient: Rider = (i, p, rem, t, sim) => {
+  if (!p.pace.stretch) tempo(i, p, rem, t, sim);
+  else i.pushHeld = driveReserve(p.stamina, rem) > 1 || p.pace.effort < 62;
+};
+const steer: Rider = (i, p, rem, t, sim) => {
+  if (p.blockedAhead || (p.pace.stretch && !clear(sim, p, p.lane))) i.steer = clear(sim, p, p.lane + 1.1) ? 0.9 : clear(sim, p, p.lane - 1.1) ? -0.9 : 0.5;
+  else if (!p.pace.stretch && p.lane > 0.6 && clear(sim, p, p.lane - 1)) i.steer = -0.6;
+};
+/** Reacts late and only when the marker is clearly off, like a thumb on a phone. */
+const tempo: Rider = (i, p, _rem, t) => {
+  if (p.pace.stretch) i.pushHeld = true;
+  else if (p.pace.effort < p.pace.center - p.pace.half * 0.4) i.rhythmJustPressed = t % 24 === 0;
+  else if (p.pace.effort > p.pace.center + p.pace.half * 0.8) i.easePaceHeld = true;
+};
+const whip = (when: (p: HorseSimState, rem: number) => boolean): Rider => (i, p, rem) => {
+  if (p.sprint.charges >= 1 && p.sprint.activeBoostRemaining <= 0 && !p.blockedAhead && when(p, rem)) i.sprintJustPressed = true;
+};
+const riders: Record<string, Rider[]> = {
+  idle: [],
+  flatOut: [(i, p) => { i.pushHeld = p.pace.effort < 92; }, steer, whip(() => true)],
+  whipEarly: [tempo, steer, whip(() => true)],
+  whipLate: [patient, steer, whip((_p, rem) => rem < 110)],
+  noSteer: [tempo, whip((p) => p.pace.stretch)],
+  casual: [tempo, steer, whip((p) => p.pace.stretch)],
+  good: [patient, steer, whip((p, rem) => p.pace.stretch && driveReserve(p.stamina, rem) > 1)],
+  hinted: [patient, steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem))],
+};
+const reps = Number(process.argv[2] ?? 2);
+const blank = (): PlayerInputState => ({ steer: 0, rhythmJustPressed: false, sprintJustPressed: false, easePaceHeld: false, lookYaw: 0 });
+
+for (const [name, parts] of Object.entries(riders)) {
+  if (process.argv[3] && !process.argv[3].split(',').includes(name)) continue;
+  const byStage = new Map<number, number[]>();
+  const byStyle = new Map<string, number[]>();
+  let stretch = 0, end = 0, n = 0, zone = 0, passes = 0;
+  for (const lvl of [1, 3, 5, 8, 12]) {
+    const stage = CAREER_STAGES[lvl - 1];
+    for (const horse of HORSES) {
+      if (horse.preferredDistances[0] > stage.distanceMeters || horse.preferredDistances[1] < stage.distanceMeters) continue;
+      for (let r = 0; r < reps; r++) {
+        const sim = new RaceSimulationEngine({
+          mode: 'career', raceName: '', hippodrome: HIPPODROMES.find((h) => h.id === stage.hippodromeId)!, distanceMeters: stage.distanceMeters,
+          surface: stage.surface, weather: stage.weather, playerHorse: horse, playerJockey: JOCKEYS[r % 4], opponentCount: 9,
+          aiDifficulty: stage.aiDifficulty, seed: 900 + r * 71 + lvl, stage,
+        });
+        while (sim.phase === 'countdown') sim.step(FIXED_DT, { ...blank(), rhythmJustPressed: name !== 'idle' && sim.startGate.cursor > 72 });
+        let t = 0, seen = false, rank = 0;
+        while (sim.phase === 'racing' && t < 15000) {
+          const p = sim.getPlayerHorse();
+          const i = blank();
+          for (const part of parts) part(i, p, stage.distanceMeters - p.distance, t, sim);
+          sim.step(FIXED_DT, i);
+          if (p.pace.stretch && !seen) { seen = true; stretch += p.stamina; rank = p.rank; }
+          t++;
+        }
+        const p = sim.getPlayerHorse();
+        passes += rank - p.rank; end += p.stamina; zone += p.rhythm.perfectCount / Math.max(1, p.rhythm.totalAttempts); n++;
+        (byStage.get(lvl) ?? byStage.set(lvl, []).get(lvl)!).push(p.rank);
+        (byStyle.get(horse.style) ?? byStyle.set(horse.style, []).get(horse.style)!).push(p.rank);
+      }
+    }
+  }
+  const show = (m: Map<unknown, number[]>) => [...m].map(([k, v]) => `${k}:${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1)}/${Math.round((v.filter((x) => x === 1).length / v.length) * 100)}%`).join(' ');
+  console.log(name.padEnd(10), `zone ${(zone / n * 100).toFixed(0)}% stretch ${(stretch / n).toFixed(0)} end ${(end / n).toFixed(0)} gained ${(passes / n).toFixed(1)} |`, show(byStage), '|', show(byStyle));
+}

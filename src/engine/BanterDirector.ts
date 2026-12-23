@@ -98,44 +98,44 @@ const HORSE_CHAT: [string, string][] = [
   ['Benim dedem de burada koşmuş.', 'Hâlâ bitirememiş mi?'],
 ];
 
-const HORSE_FINAL: [string, string][] = [
-  ['Son düzlük! Hissediyor musun?', 'Evet, baldırıma kramp girdi!'],
-  ['Tribün bana mı bağırıyor?', 'Hayır, arkandaki simitçiye!'],
-  ['Şimdi basıyorum!', 'Ayağıma basma da nereye basarsan bas!'],
-  ['Elma kovasını görüyorum!', 'O kova benim, bakma!'],
+const HORSE_GATE = [
+  'Kapı açılınca ilk ben çıkarım!',
+  'Heyecandan nalım titriyor. Belki de acıktım.',
+  'Yanımdakiler çok ciddi. Hiç mi eğlenmiyorlar?',
 ];
 
-const HORSE_RAIN: [string, string][] = [
-  ['Fönüm bozuldu ya!', 'Benim yelem kıvırcık oldu, bayıldım!'],
-  ['Çamur banyosu cildi güzelleştirirmiş.', 'O zaman sen birkaç tur daha at!'],
-];
-
-const HORSE_NIGHT: [string, string][] = [
-  ['Bu saatte ahırda uyuyor olmam lazımdı.', 'Işıklar yanınca ben de tavuk sandım kendimi!'],
-  ['Projektör en iyi tarafımı aldı mı?', 'Aldı, arkanı!'],
-];
-
-const HORSE_GATE: [string, string][] = [
-  ['Kapı açılınca ilk ben çıkarım!', 'Önce kapıya çarpma da!'],
-  ['Burası biraz dar değil mi?', 'Kahvaltıyı abartmasaydın!'],
-  ['Heyecandan nalım titriyor.', 'O senin karnın, acıkmışsın!'],
-];
+/** What the player's own horse mutters to its jockey, by situation. */
+const SOLO = {
+  flow: ['İşte bu tempo! Böyle akşama kadar koşarım.', 'Ritmi bulduk, müziği sen aç!', 'Nallarım kendi kendine koşuyor sanki.', 'Rüzgâr yeleme fön çekiyor, bozma!', 'Böyle gidersek terlemeden kazanırım.', 'Sen otur, manzarayı izle, bende bu iş.', 'Kalbim saat gibi, tık tık tık.'],
+  lead: ['Önümde kimse yok. Manzara çok güzelmiş!', 'Liderlik bana yakıştı, değil mi?', 'Arkadan nal sesi geliyor, bakma ama.', 'Onlara el salla, ayıp olmasın.', 'Önde olmanın kötü yanı yok, düşündüm.', 'Tozu onlar yutsun, ben değil!'],
+  boxed: ['Önüm duvar gibi! Beni dışarı çıkar.', 'Burada kaldık patron, bir boşluk bul!', 'Kuyruk seyretmeye gelmedim ben!', 'Trafik var, kornam da yok!', 'Şu öndeki sinyal vermeden durdu!'],
+  tired: ['Baldırlarım yanıyor, biraz dizgin lütfen.', 'Bana bir kova su, acil!', 'Ben iyiyim. Yalan söyledim, değilim.', 'Bitiş direğini biri yaklaştırsa olmaz mı?', 'Dört ayağım var, dördü de yoruldu.'],
+  back: ['Acele etme, onları son düzlükte yerim.', 'Arkadan hepsinin saçı görünüyor, komik!', 'Bırak kaçsınlar, planım var benim.', 'Son gülen iyi kişner.', 'Sabret, onların pili bitecek.'],
+  fast: ['Yavaş patron, bu gazla finişi göremem!', 'Biraz sakin, daha yolumuz var.', 'Gaz pedalı değil o, benim!'],
+  final: ['Son düzlük! Tribün bizi bekliyor!', 'Elma kovasını görüyorum, bas!', 'Şimdi tam zamanı, uçalım!', 'Kanat çıkardım sayılır, tutun!', 'Bugün akşam yemeği çifte porsiyon!'],
+  calm: ['Sabahki havuç roket yakıtı gibi yanıyor.', 'Yarıştan sonra ayakta uyuyacağım, her zamanki gibi.', 'Benim dedem de burada koşmuş.', 'Kilo mu aldın sen? Eyer öyle diyor.', 'Bu çimen çok taze, bir ısırık alsam mı?', 'Eve dönünce kuyruğumu ördüreceğim.', 'Şu kuş bizimle yarışıyor galiba.'],
+  rain: ['Fönüm bozuldu ya!', 'Çamur banyosu cilde iyi gelirmiş.'],
+  night: ['Bu saatte ahırda uyuyor olmam lazımdı.', 'Projektör en iyi tarafımı aldı mı?'],
+} as const;
 
 const WINNER = ['Kupayı parlatın, geliyoruz!', 'Elma kovası bizde, dağılın!', 'Fotoğrafı sağdan çekin, iyi çıkıyorum!'];
 const LOSER = ['Atım “bu ısınmaydı” diyor!', 'Sayılmaz, güneş gözüme girdi!', 'Haftaya rövanş, çaylar benden!'];
 
 class Deck<T> {
   private queue: T[] = [];
+  private last?: T;
   constructor(private readonly items: T[]) {}
   draw(): T {
     if (this.queue.length === 0) {
+      const last = this.last;
       this.queue = [...this.items];
       for (let i = this.queue.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [this.queue[i], this.queue[j]] = [this.queue[j], this.queue[i]];
       }
+      if (this.queue.length > 1 && this.queue[this.queue.length - 1] === last) this.queue.reverse();
     }
-    return this.queue.pop() as T;
+    return (this.last = this.queue.pop() as T);
   }
 }
 
@@ -148,7 +148,7 @@ export function genitive(name: string): string {
   return `${name}'${endsInVowel ? 'n' : ''}${v}n`;
 }
 
-const readingTime = (text: string) => Math.min(3.4, 1.35 + text.length * 0.034);
+const readingTime = (text: string) => Math.min(5, 1.5 + text.length * 0.055);
 
 interface Scheduled {
   at: number;
@@ -176,10 +176,8 @@ export class BanterDirector {
     rival: new Deck(RIVAL_PASSING),
     playerReply: new Deck(PLAYER_REPLY),
     chat: new Deck(HORSE_CHAT),
-    final: new Deck(HORSE_FINAL),
-    rain: new Deck(HORSE_RAIN),
-    night: new Deck(HORSE_NIGHT),
     gate: new Deck(HORSE_GATE),
+    solo: Object.fromEntries(Object.entries(SOLO).map(([k, v]) => [k, new Deck<string>([...v])])) as Record<keyof typeof SOLO, Deck<string>>,
     winner: new Deck(WINNER),
     loser: new Deck(LOSER),
   };
@@ -189,7 +187,9 @@ export class BanterDirector {
   private readonly pose: BanterPose = { horseTalk: 0, horseLookYaw: 0, jockeyTaunt: 0, tauntSide: 'left' };
   private clock = 0;
   private quietUntil = 1.2;
-  private nextChatAt = 9;
+  private nextSoloAt = 7;
+  private nextDuelAt = 9;
+  private level = 0;
   private seq = 0;
   private gateChatDone = false;
   private finishDone = false;
@@ -235,30 +235,62 @@ export class BanterDirector {
     return found;
   }
 
-  /** The passer teases, the other one answers. */
-  overtake(m: OvertakeMoment) {
+  /**
+   * The player and a rival tease each other, one line each, never both at once.
+   * Returns how long the exchange takes, or 0 when it is too soon for another one.
+   */
+  duel(player: HorseSimState, rival: HorseSimState, playerAhead: boolean): number {
+    if (this.clock < this.nextDuelAt || this.queue.some((q) => q.target)) return 0;
     this.queue.length = 0;
-    this.say(0.12, 'jockey', m.passer, m.passed, m.byPlayer ? this.decks.passing.draw() : this.decks.rival.draw());
-    this.say(1.75, 'jockey', m.passed, m.passer, m.byPlayer ? this.decks.reply.draw() : this.decks.playerReply.draw());
-    this.nextChatAt = this.clock + 9;
+    const horses = Math.random() < 0.55;
+    const voice: BanterVoice = horses ? 'horse' : 'jockey';
+    let first = playerAhead ? player : rival;
+    let lines: [string, string];
+    if (horses) {
+      lines = this.decks.chat.draw();
+      first = player;
+    } else {
+      lines = playerAhead ? [this.decks.passing.draw(), this.decks.reply.draw()] : [this.decks.rival.draw(), this.decks.playerReply.draw()];
+    }
+    const second = first === player ? rival : player;
+    const start = 0.35;
+    const turn = start + readingTime(lines[0]) + 0.15;
+    this.say(start, voice, first, second, lines[0]);
+    this.say(turn, voice, second, first, lines[1]);
+    const total = turn + readingTime(lines[1]);
+    this.nextDuelAt = this.clock + total + 17;
+    this.nextSoloAt = this.clock + total + 6;
+    return total;
   }
 
-  /** The horse announces its own signature move; it cuts into small talk but not into a duel. */
+  /** A rival that has been running level with the player for a moment, ready for a word. */
+  alongside(player: HorseSimState, horses: readonly HorseSimState[], dt: number): HorseSimState | null {
+    let rival: HorseSimState | null = null;
+    let best = 1.7;
+    for (const h of horses) {
+      if (h === player || h.finished || Math.abs(h.lane - player.lane) > 2.3) continue;
+      const along = Math.abs(h.distance - player.distance);
+      if (along < best) {
+        best = along;
+        rival = h;
+      }
+    }
+    this.level = rival ? this.level + dt : 0;
+    return this.level > 0.9 ? rival : null;
+  }
+
+  /** The player's horse announces its own signature move; it cuts into small talk but not into a duel. */
   signature(h: HorseSimState, text: string) {
-    if (this.queue.some((q) => q.voice === 'jockey')) return;
+    if (!h.isPlayer || this.queue.some((q) => q.target)) return;
     this.queue.length = 0;
     this.say(0.15, 'horse', h, null, text);
-    this.nextChatAt = this.clock + 8;
+    this.nextSoloAt = this.clock + 9;
   }
 
-  gateChat(horses: readonly HorseSimState[]) {
-    if (this.gateChatDone || horses.length < 2) return;
+  gateChat(player: HorseSimState) {
+    if (this.gateChatDone) return;
     this.gateChatDone = true;
-    const player = horses.find((h) => h.isPlayer) ?? horses[0];
-    const mate = [...horses].filter((h) => h !== player).sort((a, b) => Math.abs(a.lane - player.lane) - Math.abs(b.lane - player.lane))[0];
-    const [a, b] = this.decks.gate.draw();
-    this.say(0.2, 'horse', mate, player, a);
-    this.say(1.9, 'horse', player, mate, b);
+    this.say(0.2, 'horse', player, null, this.decks.gate.draw());
   }
 
   finish(player: HorseSimState) {
@@ -273,32 +305,14 @@ export class BanterDirector {
     racing: boolean;
     remaining: number;
     player: HorseSimState;
-    horses: readonly HorseSimState[];
-    inView: (h: HorseSimState) => boolean;
+    fieldSize: number;
   }) {
     this.clock += dt;
     for (let i = this.active.length - 1; i >= 0; i--) if (this.active[i].until < this.clock) this.active.splice(i, 1);
 
-    if (params.racing && !this.busy && this.clock > this.nextChatAt && params.remaining > 60) {
-      const pair = this.pickPair(params);
-      if (pair) {
-        const finalStretch = params.remaining < 420;
-        const wet = this.weather === 'heavy_rain' || this.weather === 'light_rain';
-        const roll = Math.random();
-        const deck = finalStretch && roll < 0.7
-          ? this.decks.final
-          : wet && roll < 0.4
-            ? this.decks.rain
-            : this.weather === 'night' && roll < 0.35
-              ? this.decks.night
-              : this.decks.chat;
-        const [a, b] = deck.draw();
-        this.say(0, 'horse', pair[0], pair[1], a);
-        this.say(readingTime(a) * 0.86, 'horse', pair[1], pair[0], b);
-        this.nextChatAt = this.clock + 11 + Math.random() * 6;
-      } else {
-        this.nextChatAt = this.clock + 1;
-      }
+    if (params.racing && !this.busy && this.clock > this.nextSoloAt && params.remaining > 60) {
+      this.say(0, 'horse', params.player, null, this.decks.solo[this.mood(params.player, params.remaining, params.fieldSize)].draw());
+      this.nextSoloAt = this.clock + 13 + Math.random() * 5;
     }
 
     for (let i = 0; i < this.queue.length; i++) {
@@ -307,7 +321,7 @@ export class BanterDirector {
       this.queue.splice(i--, 1);
       const duration = readingTime(q.text);
       this.active.push({ until: this.clock + duration, voice: q.voice, speaker: q.speaker, target: q.target });
-      this.quietUntil = this.clock + duration * 0.8;
+      this.quietUntil = this.clock + duration;
       this.onLine({
         id: ++this.seq,
         voice: q.voice,
@@ -320,26 +334,23 @@ export class BanterDirector {
     }
   }
 
-  private pickPair(p: { player: HorseSimState; horses: readonly HorseSimState[]; inView: (h: HorseSimState) => boolean }): [HorseSimState, HorseSimState] | null {
-    let best: [HorseSimState, HorseSimState] | null = null;
-    let score = Infinity;
-    for (let i = 0; i < p.horses.length; i++) {
-      for (let j = 0; j < p.horses.length; j++) {
-        if (i === j) continue;
-        const a = p.horses[i];
-        const b = p.horses[j];
-        if (a.finished || b.finished) continue;
-        const along = Math.abs(a.distance - b.distance);
-        const across = Math.abs(a.lane - b.lane);
-        if (along > 4.5 || across > 2.6 || !p.inView(a) || !p.inView(b)) continue;
-        const s = along + across + (a.isPlayer || b.isPlayer ? 0 : 1.5) + Math.abs(a.distance - p.player.distance) * 0.15 + Math.random();
-        if (s < score) {
-          score = s;
-          best = [a, b];
-        }
-      }
-    }
-    return best;
+  private mood(h: HorseSimState, remaining: number, fieldSize: number): keyof typeof SOLO {
+    if (h.blockedAhead) return 'boxed';
+    if (h.stamina < 22) return 'tired';
+    if (h.pace.stretch || remaining < 420) return 'final';
+    if (h.pace.effort > h.pace.center + h.pace.half + 8) return 'fast';
+    const roll = Math.random();
+    if (roll < 0.3 && (this.weather === 'heavy_rain' || this.weather === 'light_rain')) return 'rain';
+    if (roll < 0.3 && this.weather === 'night') return 'night';
+    if (h.rank === 1 && roll < 0.8) return 'lead';
+    if (h.pace.revolution && roll < 0.75) return 'flow';
+    if (h.rank > fieldSize * 0.6 && roll < 0.8) return 'back';
+    return 'calm';
+  }
+
+  /** Who is talking right now, so the camera can lean towards them. */
+  get speaker(): HorseSimState | null {
+    return this.active.length ? this.active[this.active.length - 1].speaker : null;
   }
 
   /** Reused object: read it before the next call. */

@@ -207,9 +207,10 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
       const portrait = aspect < 1.05;
       const jockeyView = cur.mode === 'jockey';
       // Tall screens keep their lower part for the menu, so the horse is framed in the upper part.
-      const lift = !portrait ? 0 : cur.mode === 'hub' ? 0.225 : 0.06;
+      const picking = cur.mode === 'horse';
+      const lift = !portrait ? 0 : cur.mode === 'hub' ? 0.225 : picking ? 0.27 : 0.06;
       const focusY = jockeyView ? 1.95 : 1.3;
-      const dist = (jockeyView ? (portrait ? 4 : 3.4) : portrait ? (cur.mode === 'hub' ? 8 : 6.2) : 5.4) * zoomOffsetRef.current;
+      const dist = (jockeyView ? (portrait ? 4 : 3.4) : portrait ? (cur.mode === 'hub' ? 8 : picking ? 8.6 : 6.2) : picking ? 7.4 : 5.4) * zoomOffsetRef.current;
       const sway = cur.autoRotate && !draggingRef.current ? Math.sin(elapsed * 0.22) * 0.42 : 0;
       const yaw = HOME_YAW + yawOffsetRef.current + sway;
       const pitch = pitchOffsetRef.current;
@@ -217,6 +218,7 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
       camera.fov = portrait ? 56 : 40;
       if (lift) camera.setViewOffset(vw, vh, 0, vh * lift, vw, vh);
       else if (cur.mode === 'hub') camera.setViewOffset(vw, vh, -vw * 0.27, 0, vw, vh); // menu sits on the left
+      else if (picking) camera.setViewOffset(vw, vh, vh <= 520 ? vw * 0.24 : vw * 0.02, 0, vw, vh);
       else camera.clearViewOffset();
       camera.updateProjectionMatrix();
       camera.position.set(

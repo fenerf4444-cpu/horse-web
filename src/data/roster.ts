@@ -1114,7 +1114,7 @@ export const CAREER_STAGES: CareerStage[] = [
 export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'first_trophy', title: 'İlk Kupa', description: 'Kariyerde ilk kez 1. sırayı elde et.', icon: 'trophy' },
   { id: 'ten_wins', title: 'On Yarışta Galibiyet', description: 'Toplam 10 yarış zaferine ulaş.', icon: 'crown' },
-  { id: 'perfect_rhythm', title: 'Kusursuz Ritim', description: 'Tek yarışta %70+ Mükemmel Ritim oranı yakala.', icon: 'activity' },
+  { id: 'perfect_rhythm', title: 'Kusursuz Ritim', description: 'Tek yarışın en az %70 kadarını doğru tempoda koş.', icon: 'activity' },
   { id: 'final_stretch_master', title: 'Son Düzlük Ustası', description: 'Son 400m içinde en az 3 rakip geçerek kazan.', icon: 'zap' },
   { id: 'corner_expert', title: 'Viraj Uzmanı', description: 'Virajlarda 0 temas ile temiz yarış kazan.', icon: 'compass' },
   { id: 'turf_champion', title: 'Çim Pist Şampiyonu', description: 'Çim pistte 3 farklı yarış kazan.', icon: 'leaf' },
@@ -1190,12 +1190,12 @@ export const SCENARIOS: ScenarioDef[] = [
   {
     id: 'rhythm_master',
     title: 'Ritim Virtüözü',
-    description: 'Yarışı %75 ve üzeri Mükemmel Ritim oranıyla podyumda tamamla.',
+    description: 'Yarışın en az %75 kadarını doğru tempoda koş ve podyuma çık.',
     hippodromeId: 'kartepe',
     distanceMeters: 1400,
     surface: 'synthetic',
     weather: 'partly_cloudy',
-    goalSummary: '>=%75 Mükemmel Ritim & İlk 2',
+    goalSummary: '>=%75 doğru tempo & İlk 2',
     rewardXp: 90,
     conditionType: 'rhythm_master',
   },

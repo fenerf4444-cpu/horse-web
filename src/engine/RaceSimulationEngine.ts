@@ -30,6 +30,7 @@ import {
 } from '../types/game';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 import { calculateTjkReward, DEFAULT_TJK_SAVE } from './TjkAlgoEngine';
+import { createPace, distanceMisfit, driveReserve, EFFORT_KMH, effortCost, legTypeOf, placeZone, rideEffort, updateFlow } from './pacing';
 import { TjkComputedRunner, TjkRaceEntry, TjkSaveState } from '../types/tjk';
 
 export interface RaceConfig {
@@ -105,9 +106,13 @@ class SeededRandom {
 }
 
 export const FIXED_DT = 1 / 60;
+/** Flat-out limit of a thoroughbred under the whip. */
+const TOP_KMH = 68;
 const NOSE_OFFSET_METERS = 1.76;
-const RHYTHM_CYCLE_SEC = 3.4;
-const RHYTHM_PEAK_HOLD_SEC = 0.42;
+/** Share of the tank an evenly ridden horse uses before the home straight. */
+const CRUISE_BUDGET = 62;
+const STRETCH_DRAIN = 1.02;
+const WHIP_COST = 4;
 const SPRINT_REGEN_SEC = 5.0;
 const REPLAY_BUFFER_SEC = 48.0;
 
@@ -151,6 +156,8 @@ export class RaceSimulationEngine {
   public readonly config: RaceConfig;
   public readonly track: TrackGeometryEngine;
   public readonly rng: SeededRandom;
+  /** Metres from the post where the home straight, and the whip, begin. */
+  public readonly stretchMeters: number;
 
   public horses: HorseSimState[] = [];
   public phase: 'countdown' | 'racing' | 'cooldown' | 'finished' = 'countdown';
@@ -327,6 +334,9 @@ export class RaceSimulationEngine {
   constructor(config: RaceConfig) {
     this.config = config;
     this.track = new TrackGeometryEngine(config.hippodrome, config.distanceMeters);
+    let straight = 0;
+    while (straight < 480 && this.track.sampleHorsePosition(config.distanceMeters - straight - 5, 0).curvature <= 0) straight += 5;
+    this.stretchMeters = Math.max(360, Math.min(450, straight));
     this.rng = new SeededRandom(config.seed ?? Math.floor(Date.now() % 1000000) + 1337);
     this.dynamicWeather = this.createInitialWeatherState(config.weather);
     this.initWeatherSchedule(config.weather);
@@ -528,6 +538,8 @@ export class RaceSimulationEngine {
           harmony: 58,
           harmonySum: 58,
           harmonySamples: 1,
+          pace: createPace(),
+          onRail: false,
           rhythm: {
             progress: this.rng.range(0, 22),
             lastQuality: 'none',
@@ -745,6 +757,8 @@ export class RaceSimulationEngine {
                 : 55,
         harmonySum: 55,
         harmonySamples: 1,
+        pace: createPace(),
+        onRail: false,
         rhythm: {
           progress:
             r.isPlayer && this.config.tacticalBriefing === 'front_push'
@@ -1087,13 +1101,11 @@ export class RaceSimulationEngine {
         if (this.startGate.quality === 'perfect') {
           breakSpeed += 11.5;
           h.harmony = Math.min(100, h.harmony + 12);
-          h.rhythm.bonusRemaining = 3.6;
-          h.rhythm.bonusStrength = 3.0;
+          h.pace.flow = 0.6;
         } else if (this.startGate.quality === 'good') {
           breakSpeed += 5.2;
           h.harmony = Math.min(100, h.harmony + 4.5);
-          h.rhythm.bonusRemaining = 2.2;
-          h.rhythm.bonusStrength = 1.6;
+          h.pace.flow = 0.3;
         } else if (this.startGate.quality === 'early') {
           breakSpeed -= 1.8;
           h.harmony = Math.max(20, h.harmony - 3);
@@ -1103,6 +1115,8 @@ export class RaceSimulationEngine {
       }
       // Horses jump from a standstill; a sharp break shows up as harder acceleration, not as instant speed.
       this.launchKick.set(h.id, Math.max(0.7, Math.min(1.45, breakSpeed / 28)));
+      placeZone(h, legTypeOf(h), 0, 1, 0);
+      h.pace.effort = h.pace.center;
       h.speedKmh = 6;
       h.speedMs = h.speedKmh / 3.6;
       h.animState = 'gate_break';
@@ -1148,26 +1162,9 @@ export class RaceSimulationEngine {
 
     h.jockeyLookYaw += (input.lookYaw - h.jockeyLookYaw) * Math.min(1, dt * 10);
 
-    // Interactive Rein ("Dizgin") tap: rapidly fills rhythm/tempo gauge scaled by horse rhythm & acceleration ability
-    if (input.reinJustPressed) {
-      this.events.playerReinSeq += 1;
-      const abilitySync =
-        0.88 +
-        (h.effectiveStats.acceleration / 100) * 0.18 +
-        (h.profile.traits.rhythmSkill / 100) * 0.14;
-      const boostStep = (h.rhythm.progress >= 72 ? 15.5 : 26.5) * abilitySync;
-      h.rhythm.progress = Math.min(99.5, h.rhythm.progress + boostStep);
-      h.harmony = Math.min(100, h.harmony + 1.0);
-    }
-
-    // Rhythm trigger (edge-triggered)
-    if (input.rhythmJustPressed) {
-      const quality = this.triggerRhythm(h);
-      this.events.playerRhythmFeedback = {
-        quality,
-        seq: this.events.playerRhythmFeedback.seq + 1,
-      };
-    }
+    if (input.reinJustPressed) this.events.playerReinSeq += 1;
+    rideEffort(h.pace, dt, input.rhythmJustPressed, input.pushHeld ?? false, input.easePaceHeld);
+    if (input.rhythmJustPressed) h.rhythm.lastTriggerTime = this.raceTimeSec;
 
     // Sprint trigger (edge-triggered, auto-alternating single-button whip)
     if (input.sprintJustPressed) {
@@ -1176,17 +1173,10 @@ export class RaceSimulationEngine {
       }
     }
 
-    // Rein hold ("Dizgin basılı"): fills rhythm bar rapidly without stalling speed, conserves energy
-    if (input.easePaceHeld) {
-      h.aiPlan.targetPaceOffset = -0.18;
-      h.isCheckingRein = true;
-    } else {
-      h.aiPlan.targetPaceOffset = 0;
-      h.isCheckingRein = false;
-    }
+    h.isCheckingRein = input.easePaceHeld;
 
     if (this.phase === 'racing') {
-      if (h.rhythm.progress >= 64 || h.rhythm.bonusRemaining > 0.1) {
+      if (h.pace.inZone) {
         this.playerIdealTempoSec += dt;
       }
       if (h.blockedAhead) {
@@ -1200,52 +1190,6 @@ export class RaceSimulationEngine {
         this.playerLastLaneBand = curBand;
       }
     }
-  }
-
-  private triggerRhythm(h: HorseSimState): HorseSimState['rhythm']['lastQuality'] {
-    const p = h.rhythm.progress;
-    h.rhythm.totalAttempts += 1;
-    h.rhythm.lastTriggerTime = this.raceTimeSec;
-
-    let quality: HorseSimState['rhythm']['lastQuality'] = 'early';
-    const skillFactor = 0.89 + (h.profile.traits.rhythmSkill / 100) * 0.22;
-    const paceControl = h.jockey.specialty.paceControl;
-
-    if (p >= 82) {
-      quality = 'perfect';
-      h.rhythm.perfectCount += 1;
-      h.rhythm.streak += 1;
-      const streakMult = Math.min(1.24, 1 + (h.rhythm.streak - 1) * 0.055);
-      h.rhythm.bonusRemaining = 6.2;
-      h.rhythm.bonusStrength = 2.65 * skillFactor * paceControl * streakMult;
-      h.harmony = Math.min(100, h.harmony + (5.4 + h.rhythm.streak * 0.65) * h.jockey.specialty.horseHarmony);
-      h.stamina = Math.min(100, h.stamina + 0.85);
-    } else if (p >= 64) {
-      quality = 'good';
-      h.rhythm.goodCount += 1;
-      h.rhythm.streak = Math.max(0, h.rhythm.streak);
-      h.rhythm.bonusRemaining = 4.6;
-      h.rhythm.bonusStrength = 1.72 * skillFactor * paceControl;
-      h.harmony = Math.min(100, h.harmony + 2.6 * h.jockey.specialty.horseHarmony);
-      h.stamina = Math.min(100, h.stamina + 0.35);
-    } else if (p >= 38) {
-      quality = 'short';
-      h.rhythm.streak = 0;
-      h.rhythm.bonusRemaining = 3.0;
-      h.rhythm.bonusStrength = 0.9 * skillFactor;
-      h.harmony = Math.min(100, h.harmony + 0.6);
-    } else {
-      quality = 'early';
-      h.rhythm.streak = 0;
-      h.rhythm.bonusRemaining = 1.5;
-      h.rhythm.bonusStrength = 0.3;
-      h.harmony = Math.max(15, h.harmony - 2.0);
-      h.stamina = Math.max(0, h.stamina - 0.3);
-    }
-
-    h.rhythm.lastQuality = quality;
-    h.rhythm.progress = 0; // Immediate reset on valid press!
-    return quality;
   }
 
   private triggerSprint(h: HorseSimState, side?: 'left' | 'right'): boolean {
@@ -1282,11 +1226,24 @@ export class RaceSimulationEngine {
       (h.profile.traits.finalStretch / 100) * 0.16;
     h.sprint.activeBoostRemaining = abilitySurgeSec;
 
+    if (h.pace.stretch) {
+      h.stamina = Math.max(0, h.stamina - WHIP_COST);
+      h.pace.effort = Math.min(100, h.pace.effort + 6);
+    } else {
+      // Too early: the stride breaks and the horse burns itself out.
+      h.stamina = Math.max(0, h.stamina - WHIP_COST * 2);
+      h.pace.effort = Math.min(100, h.pace.effort + 24);
+      h.pace.flow = 0;
+      h.pace.revolution = false;
+      h.rhythm.streak = 0;
+      if (h.isPlayer) this.reportRhythm(h, 'early');
+    }
+
     // Excessive sprint chaining damages rhythm & harmony & incurs extra stamina cost scaled inversely by stamina
     if (h.sprint.chainCount >= 3) {
       const staminaBuffer = 1.25 - (h.effectiveStats.stamina / 100) * 0.45;
-      h.harmony = Math.max(15, h.harmony - 3.2);
-      h.stamina = Math.max(0, h.stamina - 1.5 * staminaBuffer * (h.sprint.chainCount - 2));
+      h.harmony = Math.max(15, h.harmony - 2);
+      h.stamina = Math.max(0, h.stamina - 0.5 * staminaBuffer * (h.sprint.chainCount - 2));
     }
 
     // Check special final 250m attack
@@ -1362,28 +1319,7 @@ export class RaceSimulationEngine {
   }
 
   private updateRhythmAndSprint(h: HorseSimState, dt: number) {
-    // Rhythm progress fills noticeably faster when player taps/holds Dizgin, scaled by horse acceleration
-    const reinAccelMult = h.isCheckingRein ? 3.3 + (h.effectiveStats.acceleration / 100) * 0.85 : 1.0;
-    const fillRate = (100 / RHYTHM_CYCLE_SEC) * reinAccelMult;
-    if (h.rhythm.progress < 100) {
-      h.rhythm.progress = Math.min(100, h.rhythm.progress + fillRate * dt);
-    } else {
-      if (!this.peakTimers.has(h.id)) {
-        this.peakTimers.set(h.id, RHYTHM_PEAK_HOLD_SEC);
-      }
-      const rem = (this.peakTimers.get(h.id) ?? 0) - dt;
-      if (rem <= 0) {
-        this.peakTimers.delete(h.id);
-        h.rhythm.progress = 0;
-      } else {
-        this.peakTimers.set(h.id, rem);
-      }
-    }
-
-    if (h.rhythm.bonusRemaining > 0) {
-      h.rhythm.bonusRemaining = Math.max(0, h.rhythm.bonusRemaining - dt);
-      if (h.rhythm.bonusRemaining === 0) h.rhythm.bonusStrength = 0;
-    }
+    this.updatePace(h, dt);
 
     const slipRem = this.slingshotTimers.get(h.id) ?? 0;
     if (slipRem > 0) {
@@ -1443,19 +1379,46 @@ export class RaceSimulationEngine {
     return sig.gain * Math.min(1, Math.max(0, h.signatureRemaining) / 0.5) * (h.blockedAhead ? 0.4 : 1);
   }
 
-  private peakTimers = new Map<string, number>();
+  private reportRhythm(h: HorseSimState, quality: HorseSimState['rhythm']['lastQuality']) {
+    h.rhythm.lastQuality = quality;
+    this.events.playerRhythmFeedback = { quality, seq: this.events.playerRhythmFeedback.seq + 1 };
+  }
+
+  private updatePace(h: HorseSimState, dt: number) {
+    const total = this.config.distanceMeters;
+    const p = h.pace;
+    const before = Math.floor(this.raceTimeSec - dt);
+    placeZone(h, legTypeOf(h), h.distance / total, 1 - this.stretchMeters / total, distanceMisfit(h.profile.preferredDistances, total));
+    if (!p.stretch && total - h.distance <= this.stretchMeters) p.stretch = true;
+    if (updateFlow(p, dt)) {
+      h.rhythm.streak += 1;
+      h.harmony = Math.min(100, h.harmony + 6 * h.jockey.specialty.horseHarmony);
+      if (h.isPlayer) this.reportRhythm(h, 'perfect');
+    }
+    h.rhythm.progress = p.effort;
+    h.rhythm.bonusRemaining = p.revolution ? 1 : 0;
+    // The tempo score is the share of seconds ridden in the zone.
+    if (!p.stretch && this.raceTimeSec > 3 && Math.floor(this.raceTimeSec) !== before) {
+      h.rhythm.totalAttempts += 1;
+      if (p.inZone) h.rhythm.perfectCount += 1;
+    }
+  }
 
   private processOpponentAI(h: HorseSimState, dt: number) {
     const remaining = this.config.distanceMeters - h.distance;
     const progressFrac = h.distance / this.config.distanceMeters;
     const skill = h.aiPlan.skillLevel;
 
-    // 1. Utility Rhythm decision
-    // High-skill AI hits Good/Perfect rhythm more reliably (~68-94%)
-    const targetTrigger = 62 + skill * 34 + (this.rng.next() - 0.5) * 10;
-    if (h.rhythm.progress >= Math.min(98, targetTrigger) && h.rhythm.bonusRemaining < 1.2) {
-      this.triggerRhythm(h);
-    }
+    // 1. Tempo: good riders sit in the zone, weaker ones swing in and out of it.
+    const pace = h.pace;
+    const sway = Math.sin(this.raceTimeSec * (0.34 + h.index * 0.031) + h.index * 1.7);
+    // Eager jockeys go too soon and fade, sleepy ones leave it late.
+    const patience = 1 + (h.aiPlan.aggression < 0.65 ? 0.12 : -0.55) * Math.min(1, Math.max(0.15, 1.15 - skill) * 1.6);
+    const driving = pace.stretch && driveReserve(h.stamina, remaining) > patience;
+    const want = pace.stretch
+      ? driving ? 94 : 66
+      : pace.center + Math.max(-9, Math.min(9, (this.currentLeaderDist - h.distance - legTypeOf(h).trail) * 0.7)) + sway * (9 + Math.max(0, 1.1 - skill) * 32);
+    pace.effort += Math.max(-24 * dt, Math.min(18 * dt, want - pace.effort));
 
     // 2. Strategic Lane & Traffic Avoidance
     if (this.raceTimeSec >= h.aiPlan.nextDecisionTime) {
@@ -1489,68 +1452,16 @@ export class RaceSimulationEngine {
 
       h.targetLane = desiredLane;
 
-      // 3. Utility Sprint Decision
-      const leaderDist = this.horses.reduce((m, o) => Math.max(m, o.distance), 0);
-      const gapToLeader = leaderDist - h.distance;
-      let sprintUtility = 0;
-
-      const isCloser =
-        h.aiPlan.archetype === 'late_closer' || h.aiPlan.archetype === 'explosive_sprinter';
-      const minBoostGap = isCloser && remaining < 360 ? -0.15 : 0.05;
-
-      if (h.sprint.charges >= 1 && h.sprint.activeBoostRemaining <= minBoostGap && !h.blockedAhead) {
-        if (h.aiPlan.archetype === 'front_runner') {
-          if (progressFrac < 0.25 && h.rank > 2 && h.stamina > 65) sprintUtility += 0.65;
-          if (remaining < 460 && h.stamina > 20) sprintUtility += 0.84;
-        } else if (h.aiPlan.archetype === 'mid_attacker') {
-          if (progressFrac > 0.45 && progressFrac < 0.7 && h.stamina > 46) sprintUtility += 0.72;
-          if (remaining < 400 && h.stamina > 16) sprintUtility += 0.88;
-        } else if (isCloser) {
-          if (remaining < 440 && h.stamina > 22) sprintUtility += 0.82;
-          if (remaining < 260 && h.stamina > 7) sprintUtility += 1.04;
-        } else {
-          // stalker / rail_saver / stayer
-          if (gapToLeader > 10 && remaining < 750 && h.stamina > 34) sprintUtility += 0.74;
-          if (remaining < 380 && h.stamina > 15) sprintUtility += 0.90;
-        }
-
-        // Don't waste sprint if stamina is dangerously low early
-        if (h.stamina < 25 && remaining > 420) sprintUtility *= 0.2;
-        // Scale by skill and avoid unnecessary chaining if charges <= 1 before 200m
-        if (h.sprint.charges === 1 && remaining > 240) sprintUtility *= 0.35;
-
-        // Thrilling head-to-head counter-whip duel when player surges alongside inside final 350m
-        if (remaining < 350 && !h.isPlayer) {
-          const playerRef = this.horses.find((o) => o.isPlayer);
-          if (
-            playerRef &&
-            playerRef.sprint.activeBoostRemaining > 0.15 &&
-            Math.abs(playerRef.distance - h.distance) < 4.5 &&
-            h.stamina > 12
-          ) {
-            sprintUtility += 0.22 * skill;
-          }
-        }
-
-        if (sprintUtility > 0.62 - skill * 0.14) {
-          this.triggerSprint(h);
-        }
-      }
-
-      // Pace adjustment by archetype
-      if (h.aiPlan.archetype === 'front_runner' && progressFrac < 0.50) {
-        h.aiPlan.targetPaceOffset = 0.95;
-        h.isCheckingRein = false;
-      } else if (
-        (isCloser || h.aiPlan.archetype === 'stayer') &&
-        progressFrac < 0.56
+      // 3. Whip: only once straight, and only while there is enough left to reach the post.
+      if (
+        driving &&
+        h.sprint.charges >= 1 &&
+        h.sprint.activeBoostRemaining <= 0.05 &&
+        !h.blockedAhead
       ) {
-        h.aiPlan.targetPaceOffset = -0.65;
-        h.isCheckingRein = true;
-      } else {
-        h.aiPlan.targetPaceOffset = 0;
-        h.isCheckingRein = false;
+        this.triggerSprint(h);
       }
+      h.isCheckingRein = !pace.stretch && pace.effort > pace.center + pace.half * 0.6;
     }
 
     // Smooth lateral steering toward targetLane
@@ -1633,10 +1544,10 @@ export class RaceSimulationEngine {
     const speedNorm = (stats.speed - 80) / 20; // ~0.15 to 0.9
     const breedCruiseOffset =
       this.config.mode === 'tjk_live' && h.profile.morphology.breed === 'arap' ? -2.9 : 0;
-    let naturalSpeed = 56.2 + breedCruiseOffset + speedNorm * 1.75;
+    let naturalSpeed = 56.2 + breedCruiseOffset + speedNorm * 1.35;
 
     const surfaceMatch = h.profile.preferredSurfaces.includes(surface);
-    naturalSpeed += surfaceMatch ? 0.60 : -0.45;
+    naturalSpeed += surfaceMatch ? 0.35 : -0.35;
 
     const [minPrefDist, maxPrefDist] = h.profile.preferredDistances;
     const distOutGap =
@@ -1646,21 +1557,21 @@ export class RaceSimulationEngine {
           ? this.config.distanceMeters - maxPrefDist
           : 0;
     if (distOutGap > 0) {
-      naturalSpeed -= Math.min(0.45, distOutGap / 1400);
+      naturalSpeed -= Math.min(1.1, distOutGap / 550);
     }
 
-    // 2. Rhythm Bonus (Good 58-59, Perfect 59-60)
-    const rhythmBonus = h.rhythm.bonusRemaining > 0 ? h.rhythm.bonusStrength : 0;
+    // 2. Tempo asked by the rider, plus the reward for a held rhythm
+    const rhythmBonus = (h.pace.effort - 50) * EFFORT_KMH + (h.pace.revolution && !h.pace.stretch ? 0.9 : 0);
 
     // 3. Sprint Bonus + Slipstream Slingshot + Rhythm-Sprint Timing Synergy (scaled by horse sprint ability)
     let sprintBonus = 0;
     if (h.sprint.activeBoostRemaining > 0) {
       const sprintStatNorm = Math.max(-0.25, (stats.sprint - 55) / 45);
       const surgeProfile = Math.min(1, h.sprint.activeBoostRemaining / 0.35); // smooth ramp down at end
-      const diminishing = h.sprint.chainCount <= 1 ? 1.0 : Math.pow(0.76, h.sprint.chainCount - 1);
+      const diminishing = h.sprint.chainCount <= 1 ? 1.0 : Math.pow(0.95, h.sprint.chainCount - 1);
       const blockedFactor = h.blockedAhead ? 0.42 : 1.0;
-      const rhythmComboMult = !h.blockedAhead && h.rhythm.bonusRemaining > 0.4 ? 1.12 : 1.0;
-      const baseSprintGain = (4.35 + sprintStatNorm * 3.15) * jockey.sprintEfficiency * rhythmComboMult;
+      const rhythmComboMult = !h.blockedAhead && h.pace.revolution ? 1.1 : 1.0;
+      const baseSprintGain = (3.4 + sprintStatNorm * 2) * jockey.sprintEfficiency * rhythmComboMult * legTypeOf(h).kick * (h.pace.stretch ? 1 : 0.6);
       sprintBonus = baseSprintGain * surgeProfile * diminishing * blockedFactor;
 
       if (h.sprint.specialFinalActive) {
@@ -1672,12 +1583,12 @@ export class RaceSimulationEngine {
     const slingshotBonus = slingshotTimer > 0 && !h.blockedAhead ? 1.55 * Math.min(1, slingshotTimer / 0.4) : 0;
 
     // 4. Penalties (Fatigue, Surface/Weather, Contact, Turn)
-    // Fatigue penalty rises smoothly below 28% stamina
+    // Fatigue penalty rises smoothly once the tank is nearly empty
     let fatiguePenalty = 0;
-    if (h.stamina < 28) {
-      const fatFrac = 1 - h.stamina / 28;
+    if (h.stamina < 16) {
+      const fatFrac = 1 - h.stamina / 16;
       const retention = 0.85 + (traits.speedRetention / 100) * 0.25;
-      fatiguePenalty = (Math.pow(fatFrac, 1.45) * 9.5) / retention;
+      fatiguePenalty = (Math.pow(fatFrac, 1.3) * 7) / retention;
     }
 
     // Surface & Dynamic Weather / TrackCondition penalty
@@ -1695,7 +1606,7 @@ export class RaceSimulationEngine {
     let contactPenalty = 0;
     if (h.contactPenaltyTimer > 0) {
       h.contactPenaltyTimer = Math.max(0, h.contactPenaltyTimer - dt);
-      contactPenalty = 2.6 * (h.contactPenaltyTimer / 0.65);
+      contactPenalty = 1.2 * (h.contactPenaltyTimer / 0.65);
     }
 
     // Turn penalty (sharp cornering slows on tight-turn hippodromes if cornering stat is low)
@@ -1715,7 +1626,6 @@ export class RaceSimulationEngine {
     const remaining = this.config.distanceMeters - h.distance;
     const progressFrac = h.distance / Math.max(100, this.config.distanceMeters);
     const leadGap = Math.max(0, this.currentLeaderDist - this.currentSecondDist);
-    const gapToLeader = Math.max(0, this.currentLeaderDist - h.distance);
 
     // Aerodynamic solo-leader wind drag mid-race prevents effortless runaway gaps
     const soloLeadDrag =
@@ -1726,20 +1636,6 @@ export class RaceSimulationEngine {
       progressFrac < 0.78
         ? Math.min(1.15, (leadGap - 1.8) * 0.24)
         : 0;
-
-    // Contender pursuit drive & closing sprinter charge keep finishes dramatic
-    let aiThrillerDrive = 0;
-    if (!h.isPlayer) {
-      if (progressFrac > 0.20 && progressFrac < 0.80 && gapToLeader > 2.2 && h.stamina > 22 && h.rank <= 6) {
-        aiThrillerDrive += Math.min(1.40, (gapToLeader - 2.2) * 0.16) * (0.72 + h.aiPlan.skillLevel * 0.36);
-      }
-      if (remaining < 430 && h.stamina > 14 && h.rank <= 7) {
-        const isCloserArch =
-          h.aiPlan.archetype === 'explosive_sprinter' || h.aiPlan.archetype === 'late_closer';
-        const closerBase = isCloserArch ? 1.12 : 0.58;
-        aiThrillerDrive += closerBase * (0.76 + h.aiPlan.skillLevel * 0.34);
-      }
-    }
 
     const tacticFinalBonus =
       h.isPlayer &&
@@ -1763,9 +1659,7 @@ export class RaceSimulationEngine {
         rhythmBonus +
         sprintBonus +
         slingshotBonus +
-        stretchBonus +
-        aiThrillerDrive +
-        h.aiPlan.targetPaceOffset -
+        stretchBonus -
         soloLeadDrag -
         fatiguePenalty -
         surfacePenalty -
@@ -1773,8 +1667,7 @@ export class RaceSimulationEngine {
         turnPenalty) *
       harmonyFactor;
 
-    // Enforce realistic top speed cap <= 66.0 km/h (high-tier burst up to ~65.85 km/h)
-    h.targetSpeedKmh = Math.max(36, Math.min(65.85, rawTarget));
+    h.targetSpeedKmh = Math.max(36, Math.min(TOP_KMH, rawTarget));
 
     // Smooth PS5-grade velocity convergence (clean-air rhythm+sprint kicks sharply)
     const accelNorm = stats.acceleration / 100;
@@ -1791,7 +1684,7 @@ export class RaceSimulationEngine {
     const thrust = 7.4 * kick * (0.9 + accelNorm * 0.14) * Math.max(0.1, 1 - h.speedMs / 22.5);
     const thrustKmh = thrust * (h.sprint.activeBoostRemaining > 0 ? 1.9 : 1) * 3.6 * dt;
     h.speedKmh += Math.min(wanted, thrustKmh);
-    h.speedKmh = Math.min(65.85, Math.max(0, h.speedKmh));
+    h.speedKmh = Math.min(TOP_KMH, Math.max(0, h.speedKmh));
     h.speedMs = h.speedKmh / 3.6;
     h.accelerationMs2 = (h.speedMs - prevSpeedMs) / dt;
     if (h.speedKmh > h.maxSpeedReachedKmh) {
@@ -1809,56 +1702,29 @@ export class RaceSimulationEngine {
     h.harmonySum += h.harmony;
     h.harmonySamples += 1;
 
-    // 6. Stamina Engine (Realistic progressive depletion: pacing & Dizgin preserve kick, reckless whipping fatigues)
-    const baseDrain = 0.47; // % per second base at 1600m natural cruise
-    const distanceFactor = Math.pow(1600 / Math.max(950, this.config.distanceMeters), 0.72);
-    let surfaceFactor = surface === 'dirt' ? 1.09 : surface === 'synthetic' ? 0.98 : 1.0;
-    surfaceFactor *= surfaceMatch ? 0.94 : 1.07;
-    if (distOutGap > 0) {
-      surfaceFactor *= 1 + Math.min(0.12, distOutGap / 3200);
-    } else {
-      surfaceFactor *= 0.96;
-    }
-    if (wetness > 0.08) {
-      surfaceFactor *= isHeavyRain ? 1.14 : 1 + wetness * 0.09;
-      surfaceFactor *= 1.04 + wetness * 0.11 - (stats.wetTrack / 100) * 0.28 * wetness;
-    }
+    // 6. Stamina: a steady cruise empties most of the tank by the home straight; tempo, cover and the rail save it.
+    const misfit = distanceMisfit(h.profile.preferredDistances, this.config.distanceMeters);
+    const cruiseSec = Math.max(300, this.config.distanceMeters - this.stretchMeters) / 15.7;
+    const baseDrain = h.pace.stretch ? STRETCH_DRAIN : CRUISE_BUDGET / cruiseSec;
+    let surfaceFactor = surface === 'dirt' ? 1.03 : surface === 'synthetic' ? 0.98 : 1.0;
+    surfaceFactor *= surfaceMatch ? 0.98 : 1.07;
+    surfaceFactor *= misfit > 0 ? 1 + Math.min(0.6, misfit / 1100) : 1 + Math.min(0.3, -misfit / 1800);
+    if (wetness > 0.08) surfaceFactor *= 1 + wetness * (0.16 - (stats.wetTrack / 100) * 0.14);
     // Dynamic Sun Glare & Mist conditioning effects
     const glareExposure = !h.draftingActive ? this.dynamicWeather.sunGlareIntensity * 0.04 : 0;
     const mistHumidity = this.dynamicWeather.mistDensity * 0.025;
     surfaceFactor *= 1 + glareExposure + mistHumidity;
 
-    // Non-linear pace curve: rhythmic cruising is sustainable,
-    // whipping/sprinting and chaining drain sharply, while rein-check ("Dizgin") saves energy.
-    const speedExcess = Math.max(-5, h.speedKmh - 57.4);
-    const paceFactor =
-      speedExcess >= 0
-        ? 1 + Math.pow(speedExcess / 4.5, 1.6) * 0.78
-        : Math.max(0.45, 1 + speedExcess * 0.10);
-
-    const sprintDrainMult =
-      h.sprint.activeBoostRemaining > 0
-        ? (1.72 - (stats.stamina / 100) * 0.24) + Math.max(0, h.sprint.chainCount - 1) * 0.50
-        : 1.0;
-    const staminaStatFactor = Math.max(0.55, 1.44 - (stats.stamina / 100) * 0.72);
-    const jockeyEfficiency = jockey.energyManagement;
-    const harmonyEfficiency = 1.10 - (h.harmony / 100) * 0.24;
-    const draftBonus = h.draftingActive ? 0.75 : 1.0;
-    const reinSaveFactor = h.isCheckingRein ? 0.44 : 1.0;
-    const turnDrain = sample.curvature > 0 ? 1.04 : 1.0;
-
+    h.onRail = sample.curvature > 0 && h.lane < 1.4;
     const energyDrain =
       baseDrain *
-      distanceFactor *
       surfaceFactor *
-      paceFactor *
-      sprintDrainMult *
-      staminaStatFactor *
-      jockeyEfficiency *
-      harmonyEfficiency *
-      draftBonus *
-      reinSaveFactor *
-      turnDrain;
+      effortCost(h.pace) *
+      Math.max(0.6, 1.42 - (stats.stamina / 100) * 0.48) *
+      jockey.energyManagement *
+      (1.07 - (h.harmony / 100) * 0.12) *
+      (h.draftingActive ? 0.82 : 1) *
+      (h.onRail ? 0.84 : 1);
 
     h.stamina = Math.max(0, h.stamina - energyDrain * dt);
 
@@ -1964,8 +1830,8 @@ export class RaceSimulationEngine {
                     horse.contactCount += 1;
                     const avoid = horse.jockey.specialty.contactAvoidance;
                     horse.contactPenaltyTimer = 0.58 / avoid;
-                    horse.stamina = Math.max(0, horse.stamina - 0.85 / avoid);
-                    horse.harmony = Math.max(15, horse.harmony - 2.2 / avoid);
+                    horse.stamina = Math.max(0, horse.stamina - 0.12 / avoid);
+                    horse.harmony = Math.max(15, horse.harmony - 0.8 / avoid);
                     if (horse.isPlayer) {
                       this.events.playerContactSeq += 1;
                     }
@@ -2602,7 +2468,7 @@ export class RaceSimulationEngine {
     }
     if (perfectRhythmRate >= 35) {
       const rhythmXp = Math.min(15, Math.round(perfectRhythmRate / 6));
-      xpBreakdown.push({ label: 'Ritim İsabeti', amount: rhythmXp });
+      xpBreakdown.push({ label: 'Tempo Uyumu', amount: rhythmXp });
     }
     if (player.sprint.totalUsed >= 2 && player.sprint.totalUsed <= 7 && player.stamina > 8) {
       xpBreakdown.push({ label: 'Doğru Sprint Stratejisi', amount: 10 });
@@ -2675,9 +2541,9 @@ export class RaceSimulationEngine {
       );
     }
     if (perfectRhythmRate >= 60) {
-      coachParts.push(`%${perfectRhythmRate} mükemmel ritim oranı safkanın hız korumasını belirgin şekilde yükseltti.`);
+      coachParts.push(`Yarışın %${perfectRhythmRate} kadarını doğru tempoda koştun, bu sayede güç son düzlüğe kaldı.`);
     } else {
-      coachParts.push(`Ritim çubuğunda %85+ bölgesini beklemek (%${perfectRhythmRate} isabet) ekstra 6 saniyelik ücretsiz tempo sağlar.`);
+      coachParts.push(`Doğru tempoda geçen süre %${perfectRhythmRate}. İşaretçiyi yeşilde daha uzun tutarsan son düzlüğe daha çok güç kalır.`);
     }
     if (player.contactCount > 3) {
       coachParts.push(`Kalabalık içinde ${player.contactCount} kez temas yaşandı; boş kulvar arayışı sprint verimini artıracaktır.`);

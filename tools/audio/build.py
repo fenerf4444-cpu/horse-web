@@ -42,64 +42,44 @@ def save(name, x, rate, peak=0.89):
 # ------------------------------------------------------------------ hooves
 
 SURFACES = {
-    # weight = sub thump, clop = hoof-wall knock, grit = loose material, lp = how soft the ground is
-    'turf': dict(f=62, weight=1.0, clop=0.46, grit=0.34, lp=2300, tail=0.13, grain=(500, 2600)),
-    'dirt': dict(f=74, weight=0.92, clop=0.5, grit=0.62, lp=4200, tail=0.17, grain=(900, 5200)),
-    'wet': dict(f=66, weight=0.85, clop=0.22, grit=0.95, lp=5200, tail=0.24, grain=(700, 6500)),
+    # f = ground thud, knock = hoof wall and leg, grit = loose material (level, brightest Hz, seconds)
+    'turf': dict(f=70, knock=0.80, grit=(0.10, 1500, 0.05)),
+    'dirt': dict(f=78, knock=0.90, grit=(0.17, 2100, 0.07)),
+    'wet': dict(f=66, knock=0.62, grit=(0.24, 2600, 0.10)),
 }
 
 
 def strike(rng, s, hind):
     n = int(SLOT * SR)
     t = np.arange(n) / SR
-    out = np.zeros(n)
-    f0 = s['f'] * rng.uniform(0.9, 1.1) * (0.92 if hind else 1.05)
-    # The leg loads the ground over ~10 ms, then the ground rings down with a falling pitch.
-    phase = 2 * np.pi * np.cumsum(f0 * (1 + 1.5 * np.exp(-t / 0.011))) / SR
-    env = (1 - np.exp(-t / 0.0022)) * np.exp(-t / (0.050 * rng.uniform(0.85, 1.2)))
-    out += s['weight'] * np.sin(phase) * env
-    phase2 = 2 * np.pi * np.cumsum(f0 * 2.35 * (1 + 0.7 * np.exp(-t / 0.008))) / SR
-    out += 0.34 * s['weight'] * np.sin(phase2 + rng.uniform(0, 6)) * (1 - np.exp(-t / 0.0015)) * np.exp(-t / 0.026)
-    # Hoof wall and shoe: a few short, dull modes excited by a noise burst.
-    knock = np.zeros(n)
-    burst = rng.normal(size=n) * np.exp(-t / 0.0035)
-    for mode, q in ((rng.uniform(250, 330), 7), (rng.uniform(480, 620), 6), (rng.uniform(900, 1250), 5)):
-        w = mode / q
-        knock += band(burst, mode - w / 2, mode + w / 2, 1) * (330 / mode) ** 0.35
-    out += s['clop'] * 5.0 * knock
-    # Soil: hundreds of tiny grains, dense at impact and thinning as the clod is thrown behind.
-    grains = np.zeros(n)
-    count = int(520 * s['grit'] * (1.25 if hind else 0.85))
-    lag = rng.exponential(s['tail'] * 0.34, count) + 0.002
-    # Hind feet push off a moment after landing, which gives the scraping second half.
-    push = rng.random(count) < (0.42 if hind else 0.2)
-    lag = np.where(push, rng.normal(0.075, 0.018, count), lag)
-    for a, amp in zip(lag, rng.lognormal(-1.2, 0.8, count)):
-        i = int(max(0.001, a) * SR)
-        m = int(rng.uniform(0.0006, 0.004) * SR)
-        if i + m < n:
-            grains[i:i + m] += amp * rng.normal(size=m) * np.hanning(m)
-    out += s['grit'] * 0.75 * band(grains, *s['grain'], 1) * np.exp(-t / (s['tail'] * 1.3))
-    if s is SURFACES['wet']:
-        for _ in range(9):  # drops and bubbles
-            a = rng.uniform(0.02, 0.22)
-            i = int(a * SR)
-            m = int(0.016 * SR)
-            tt = np.arange(m) / SR
-            out[i:i + m] += 0.10 * np.sin(2 * np.pi * (rng.uniform(700, 1900) * tt + 9000 * tt ** 2)) * np.hanning(m)
-    out = band(out, 28, SR) if False else out - band(out, 0, 26, 1)
-    soft = band(out, 0, s['lp'], 1)
-    fade = np.clip((SLOT - t) / 0.05, 0, 1)
-    return np.tanh(soft * 1.5) * fade
+    f0 = s['f'] * rng.uniform(0.93, 1.07) * (0.94 if hind else 1.06)
+    # The leg loads the ground over a few ms, then the ground rings down with a falling pitch.
+    phase = 2 * np.pi * np.cumsum(f0 * (1 + 1.1 * np.exp(-t / 0.014))) / SR
+    thud = np.sin(phase) * (1 - np.exp(-t / 0.003)) * np.exp(-t / (0.052 * rng.uniform(0.9, 1.15)))
+    # A little saturation adds the overtones that let a phone speaker carry the thud.
+    out = 0.75 * np.tanh(2.1 * thud)
+    # "Ba-da-dum": the hollow knock between 170 and 700 Hz is what the ear reads as a hoof.
+    tone = rng.uniform(0.93, 1.07) * (0.93 if hind else 1.05)
+    for f, amp, decay in ((182, 0.95, 0.042), (296, 0.85, 0.030), (455, 0.55, 0.019), (690, 0.24, 0.011)):
+        f *= tone * rng.uniform(0.98, 1.02)
+        out += s['knock'] * amp * rng.uniform(0.85, 1.15) * np.sin(2 * np.pi * f * t + rng.uniform(0, 0.6)) * (1 - np.exp(-t / 0.0016)) * np.exp(-t / decay)
+    # Turf and sand: one soft brush, thrown a second time when the hind feet push off.
+    level, bright, tail = s['grit']
+    brush = band(rng.normal(size=n), 260, bright, 2)
+    env = (1 - np.exp(-t / 0.005)) * np.exp(-t / tail)
+    env += (0.55 if hind else 0.25) * np.exp(-((t - 0.085) / 0.026) ** 2)
+    out += level * 3.0 * brush * env
+    out = band(out - band(out, 0, 45, 1), 0, 3000, 2)
+    return out * np.clip((SLOT - 0.06 - t) / 0.08, 0, 1)
 
 
 def hooves():
     for name, s in SURFACES.items():
         rng = np.random.default_rng(len(name) * 7 + 3)
         rows = [strike(rng, s, hind) for hind in (True, False) for _ in range(VARIANTS)]
-        rows = [r / np.sqrt((r[: int(0.12 * SR)] ** 2).mean()) for r in rows]
+        rows = [r / np.sqrt((r[: int(0.12 * SR)] ** 2).mean()) for r in rows]  # even strikes, no stray peaks
         lead = np.zeros(int(0.1 * SR))
-        save('hoof_' + name, np.concatenate([lead] + rows), '80k')
+        save('hoof_' + name, np.concatenate([lead] + rows), '96k')
 
 
 def pack():
@@ -119,7 +99,7 @@ def pack():
                 out[idx] += h
     spec = np.fft.rfft(out)
     f = np.fft.rfftfreq(n, 1 / SR)
-    spec *= 1 / (1 + (f / 750) ** 2)  # distance and grass swallow the top end
+    spec *= 1 / (1 + (f / 620) ** 2)  # distance and grass swallow the top end
     save('pack', wrap(np.fft.irfft(spec, n)), '56k')
 
 
@@ -189,9 +169,16 @@ def whistle(rng):
     d = rng.uniform(0.35, 0.9)
     m = int(d * SR)
     t = np.linspace(0, 1, m)
-    a, b = rng.uniform(1700, 2300), rng.uniform(2500, 3300)
+    a, b = rng.uniform(1300, 1700), rng.uniform(1800, 2400)
     f = np.where(t < 0.45, a + (b - a) * (t / 0.45) ** 2, b - (b - a) * 0.75 * ((t - 0.45) / 0.55))
-    return 0.10 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t) ** 0.5
+    return 0.03 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t) ** 0.5
+
+
+def stand(x):
+    """Thousands of people a hundred metres away: warm, without sibilance."""
+    n = len(x)
+    f = np.fft.rfftfreq(n, 1 / SR)
+    return np.fft.irfft(np.fft.rfft(x) / (1 + (f / 1500) ** 2), n)
 
 
 def crowd():
@@ -201,14 +188,14 @@ def crowd():
     out = np.zeros(n)
     sprinkle(rng, n, out, 620, lambda: voice(rng, rng.uniform(0.16, 0.5), 0.05, 'aeoui'))
     sprinkle(rng, n, out, 14, lambda: voice(rng, rng.uniform(0.5, 0.9), 0.5))
-    save('crowd_murmur', wrap(hall(out)), '64k')
+    save('crowd_murmur', wrap(stand(hall(out))), '64k')
     # Roar: everyone on their feet for the finish.
     rng = np.random.default_rng(22)
     out = np.zeros(n)
     sprinkle(rng, n, out, 900, lambda: voice(rng, rng.uniform(0.6, 2.0), 0.75, 'aaaeo'))
     sprinkle(rng, n, out, 26, lambda: whistle(rng))
-    sprinkle(rng, n, out, 700, lambda: clap(rng))
-    save('crowd_roar', wrap(hall(out)), '80k')
+    sprinkle(rng, n, out, 900, lambda: 0.45 * clap(rng))
+    save('crowd_roar', wrap(stand(hall(out))), '80k')
     # Surge: a swell that breaks as the field passes the stand.
     rng = np.random.default_rng(23)
     m = int(4.2 * SR)
@@ -222,7 +209,7 @@ def crowd():
         v = whistle(rng)
         at = int(rng.uniform(0.5, 2.8) * SR)
         out[at:at + len(v)] += v * 1.4
-    out = hall(out, False)[: int(4.9 * SR)]
+    out = stand(hall(out, False)[: int(4.9 * SR)])
     save('crowd_surge', out * np.clip((4.9 - np.arange(len(out)) / SR) / 1.6, 0, 1), '80k')
 
 

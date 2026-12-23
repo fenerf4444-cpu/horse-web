@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { CAREER_STAGES, HIPPODROMES, HORSES, JOCKEYS } from '../data/roster';
-import { CameraMode, PlayerInputState } from '../types/game';
+import { CameraMode, HorseSimState, PlayerInputState } from '../types/game';
 import { CameraDirector } from './CameraDirector';
+import { driveReserve } from './pacing';
 import { FIXED_DT, RaceSimulationEngine } from './RaceSimulationEngine';
 import { CURRENT_SAVE_SCHEMA_VERSION, createInitialCareerSave, migrateCareerSave } from './SaveGameManager';
 
@@ -32,6 +33,14 @@ export interface FullTestSuiteReport {
   physicsChecks: PhysicsCheckResult[];
   strategyComparison: StrategyTestReport[];
   timestamp: number;
+}
+
+/** Taps at most two and a half times a second, like a thumb. */
+function holdTempo(p: HorseSimState, input: PlayerInputState, tick: number) {
+  const { effort, center, half, stretch } = p.pace;
+  if (stretch) input.pushHeld = true;
+  else if (effort < center - half * 0.4) input.rhythmJustPressed = tick % 24 === 0;
+  else if (effort > center + half * 0.8) input.easePaceHeld = true;
 }
 
 function runSingleHeadlessRace(
@@ -101,15 +110,15 @@ function runSingleHeadlessRace(
       if (p.sprint.charges >= 1 && p.sprint.activeBoostRemaining <= 0.05) {
         input.sprintJustPressed = true;
       }
-      if (p.rhythm.progress >= 30) input.rhythmJustPressed = true;
+      input.pushHeld = p.pace.effort < 92;
     } else if (strategy === 'good_rhythm') {
-      if (p.rhythm.progress >= 86) input.rhythmJustPressed = true;
-      if (rem < 350 && p.sprint.charges >= 1 && p.sprint.activeBoostRemaining <= 0.05) {
+      holdTempo(p, input, ticks);
+      if (p.pace.stretch && p.sprint.charges >= 1 && p.sprint.activeBoostRemaining <= 0.05) {
         input.sprintJustPressed = true;
       }
     } else if (strategy === 'pro_strategy') {
-      // Hit perfect rhythm 86.5%+, hug inside rail on corners unless blocked, draft on straights, space sprints cleanly
-      if (p.rhythm.progress >= 86.5) input.rhythmJustPressed = true;
+      // Sits in the tempo zone, saves ground on the rail, swings out when shut in and only whips when the tank lasts to the post
+      holdTempo(p, input, ticks);
 
       if (p.blockedAhead) {
         input.steer = p.lane < 4 ? 0.9 : -0.9;
@@ -119,17 +128,8 @@ function runSingleHeadlessRace(
         input.steer = -0.4;
       }
 
-      const [, idealMax] = p.profile.idealRankRange;
-      if (
-        p.sprint.charges >= 1 &&
-        p.sprint.activeBoostRemaining <= -0.82 &&
-        !p.blockedAhead
-      ) {
-        if (rem < 380 && p.stamina > 8) {
-          input.sprintJustPressed = true;
-        } else if (p.rank > idealMax + 2 && p.sprint.charges >= 4 && p.stamina > 58) {
-          input.sprintJustPressed = true;
-        }
+      if (p.pace.stretch && p.sprint.charges >= 1 && p.sprint.activeBoostRemaining <= 0 && !p.blockedAhead && driveReserve(p.stamina, rem) > 1) {
+        input.sprintJustPressed = true;
       }
     }
 
@@ -194,11 +194,18 @@ export function runAutomatedTestSuite(): FullTestSuiteReport {
     }
     const regeneratedOne = p.sprint.charges >= 1;
 
-    const beforeRhythm = p.rhythm.progress;
-    sim.step(FIXED_DT, { ...idleInput, rhythmJustPressed: true });
-    const afterRhythm = p.rhythm.progress;
-    const rhythmResetOk = beforeRhythm > 5 && afterRhythm < 2.5;
-    const speedWithinCap = peakSingleSprintKmh >= 61.5 && peakSingleSprintKmh <= 66.0;
+    let foundFlow = false;
+    for (let i = 0; i < 900 && !foundFlow; i++) {
+      const input = { ...idleInput };
+      holdTempo(p, input, i);
+      sim.step(FIXED_DT, input);
+      foundFlow = p.pace.revolution;
+    }
+    const flowBefore = p.pace.flow;
+    sim.step(FIXED_DT, { ...idleInput, sprintJustPressed: true });
+    const flowAfter = p.pace.flow;
+    const tempoOk = foundFlow && !p.pace.stretch && flowAfter < flowBefore;
+    const speedWithinCap = peakSingleSprintKmh >= 57 && peakSingleSprintKmh <= 68;
 
     let minCenterDist = 999;
     let laneBoundsOk = true;
@@ -265,9 +272,9 @@ export function runAutomatedTestSuite(): FullTestSuiteReport {
       detail: `Başlangıç: ${startCharges}, Tüketim sonrası: 0, 5.6sn sonrası: ${p.sprint.charges} hak`,
     });
     physicsChecks.push({
-      name: 'Ritim Göstergesi Sıfırlama & Gerçekçi Hız Sınırı',
-      passed: rhythmResetOk && speedWithinCap,
-      detail: `Ritim: %${beforeRhythm.toFixed(1)}->%${afterRhythm.toFixed(1)} · Tepe: ${peakSingleSprintKmh.toFixed(1)} km/sa`,
+      name: 'Tempo Tutturma, Erken Kamçı Cezası & Gerçekçi Hız Sınırı',
+      passed: tempoOk && speedWithinCap,
+      detail: `Ahenk: %${Math.round(flowBefore * 100)}->%${Math.round(flowAfter * 100)} · Tepe: ${peakSingleSprintKmh.toFixed(1)} km/sa`,
     });
   }
 

@@ -136,7 +136,7 @@ export class PostRaceAnalysisEngine {
     }
     if (summary.perfectRhythmRate >= 58) {
       highlights.push(
-        `%${summary.perfectRhythmRate} tam ritim isabeti ve %${summary.avgHarmony} at-jokey uyumu yakalandı.`
+        `%${summary.perfectRhythmRate} doğru tempo ve %${summary.avgHarmony} at-jokey uyumu yakalandı.`
       );
     } else {
       highlights.push(
