@@ -452,6 +452,10 @@ export interface GameSettings {
   joystickSensitivity: number; // 0.5 - 1.8
   vibrationEnabled: boolean;
   autoAdvanceCareer: boolean;
+  /** Speech bubbles between jockeys and horses. */
+  banterEnabled: boolean;
+  /** Short slow-motion cut when the player passes a rival. */
+  cinematicOvertakes: boolean;
   colorBlindPalette?: ColorBlindPalette;
   hudTextScale?: 'normal' | 'large';
   keyBindings?: KeyBindingConfig;

@@ -10,7 +10,6 @@ import {
   Flag,
   Gift,
   GraduationCap,
-  History,
   Home,
   Image as ImageIcon,
   Lock,
@@ -37,6 +36,7 @@ import {
   RaceCanvas3D,
   RaceControllerHandle,
 } from './components/RaceCanvas3D';
+import { LiveRaceHud } from './components/LiveRaceHud';
 import { RaceHudOverlay } from './components/RaceHudOverlay';
 import { PostRaceModal } from './components/PostRaceModal';
 import { SelectionStudioScreen } from './components/SelectionStudioScreen';
@@ -122,6 +122,11 @@ type ScreenId =
   | 'saved_replay';
 
 const INITIAL_HUD: HudSnapshot = {
+  intro: false,
+  cinematic: null,
+  overtakeStreak: 0,
+  lane: 0,
+  laneCount: 10,
   phase: 'countdown',
   countdownSec: 3,
   cooldownRemainingSec: 0,
@@ -363,7 +368,7 @@ export default function App() {
       });
       setActiveScenarioId(opts?.scenarioId);
       setIsTutorialRace(Boolean(opts?.tutorial));
-      setTutorialHint(opts?.tutorial ? 'Start kapısı açılınca A/D veya Joystick ile iç kulvara yaklaş!' : null);
+      setTutorialHint(opts?.tutorial ? 'Beyaz çizgi yeşile gelince ÇIK düğmesine bas!' : null);
       setRaceResult(null);
       setResultsModalOpen(false);
       setInReplay(false);
@@ -712,13 +717,13 @@ export default function App() {
     (snap: HudSnapshot) => {
       if (!isTutorialRace || snap.phase !== 'racing') return;
       if (snap.raceTimeSec < 4.5) {
-        setTutorialHint('1/4 Kulvar: Viraj öncesi A/D veya Joystick ile iç kulvara geç!');
+        setTutorialHint('1/4 Yön: Parmağını sola sürükle, virajdan önce iç kulvara geç! (Klavye: A ve D)');
       } else if (snap.rhythmStreak === 0 && snap.remainingMeters > 500) {
-        setTutorialHint('2/4 Ritim: Dizgin ile barı hızlandır, %82–100 sarı bölgede SPACE / RİTİM bas!');
+        setTutorialHint('2/4 Tempo: Halka yeşile gelince SÜR’e bas. Dizgini basılı tutarsan halka hızlı dolar. (Klavye: Boşluk)');
       } else if (snap.remainingMeters > 350) {
-        setTutorialHint('3/4 Tempo: İyi gidiyorsun! Kamçı haklarını son 350 metreye sakla.');
+        setTutorialHint('3/4 Güç: İyi gidiyorsun! Kamçı haklarını son 350 metreye sakla.');
       } else {
-        setTutorialHint('4/4 Final Hamlesi: SHIFT / KAMÇI VUR ile patlayıcı atağını başlat!');
+        setTutorialHint('4/4 Final: Şimdi KAMÇI! (Klavye: Shift)');
       }
     },
     [isTutorialRace]
@@ -987,11 +992,11 @@ export default function App() {
             </div>
 
             <div className="anim-title-controls inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 rounded-2xl clay-card-dark text-[11px] font-semibold text-sky-100 max-w-fit pointer-events-auto">
-              <span>Joystick / A-D: Kulvar</span>
+              <span>Sürükle / A-D: Yönlendir</span>
               <span aria-hidden="true">·</span>
               <span>Dizgin: Tempo</span>
               <span aria-hidden="true">·</span>
-              <span>Ritim: Hız</span>
+              <span>Sür: Hız</span>
               <span aria-hidden="true">·</span>
               <span>Kamçı: Sprint</span>
             </div>
@@ -1116,7 +1121,7 @@ export default function App() {
           </button>
 
           {/* Desktop Quick Nav Pill Rail */}
-          <nav className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 clay-card rounded-full overflow-x-auto no-scrollbar">
+          <nav className="hidden lg:flex short:flex min-w-0 items-center gap-1.5 px-2.5 py-1.5 clay-card rounded-full overflow-x-auto no-scrollbar">
             {navTabs.map((tab) => (
               <button
                 key={tab.id}
@@ -1171,7 +1176,7 @@ export default function App() {
         {/* Main Interactive Stage: Cascading Şehir -> Koşu -> At Menu + Live 3D Showcase */}
         <main className="anim-screen-enter relative z-10 flex-1 min-h-0 flex flex-col px-3 sm:px-6 pb-3 sm:pb-5 pt-1 gap-2 pointer-events-none overflow-hidden">
           {/* Compact Mobile Quick-Access Bar (keeps all modes 1 tap away without any bottom KOŞ! dock) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto shrink-0 lg:hidden pb-0.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto shrink-0 lg:hidden short:hidden pb-0.5">
             <button
               type="button"
               onClick={() => {
@@ -1229,9 +1234,9 @@ export default function App() {
             </button>
           </div>
 
-          <div className="flex-1 min-h-0 flex flex-col lg:flex-row items-stretch gap-3 overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col lg:flex-row short:flex-row items-stretch gap-3 overflow-hidden">
             {/* Mobile Top Window: Lets 3D Horse & Jockey shine visibly above the cascading menu */}
-            <div className="h-[132px] sm:h-[172px] lg:hidden shrink-0 flex flex-col items-center justify-end pb-1 pointer-events-none">
+            <div className="h-[27dvh] min-h-[132px] lg:hidden short:hidden shrink-0 flex flex-col items-center justify-end pb-1 pointer-events-none">
               {horseTapToast ? (
                 <div
                   key={horseTapToast}
@@ -1247,7 +1252,7 @@ export default function App() {
             </div>
 
             {/* Cascading Step-by-Step Unfolding Menu: Şehir Seç -> Koşuyu Seç -> Atı Seç -> Yarış Başlasın */}
-            <div className="w-full lg:w-[530px] xl:w-[560px] flex-1 lg:flex-none min-h-0 flex flex-col pointer-events-auto">
+            <div className="w-full lg:w-[530px] short:w-[58%] xl:w-[560px] flex-1 lg:flex-none short:flex-none min-h-0 flex flex-col pointer-events-auto">
               <CascadeRaceFlow
                 save={save}
                 masterVolume={settings.masterVolume}
@@ -2097,41 +2102,51 @@ export default function App() {
         />
       )}
 
-      <RaceHudOverlay
-        hud={hud}
-        commentary={commentary}
-        settings={settings}
-        controllerRef={controllerRef}
-        onPause={togglePause}
-        onExitReplay={() => {
-          controllerRef.current?.silenceCommentaryAndSfx();
-          controllerRef.current?.stopReplay();
-          setInReplay(false);
-          if (raceResult) {
-            setResultsModalOpen(true);
+      {inReplay || hud.phase === 'replay' ? (
+        <RaceHudOverlay
+          hud={hud}
+          commentary={commentary}
+          settings={settings}
+          controllerRef={controllerRef}
+          onPause={togglePause}
+          onExitReplay={() => {
+            controllerRef.current?.silenceCommentaryAndSfx();
+            controllerRef.current?.stopReplay();
+            setInReplay(false);
+            if (raceResult) {
+              setResultsModalOpen(true);
+              menuMusicEngine.unlock();
+            }
+          }}
+          onMainMenu={() => {
+            controllerRef.current?.silenceCommentaryAndSfx();
+            const wasTjk = activeRaceConfig?.mode === 'tjk_live';
+            setRaceResult(null);
+            setResultsModalOpen(false);
+            setInReplay(false);
+            setScreen(wasTjk ? 'tjk_live' : 'hub');
+          }}
+        />
+      ) : (
+        <LiveRaceHud
+          hud={hud}
+          commentary={commentary}
+          settings={settings}
+          controllerRef={controllerRef}
+          onPause={togglePause}
+          onOpenResults={() => {
+            controllerRef.current?.silenceCommentaryAndSfx();
             menuMusicEngine.unlock();
-          }
-        }}
-        onOpenResults={() => {
-          controllerRef.current?.silenceCommentaryAndSfx();
-          menuMusicEngine.unlock();
-          if (raceResult) {
-            setResultsModalOpen(true);
-          } else {
-            controllerRef.current?.skipPostFinishCooldown();
-            setResultsModalOpen(true);
-          }
-        }}
-        onMainMenu={() => {
-          controllerRef.current?.silenceCommentaryAndSfx();
-          const wasTjk = activeRaceConfig?.mode === 'tjk_live';
-          setRaceResult(null);
-          setResultsModalOpen(false);
-          setInReplay(false);
-          setScreen(wasTjk ? 'tjk_live' : 'hub');
-        }}
-        tutorialStep={tutorialHint}
-      />
+            if (raceResult) {
+              setResultsModalOpen(true);
+            } else {
+              controllerRef.current?.skipPostFinishCooldown();
+              setResultsModalOpen(true);
+            }
+          }}
+          tutorialStep={tutorialHint}
+        />
+      )}
 
       {transitionBanner && (
         <div className="absolute inset-0 z-40 bg-[#17305b]/92 flex flex-col items-center justify-center text-center p-6">

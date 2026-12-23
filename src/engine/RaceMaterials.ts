@@ -1,0 +1,479 @@
+import * as THREE from 'three';
+import { HorseProfile, JockeyProfile } from '../types/game';
+
+/** Shared across every rig: cheap value noise used for coat, silk and leather detail */
+const GLSL_NOISE = /* glsl */ `
+float hrsHash(vec3 p){ p = fract(p * 0.3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float hrsNoise(vec3 x){
+  vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hrsHash(i), hrsHash(i + vec3(1,0,0)), f.x), mix(hrsHash(i + vec3(0,1,0)), hrsHash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hrsHash(i + vec3(0,0,1)), hrsHash(i + vec3(1,0,1)), f.x), mix(hrsHash(i + vec3(0,1,1)), hrsHash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+vec3 hrsBump(vec3 n, vec3 viewPos, float h, float k){
+  vec3 dx = dFdx(viewPos), dy = dFdy(viewPos);
+  vec3 r1 = cross(dy, n), r2 = cross(n, dx);
+  float det = dot(dx, r1);
+  vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * k;
+  return normalize(abs(det) * n - g);
+}`;
+
+const VERT_DECL = /* glsl */ `
+attribute vec4 aData;
+varying vec3 vBind;
+varying vec3 vBindN;
+varying vec4 vData;
+uniform float uTime;
+uniform float uSpeed;
+uniform float uPhase;
+`;
+
+export interface RigUniforms {
+  uTime: { value: number };
+  uSpeed: { value: number };
+  uPhase: { value: number };
+  uSweat: { value: number };
+  uWet: { value: number };
+  uDirt: { value: number };
+}
+
+export function createRigUniforms(): RigUniforms {
+  return {
+    uTime: { value: 0 },
+    uSpeed: { value: 0 },
+    uPhase: { value: 0 },
+    uSweat: { value: 0 },
+    uWet: { value: 0 },
+    uDirt: { value: 0 },
+  };
+}
+
+function patch(
+  mat: THREE.MeshStandardMaterial,
+  key: string,
+  uniforms: Record<string, { value: unknown }>,
+  opts: { vertexDecl?: string; vertex?: string; fragDecl: string; color: string; rough?: string; normal?: string; emissive?: string }
+) {
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${VERT_DECL}\n${opts.vertexDecl ?? ''}`)
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>\n vBind = position; vBindN = normal; vData = aData;\n${opts.vertex ?? ''}`
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>\nvarying vec3 vBind; varying vec3 vBindN; varying vec4 vData;\nuniform float uTime, uSpeed, uPhase, uSweat, uWet, uDirt;\n${GLSL_NOISE}\n${opts.fragDecl}`
+      )
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${opts.color}`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${opts.rough ?? ''}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${opts.normal ?? ''}`)
+      .replace('#include <opaque_fragment>', `${opts.emissive ?? ''}\n#include <opaque_fragment>`);
+  };
+  mat.customProgramCacheKey = () => key;
+}
+
+/* ------------------------------------------------------------------ COAT */
+
+export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.MeshStandardMaterial {
+  const v = horse.visuals;
+  const coat = v.coat;
+  const base = new THREE.Color(v.coatHex);
+  const second = new THREE.Color(v.secondaryCoatHex);
+  const dark = new THREE.Color(v.maneHex).lerp(new THREE.Color('#0c0908'), coat === 'kir' ? 0.25 : 0.55);
+  const muzzle = new THREE.Color(v.muzzleHex);
+  const blackPoints = coat === 'doru' || coat === 'kula' || coat === 'kir' || coat === 'boz' ? 1 : coat === 'al' ? 0.12 : 0.5;
+  let h = 0;
+  for (let i = 0; i < horse.id.length; i++) h = (h * 31 + horse.id.charCodeAt(i)) % 997;
+  // #RRGGBB roster colors are quite saturated; pull them to photographic coat values
+  const hsl = { h: 0, s: 0, l: 0 };
+  base.getHSL(hsl);
+  base.setHSL(hsl.h, hsl.s * 0.86, Math.min(hsl.l, 0.8) * (coat === 'kir' ? 0.92 : 0.98));
+
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.6 });
+  patch(
+    mat,
+    'hrs-coat-1',
+    {
+      ...u,
+      uBase: { value: base },
+      uSecond: { value: second },
+      uDark: { value: dark },
+      uMuzzle: { value: muzzle },
+      uPoints: { value: blackPoints },
+      uBlaze: { value: v.hasBlaze ? 1 : 0 },
+      uSocks: { value: new THREE.Vector4(...(v.socks.map((s) => (s ? 1 : 0)) as [number, number, number, number])) },
+      uDapple: { value: coat === 'kir' || coat === 'boz' ? Math.max(0.55, v.dappleIntensity) : v.dappleIntensity * 0.6 },
+      uSeed: { value: h * 0.137 },
+    },
+    {
+      vertex: /* glsl */ `
+        // Muscle bellies bunch and release with the stride
+        float hq = exp(-dot((position - vec3(-.52,1.2,sign(position.z)*.2)) * vec3(4.2,4.2,5.), (position - vec3(-.52,1.2,sign(position.z)*.2)) * vec3(4.2,4.2,5.)));
+        float sh = exp(-dot((position - vec3(.44,1.2,sign(position.z)*.18)) * vec3(5.,4.2,5.), (position - vec3(.44,1.2,sign(position.z)*.18)) * vec3(5.,4.2,5.)));
+        float side = sign(position.z) * .35;
+        float flex = hq * sin(6.2832 * (uPhase + .10) + side) + sh * sin(6.2832 * (uPhase + .55) + side);
+        float rib = exp(-dot((position - vec3(-.02,1.15,0.)) * vec3(3.4,3.,1.), (position - vec3(-.02,1.15,0.)) * vec3(3.4,3.,1.)));
+        transformed += normal * (flex * .010 * uSpeed + rib * .007 * sin(6.2832 * uPhase + uTime * 1.6 * (1. - uSpeed)));`,
+      fragDecl: /* glsl */ `
+        uniform vec3 uBase, uSecond, uDark, uMuzzle; uniform float uPoints, uBlaze, uDapple, uSeed; uniform vec4 uSocks;`,
+      color: /* glsl */ `
+        vec3 b = vBind; float ao = vData.x / 255.0;
+        float n1 = hrsNoise(b * 5.0 + uSeed), n2 = hrsNoise(b * 21.0 + uSeed);
+        float fur = hrsNoise(vec3(b.x * 90.0, b.y * 330.0, b.z * 330.0));
+        vec3 c = mix(uBase, uSecond, clamp(.18 + .5 * n1 - .55 * (b.y - 1.15) * -1.0, 0.0, .75));
+        // sun-bleached flank, darker topline
+        c = mix(c, uSecond, smoothstep(1.42, 1.6, b.y) * (1.0 - smoothstep(.45, .7, b.x)) * .55);
+        c *= mix(1.0, 1.22, smoothstep(1.05, .88, b.y) * smoothstep(.75, .95, b.y) * (1.0 - uPoints * .5));
+        if (uDapple > .02) {
+          vec3 q = b * 13.0 + n1; float d = hrsNoise(q) * .6 + hrsNoise(q * 1.9 + 4.0) * .4;
+          float where_ = smoothstep(.85, 1.1, b.y) * (1.0 - smoothstep(.75, 1.05, b.x));
+          c = mix(c, c * 1.45 + .03, smoothstep(.5, .72, d) * uDapple * where_);
+          c = mix(c, uSecond, smoothstep(.48, .30, d) * uDapple * where_ * .6);
+        }
+        float legs = 1.0 - smoothstep(.42, .80, b.y + (n1 - .5) * .12);
+        c = mix(c, uDark, legs * uPoints * .93);
+        // head: dark muzzle, eye socket and ear tips
+        float mz = 1.0 - smoothstep(.07, .24, distance(b * vec3(1., 1., .8), vec3(1.60, 1.455, 0.)));
+        c = mix(c, uMuzzle, mz * .9);
+        float eyeD = distance(vec3(b.xy, abs(b.z)), vec3(1.366, 1.631, .095));
+        c = mix(c, uDark, (1.0 - smoothstep(.018, .052, eyeD)) * .85);
+        c = mix(c, uDark, smoothstep(1.86, 1.93, b.y) * .6);
+        float nost = distance(vec3(b.xy, abs(b.z)), vec3(1.652, 1.487, .052));
+        c = mix(c, vec3(.028, .012, .012), (1.0 - smoothstep(.010, .026, nost)) * .85);
+        // white markings
+        float top = dot(normalize(vBindN), normalize(vec3(.55, .84, 0.)));
+        float stripeW = .020 + .012 * hrsNoise(vec3(b.x * 14., uSeed, 1.)) + .010 * smoothstep(1.42, 1.34, b.x);
+        float blaze = uBlaze * smoothstep(.15, .45, top) * (1.0 - smoothstep(stripeW, stripeW + .007, abs(b.z + .006 * sin(b.x * 21. + uSeed)))) * smoothstep(1.27, 1.31, b.x) * (1. - smoothstep(1.62, 1.66, b.x));
+        c = mix(c, vec3(.80, .77, .73), blaze);
+        float front = step(0.0, b.x); float right = step(0.0, b.z);
+        float sock = front > .5 ? mix(uSocks.x, uSocks.y, right) : mix(uSocks.z, uSocks.w, right);
+        float sockH = .25 + .14 * fract(uSeed * 1.7 + front * .37 + right * .61);
+        float sk = sock * (1.0 - smoothstep(sockH, sockH + .022, b.y + (hrsNoise(b * 60.) - .5) * .035));
+        c = mix(c, vec3(.80, .78, .74), sk);
+        // hooves
+        float hoof = 1.0 - smoothstep(.080, .086, b.y);
+        vec3 hoofC = mix(vec3(.045, .038, .034), vec3(.33, .27, .21), sk * .75) * (.75 + .45 * hrsNoise(vec3(b.x * 6., b.y * 160., b.z * 6.)));
+        c = mix(c, hoofC, hoof);
+        c *= .86 + .28 * fur * (1.0 - hoof);
+        c *= mix(.36, 1.0, smoothstep(.10, .92, ao));
+        // kicked-up dirt on legs/belly
+        float dirt = uDirt * smoothstep(1.15, .3, b.y) * smoothstep(.42, .75, hrsNoise(b * 34.) * .6 + n2 * .4);
+        c = mix(c, vec3(.23, .165, .10), dirt * .75);
+        float sweatM = uSweat * (smoothstep(.45, .9, n1 + .35 * smoothstep(.55, .9, b.x) * (1. - smoothstep(1.1, 1.2, b.x))));
+        c *= 1.0 - .28 * max(sweatM, uWet * .8);
+        diffuseColor.rgb = c;`,
+      rough: /* glsl */ `
+        roughnessFactor = mix(.56, .47, n1) + (fur - .5) * .08;
+        roughnessFactor = mix(roughnessFactor, .34, max(sweatM * .7, uWet * .8));
+        roughnessFactor = mix(roughnessFactor, .8, dirt);
+        roughnessFactor = mix(roughnessFactor, .55, hoof);`,
+      normal: /* glsl */ `
+        float hgt = fur * .00035 + n2 * .0011;
+        // superficial veins on the face, shoulder and inner leg
+        vec3 vq = b * vec3(9., 11., 9.) + n1 * 1.6;
+        float vein = 1.0 - abs(2.0 * hrsNoise(vq) - 1.0);
+        float veinArea = smoothstep(1.28, 1.42, b.x) + smoothstep(.9, 1.15, b.y) * exp(-pow((b.x - .45) * 3.6, 2.)) * .7;
+        hgt += smoothstep(.90, 1.0, vein) * .0016 * clamp(veinArea, 0., 1.);
+        float vd = length(vViewPosition);
+        normal = hrsBump(normal, -vViewPosition, hgt, 1.0 - smoothstep(4.0, 14.0, vd));`,
+      emissive: /* glsl */ `
+        // velvet rim of short hair catching the sky
+        float rim = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.5);
+        outgoingLight += diffuseColor.rgb * rim * .55 * (1.0 - hoof);`,
+    }
+  );
+  return mat;
+}
+
+/* ----------------------------------------------------------------- SILKS */
+
+const PATTERN_ID: Record<string, number> = {
+  solid: 0,
+  stripes: 1,
+  sash: 2,
+  diamond: 3,
+  stars: 4,
+  halves: 5,
+  checks: 6,
+  dots: 7,
+};
+
+export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THREE.MeshStandardMaterial {
+  const c = (hex: string) => new THREE.Color(hex);
+  const pal = [
+    c(jockey.silkPrimary),
+    c(jockey.sleeveColor ?? jockey.silkSecondary),
+    c('#dcdcd8'),
+    c('#0d0c0c'),
+    c('#a8714f'),
+    c(jockey.helmetColor),
+    c('#101012'),
+    c('#0b1016'),
+    c('#141416'),
+    c('#111111'),
+    c('#e6e6e2'),
+  ];
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0, envMapIntensity: 0.6 });
+  patch(
+    mat,
+    'hrs-silk-1',
+    {
+      ...u,
+      uPal: { value: pal },
+      uAlt: { value: c(jockey.silkSecondary) },
+      uSleeveAlt: { value: c(jockey.sleeveSecondary ?? jockey.silkPrimary) },
+      uPattern: { value: PATTERN_ID[jockey.extraSilkPattern ?? jockey.silkPattern] ?? 0 },
+    },
+    {
+      vertex: /* glsl */ `
+        float cloth_ = 1.0 - step(1.5, aData.y);
+        float flut = sin(position.x * 26. - uTime * 34.) * sin(position.z * 19. + uTime * 21.) + .6 * sin(position.y * 31. + uTime * 27.);
+        transformed += normal * cloth_ * uSpeed * (.0045 * flut + .003);`,
+      fragDecl: /* glsl */ `
+        uniform vec3 uPal[11]; uniform vec3 uAlt, uSleeveAlt; uniform int uPattern;
+        float star5(vec2 p, float r){ float a = atan(p.x, p.y) + 3.14159; float s = 6.28318 / 5.; float m = cos(floor(.5 + a / s) * s - a) * length(p); return smoothstep(.006, -.006, m - r * .62) * step(length(p), r * 1.25); }`,
+      color: /* glsl */ `
+        int part = int(vData.y + .5); float ao = vData.x / 255.0; vec3 b = vBind;
+        vec3 c = uPal[clamp(part, 0, 10)];
+        float s = b.x * .93 + b.y * .37, z = b.z;
+        if (part == 0) {
+          float m = 0.0; float cs = 1.005;
+          if (uPattern == 1) m = smoothstep(.45, .55, abs(fract((s - .7) * 6.2) * 2. - 1.));
+          else if (uPattern == 2) m = 1. - smoothstep(.040, .046, abs((s - cs) + z * .95));
+          else if (uPattern == 3) m = 1. - smoothstep(.96, 1.0, abs(s - cs) / .15 + abs(z) / .115);
+          else if (uPattern == 4) { vec2 g = vec2(z, s - cs) / .105; vec2 id = floor(g + .5); m = star5((g - id) * .105, .036); }
+          else if (uPattern == 5) m = smoothstep(-.002, .002, z);
+          else if (uPattern == 6) m = step(.5, fract(floor((s - .7) * 11.) * .5 + floor(z * 11. + 20.) * .5));
+          else if (uPattern == 7) { vec2 g = vec2(z, s) / .085; vec2 f = fract(g) - .5; m = 1. - smoothstep(.27, .31, length(f)); }
+          c = mix(c, uAlt, m);
+        } else if (part == 1) {
+          float t = (b.y - 1.6) / .36;
+          c = mix(c, uSleeveAlt, smoothstep(.48, .52, abs(fract(t * 1.6 + .1) * 2. - 1.)) * step(.5, float(uPattern == 1 || uPattern == 4 || uPattern == 2)));
+        } else if (part == 5) {
+          c = mix(c, uAlt, (1. - smoothstep(.015, .019, abs(z))) * .9);
+        }
+        float w1 = hrsNoise(vec3(b.x * 24., b.y * 24., b.z * 30.) + vec3(0., 0., uTime * uSpeed * 3.));
+        float w2 = hrsNoise(b * 70.);
+        if (part == 4) c *= .92 + .16 * w2;
+        c *= mix(.42, 1.0, smoothstep(.08, .9, ao));
+        float splat = uDirt * smoothstep(.62, .78, hrsNoise(b * 55.)) * (part == 7 ? .2 : 1.) * smoothstep(-.2, .5, b.x);
+        c = mix(c, vec3(.23, .165, .10), splat * .7);
+        c *= 1. - .22 * uWet * step(float(part), 2.5);
+        diffuseColor.rgb = c;`,
+      rough: /* glsl */ `
+        if (part <= 1) roughnessFactor = .52; else if (part == 2) roughnessFactor = .72; else if (part == 3) roughnessFactor = .30;
+        else if (part == 4) roughnessFactor = .55; else if (part == 5) roughnessFactor = .34; else if (part == 7) roughnessFactor = .06; else roughnessFactor = .5;`,
+      normal: /* glsl */ `
+        float vd = length(vViewPosition);
+        float hg = (part <= 1 ? w1 * .0055 : part == 2 ? w1 * .0028 : part == 3 ? w1 * .0015 : 0.);
+        normal = hrsBump(normal, -vViewPosition, hg, 1. - smoothstep(6., 18., vd));`,
+    }
+  );
+  return mat;
+}
+
+/* ------------------------------------------------------------------ TACK */
+
+export function createLeatherMaterial(accentHex: string, bridleHex: string, u: RigUniforms): THREE.MeshStandardMaterial {
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0, side: THREE.DoubleSide });
+  patch(
+    mat,
+    'hrs-leather-1',
+    { ...u, uAccent: { value: new THREE.Color(accentHex) }, uBridle: { value: new THREE.Color(bridleHex) } },
+    {
+      fragDecl: 'uniform vec3 uAccent, uBridle;',
+      color: /* glsl */ `
+        int part = int(vData.x + .5); vec3 c = uBridle;
+        if (part == 1) c = vec3(.82, .82, .80); else if (part == 2) c = uAccent; else if (part == 3) c = vec3(.75, .76, .78); else if (part == 4) c = vec3(.010, .006, .005);
+        c *= .8 + .35 * hrsNoise(vBind * 80.);
+        diffuseColor.rgb = c;`,
+      rough: 'roughnessFactor = part == 4 ? .04 : part == 3 ? .22 : part == 1 ? .8 : .46;\n',
+      normal: 'if (part == 3) metalnessFactor = .9;',
+    }
+  );
+  return mat;
+}
+
+const clothTexCache = new Map<string, THREE.CanvasTexture>();
+
+function contrastText(hex: string): string {
+  const c = new THREE.Color(hex);
+  return c.r * 0.35 + c.g * 0.55 + c.b * 0.1 > 0.32 ? '#101014' : '#ffffff';
+}
+
+/** Number cloth: u runs tail→withers, v runs right flank→spine→left flank */
+export function createNumberClothTexture(num: number, hex: string, trimHex: string): THREE.CanvasTexture {
+  const key = `${num}_${hex}_${trimHex}`;
+  const hit = clothTexCache.get(key);
+  if (hit) return hit;
+  const W = 256;
+  const H = 512;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d')!;
+  g.fillStyle = hex;
+  g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(0,0,0,0.10)';
+  g.lineWidth = 1;
+  for (let i = -H; i < W; i += 14) {
+    g.beginPath();
+    g.moveTo(i, 0);
+    g.lineTo(i + H, H);
+    g.moveTo(i + H, 0);
+    g.lineTo(i, H);
+    g.stroke();
+  }
+  g.strokeStyle = trimHex;
+  g.lineWidth = 12;
+  g.strokeRect(6, 6, W - 12, H - 12);
+  const label = (v: number, rot: number) => {
+    g.save();
+    g.translate(W * 0.30, (1 - v) * H);
+    g.rotate(rot);
+    g.fillStyle = contrastText(hex);
+    g.font = '900 118px "Arial Black", Arial, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(String(num), 0, 4);
+    g.restore();
+  };
+  label(0.15, 0);
+  label(0.85, Math.PI);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  clothTexCache.set(key, tex);
+  return tex;
+}
+
+export function createClothMaterial(map: THREE.Texture, u: RigUniforms): THREE.MeshStandardMaterial {
+  const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.78, side: THREE.DoubleSide });
+  patch(mat, 'hrs-cloth-1', { ...u }, {
+    vertex: 'transformed += normal * uSpeed * .006 * smoothstep(.5, 0., min(uv.y, 1. - uv.y) * 2.6) * sin(uTime * 26. + position.x * 18.);',
+    fragDecl: '',
+    color: 'diffuseColor.rgb *= .85 + .2 * hrsNoise(vBind * 60.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.23,.165,.10), uDirt * .6 * smoothstep(.6, .8, hrsNoise(vBind * 40.)));',
+  });
+  return mat;
+}
+
+/** Blinker hood (eye cups open) or leg wraps */
+export function createHoodMaterial(hex: string, accentHex: string, u: RigUniforms): THREE.MeshStandardMaterial {
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, side: THREE.DoubleSide });
+  patch(
+    mat,
+    'hrs-hood-1',
+    { ...u, uCol: { value: new THREE.Color(hex) }, uAccent: { value: new THREE.Color(accentHex) } },
+    {
+      fragDecl: 'uniform vec3 uCol, uAccent;',
+      color: /* glsl */ `
+        float ed = distance(vBind.xy, vec2(1.372, 1.631));
+        if (ed < .036) discard;
+        float earD = distance(vec3(vBind.xy, abs(vBind.z)), vec3(1.205, 1.80, .07)); if (earD < .05) discard;
+        vec3 c = mix(uCol, uAccent, 1. - smoothstep(.048, .052, ed));
+        c = mix(c, uAccent, 1. - smoothstep(.010, .013, abs(vBind.z)));
+        diffuseColor.rgb = c * (.82 + .3 * hrsNoise(vBind * 90.));`,
+    }
+  );
+  return mat;
+}
+
+export function createWrapMaterial(hex: string, accentHex: string, u: RigUniforms): THREE.MeshStandardMaterial {
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.85, side: THREE.DoubleSide });
+  patch(
+    mat,
+    'hrs-wrap-1',
+    { ...u, uCol: { value: new THREE.Color(hex) }, uAccent: { value: new THREE.Color(accentHex) } },
+    {
+      fragDecl: 'uniform vec3 uCol, uAccent;',
+      color: /* glsl */ `
+        float yy = vBind.y; vec3 c = mix(uCol, uAccent, step(.455, yy));
+        c *= .8 + .25 * smoothstep(.1, .3, fract(yy * 26. + atan(vBind.z, vBind.x) * .16));
+        c = mix(c, vec3(.23, .165, .10), uDirt * .8 * smoothstep(.45, .75, hrsNoise(vBind * 45.)));
+        diffuseColor.rgb = c;`,
+    }
+  );
+  return mat;
+}
+
+/* ------------------------------------------------------------------ HAIR */
+
+let strandTex: THREE.DataTexture | null = null;
+
+function getStrandTexture(): THREE.DataTexture {
+  if (strandTex) return strandTex;
+  const W = 256;
+  const H = 128;
+  const data = new Uint8Array(W * H * 4);
+  let seed = 11;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const alpha = new Float32Array(W * H);
+  const lum = new Float32Array(W * H).fill(0.55);
+  for (let col = 0; col < 4; col++) {
+    const x0 = col * 64;
+    for (let s = 0; s < 74; s++) {
+      const bx = 5 + rnd() * 54;
+      const bend = (rnd() - 0.5) * 16;
+      const len = 0.62 + rnd() * 0.38;
+      const w = 0.8 + rnd() * 1.5;
+      const l = 0.35 + rnd() * 0.65;
+      for (let y = 0; y < H * len; y++) {
+        const t = y / (H * len);
+        const cx = bx + (32 - bx) * t * t * 0.35 + bend * t * t;
+        const hw = w * (1 - t * 0.75);
+        for (let x = Math.max(0, Math.floor(cx - hw)); x <= Math.min(63, Math.ceil(cx + hw)); x++) {
+          const i = y * W + x0 + x;
+          const a = Math.max(0, 1 - Math.abs(x - cx) / (hw + 0.5));
+          if (a > 0.15) lum[i] = l;
+          alpha[i] = Math.max(alpha[i], Math.min(1, a * 1.7));
+        }
+      }
+    }
+  }
+  for (let i = 0; i < W * H; i++) {
+    data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = lum[i] * 255;
+    data[i * 4 + 3] = alpha[i] * 255;
+  }
+  strandTex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
+  strandTex.generateMipmaps = true;
+  strandTex.minFilter = THREE.LinearMipmapLinearFilter;
+  strandTex.magFilter = THREE.LinearFilter;
+  strandTex.needsUpdate = true;
+  return strandTex;
+}
+
+export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.MeshStandardMaterial {
+  const mat = new THREE.MeshStandardMaterial({
+    map: getStrandTexture(),
+    roughness: 0.46,
+    side: THREE.DoubleSide,
+    alphaTest: 0.34,
+    envMapIntensity: 0.7,
+  });
+  patch(
+    mat,
+    'hrs-hair-1',
+    { ...u, uHair: { value: new THREE.Color(horse.visuals.maneHex) } },
+    {
+      vertex: /* glsl */ `
+        float r = aData.x / 255., rnd = aData.y / 255. * 6.283, tail = aData.z / 255.;
+        float k = r * r;
+        float gust = sin(uTime * (9. + rnd) + rnd * 3. - r * 4.) ;
+        vec3 mv = vec3(-.075, .070, .0) * (1. - tail) + vec3(-.05, .05, 0.) * tail;
+        transformed += k * uSpeed * (mv * (1.0 + .35 * gust) + vec3(0., .022 * sin(6.2832 * uPhase + rnd), .030 * gust));
+        transformed += k * (1. - uSpeed) * vec3(.006 * sin(uTime * 1.3 + rnd), 0., .010 * sin(uTime * 1.1 + rnd));`,
+      fragDecl: 'uniform vec3 uHair;',
+      color: /* glsl */ `
+        float lum = diffuseColor.r; float r = vData.x / 255.;
+        diffuseColor.rgb = uHair * (.45 + 1.1 * lum) * (.6 + .5 * r) + vec3(.010, .007, .005) * lum;`,
+      // Cards borrow the body's normal so hair shades as one mass instead of flat strips
+      normal: 'normal = normalize(vNormal);',
+    }
+  );
+  return mat;
+}

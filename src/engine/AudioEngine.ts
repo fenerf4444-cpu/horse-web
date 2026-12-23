@@ -1501,6 +1501,55 @@ export class SpatialAudioEngine {
   }
 
   /**
+   * Cartoon babble for speech bubbles: one vowel blip per syllable, no real words, so it needs no voice files.
+   * `character` (0..1) keeps every jockey and horse recognisable by pitch.
+   */
+  public playBanterVoice(voice: 'jockey' | 'horse', character: number, text: string) {
+    this.runWithRunningCtx(() => {
+      const outBus = this.jockeyBus ?? this.sfxMasterGain;
+      if (!this.ctx || !outBus) return;
+      const vowels = text.toLocaleLowerCase('tr-TR').match(/[aeıioöuü]/g) ?? ['a'];
+      const formants: Record<string, [number, number]> = {
+        a: [760, 1250], e: [530, 1840], ı: [430, 1420], i: [300, 2250], o: [500, 880], ö: [440, 1500], u: [330, 760], ü: [300, 1750],
+      };
+      const base = voice === 'horse' ? 92 + character * 46 : 142 + character * 88;
+      const step = voice === 'horse' ? 0.125 : 0.092;
+      const n = Math.min(vowels.length, voice === 'horse' ? 13 : 18);
+      const master = this.ctx.createGain();
+      master.gain.value = voice === 'horse' ? 0.2 : 0.17;
+      master.connect(outBus);
+      let t = this.ctx.currentTime + 0.02;
+      for (let i = 0; i < n; i++) {
+        const [f1, f2] = formants[vowels[i]] ?? formants.a;
+        const osc = this.ctx.createOscillator();
+        osc.type = voice === 'horse' ? 'sawtooth' : 'triangle';
+        const lift = 1 + 0.16 * Math.sin(i * 1.9 + character * 9) + (i === n - 1 && text.endsWith('?') ? 0.32 : 0);
+        osc.frequency.setValueAtTime(base * lift, t);
+        osc.frequency.exponentialRampToValueAtTime(base * lift * 0.88, t + step * 0.9);
+        const env = this.ctx.createGain();
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.exponentialRampToValueAtTime(1, t + 0.014);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + step * 0.94);
+        for (const [f, g] of [[f1, 1], [f2, 0.55]] as const) {
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = f * (voice === 'horse' ? 0.78 : 1);
+          filter.Q.value = 5;
+          const fg = this.ctx.createGain();
+          fg.gain.value = g * 3;
+          osc.connect(filter).connect(fg).connect(env);
+        }
+        env.connect(master);
+        osc.start(t);
+        osc.stop(t + step);
+        osc.onended = () => env.disconnect();
+        t += step * (0.9 + 0.2 * Math.random());
+      }
+      window.setTimeout(() => master.disconnect(), (n * step + 0.6) * 1000);
+    });
+  }
+
+  /**
    * Crisp jockey whip swing + leather crop snap ("Kamçı Vur").
    */
   public playWhipCrack(gainScale = 1.0) {
@@ -2262,7 +2311,9 @@ export class CommentaryEngine {
     const text =
       ev.kind === 'shoulder_duel'
         ? `${ev.leaderName} ve ${ev.challengerName} omuz omuza!`
-        : `${ev.challengerName} arayı ${ev.gapMeters.toFixed(1)} metreye indirdi!`;
+        : ev.gapMeters < 0.6
+          ? `${ev.challengerName} yetişti, ${ev.leaderName} ile burun buruna!`
+          : `${ev.challengerName} arayı ${ev.gapMeters.toFixed(1)} metreye indirdi!`;
     this.emit(text, ev.involvesPlayer ? 8 : 7, intensity, raceTimeSec);
   }
 

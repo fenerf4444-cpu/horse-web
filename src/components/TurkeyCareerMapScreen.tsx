@@ -42,7 +42,7 @@ import {
   getRegionalRaces,
   rollSeasonalWeather,
 } from '../data/roster';
-import { renderHippodromeMenuIcon } from '../engine/HippodromeSceneBuilder';
+import { renderHippodromeMenuIcon } from '../engine/HippodromeMenuIcon';
 import { evaluatePerformanceScore } from '../engine/PerformanceScoring';
 import { getHorseUpgrades, getRegionalProgress } from '../engine/SaveGameManager';
 import {

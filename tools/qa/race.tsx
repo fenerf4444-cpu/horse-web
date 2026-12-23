@@ -1,0 +1,94 @@
+/**
+ * Dev-only race harness with a manual clock.
+ * `await window.run({ seconds, fps, input })` advances the real RaceCanvas3D and draws only the last frame.
+ */
+import React, { useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import '../../src/index.css';
+import { LiveRaceHud } from '../../src/components/LiveRaceHud';
+import { HudSnapshot, RaceCanvas3D, RaceControllerHandle } from '../../src/components/RaceCanvas3D';
+import { HIPPODROMES, HORSES, JOCKEYS } from '../../src/data/roster';
+import { createDefaultSettings } from '../../src/engine/SaveGameManager';
+import { CommentaryEvent } from '../../src/types/game';
+
+const q = new URLSearchParams(location.search);
+const w = window as unknown as Record<string, any>;
+let clock = 1000;
+let frames: FrameRequestCallback[] = [];
+performance.now = () => clock;
+window.requestAnimationFrame = (cb) => frames.push(cb);
+window.cancelAnimationFrame = () => {};
+// Report a normal GPU so shadows and MSAA are exercised on the software rasteriser too.
+const gp = WebGL2RenderingContext.prototype.getParameter;
+WebGL2RenderingContext.prototype.getParameter = function (p: number) {
+  const v = gp.call(this, p);
+  return typeof v === 'string' && /SwiftShader|llvmpipe/i.test(v) ? 'QA GPU' : v;
+};
+let draw = true;
+for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced'] as const) {
+  const orig = WebGL2RenderingContext.prototype[name] as (...a: unknown[]) => void;
+  (WebGL2RenderingContext.prototype as any)[name] = function (...a: unknown[]) {
+    if (draw) orig.apply(this, a);
+  };
+}
+
+const hippo = HIPPODROMES[Number(q.get('hippo') ?? 0)];
+const cfg: any = {
+  mode: 'free', raceName: q.get('name') ?? 'Marmara Sprint Koşusu', hippodrome: hippo, distanceMeters: Number(q.get('dist') ?? 1200),
+  surface: q.get('surface') ?? 'dirt', weather: q.get('weather') ?? 'sunny', playerHorse: HORSES[Number(q.get('horse') ?? 1)], playerJockey: JOCKEYS[0],
+  opponentCount: Number(q.get('n') ?? 9), aiDifficulty: Number(q.get('ai') ?? 0.55), seed: Number(q.get('seed') ?? 7),
+};
+const settings = { ...createDefaultSettings(), adaptiveResolution: false, graphicsQuality: (q.get('q') ?? 'high') as any };
+
+function App() {
+  const [hud, setHud] = useState<HudSnapshot | null>(null);
+  const [com, setCom] = useState<CommentaryEvent | null>(null);
+  const ctl = useRef<RaceControllerHandle | null>(null);
+  w.ctl = ctl;
+  w.hud = hud;
+  return (
+    <div className="relative w-full h-[100dvh] overflow-hidden">
+      <RaceCanvas3D raceConfig={cfg} settings={settings} controllerRef={ctl} onHudUpdate={(h) => { w.hud = h; setHud(h); }} onCommentary={setCom}
+        onRaceFinished={(s) => (w.result = s)} onPauseToggle={() => {}} />
+      {hud && <LiveRaceHud hud={hud} commentary={com} settings={settings} controllerRef={ctl} onPause={() => {}} onOpenResults={() => {}} />}
+    </div>
+  );
+}
+createRoot(document.getElementById('root')!).render(<App />);
+
+/** Plays like a decent human: hits the green zone, drifts inside, whips in the straight. */
+function autopilot(h: HudSnapshot) {
+  const c = w.ctl.current as RaceControllerHandle;
+  if (h.phase === 'countdown' && !h.startGate.locked && h.startGate.cursor > 78 && h.startGate.cursor < 89) c.triggerStartGate();
+  if (h.phase !== 'racing') return;
+  if (h.rhythmProgress >= 84 && h.rhythmProgress < 99) c.triggerRhythm();
+  c.setJoystickSteer(h.blockedAhead ? (h.laneAdvice === 'inside_open' ? -0.8 : 0.8) : h.lane > 2.2 ? -0.35 : 0);
+  if ((h.remainingMeters < 380 && !h.isSprinting && h.sprintCharges > 0) || (h.blockedAhead && h.sprintCharges > 3)) c.triggerSprint();
+}
+
+w.run = async (o: { seconds?: number; fps?: number; auto?: boolean; until?: string; max?: number }) => {
+  const fps = o.fps ?? 30;
+  const stop = o.until ? (new Function('h', `return (${o.until})`) as (h: HudSnapshot) => boolean) : null;
+  const total = Math.round((o.seconds ?? o.max ?? 60) * fps);
+  let i = 0;
+  const step = () => {
+    clock += 1000 / fps;
+    const list = frames;
+    frames = [];
+    flushSync(() => list.forEach((f) => f(clock)));
+    if (o.auto !== false && w.hud) autopilot(w.hud);
+  };
+  for (; i < total; i++) {
+    draw = false;
+    step();
+    if (i % 20 === 0) await new Promise((r) => setTimeout(r, 0));
+    if (stop && w.hud && stop(w.hud)) break;
+  }
+  draw = true;
+  step();
+  const h = w.hud as HudSnapshot | null;
+  return h && { t: h.raceTimeSec.toFixed(2), rank: h.rank, rem: h.remainingMeters, kmh: h.speedKmh, st: h.stamina, cin: h.cinematic, phase: h.phase, cam: h.cameraMode };
+};
+w.shoot = () => { draw = true; };
+w.ready = true;

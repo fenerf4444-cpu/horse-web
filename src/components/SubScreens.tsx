@@ -42,7 +42,7 @@ import {
   FullTestSuiteReport,
   runAutomatedTestSuite,
 } from '../engine/AutomatedTestSystem';
-import { renderHippodromeMenuIcon } from '../engine/HippodromeSceneBuilder';
+import { renderHippodromeMenuIcon } from '../engine/HippodromeMenuIcon';
 import { evaluatePerformanceScore } from '../engine/PerformanceScoring';
 import { DEFAULT_KEY_BINDINGS, getHorseUpgrades } from '../engine/SaveGameManager';
 import {
@@ -2341,6 +2341,8 @@ export const SettingsAndQAScreen: React.FC<{
                 </div>
                 {[
                   ['commentaryEnabled', 'Canlı Yarış Anlatım Altyazısı'],
+                  ['banterEnabled', 'Atların ve Jokeylerin Laf Atması'],
+                  ['cinematicOvertakes', 'Geçişlerde Sinematik Ağır Çekim'],
                   ['leftHandedMobile', 'Mobil Solak Kontrol Düzeni'],
                   ['vibrationEnabled', 'Mobil Dokunsal Titreşim'],
                   ['autoAdvanceCareer', 'Kariyer Sonraki Yarış Hızlı Geçişi'],

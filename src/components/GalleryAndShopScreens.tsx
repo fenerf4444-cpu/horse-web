@@ -307,7 +307,7 @@ export const CosmeticShopScreen: React.FC<CosmeticShopScreenProps> = ({
       {/* Main Split: Interactive 3D Preview + Catalog */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 px-3 sm:px-5 pb-3 sm:pb-5 min-h-0">
         {/* Live 3D Showcase */}
-        <div className="lg:col-span-6 relative min-h-[240px] sm:min-h-[280px] lg:min-h-0 rounded-[28px] overflow-hidden border-2 border-white/90 shadow-xl bg-[#5690dc]">
+        <div className="lg:col-span-6 relative min-h-[240px] sm:min-h-[280px] lg:min-h-0 rounded-[28px] overflow-hidden border-2 border-white/90 shadow-xl bg-[#8fb4d6]">
           <Showcase3DCanvas
             mode="stable"
             horse={activeHorse}

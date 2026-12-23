@@ -346,7 +346,7 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
 
       {/* STEP 1: ŞEHİR SEÇ */}
       {step > 1 ? (
-        <div className="clay-card-soft px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <div className="clay-card-soft px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 compact:hidden">
           <div className="min-w-0 flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center shrink-0">
               <Check className="w-3.5 h-3.5 stroke-[3]" />
@@ -430,7 +430,7 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
 
       {/* STEP 2: KOŞUYU SEÇ (Açıla açıla ortaya çıkar) */}
       {step === 3 && (
-        <div className="clay-card-soft px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <div className="clay-card-soft px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 compact:hidden">
           <div className="min-w-0 flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center shrink-0">
               <Check className="w-3.5 h-3.5 stroke-[3]" />

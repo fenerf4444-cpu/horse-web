@@ -1,0 +1,374 @@
+import * as THREE from 'three';
+import crowdUrl from '../../assets/race/crowd.webp?url';
+import treesUrl from '../../assets/race/trees.webp?url';
+import { HippodromeConfig } from '../../types/game';
+import { TrackGeometryEngine } from '../TrackGeometryEngine';
+import { Atmosphere } from './atmosphere';
+import { hashString, seededRandom } from './meshBuilder';
+import { SeatSpot } from './structures';
+
+/** Quad standing on the ground, x -0.5..0.5, y 0..1. */
+function standingQuad(): THREE.InstancedBufferGeometry {
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  return g;
+}
+
+const BILLBOARD = /* glsl */ `
+  vec3 toCam = cameraPosition - iPos; toCam.y = 0.0;
+  vec3 side = normalize(vec3(toCam.z, 0.0, -toCam.x) + 1e-5);
+`;
+
+const TREE_CELLS: Record<string, { cell: number; height: number; aspect: number }> = {
+  cypress: { cell: 0, height: 13, aspect: 1 },
+  poplar: { cell: 1, height: 18, aspect: 1 },
+  pine: { cell: 2, height: 12, aspect: 1 },
+  palm: { cell: 3, height: 11, aspect: 1 },
+  broad: { cell: 4, height: 13, aspect: 1 },
+  olive: { cell: 5, height: 8, aspect: 1 },
+  young: { cell: 6, height: 8, aspect: 1 },
+  bush: { cell: 7, height: 3.2, aspect: 1 },
+};
+
+const FOLIAGE: Record<HippodromeConfig['foliageType'], string[]> = {
+  cypress: ['cypress', 'broad', 'cypress', 'olive', 'pine'],
+  pine: ['pine', 'pine', 'cypress', 'broad'],
+  palm: ['palm', 'palm', 'olive', 'broad', 'cypress'],
+  poplar: ['poplar', 'poplar', 'broad', 'young'],
+  mixed: ['broad', 'poplar', 'young', 'pine', 'olive'],
+};
+
+export function createTrees(params: {
+  track: TrackGeometryEngine;
+  atmosphere: Atmosphere;
+  loadTexture: (url: string, srgb: boolean) => THREE.Texture;
+  uniforms: { uTime: { value: number }; uWind: { value: number } };
+  density: number;
+}): THREE.Group {
+  const { track, atmosphere, density } = params;
+  const hippo = track.config;
+  const rnd = seededRandom(hashString(hippo.id) ^ 991);
+  const halfW = hippo.trackWidth / 2;
+  const kinds = FOLIAGE[hippo.foliageType];
+  const pos: number[] = [];
+  const dat: number[] = [];
+  const add = (x: number, z: number, kind: string, k = 1) => {
+    const t = TREE_CELLS[kind];
+    pos.push(x, 0, z);
+    dat.push(t.height * k * (0.8 + rnd() * 0.45), t.cell, rnd(), rnd() < 0.5 ? -1 : 1);
+  };
+  const standFrom = 0;
+  const standTo = track.straightLength;
+  const n = Math.round(560 * density);
+  for (let i = 0; i < n; i++) {
+    const s = rnd() * track.lapLength;
+    const home = s > standFrom && s < standTo;
+    const lat = home ? halfW + 70 + rnd() * 60 : halfW + 17 + Math.pow(rnd(), 1.6) * 90;
+    const p = track.sampleCenterline(s);
+    add(p.x + p.normalX * lat, p.z + p.normalZ * lat, kinds[Math.floor(rnd() * kinds.length)], home ? 1.3 : 1);
+  }
+  // clumps in the infield and a clipped hedge line along the inner course
+  for (let c = 0; c < 16; c++) {
+    const cx = (rnd() - 0.5) * (track.straightLength + track.turnRadius * 0.7);
+    const cz = (rnd() - 0.62) * track.turnRadius * 1.15;
+    const kind = kinds[Math.floor(rnd() * kinds.length)];
+    if (cz > track.turnRadius - halfW - 48) continue;
+    for (let k = 0; k < 3 + rnd() * 4; k++) add(cx + (rnd() - 0.5) * 22, cz + (rnd() - 0.5) * 14, kind, 0.85);
+    for (let k = 0; k < 4; k++) add(cx + (rnd() - 0.5) * 26, cz + (rnd() - 0.5) * 18, 'bush', 0.8);
+  }
+  for (let s = 0; s < track.lapLength; s += 3.1 / Math.max(0.6, density)) {
+    const p = track.sampleCenterline(s);
+    const lat = -halfW - 20.5;
+    add(p.x + p.normalX * lat, p.z + p.normalZ * lat, 'bush', 0.62);
+    if (!p.isHomeStraight && rnd() < 0.55) {
+      const o = halfW + 7 + rnd() * 5;
+      add(p.x + p.normalX * o, p.z + p.normalZ * o, 'bush', 0.7);
+    }
+  }
+  const geo = standingQuad();
+  geo.instanceCount = pos.length / 3;
+  geo.setAttribute('iPos', new THREE.InstancedBufferAttribute(new Float32Array(pos), 3));
+  geo.setAttribute('iDat', new THREE.InstancedBufferAttribute(new Float32Array(dat), 4));
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    fog: true,
+    uniforms: THREE.UniformsUtils.merge([
+      THREE.UniformsLib.fog,
+      { tMap: { value: null }, uLight: { value: new THREE.Color(atmosphere.spriteLight) } },
+    ]),
+    vertexShader: /* glsl */ `
+      #include <common>
+      #include <fog_pars_vertex>
+      attribute vec3 iPos; attribute vec4 iDat; uniform float uTime, uWind; varying vec2 vUv; varying vec2 vTint; varying float vY;
+      void main() {
+        ${BILLBOARD}
+        float h = iDat.x;
+        float sway = sin(uTime * (0.9 + iDat.z * 0.5) + iPos.x * 0.3 + iPos.z * 0.2) * 0.016 * uWind * uv.y * uv.y * h;
+        vec3 w = iPos + side * (position.x * h * 1.02 + sway) + vec3(0.0, position.y * h - 0.05, 0.0);
+        vec2 cell = vec2(mod(iDat.y, 4.0), 1.0 - floor(iDat.y / 4.0));
+        vUv = (cell + vec2(iDat.w > 0.0 ? uv.x : 1.0 - uv.x, uv.y * 0.99 + 0.005)) * vec2(0.25, 0.5);
+        vTint = vec2(iDat.z, fract(iDat.z * 7.3)); vY = uv.y;
+        vec4 mvPosition = viewMatrix * vec4(w, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */ `
+      #include <common>
+      #include <fog_pars_fragment>
+      uniform sampler2D tMap; uniform vec3 uLight; varying vec2 vUv; varying vec2 vTint; varying float vY;
+      void main() {
+        vec4 t = texture2D(tMap, vUv);
+        float a = (t.a - 0.42) / max(fwidth(t.a), 0.0001) + 0.5;
+        if (a < 0.5) discard;
+        vec3 c = t.rgb * uLight * mix(vec3(0.80, 0.88, 0.84), vec3(1.28, 1.14, 0.86), vTint.x) * (0.85 + 0.3 * vTint.y);
+        c *= 0.62 + 0.55 * smoothstep(0.0, 0.8, vY);
+        gl_FragColor = vec4(c * 1.35, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  mat.uniforms.tMap.value = params.loadTexture(treesUrl, true);
+  mat.uniforms.uTime = params.uniforms.uTime;
+  mat.uniforms.uWind = params.uniforms.uWind;
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+
+  // Soft ground shadows so nothing floats.
+  const sg = new THREE.InstancedBufferGeometry();
+  sg.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1], 3));
+  sg.setIndex([0, 2, 1, 0, 3, 2]);
+  sg.instanceCount = geo.instanceCount;
+  sg.setAttribute('iPos', geo.getAttribute('iPos'));
+  sg.setAttribute('iDat', geo.getAttribute('iDat'));
+  const reach = Math.min(3.2, 1 / Math.tan(atmosphere.sunElevation));
+  const shadow = new THREE.Mesh(
+    sg,
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+      uniforms: {
+        uDir: { value: new THREE.Vector2(-Math.cos(atmosphere.sunAzimuth), -Math.sin(atmosphere.sunAzimuth)) },
+        uReach: { value: reach },
+        uDark: { value: 0.55 * atmosphere.shadowStrength },
+      },
+      vertexShader: /* glsl */ `
+        attribute vec3 iPos; attribute vec4 iDat; uniform vec2 uDir; uniform float uReach; varying vec2 vP; varying float vFar;
+        void main() {
+          vP = position.xz; float h = iDat.x; float w = h * (iDat.y < 1.5 ? 0.15 : 0.34);
+          vec2 side = vec2(-uDir.y, uDir.x);
+          vec2 o = side * position.x * w + uDir * (position.z * 0.5 + 0.42) * h * uReach * 0.95;
+          vec4 mv = viewMatrix * vec4(iPos.x + o.x, 0.03, iPos.z + o.y, 1.0);
+          vFar = 1.0 - smoothstep(120.0, 220.0, -mv.z);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: /* glsl */ `
+        varying vec2 vP; varying float vFar; uniform float uDark;
+        void main() { float d = 1.0 - smoothstep(0.35, 1.0, length(vP)); gl_FragColor = vec4(0.02, 0.03, 0.03, d * uDark * vFar); }`,
+    })
+  );
+  shadow.frustumCulled = false;
+  shadow.renderOrder = 1;
+  return new THREE.Group().add(shadow, mesh);
+}
+
+export interface Crowd {
+  mesh: THREE.Mesh;
+  /** 0 = relaxed, 1 = everyone on their feet. */
+  setExcitement: (v: number) => void;
+}
+
+export function createCrowd(params: {
+  seats: SeatSpot[];
+  accent: [string, string];
+  atmosphere: Atmosphere;
+  loadTexture: (url: string, srgb: boolean) => THREE.Texture;
+  uniforms: { uTime: { value: number } };
+  limit: number;
+}): Crowd {
+  const { seats, atmosphere } = params;
+  const rnd = seededRandom(4242);
+  const keep = Math.min(1, params.limit / Math.max(1, seats.length));
+  const pos: number[] = [];
+  const dat: number[] = [];
+  const shirt: number[] = [];
+  const pants: number[] = [];
+  const c = new THREE.Color();
+  const palette = ['#f2f0ea', '#1f2a3d', '#b3202a', '#2f5d8c', '#d7b45a', '#3c4a3a', '#7f8791', '#c9c4b8', '#5b2333', '#b9793c', '#2b2b2e', '#86a8c4', '#c98f98', '#e4e1da', '#55606e', '#a9a294', '#33404f', params.accent[0]];
+  const lowers = ['#20252e', '#2c3a55', '#4a443c', '#6b6459', '#15171a', '#38485c'];
+  const sit = [0, 1, 2, 3];
+  const stand = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  const calm = [4, 5, 9, 12, 15, 10];
+  for (const s of seats) {
+    if (rnd() > keep) continue;
+    pos.push(s.x, s.y, s.z);
+    const a = s.standing ? calm[Math.floor(rnd() * calm.length)] : sit[Math.floor(rnd() * sit.length)];
+    dat.push(a, stand[Math.floor(rnd() * stand.length)], rnd(), s.shade);
+    c.set(palette[Math.floor(rnd() * palette.length)]);
+    shirt.push(c.r, c.g, c.b);
+    c.set(lowers[Math.floor(rnd() * lowers.length)]);
+    pants.push(c.r, c.g, c.b);
+  }
+  const geo = standingQuad();
+  geo.instanceCount = pos.length / 3;
+  geo.setAttribute('iPos', new THREE.InstancedBufferAttribute(new Float32Array(pos), 3));
+  geo.setAttribute('iDat', new THREE.InstancedBufferAttribute(new Float32Array(dat), 4));
+  geo.setAttribute('iShirt', new THREE.InstancedBufferAttribute(new Float32Array(shirt), 3));
+  geo.setAttribute('iPants', new THREE.InstancedBufferAttribute(new Float32Array(pants), 3));
+  const mat = new THREE.ShaderMaterial({
+    fog: true,
+    side: THREE.DoubleSide,
+    uniforms: THREE.UniformsUtils.merge([
+      THREE.UniformsLib.fog,
+      {
+        tMap: { value: null },
+        uLight: { value: new THREE.Color(atmosphere.night ? '#a9b2c8' : atmosphere.spriteLight) },
+        uMood: { value: 0.15 },
+      },
+    ]),
+    vertexShader: /* glsl */ `
+      #include <common>
+      #include <fog_pars_vertex>
+      attribute vec3 iPos, iShirt, iPants; attribute vec4 iDat; uniform float uTime, uMood;
+      varying vec2 vUv; varying vec3 vShirt, vPants, vSkin; varying float vShade;
+      void main() {
+        ${BILLBOARD}
+        float up = step(iDat.z, uMood * 1.15 - 0.12);
+        // cheering people swap between two poses
+        float flip = step(0.0, sin(uTime * (3.0 + iDat.z * 3.0) + iDat.z * 40.0));
+        float alt = mix(iDat.y, 6.0 + floor(fract(iDat.z * 13.7) * 2.0), flip * step(0.55, uMood));
+        float cell = floor(mix(iDat.x, alt, up) + 0.5);
+        float hop = up * uMood * 0.16 * abs(sin(uTime * (4.2 + iDat.z * 2.0) + iDat.z * 31.0));
+        float size = 0.93 + 0.14 * fract(iDat.z * 5.1);
+        float mir = fract(iDat.z * 9.7) < 0.5 ? uv.x : 1.0 - uv.x;
+        vUv = (vec2(mod(cell, 8.0), 1.0 - floor(cell / 8.0)) + vec2(mir * 0.98 + 0.01, uv.y * 0.99 + 0.005)) * vec2(0.125, 0.5);
+        vec3 w = iPos + side * position.x * size + vec3(0.0, position.y * 2.0 * size + hop, 0.0);
+        vShirt = iShirt; vPants = iPants; vShade = iDat.w;
+        vSkin = mix(vec3(0.78, 0.50, 0.36), vec3(0.45, 0.25, 0.16), pow(fract(iDat.z * 17.0), 2.0));
+        vec4 mvPosition = viewMatrix * vec4(w, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */ `
+      #include <common>
+      #include <fog_pars_fragment>
+      uniform sampler2D tMap; uniform vec3 uLight; varying vec2 vUv; varying vec3 vShirt, vPants, vSkin; varying float vShade;
+      void main() {
+        vec4 t = texture2D(tMap, vUv);
+        if (t.a < 0.45) discard;
+        vec3 m = t.rgb / max(t.a, 0.5);
+        vec3 c = m.r * vShirt + m.g * vPants + m.b * vSkin + vec3(0.012);
+        gl_FragColor = vec4(c * uLight * vShade * 1.5, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  mat.uniforms.tMap.value = params.loadTexture(crowdUrl, false);
+  mat.uniforms.uTime = params.uniforms.uTime;
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  return { mesh, setExcitement: (v) => (mat.uniforms.uMood.value = v) };
+}
+
+/** Grass blades that stay wrapped around the camera; hidden on sand and paving. */
+export function createGrass(params: {
+  track: TrackGeometryEngine;
+  atmosphere: Atmosphere;
+  count: number;
+  apron: [number, number];
+  uniforms: { uTime: { value: number }; uWind: { value: number } };
+}): THREE.Mesh {
+  const { track, atmosphere } = params;
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  const rnd = seededRandom(5);
+  if (ctx) {
+    for (let i = 0; i < 30; i++) {
+      const x = 8 + rnd() * 112;
+      const h = 24 + rnd() * 36;
+      const lean = (rnd() - 0.5) * 26;
+      const v = Math.floor(140 + rnd() * 115);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.beginPath();
+      ctx.moveTo(x - 2, 64);
+      ctx.quadraticCurveTo(x - 1, 64 - h * 0.6, x + lean, 64 - h);
+      ctx.quadraticCurveTo(x + 2, 64 - h * 0.55, x + 2.4, 64);
+      ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  const geo = standingQuad();
+  const pos = new Float32Array(params.count * 4);
+  for (let i = 0; i < pos.length; i++) pos[i] = rnd();
+  geo.instanceCount = params.count;
+  geo.setAttribute('iRnd', new THREE.InstancedBufferAttribute(pos, 4));
+  const halfW = track.config.trackWidth / 2;
+  const mat = new THREE.ShaderMaterial({
+    fog: true,
+    side: THREE.DoubleSide,
+    uniforms: THREE.UniformsUtils.merge([
+      THREE.UniformsLib.fog,
+      {
+        tMap: { value: null },
+        uLight: { value: new THREE.Color(atmosphere.spriteLight) },
+        uOval: { value: new THREE.Vector3(track.straightLength / 2, track.turnRadius, halfW) },
+                uApron: { value: new THREE.Vector2(params.apron[0], params.apron[1]).subScalar(track.straightLength / 2) },
+      },
+    ]),
+    vertexShader: /* glsl */ `
+      #include <common>
+      #include <fog_pars_vertex>
+      attribute vec4 iRnd; uniform float uTime, uWind; uniform vec3 uOval; uniform vec2 uApron; varying vec2 vUv; varying float vV;
+      void main() {
+        const float R = 19.0;
+        vec2 fwd = -normalize(vec2(viewMatrix[0][2], viewMatrix[2][2]) + 1e-5);
+        vec2 c = cameraPosition.xz + fwd * (R * 0.82);
+        vec2 p = mod(iRnd.xy * 2.0 * R - c, 2.0 * R) - R + c;
+        float lat = length(vec2(max(abs(p.x) - uOval.x, 0.0), p.y)) - uOval.y;
+        float race = step(abs(lat), uOval.z + 0.1);
+        float inner = step(-uOval.z - 16.6, lat) * step(lat, -uOval.z - 3.6);
+        float apron = step(uOval.z + 2.3, lat) * step(uApron.x, p.x) * step(p.x, uApron.y) * step(0.0, p.y);
+        float keep = 1.0;
+        keep *= (1.0 - apron) * (1.0 - max(race, inner));
+        float d = distance(p, cameraPosition.xz);
+        keep *= 1.0 - smoothstep(R * 1.2, R * 1.75, d);
+        float h = 0.24 * (0.6 + 0.7 * iRnd.z) * step(0.05, keep) * keep;
+        float a = iRnd.w * 3.14159;
+        vec3 side = vec3(cos(a), 0.0, sin(a));
+        float bend = sin(uTime * 2.4 + p.x * 0.7 + p.y * 0.9) * 0.05 * uWind * uv.y;
+        vec3 w = vec3(p.x, 0.0, p.y) + side * (position.x * 0.52 + bend) + vec3(0.0, position.y * h, 0.0);
+        vUv = uv; vV = iRnd.z;
+        vec4 mvPosition = viewMatrix * vec4(w, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */ `
+      #include <common>
+      #include <fog_pars_fragment>
+      uniform sampler2D tMap; uniform vec3 uLight; varying vec2 vUv; varying float vV;
+      void main() {
+        vec4 t = texture2D(tMap, vUv);
+        if (t.a < 0.4) discard;
+        vec3 c = mix(vec3(0.12, 0.17, 0.045), vec3(0.20, 0.22, 0.08), vV) * (0.45 + 1.05 * vUv.y) * (0.6 + t.r * 0.6);
+        gl_FragColor = vec4(c * uLight * 1.45, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  mat.uniforms.tMap.value = tex;
+  mat.uniforms.uTime = params.uniforms.uTime;
+  mat.uniforms.uWind = params.uniforms.uWind;
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  mesh.userData.texture = tex;
+  return mesh;
+}

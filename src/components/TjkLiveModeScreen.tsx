@@ -853,7 +853,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({
             {/* LEFT 5 COLS: Live 3D Paddock Showcase + Full Field Table */}
             <div className="lg:col-span-5 flex flex-col gap-2.5 min-h-0 lg:overflow-hidden">
               {/* Single WebGL 3D Horse & Real Forma Preview (ZERO backdrop-filter!) */}
-              <div className="relative h-[230px] sm:h-[260px] lg:h-[44%] min-h-[200px] rounded-[28px] border-2 border-white/95 shadow-xl overflow-hidden bg-[#5690dc] shrink-0">
+              <div className="relative h-[230px] sm:h-[260px] lg:h-[44%] min-h-[200px] rounded-[28px] border-2 border-white/95 shadow-xl overflow-hidden bg-[#8fb4d6] shrink-0">
                 {previewRunner && (
                   <Showcase3DCanvas
                     mode="horse"

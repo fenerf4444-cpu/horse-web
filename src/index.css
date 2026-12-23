@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Phones held sideways: too short to stack the horse above the menu. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 520px));
+/* Small phones held upright. */
+@custom-variant compact (@media (max-height: 720px));
+
 @theme {
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;

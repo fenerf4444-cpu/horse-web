@@ -19,7 +19,7 @@ npm run start      # Üretim sunucusu (server.ts)
 
 ### Başsız QA Doğrulama Paketi
 ```bash
-npx tsx -e "import { runAutomatedTestSuite } from './src/engine/AutomatedTestSystem'; const r = runAutomatedTestSuite(); console.table(r.physicsChecks); console.table(r.strategyComparison);"
+npx tsx tools/qa/checks.ts
 ```
 Ayrıca oyun içinde **Ayarlar & Simülasyon Doğrulama** ekranından aynı 11 fizik/determinizm/kariyer testini tek tuşla çalıştırabilirsiniz.
 
@@ -40,9 +40,12 @@ Ayrıca oyun içinde **Ayarlar & Simülasyon Doğrulama** ekranından aynı 11 f
   - Rüzgâr kesme (drafting), pist yüzeyi ve hava durumu katsayıları, ritim senkronu, dizgin çekme (tempo kontrolü), 5 haklı sprint ve 5 sn şarj yenilenmesi.
   - 4 farklı yapay zekâ yarış arketipi (`front_runner`, `stalker`, `late_closer`, `explosive_sprinter`) ve tohumlu PRNG determinizmi.
   - Duygusal spiker yorumlama katmanı (yakın finiș, farkla liderlik, engellenme, yeni pist rekoru).
-- **3D Sahne & Anatomik Modeller (`src/engine/HorseMeshBuilder.ts`, `src/engine/HippodromeSceneBuilder.ts`, `src/components/RaceCanvas3D.tsx`)**:
-  - Çok segmentli dörtnala iskeleti, ikincil yele/kuyruk sallanması, kürk/nişane dokusu, jokey duruşu ve dinamik toynak zemin aşınması shader'ı (çim parçalanması / kum izi).
-  - Adaptif çözünürlük ölçekleme, 4 kamera modu (`follow`, `tactical`, `jockey`, `cinematic`), 360° tekrar ve `-1/+1` kare adımlama.
+- **3D Sahne & Anatomik Modeller (`src/engine/HorseMeshBuilder.ts`, `src/engine/HippodromeMenuIcon.ts`, `src/components/RaceCanvas3D.tsx`)**:
+  - Kemikli at ve jokey modeli (`src/assets/thoroughbred.bin`), kendi FK/IK dörtnal animasyonu, üç ayrıntı seviyesi. Üretim hattı: `tools/models/`.
+  - Pist, tribün, seyirci, ağaçlar, gökyüzü, toz, toynak izi ve yağmur: `src/engine/RaceEnvironment.ts`, `src/engine/environment/*`.
+  - Kamera yönetmeni (`CameraDirector.ts`): takip, jokey, TV, dron ve 360° kameralar; sollama, start ve finiş için sinematik çekimler.
+  - Laf atma (`BanterDirector.ts`, `BanterBubbles.ts`): yalnızca sunumdur, simülasyona yazmaz; tohumlu determinizm korunur.
+  - Adaptif çözünürlük ölçekleme ve tekrar modu. Geliştirici görüntüleyicileri: `npm run dev` ile `/tools/qa/race.html`, `track.html`, `rig.html`.
 - **Ses Motoru & Sunucu (`src/engine/AudioEngine.ts`, `server.ts`)**:
   - Prosedürel Web Audio 4-nal koşu sesi, yarış konumuna duyarlı 3 kanallı çevresel ses mikseri (nal, son düzlük tribün coşkusu, rüzgâr/jokey uyarısı) ve menü sinematik müziği.
   - Express `/api/tts/commentary` uç noktası (IP başına hız sınırı ve 8.5 sn zaman aşımı koruması ile).
@@ -55,3 +58,7 @@ Ayrıca oyun içinde **Ayarlar & Simülasyon Doğrulama** ekranından aynı 11 f
 - Canlı sesli spiker TTS sentezi geçerli bir `GEMINI_API_KEY` gerektirir; anahtar tanımlı değilse veya ağ erişimi yoksa oyun metin tabanlı spiker ve Web Audio efektleriyle kesintisiz çalışmaya devam eder.
 - Tarayıcı otomatik ses oynatma politikaları nedeniyle menü sinematik müziği ilk kullanıcı etkileşiminden (tıklama/dokunma) sonra başlar.
 - Masaüstü donanım hızlandırması kapalı (software WebGL) ortamlarda ultra gölge profili yerine orta/yüksek profil ve açık adaptif çözünürlük önerilir.
+
+## Kaynaklar
+
+- Gökyüzü, zemin ve ağaç kaynak dosyaları: [Poly Haven](https://polyhaven.com), CC0.
