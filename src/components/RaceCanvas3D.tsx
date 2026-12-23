@@ -1,19 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { HIPPODROMES, HORSES, JOCKEYS } from '../data/roster';
+import { HIPPODROMES } from '../data/roster';
 import { signatureOf } from '../data/signatures';
+import { courseFor } from '../data/tracks';
 import { SpatialAudioEngine, unlockSharedAudioContext } from '../engine/AudioEngine';
 import { CameraDirector } from '../engine/CameraDirector';
-import { createPace, whipWorthIt } from '../engine/pacing';
+import { FieldRigs } from '../engine/FieldRigs';
+import { whipWorthIt } from '../engine/pacing';
 import { RaceController } from '../engine/RaceController';
 import { BanterDirector } from '../engine/BanterDirector';
 import { buildRaceEnvironment } from '../engine/RaceEnvironment';
-import {
-  buildHorseRig,
-  HorseRig,
-  preloadHorseGlbModel,
-  updateHorseRigAnimation,
-} from '../engine/HorseMeshBuilder';
+import { HorseRig, preloadHorseGlbModel } from '../engine/HorseMeshBuilder';
+import { RaceView } from '../engine/RaceView';
+import { ReplayControls, ReplayHud, ReplayStage } from '../engine/ReplayStage';
+import { ReplayScope } from '../engine/ReplayPlayer';
+import { savedField } from '../engine/savedField';
 import { BanterBubbles } from './BanterBubbles';
 import {
   FIXED_DT,
@@ -32,7 +33,6 @@ import {
   PhotoFinishEntry,
   PlayerInputState,
   RaceResultSummary,
-  RunningStyle,
   SavedRaceReplay,
   StartGateState,
 } from '../types/game';
@@ -101,12 +101,6 @@ export interface HudSnapshot {
     number: number;
     progress: number;
   }[];
-  replayProgressFrac: number;
-  isSlowMoReplay: boolean;
-  replayPaused: boolean;
-  replaySpeed: number;
-  replayScope: 'last600m' | 'full';
-  replayFocus: 'player' | 'leader';
   weatherEventType?: DynamicWeatherEventType | null;
   weatherEventLabel?: string | null;
   voiceError?: string | null;
@@ -119,7 +113,6 @@ export interface HudSnapshot {
   /** Enough left in the tank for an all-out drive to the post. */
   driveReady?: boolean;
   onRail?: boolean;
-  isSavedReplay?: boolean;
   scenarioCue?: { label: string; tone: 'gold' | 'emerald' | 'sky' | 'rose' } | null;
 }
 
@@ -136,15 +129,9 @@ export interface RaceControllerHandle {
   setLookYaw: (yaw: number) => void;
   setPaused: (paused: boolean) => void;
   skipPostFinishCooldown: () => void;
-  startReplay: (scope?: 'last600m' | 'full') => void;
+  startReplay: (scope?: ReplayScope) => void;
   stopReplay: () => void;
-  toggleReplayPause: () => boolean;
-  setReplaySpeed: (speed: number) => void;
-  seekReplayFrac: (frac: number) => void;
-  setReplayScope: (scope: 'last600m' | 'full') => void;
-  setReplayFocus: (focus: 'player' | 'leader') => void;
-  restartReplay: () => void;
-  stepReplayFrame: (delta: -1 | 1) => void;
+  replay: ReplayControls | null;
   toggleMute: () => boolean;
   silenceCommentaryAndSfx: () => void;
   buildLast10SecReplay: () => SavedRaceReplay | null;
@@ -158,6 +145,7 @@ interface RaceCanvas3DProps {
   settings: GameSettings;
   controllerRef: React.MutableRefObject<RaceControllerHandle | null>;
   onHudUpdate: (snap: HudSnapshot) => void;
+  onReplayUpdate?: (replay: ReplayHud) => void;
   onCommentary: (ev: CommentaryEvent) => void;
   onRaceFinished: (
     summary: RaceResultSummary,
@@ -172,8 +160,6 @@ const CAMERA_CYCLE: CameraMode[] = ['director', 'follow', 'drone', 'jockey', 'tv
 const INTRO_SECONDS = 5.2;
 const CAMERA_KEY = 'horsetjk_camera';
 const PHOTO_SECONDS = 5;
-/** Front-runners travel proud and high, closers low and long. */
-const CARRIAGE: Record<RunningStyle, number> = { front_runner: 0.07, balanced: 0.02, stalker: -0.02, closer: -0.06 };
 /** The camera the player chose last time; the broadcast director otherwise. */
 function readCamera(): CameraMode {
   try {
@@ -193,6 +179,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   settings,
   controllerRef,
   onHudUpdate,
+  onReplayUpdate,
   onCommentary,
   onRaceFinished,
   onPauseToggle,
@@ -206,6 +193,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   const steerPointerRef = useRef<number | null>(null);
   const callbacksRef = useRef({
     onHudUpdate,
+    onReplayUpdate,
     onCommentary,
     onRaceFinished,
     onPauseToggle,
@@ -213,6 +201,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   });
   callbacksRef.current = {
     onHudUpdate,
+    onReplayUpdate,
     onCommentary,
     onRaceFinished,
     onPauseToggle,
@@ -225,15 +214,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   // Mutable input & state refs (no React re-render during loop)
   const pausedRef = useRef(false);
   const mutedRef = useRef(false);
-  const replayModeRef = useRef(false);
-  const replayStartIdxRef = useRef(0);
-  const replayCursorRef = useRef(0);
-  const replayPausedRef = useRef(false);
-  const replaySpeedRef = useRef(0.85);
-  const replayScopeRef = useRef<'last600m' | 'full'>('last600m');
-  const replayFocusRef = useRef<'player' | 'leader'>('player');
-  const replayManualCamRef = useRef(false);
-  const replayManualSpeedRef = useRef(false);
+  /** Set while a tape is running. */
+  const replayRef = useRef<ReplayStage | null>(null);
   const simPhaseRef = useRef<'countdown' | 'racing' | 'cooldown' | 'finished'>('countdown');
   const pendingRhythmRef = useRef(false);
   const pendingReinRef = useRef(false);
@@ -305,19 +287,15 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
 
     let isContextLost = renderer.getContext().isContextLost();
 
-    // -------------------- STANDALONE SAVED 10s REPLAY MODE --------------------
+    // -------------------- SAVED REPLAY --------------------
     if (savedReplay && savedReplay.frames.length > 0) {
-      const baseHippo = HIPPODROMES.find((hp) => hp.id === savedReplay.hippodromeId) ?? HIPPODROMES[0];
-      const runnerCount = savedReplay.horsesMeta.length;
-      const hippo =
-        runnerCount > baseHippo.laneCount
-          ? {
-              ...baseHippo,
-              laneCount: runnerCount,
-              trackWidth: baseHippo.trackWidth + (runnerCount - baseHippo.laneCount) * 2.15,
-            }
-          : baseHippo;
-      const track = new TrackGeometryEngine(hippo, savedReplay.distanceMeters);
+      const hippo = HIPPODROMES.find((hp) => hp.id === savedReplay.hippodromeId) ?? HIPPODROMES[0];
+      const horses = savedField(savedReplay);
+      const isOldCourse = !savedReplay.horsesMeta[0].profile;
+      const track = new TrackGeometryEngine(
+        isOldCourse ? hippo : courseFor(hippo, savedReplay.surface, horses.length),
+        savedReplay.distanceMeters
+      );
       const sceneBundle = buildRaceEnvironment({
         renderer,
         track,
@@ -326,457 +304,87 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         isSoftwareGl,
         quality: effectiveQuality,
       });
-
       const camera = new THREE.PerspectiveCamera(54, w / h, 0.15, 1500);
       const camDirector = new CameraDirector();
-      camDirector.reducedMotion = settingsRef.current.reducedCameraMotion;
-      camDirector.mode = 'orbit360';
-      camDirector.orbitAzimuth = 0.68;
-      camDirector.orbitElevation = 0.22;
-      camDirector.orbitDistance = 5.0;
-      camDirector.autoOrbitSpeed = 0.24;
-      camDirector.pauseAutoOrbit = false;
       cameraDirectorRef.current = camDirector;
-
-      const maxAniso = renderer.capabilities.getMaxAnisotropy();
-      const rigMap = new Map<string, HorseRig>();
-      const metaMap = new Map<
-        string,
-        {
-          profile: (typeof HORSES)[number];
-          jockey: (typeof JOCKEYS)[number];
-          isPlayer: boolean;
-          gateNumber: number;
-        }
-      >();
-      void Promise.all([preloadHorseGlbModel(), sceneBundle.ready]).then(() => setLoading(false));
-      for (const meta of savedReplay.horsesMeta) {
-        const profile = HORSES.find((hs) => hs.id === meta.id) ?? HORSES[0];
-        const jockey = JOCKEYS.find((jk) => jk.id === meta.jockeyId) ?? JOCKEYS[0];
-        const rig = buildHorseRig(
-          profile,
-          jockey,
-          meta.saddleNumber ?? meta.gateNumber + 1,
-          maxAniso,
-          meta.equippedGear ?? (meta.isPlayer ? meta.equippedGear : profile.defaultGear),
-          { isPlayer: meta.isPlayer, showNameplate: true }
-        );
-        sceneBundle.scene.add(rig.root);
-        rigMap.set(meta.id, rig);
-        metaMap.set(meta.id, { profile, jockey, isPlayer: meta.isPlayer, gateNumber: meta.gateNumber });
-      }
-
-      const firstPlayerSnap =
-        savedReplay.frames[0].horses.find((hs) => hs.id === savedReplay.playerHorseId) ??
-        savedReplay.frames[0].horses[0];
-      if (firstPlayerSnap) {
-        camDirector.reset(
-          new THREE.Vector3(firstPlayerSnap.worldX, firstPlayerSnap.worldY, firstPlayerSnap.worldZ),
-          firstPlayerSnap.headingRad
-        );
-      }
-
-      const minimapOutline = track.getMinimapOutline(88);
+      const rigs = new FieldRigs(sceneBundle.scene, horses, renderer.capabilities.getMaxAnisotropy(), (h) => h.equippedGear ?? h.profile.defaultGear);
       const isWet = savedReplay.weather === 'light_rain' || savedReplay.weather === 'heavy_rain';
-      replayModeRef.current = true;
-      replayScopeRef.current = 'full';
-      replayStartIdxRef.current = 0;
-      replayCursorRef.current = 0;
-      replayPausedRef.current = false;
-      replaySpeedRef.current = 1.0;
-      replayFocusRef.current = 'player';
-      pausedRef.current = false;
-
+      const stage = new ReplayStage({
+        frames: savedReplay.frames, horses, view: new RaceView(horses), rigs, scene: sceneBundle, director: camDirector, camera, track,
+        distanceMeters: savedReplay.distanceMeters, wetness: isWet ? 0.85 : 0,
+      });
+      stage.start('full');
+      replayRef.current = stage;
+      const nothing = () => {};
       controllerRef.current = {
-        setCameraMode: (m) => {
-          camDirector.mode = m;
-          if (m !== 'orbit360') camDirector.autoOrbitSpeed = 0;
-        },
-        cycleCamera: () => {
-          const idx = CAMERA_CYCLE.indexOf(camDirector.mode);
-          camDirector.mode = CAMERA_CYCLE[(idx + 1) % CAMERA_CYCLE.length];
-          if (camDirector.mode !== 'orbit360') camDirector.autoOrbitSpeed = 0;
-        },
-        setJoystickSteer: () => {},
-        triggerRhythm: () => {},
-        triggerRein: () => {},
-        triggerStartGate: () => {},
-        triggerSprint: () => {},
-        setEasePace: () => {},
-        setPush: () => {},
-        setLookYaw: () => {},
-        setPaused: (p) => {
-          pausedRef.current = p;
-        },
-        skipPostFinishCooldown: () => {},
-        startReplay: () => {},
-        stopReplay: () => {
-          replayModeRef.current = false;
-          camDirector.autoOrbitSpeed = 0;
-        },
-        toggleReplayPause: () => {
-          replayPausedRef.current = !replayPausedRef.current;
-          return replayPausedRef.current;
-        },
-        setReplaySpeed: (speed) => {
-          replaySpeedRef.current = Math.max(0.2, Math.min(1.5, speed));
-        },
-        seekReplayFrac: (frac) => {
-          const clamped = Math.max(0, Math.min(0.999, frac));
-          replayCursorRef.current = clamped * Math.max(1, savedReplay.frames.length - 1);
-        },
-        setReplayScope: () => {},
-        setReplayFocus: (focus) => {
-          replayFocusRef.current = focus;
-        },
-        restartReplay: () => {
-          replayCursorRef.current = 0;
-          replayPausedRef.current = false;
-          camDirector.pauseAutoOrbit = false;
-          camDirector.autoOrbitSpeed = 0.24;
-        },
-        stepReplayFrame: (delta) => {
-          replayPausedRef.current = true;
-          const total = Math.max(1, savedReplay.frames.length);
-          const next = Math.floor(replayCursorRef.current) + delta;
-          replayCursorRef.current = Math.max(0, Math.min(total - 1, next));
-        },
-        toggleMute: () => {
-          mutedRef.current = !mutedRef.current;
-          return mutedRef.current;
-        },
-        silenceCommentaryAndSfx: () => {},
+        setCameraMode: (m) => stage.controls.setCamera(m),
+        cycleCamera: nothing,
+        setJoystickSteer: nothing,
+        triggerRhythm: nothing,
+        triggerRein: nothing,
+        triggerStartGate: nothing,
+        triggerSprint: nothing,
+        setEasePace: nothing,
+        setPush: nothing,
+        setLookYaw: nothing,
+        setPaused: nothing,
+        skipPostFinishCooldown: nothing,
+        startReplay: nothing,
+        stopReplay: () => (replayRef.current = null),
+        replay: stage.controls,
+        toggleMute: () => (mutedRef.current = !mutedRef.current),
+        silenceCommentaryAndSfx: nothing,
         buildLast10SecReplay: () => savedReplay,
-        skipIntro: () => {},
-        skipPhoto: () => {},
+        skipIntro: nothing,
+        skipPhoto: nothing,
       };
 
       let frameId = 0;
-      let disposed = false;
+      let ready = false;
       let lastTime = performance.now();
-      let elapsedTotal = 0;
       let lastHudEmit = 0;
-
-      const onSavedContextLost = (e: Event) => {
-        e.preventDefault();
-        isContextLost = true;
-        cancelAnimationFrame(frameId);
-      };
-      const onSavedContextRestored = () => {
-        isContextLost = false;
-        if (!disposed) {
-          lastTime = performance.now();
-          frameId = requestAnimationFrame(tickSaved);
-        }
-      };
-      renderer.domElement.addEventListener('webglcontextlost', onSavedContextLost);
-      renderer.domElement.addEventListener('webglcontextrestored', onSavedContextRestored);
-
-      const tickSaved = () => {
-        if (disposed || isContextLost) return;
-        if (renderer.getContext().isContextLost()) {
-          isContextLost = true;
-          return;
-        }
-        const now = performance.now();
+      void Promise.all([preloadHorseGlbModel(), sceneBundle.ready]).then(() => {
+        ready = true;
+        setLoading(false);
+      });
+      const tickSaved = (stamp?: number) => {
+        frameId = requestAnimationFrame(tickSaved);
+        const now = stamp ?? performance.now();
         const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
         lastTime = now;
+        if (!ready || renderer.getContext().isContextLost()) return;
         camDirector.reducedMotion = settingsRef.current.reducedCameraMotion;
-
-        if (!pausedRef.current) {
-          elapsedTotal += dt;
-          const totalFrames = savedReplay.frames.length;
-          const speedScale = replayPausedRef.current ? 0 : replaySpeedRef.current;
-          if (!replayPausedRef.current) {
-            // Saved replays are stored at compact 30 Hz
-            replayCursorRef.current += dt * 30 * speedScale;
-            if (replayCursorRef.current >= totalFrames) {
-              replayCursorRef.current = 0;
-            }
-          }
-          const frameIdx = Math.min(totalFrames - 1, Math.max(0, Math.floor(replayCursorRef.current)));
-          const frame = savedReplay.frames[frameIdx];
-
-          const isReplayJockey = camDirector.mode === 'jockey';
-          const wantSavedNear = isReplayJockey ? 0.08 : 0.14;
-          if (Math.abs(camera.near - wantSavedNear) > 0.01) {
-            camera.near = wantSavedNear;
-            camera.updateProjectionMatrix();
-          }
-          const proxyHorses: HorseSimState[] = [];
-          for (let i = 0; i < frame.horses.length; i++) {
-            const hs = frame.horses[i];
-            const rig = rigMap.get(hs.id);
-            const meta = metaMap.get(hs.id);
-            if (!rig || !meta) continue;
-            let duelStretch = 0;
-            if (hs.speedKmh > 42) {
-              for (let j = 0; j < frame.horses.length; j++) {
-                if (i === j) continue;
-                const other = frame.horses[j];
-                const dSq =
-                  (hs.worldX - other.worldX) * (hs.worldX - other.worldX) +
-                  (hs.worldZ - other.worldZ) * (hs.worldZ - other.worldZ);
-                if (dSq < 9.0) {
-                  const prox = Math.max(0, 1 - Math.sqrt(dSq) / 3.0);
-                  if (prox > duelStretch) duelStretch = prox;
-                }
-              }
-              if (frame.leaderRemainingMeters < 450) duelStretch = Math.min(1, duelStretch * 1.25);
-            }
-            rig.root.position.set(hs.worldX, hs.worldY, hs.worldZ);
-            rig.root.rotation.y = -hs.headingRad;
-            updateHorseRigAnimation(rig, {
-              animState: hs.animState,
-              stridePhase: hs.stridePhase,
-              speedKmh: hs.speedKmh,
-              curvature: hs.curvature,
-              jockeyLean: hs.jockeyLean,
-              jockeyLookYaw: 0,
-              jockeyCelebrate: hs.rank === 1 && frame.leaderRemainingMeters <= 1 ? 0.9 : 0,
-              isWet,
-              legLength: meta.profile.morphology.legLength,
-              elapsedSec: elapsedTotal,
-              stamina: hs.stamina,
-              isCheckingRein: hs.isCheckingRein,
-              accelerationMs2: hs.accelerationMs2,
-              wetnessLevel: isWet ? 0.85 : 0,
-              bodyLength: meta.profile.morphology.bodyLength,
-              sprintRemaining: hs.isSprinting ? 1.15 : 0,
-              whipSide: hs.whipSide ?? 'right',
-              whipTriggerCount: hs.whipTriggerCount ?? 0,
-              headToHeadStretch: duelStretch,
-              carriage: CARRIAGE[meta.profile.style],
-            });
-            proxyHorses.push({
-              id: hs.id,
-              index: meta.gateNumber,
-              isPlayer: meta.isPlayer,
-              profile: meta.profile,
-              jockey: meta.jockey,
-              effectiveStats: meta.profile.stats,
-              gateNumber: meta.gateNumber,
-              distance: undefined as unknown as number,
-              lane: undefined as unknown as number,
-              targetLane: 0,
-              lateralVelocity: 0,
-              worldX: hs.worldX,
-              worldY: hs.worldY,
-              worldZ: hs.worldZ,
-              headingRad: hs.headingRad,
-              curvature: hs.curvature,
-              speedMs: hs.speedKmh / 3.6,
-              speedKmh: hs.speedKmh,
-              targetSpeedKmh: hs.speedKmh,
-              accelerationMs2: hs.accelerationMs2,
-              maxSpeedReachedKmh: hs.speedKmh,
-              stamina: hs.stamina,
-              harmony: 80,
-              harmonySum: 80,
-              harmonySamples: 1,
-              pace: createPace(),
-              onRail: false,
-              rhythm: {
-                progress: 0,
-                lastQuality: 'none',
-                lastTriggerTime: 0,
-                bonusRemaining: 0,
-                bonusStrength: 0,
-                streak: 0,
-                totalAttempts: 0,
-                perfectCount: 0,
-                goodCount: 0,
-              },
-              sprint: {
-                charges: 0,
-                maxCharges: 5,
-                regenTimer: 0,
-                activeBoostRemaining: hs.isSprinting ? 0.5 : 0,
-                chainCount: 0,
-                totalUsed: 0,
-                specialFinalAvailable: false,
-                specialFinalActive: false,
-                specialFinalUsed: false,
-              },
-              rank: hs.rank,
-              finished: frame.leaderRemainingMeters <= 0.5,
-              finishTimeSec: null,
-              noseCrossTimeSec: null,
-              contactCount: 0,
-              contactPenaltyTimer: 0,
-              draftingActive: false,
-              blockedAhead: false,
-              animState: hs.animState,
-              stridePhase: hs.stridePhase,
-              jockeyLean: hs.jockeyLean,
-              jockeyLookYaw: 0,
-              jockeyCelebrate: hs.rank === 1 && frame.leaderRemainingMeters <= 1 ? 0.9 : 0,
-              isCheckingRein: hs.isCheckingRein,
-              lastFootStepQuarter: 0,
-              aiPlan: {
-                archetype: 'stalker',
-                nextDecisionTime: 0,
-                preferredLane: 1,
-                targetPaceOffset: 0,
-                aggression: 0.5,
-                skillLevel: 0.5,
-              },
-            });
-          }
-
-          const sortedProxies = [...proxyHorses].sort((a, b) => a.rank - b.rank);
-          const leaderProxy = sortedProxies[0] ?? proxyHorses[0];
-          const runnerUpProxy = sortedProxies[1] ?? leaderProxy;
-          const playerProxy =
-            proxyHorses.find((x) => x.isPlayer) ??
-            proxyHorses.find((x) => x.id === savedReplay.playerHorseId) ??
-            leaderProxy;
-          const focusProxy = replayFocusRef.current === 'leader' ? leaderProxy : playerProxy;
-          const hideHeadId = camDirector.mode === 'jockey' && focusProxy ? focusProxy.id : null;
-          rigMap.forEach((rig, id) => {
-            rig.jockeyHead.visible = id !== hideHeadId;
-          });
-
-          if (focusProxy) {
-            _focusVec.set(focusProxy.worldX, focusProxy.worldY, focusProxy.worldZ);
-            sceneBundle.updateWeatherAndEffects(
-              dt * (replayPausedRef.current ? 0.15 : speedScale),
-              proxyHorses,
-              _focusVec,
-              true,
-              undefined,
-              true
-            );
-            camDirector.update({
-              camera,
-              dt,
-              player: focusProxy,
-              leader: leaderProxy,
-              runnerUp: runnerUpProxy,
-              track,
-              finishLinePos: sceneBundle.finishLinePos,
-              finishLineHeading: sceneBundle.finishLineHeading,
-              raceDistance: savedReplay.distanceMeters,
-              isReplay: true,
-            });
-          }
-
-          if (disposed || isContextLost || renderer.getContext().isContextLost()) {
-            isContextLost = true;
-            return;
-          }
-          rigMap.forEach((rig) => rig.updateLod?.(camera));
-          renderer.render(sceneBundle.scene, camera);
-
-          if (now - lastHudEmit > 45 && playerProxy) {
-            lastHudEmit = now;
-            callbacksRef.current.onHudUpdate({
-              intro: false,
-              cinematic: null,
-              overtakeStreak: 0,
-              lane: 0,
-              laneCount: hippo.laneCount,
-              phase: 'replay',
-              countdownSec: 0,
-              cooldownRemainingSec: 0,
-              raceTimeSec: frame.raceTimeSec,
-              rank: playerProxy.rank,
-              totalRunners: proxyHorses.length,
-              speedKmh: Math.round(playerProxy.speedKmh * 10) / 10,
-              remainingMeters: Math.round(frame.leaderRemainingMeters),
-              distanceMeters: savedReplay.distanceMeters,
-              gapToLeaderSec: 0,
-              stamina: Math.round(playerProxy.stamina),
-              harmony: 80,
-              rhythmProgress: 0,
-              rhythmLastQuality: 'none',
-              rhythmStreak: 0,
-              rhythmAttempts: 0,
-              sprintCharges: 0,
-              sprintMaxCharges: 5,
-              sprintRegenFrac: 0,
-              isSprinting: playerProxy.sprint.activeBoostRemaining > 0,
-              whipSide: 'right',
-              sameSideWhipWarn: false,
-              tiredDriftDir: 0,
-              specialFinalAvailable: false,
-              draftingActive: false,
-              blockedAhead: false,
-              curvature: playerProxy.curvature,
-              laneAdvice: null,
-              cameraMode: camDirector.mode,
-              minimapOutline,
-              runners: proxyHorses.map((p) => ({
-                id: p.id,
-                name: p.profile.name,
-                rank: p.rank,
-                x: p.worldX,
-                z: p.worldZ,
-                isPlayer: p.isPlayer,
-                silkColor: p.jockey.silkPrimary,
-                number: p.saddleNumber ?? p.gateNumber + 1,
-                progress: 0,
-              })),
-              replayProgressFrac: Math.max(0, Math.min(1, replayCursorRef.current / Math.max(1, totalFrames - 1))),
-              isSlowMoReplay: replaySpeedRef.current <= 0.45,
-              replayPaused: replayPausedRef.current,
-              replaySpeed: replaySpeedRef.current,
-              replayScope: 'full',
-              replayFocus: replayFocusRef.current,
-              weatherEventType: null,
-              weatherEventLabel: null,
-              voiceError: null,
-              startGate: {
-                cursor: 0,
-                locked: true,
-                quality: 'none',
-                lockedCursor: 0,
-                feedbackTimer: 0,
-              },
-              postFinishReady: true,
-              contactSide: null,
-              contactFlash: 0,
-              isSavedReplay: true,
-            });
-          }
-        } else {
-          if (disposed || isContextLost || renderer.getContext().isContextLost()) {
-            isContextLost = true;
-            return;
-          }
-          renderer.render(sceneBundle.scene, camera);
+        stage.frame(dt);
+        rigs.draw(camera);
+        renderer.render(sceneBundle.scene, camera);
+        if (now - lastHudEmit > 60) {
+          lastHudEmit = now;
+          callbacksRef.current.onReplayUpdate?.(stage.hud());
         }
-
-        frameId = requestAnimationFrame(tickSaved);
       };
-
-      tickSaved();
-
       const onResizeSaved = () => {
-        if (!container) return;
         const nw = container.clientWidth || window.innerWidth;
         const nh = container.clientHeight || window.innerHeight;
-        isLandscapeRef.current = nw > nh;
         camera.aspect = nw / Math.max(1, nh);
         camera.updateProjectionMatrix();
         renderer.setSize(nw, nh);
       };
+      const onSavedContextLost = (e: Event) => e.preventDefault();
+      renderer.domElement.addEventListener('webglcontextlost', onSavedContextLost);
       window.addEventListener('resize', onResizeSaved);
       window.addEventListener('orientationchange', onResizeSaved);
+      tickSaved();
 
       return () => {
-        disposed = true;
         cancelAnimationFrame(frameId);
-        renderer.domElement.removeEventListener('webglcontextlost', onSavedContextLost);
-        renderer.domElement.removeEventListener('webglcontextrestored', onSavedContextRestored);
+        replayRef.current = null;
         window.removeEventListener('resize', onResizeSaved);
         window.removeEventListener('orientationchange', onResizeSaved);
-        rigMap.forEach((r) => r.dispose());
+        renderer.domElement.removeEventListener('webglcontextlost', onSavedContextLost);
+        rigs.dispose();
         sceneBundle.dispose();
         renderer.dispose();
-        if (renderer.domElement.parentNode === container) {
-          container.removeChild(renderer.domElement);
-        }
+        renderer.domElement.remove();
       };
     }
 
@@ -824,11 +432,13 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     });
     raceController.syncSettings(settingsRef.current, mutedRef.current);
 
-    // Build 3D Horse & Jockey Rigs + cache shadow-casting meshes for LOD culling
-    const maxAniso = renderer.capabilities.getMaxAnisotropy();
-    const rigMap = new Map<string, HorseRig>();
-    const rigShadowMeshesMap = new Map<string, THREE.Mesh[]>();
-    const rigShadowEnabledMap = new Map<string, boolean>();
+    const view = new RaceView(sim.horses);
+    const rigs = new FieldRigs(
+      sceneBundle.scene, sim.horses, renderer.capabilities.getMaxAnisotropy(),
+      (h) => h.equippedGear ?? (h.isPlayer ? raceConfig.playerEquippedGear : h.profile.defaultGear)
+    );
+    const rigMap = rigs.byId;
+    let stage: ReplayStage | null = null;
     let assetsReady = false;
     void Promise.all([preloadHorseGlbModel(), sceneBundle.ready]).then(() => {
       if (disposed) return;
@@ -837,29 +447,6 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       lastTime = performance.now();
     });
     sceneBundle.setTitle(raceConfig.raceName);
-    for (const hSim of sim.horses) {
-      const rig = buildHorseRig(
-        hSim.profile,
-        hSim.jockey,
-        hSim.saddleNumber ?? hSim.gateNumber + 1,
-        maxAniso,
-        hSim.equippedGear ?? (hSim.isPlayer ? raceConfig.playerEquippedGear : hSim.profile.defaultGear),
-        { isPlayer: hSim.isPlayer, showNameplate: true }
-      );
-      rig.root.position.set(hSim.worldX, hSim.worldY, hSim.worldZ);
-      rig.root.rotation.y = -hSim.headingRad;
-      const castMeshes: THREE.Mesh[] = [];
-      rig.root.traverse((obj) => {
-        if ((obj as THREE.Mesh).isMesh && obj.castShadow) {
-          castMeshes.push(obj as THREE.Mesh);
-        }
-      });
-      rigShadowMeshesMap.set(hSim.id, castMeshes);
-      rigShadowEnabledMap.set(hSim.id, true);
-      sceneBundle.scene.add(rig.root);
-      rigMap.set(hSim.id, rig);
-    }
-
     const playerInit = sim.getPlayerHorse();
     camDirector.reset(
       new THREE.Vector3(playerInit.worldX, playerInit.worldY, playerInit.worldZ),
@@ -867,7 +454,6 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     );
 
     const minimapOutline = sim.track.getMinimapOutline(88);
-    const isWet = raceConfig.weather === 'light_rain' || raceConfig.weather === 'heavy_rain';
 
     // Keyboard state (supports custom user-remappable keyBindings + ergonomic arrow fallbacks)
     const keys = new Set<string>();
@@ -939,28 +525,15 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     window.addEventListener('touchend', unlockAudio, { capture: true, passive: true });
     window.addEventListener('click', unlockAudio, { capture: true, passive: true });
 
-    const computeReplayStartIndex = (scope: 'last600m' | 'full') => {
-      const frames = sim.replayFrames;
-      if (frames.length === 0 || scope === 'full') return 0;
-      const idx600 = frames.findIndex((f) => f.leaderRemainingMeters <= 605);
-      if (idx600 >= 0) return idx600;
-      return Math.max(0, frames.length - 2600);
-    };
-
     // Expose controller handle to HUD
     controllerRef.current = {
       setCameraMode: (m) => {
         audio.ensureStarted();
         camDirector.mode = m;
-        if (!replayModeRef.current) {
-          try {
-            localStorage.setItem(CAMERA_KEY, m);
-          } catch {
-            /* private browsing */
-          }
-        }
-        if (replayModeRef.current) {
-          replayManualCamRef.current = true;
+        try {
+          localStorage.setItem(CAMERA_KEY, m);
+        } catch {
+          /* private browsing */
         }
         if (sim.phase === 'cooldown') {
           postFinishOrbitSwitched = true;
@@ -973,9 +546,6 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         audio.ensureStarted();
         const idx = CAMERA_CYCLE.indexOf(camDirector.mode);
         camDirector.mode = CAMERA_CYCLE[(idx + 1) % CAMERA_CYCLE.length];
-        if (replayModeRef.current) {
-          replayManualCamRef.current = true;
-        }
         if (sim.phase === 'cooldown') {
           postFinishOrbitSwitched = true;
         }
@@ -1026,72 +596,29 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       skipPostFinishCooldown: () => {
         sim.completeCooldownNow();
       },
-      startReplay: (scope = 'last600m') => {
-        if (sim.replayFrames.length > 0) {
-          replayScopeRef.current = scope;
-          replayStartIdxRef.current = computeReplayStartIndex(scope);
-          replayCursorRef.current = replayStartIdxRef.current;
-          replayModeRef.current = true;
-          replayPausedRef.current = false;
-          replayManualCamRef.current = false;
-          replayManualSpeedRef.current = false;
-          replaySpeedRef.current = scope === 'last600m' ? 0.85 : 0.90;
-          replayFocusRef.current = 'leader';
-          pausedRef.current = false;
-          camDirector.mode = 'drone';
-          camDirector.orbitAzimuth = 0.68;
-          camDirector.orbitElevation = 0.19;
-          camDirector.orbitDistance = 4.2;
-          camDirector.autoOrbitSpeed = 0.28;
-          camDirector.pauseAutoOrbit = false;
-        }
+      startReplay: (scope = 'finish') => {
+        if (sim.replayFrames.length < 2) return;
+        stage ??= new ReplayStage({
+          frames: sim.replayFrames, horses: sim.horses, view, rigs, scene: sceneBundle, director: camDirector, camera, track: sim.track,
+          distanceMeters: raceConfig.distanceMeters, wetness: sim.dynamicWeather.trackWetness,
+          onFrame: (field) => raceController.updateReplayGallop(field, camera),
+        });
+        stage.start(scope);
+        replayRef.current = stage;
+        pausedRef.current = false;
+        photo = null;
+        audio.ensureStarted();
       },
       stopReplay: () => {
-        replayModeRef.current = false;
-        replayManualCamRef.current = false;
-        replayManualSpeedRef.current = false;
-        camDirector.autoOrbitSpeed = 0;
+        replayRef.current?.leave();
+        replayRef.current = null;
+        audio.stopAll();
+        camDirector.mode = 'orbit360';
+        camDirector.autoOrbitSpeed = 0.3;
         camDirector.pauseAutoOrbit = false;
       },
-      toggleReplayPause: () => {
-        replayPausedRef.current = !replayPausedRef.current;
-        return replayPausedRef.current;
-      },
-      setReplaySpeed: (speed) => {
-        replayManualSpeedRef.current = true;
-        replaySpeedRef.current = Math.max(0.2, Math.min(1.5, speed));
-      },
-      seekReplayFrac: (frac) => {
-        const clamped = Math.max(0, Math.min(0.999, frac));
-        const startIdx = replayStartIdxRef.current;
-        const span = Math.max(1, sim.replayFrames.length - startIdx);
-        replayCursorRef.current = startIdx + clamped * span;
-      },
-      setReplayScope: (scope) => {
-        replayScopeRef.current = scope;
-        replayStartIdxRef.current = computeReplayStartIndex(scope);
-        replayCursorRef.current = replayStartIdxRef.current;
-        replayManualCamRef.current = false;
-        replayManualSpeedRef.current = false;
-        replaySpeedRef.current = scope === 'last600m' ? 0.85 : 0.90;
-      },
-      setReplayFocus: (focus) => {
-        replayFocusRef.current = focus;
-      },
-      restartReplay: () => {
-        replayCursorRef.current = replayStartIdxRef.current;
-        replayPausedRef.current = false;
-        replayManualCamRef.current = false;
-        replayManualSpeedRef.current = false;
-        camDirector.pauseAutoOrbit = false;
-        camDirector.autoOrbitSpeed = 0.28;
-      },
-      stepReplayFrame: (delta) => {
-        if (sim.replayFrames.length === 0) return;
-        replayPausedRef.current = true;
-        const startIdx = Math.min(sim.replayFrames.length - 1, Math.max(0, replayStartIdxRef.current));
-        const next = Math.floor(replayCursorRef.current) + delta;
-        replayCursorRef.current = Math.max(startIdx, Math.min(sim.replayFrames.length - 1, next));
+      get replay() {
+        return replayRef.current?.controls ?? null;
       },
       toggleMute: () => {
         mutedRef.current = !mutedRef.current;
@@ -1122,6 +649,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let lastTime = performance.now();
     let accumulator = 0;
     let elapsedTotal = 0;
+    /** Race time as shown, including slow motion. */
+    let clock = 0;
     let lastHudEmit = 0;
     let resultDispatched = false;
     let timeScale = 1;
@@ -1144,7 +673,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     const banter = new BanterDirector(raceConfig.weather);
     const bubbles = bubbleLayerRef.current ? new BanterBubbles(bubbleLayerRef.current) : null;
     banter.onLine = (line) => {
-      const speaker = sim.horses.find((h) => h.id === line.speakerId);
+      const speaker = view.horses.find((h) => h.id === line.speakerId);
       if (!speaker) return;
       bubbles?.show(line, speaker.jockey.silkPrimary);
       const character = ((speaker.index * 37) % 11) / 10;
@@ -1193,10 +722,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const cfg = settingsRef.current;
       const remaining = raceConfig.distanceMeters - player.distance;
       const racing = sim.phase === 'racing' && !player.finished;
-      const pass = racing ? banter.detectOvertake(player, sim.horses, sim.raceTimeSec) : null;
+      const pass = racing ? banter.detectOvertake(player, view.horses, sim.raceTimeSec) : null;
       if (pass) overtakeStreak = pass.byPlayer ? overtakeStreak + 1 : 0;
       // Level with a rival: the two get a close-up and a word each, except when the finish needs both hands.
-      const level = racing && sim.raceTimeSec > 6 ? banter.alongside(player, sim.horses, wallDt) : null;
+      const level = racing && sim.raceTimeSec > 6 ? banter.alongside(player, view.horses, wallDt) : null;
       const rival = pass ? (pass.byPlayer ? pass.passed : pass.passer) : level;
       if (rival && cfg.banterEnabled && remaining > 230 && !camDirector.activeShot) {
         const seconds = banter.duel(player, rival, pass ? pass.byPlayer : player.distance >= rival.distance);
@@ -1325,13 +854,14 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       frameId = window.setTimeout(poll, 5);
     }
 
-    const tick = () => {
+    const tick = (stamp?: number) => {
       if (disposed || isContextLost) return;
       if (renderer.getContext().isContextLost()) {
         isContextLost = true;
         return;
       }
-      const now = performance.now();
+      // The display's own clock: frame times measured in code wobble, and the picture would wobble with them.
+      const now = stamp ?? performance.now();
       const rawDt = (now - lastTime) / 1000;
       lastTime = now;
       const dt = Math.min(isSoftwareGl ? 0.25 : 0.05, Math.max(0.001, rawDt));
@@ -1347,149 +877,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       if (!pausedRef.current) {
         elapsedTotal += dt;
 
-        if (replayModeRef.current && sim.replayFrames.length > 0) {
-          // Cinematic Last-600m / Full finish replay with multi-angle director & auto finish slow-mo
-          const totalFrames = sim.replayFrames.length;
-          const startIdx = Math.min(totalFrames - 1, Math.max(0, replayStartIdxRef.current));
-          const preIdx = Math.min(totalFrames - 1, Math.max(startIdx, Math.floor(replayCursorRef.current)));
-          const preFrame = sim.replayFrames[preIdx];
-          const remMeters = preFrame ? preFrame.leaderRemainingMeters : 0;
-
-          if (!replayManualSpeedRef.current && replayScopeRef.current === 'last600m') {
-            replaySpeedRef.current =
-              remMeters <= 22 && remMeters > 0.25 ? 0.42 : remMeters <= 95 ? 0.72 : 0.92;
-          }
-          const speedScale = replayPausedRef.current ? 0 : replaySpeedRef.current;
-
-          if (!replayPausedRef.current) {
-            replayCursorRef.current += dt * 60 * speedScale;
-            if (replayCursorRef.current >= totalFrames) {
-              replayCursorRef.current = startIdx; // loop smoothly back to start of selected range
-            }
-          }
-
-          const frameIdx = Math.min(
-            totalFrames - 1,
-            Math.max(startIdx, Math.floor(replayCursorRef.current))
-          );
-          const frame = sim.replayFrames[frameIdx];
-
-          // Automatic multi-angle cinematic broadcast director unless manually overridden
-          if (!replayManualCamRef.current && replayScopeRef.current === 'last600m') {
-            const rem = frame.leaderRemainingMeters;
-            if (rem > 380) {
-              camDirector.mode = 'drone';
-              camDirector.autoOrbitSpeed = 0;
-            } else if (rem > 145) {
-              camDirector.mode = 'tv';
-              camDirector.autoOrbitSpeed = 0;
-            } else if (rem > 26) {
-              camDirector.mode = 'follow';
-              camDirector.autoOrbitSpeed = 0;
-            } else {
-              if (camDirector.mode !== 'orbit360') {
-                camDirector.orbitAzimuth = 0.72;
-                camDirector.orbitElevation = 0.16;
-                camDirector.orbitDistance = 4.15;
-                camDirector.pauseAutoOrbit = false;
-              }
-              camDirector.mode = 'orbit360';
-              camDirector.autoOrbitSpeed = rem <= 0.5 ? 0.34 : 0.22;
-            }
-          }
-          const isFinishReplayJockey = camDirector.mode === 'jockey';
-          const wantReplayNear = isFinishReplayJockey ? 0.08 : 0.14;
-          if (Math.abs(camera.near - wantReplayNear) > 0.01) {
-            camera.near = wantReplayNear;
-            camera.updateProjectionMatrix();
-          }
-          for (let i = 0; i < frame.horses.length; i++) {
-            const hs = frame.horses[i];
-            const rig = rigMap.get(hs.id);
-            const simH = sim.horses.find((x) => x.id === hs.id);
-            if (!rig || !simH) continue;
-            if (rigShadowEnabledMap.get(hs.id) === false) {
-              const meshes = rigShadowMeshesMap.get(hs.id);
-              if (meshes) {
-                for (let m = 0; m < meshes.length; m++) meshes[m].castShadow = true;
-              }
-              rigShadowEnabledMap.set(hs.id, true);
-            }
-            let duelStretch = 0;
-            if (hs.speedKmh > 42) {
-              for (let j = 0; j < frame.horses.length; j++) {
-                if (i === j) continue;
-                const other = frame.horses[j];
-                const dSq =
-                  (hs.worldX - other.worldX) * (hs.worldX - other.worldX) +
-                  (hs.worldZ - other.worldZ) * (hs.worldZ - other.worldZ);
-                if (dSq < 9.0) {
-                  const prox = Math.max(0, 1 - Math.sqrt(dSq) / 3.0);
-                  if (prox > duelStretch) duelStretch = prox;
-                }
-              }
-              if (frame.leaderRemainingMeters < 450) duelStretch = Math.min(1, duelStretch * 1.25);
-            }
-            const rutDepth = sceneBundle.sampleTrackWearDepth(simH.distance, simH.lane);
-            rig.root.position.set(hs.worldX, hs.worldY - Math.min(0.085, rutDepth * 0.72), hs.worldZ);
-            rig.root.rotation.y = -hs.headingRad;
-            updateHorseRigAnimation(rig, {
-              animState: hs.animState,
-              stridePhase: hs.stridePhase,
-              speedKmh: hs.speedKmh,
-              curvature: hs.curvature,
-              jockeyLean: hs.jockeyLean,
-              jockeyLookYaw: 0,
-              jockeyCelebrate: hs.rank === 1 && frame.leaderRemainingMeters <= 1 ? 0.9 : 0,
-              isWet,
-              legLength: simH.profile.morphology.legLength,
-              elapsedSec: elapsedTotal,
-              stamina: hs.stamina,
-              isCheckingRein: hs.isCheckingRein,
-              accelerationMs2: hs.accelerationMs2,
-              wetnessLevel: sim.dynamicWeather.trackWetness,
-              bodyLength: simH.profile.morphology.bodyLength,
-              sprintRemaining: hs.isSprinting ? 1.15 : 0,
-              whipSide: hs.whipSide ?? 'right',
-              whipTriggerCount: hs.whipTriggerCount ?? 0,
-              headToHeadStretch: duelStretch,
-            });
-          }
-
-          const playerSnap = frame.horses.find((x) => x.id === sim.getPlayerHorse().id) ?? frame.horses[0];
-          const sortedFrame = [...frame.horses].sort((a, b) => a.rank - b.rank);
-          const leaderSnap = sortedFrame[0] ?? frame.horses[0];
-          const runnerUpSnap = sortedFrame[1] ?? leaderSnap;
-          const focusSnap = replayFocusRef.current === 'leader' ? leaderSnap : playerSnap;
-          const hideReplayHeadId = camDirector.mode === 'jockey' ? focusSnap.id : null;
-          rigMap.forEach((rig, id) => {
-            rig.jockeyHead.visible = id !== hideReplayHeadId;
-          });
-          const pProxy = { ...sim.getPlayerHorse(), ...focusSnap };
-          const lProxy = { ...sim.getLeader(), ...leaderSnap };
-          const rProxy = { ...sim.getRunnerUp(), ...runnerUpSnap };
-          _focusVec.set(focusSnap.worldX, focusSnap.worldY, focusSnap.worldZ);
-
-          sceneBundle.updateWeatherAndEffects(
-            dt * (replayPausedRef.current ? 0.15 : speedScale),
-            sim.horses,
-            _focusVec,
-            true,
-            sim.dynamicWeather,
-            true
-          );
-          camDirector.update({
-            camera,
-            dt,
-            player: pProxy,
-            leader: lProxy,
-            runnerUp: rProxy,
-            track: sim.track,
-            finishLinePos: sceneBundle.finishLinePos,
-            finishLineHeading: sceneBundle.finishLineHeading,
-            raceDistance: raceConfig.distanceMeters,
-            isReplay: true,
-          });
+        if (replayRef.current) {
+          replayRef.current.frame(dt);
         } else {
           // Live Race Fixed-Timestep Simulation
           introRef.current = introRemaining > 0;
@@ -1513,7 +902,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
                   },
                   INTRO_SECONDS
                 );
-                if (settingsRef.current.banterEnabled) banter.gateChat(sim.getPlayerHorse());
+                if (settingsRef.current.banterEnabled) banter.gateChat(view.of(sim.getPlayerHorse()));
               }
             }
             if (introRemaining <= 0) camDirector.endShot();
@@ -1558,13 +947,14 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             pendingSprintRef.current = false;
             pendingSprintSideRef.current = undefined;
 
+            view.mark();
             raceController.stepFixed(
               FIXED_DT,
               input,
               camDirector,
               settingsRef.current.vibrationEnabled
             );
-            for (const ev of sim.events.signatureEvents) announceSignature(ev.horse, sim.getPlayerHorse());
+            for (const ev of sim.events.signatureEvents) announceSignature(view.of(ev.horse), view.of(sim.getPlayerHorse()));
 
             if (!prevGateLocked && sim.startGate.locked && sim.phase === 'countdown') {
               prevGateLocked = true;
@@ -1575,109 +965,30 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             }
           }
 
-          // Update 3D Rigs with distance-based LOD (shadow culling > 46m, far-pack animation throttle > 78m)
+          view.live(accumulator / FIXED_DT);
+          clock += dt * timeScale;
           frameTick++;
-          const camX = camera.position.x;
-          const camZ = camera.position.z;
-          const isCooldownOrGate = sim.phase === 'cooldown' || sim.phase === 'countdown';
-          const isJockeyPov = camDirector.mode === 'jockey';
+          const field = view.horses;
+          const player = view.of(sim.getPlayerHorse());
+          const leader = view.of(sim.getLeader());
+          const isJockeyPov = camDirector.mode === 'jockey' && !camDirector.activeShot;
           const wantNear = isJockeyPov ? 0.08 : 0.14;
           if (Math.abs(camera.near - wantNear) > 0.01) {
             camera.near = wantNear;
             camera.updateProjectionMatrix();
           }
-          for (let i = 0; i < sim.horses.length; i++) {
-            const hSim = sim.horses[i];
-            const rig = rigMap.get(hSim.id);
-            if (!rig) continue;
-            rig.jockeyHead.visible = !(isJockeyPov && hSim.isPlayer);
-            const rutDepth = isCooldownOrGate
-              ? 0
-              : sceneBundle.sampleTrackWearDepth(hSim.distance, hSim.lane);
-            rig.root.position.set(
-              hSim.worldX,
-              hSim.worldY - Math.min(0.085, rutDepth * 0.72),
-              hSim.worldZ
-            );
-            rig.root.rotation.y = -hSim.headingRad;
+          rigs.pose(field, {
+            camera: camera.position, clock, remaining: raceConfig.distanceMeters - leader.distance, wetness: sim.dynamicWeather.trackWetness,
+            everyDetail: sim.phase === 'cooldown' || sim.phase === 'countdown', eyesOf: isJockeyPov ? player.id : null,
+            sink: sim.phase === 'countdown' ? 0 : sceneBundle.hoofSink, talk: (h) => banter.poseFor(h),
+          });
 
-            const dx = hSim.worldX - camX;
-            const dz = hSim.worldZ - camZ;
-            const distSq = dx * dx + dz * dz;
-            // Nobody gallops through the lens.
-            rig.root.visible = hSim.isPlayer || distSq > 5.8;
-            const wantShadow = isCooldownOrGate || hSim.isPlayer || distSq <= 46 * 46;
-            if (rigShadowEnabledMap.get(hSim.id) !== wantShadow) {
-              const meshes = rigShadowMeshesMap.get(hSim.id);
-              if (meshes) {
-                for (let m = 0; m < meshes.length; m++) meshes[m].castShadow = wantShadow;
-              }
-              rigShadowEnabledMap.set(hSim.id, wantShadow);
-            }
-
-            const isFarLod = !isCooldownOrGate && !hSim.isPlayer && distSq > 78 * 78;
-            if (isFarLod && (frameTick + hSim.gateNumber) % 2 !== 0) {
-              continue;
-            }
-
-            // Compute zero-GC scalar head-to-head rivalry neck stretch when closely dueling rivals
-            let duelStretch = 0;
-            if (!isCooldownOrGate && hSim.speedKmh > 42 && !hSim.finished) {
-              const remM = raceConfig.distanceMeters - hSim.distance;
-              for (let j = 0; j < sim.horses.length; j++) {
-                if (i === j) continue;
-                const other = sim.horses[j];
-                if (other.finished) continue;
-                const longGap = Math.abs(hSim.distance - other.distance);
-                const laneGap = Math.abs(hSim.lane - other.lane);
-                if (longGap < 2.6 && laneGap <= 2.2) {
-                  const prox = (1 - longGap / 2.6) * (1 - laneGap / 2.6);
-                  if (prox > duelStretch) duelStretch = prox;
-                }
-              }
-              if (remM < 450 && duelStretch > 0) {
-                duelStretch = Math.min(1, duelStretch * 1.28);
-              }
-            }
-
-            const pose = banter.poseFor(hSim);
-            updateHorseRigAnimation(rig, {
-              animState: hSim.animState,
-              stridePhase: hSim.stridePhase,
-              speedKmh: hSim.speedKmh,
-              curvature: hSim.curvature,
-              jockeyLean: hSim.jockeyLean,
-              jockeyLookYaw: hSim.jockeyLookYaw,
-              jockeyCelebrate: hSim.jockeyCelebrate,
-              isWet,
-              legLength: hSim.profile.morphology.legLength,
-              elapsedSec: elapsedTotal,
-              stamina: hSim.stamina,
-              isCheckingRein: hSim.isCheckingRein,
-              accelerationMs2: hSim.accelerationMs2,
-              wetnessLevel: sim.dynamicWeather.trackWetness,
-              bodyLength: hSim.profile.morphology.bodyLength,
-              sprintRemaining: hSim.sprint.activeBoostRemaining,
-              whipSide: hSim.whipSide ?? 'right',
-              whipTriggerCount: hSim.whipTriggerCount ?? 0,
-              headToHeadStretch: duelStretch,
-              carriage: CARRIAGE[hSim.profile.style],
-              lateralVelocity: hSim.lateralVelocity,
-              horseLookYaw: pose.horseLookYaw,
-              horseTalk: pose.horseTalk,
-              jockeyTaunt: pose.jockeyTaunt,
-              tauntSide: pose.tauntSide,
-            });
-          }
-
-          const player = sim.getPlayerHorse();
-          const leader = sim.getLeader();
           if (introRef.current && introShot === 1) _focusVec.copy(sceneBundle.finishLinePos);
           else _focusVec.set(player.worldX, player.worldY, player.worldZ);
 
           sceneBundle.updateWeatherAndEffects(
             dt * timeScale,
-            sim.horses,
+            field,
             _focusVec,
             sim.events.gateOpened,
             sim.dynamicWeather,
@@ -1696,7 +1007,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             camera.aspect = width / height;
             aim();
             camera.updateProjectionMatrix();
-            rigMap.forEach((rig) => rig.updateLod?.(camera));
+            rigs.draw(camera);
             renderer.render(sceneBundle.scene, camera);
             let url: string | undefined;
             try {
@@ -1722,7 +1033,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             sceneBundle.photoInnerPostGroup.visible = false;
 
             const savedRigPos: { rig: HorseRig; x: number; y: number; z: number }[] = [];
-            const photoWinner = sim.horses.find((h) => h.rank === 1) ?? leader;
+            const photoWinner = field.find((h) => h.rank === 1) ?? leader;
             const winnerRig = rigMap.get(photoWinner.id);
             let noseTargetForCam: THREE.Vector3 | undefined;
 
@@ -1803,7 +1114,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           }
 
           // Capture 3/4 Hero Victory Snapshot when player wins a Career Trophy
-          const winnerHorse = sim.horses.find((h) => h.rank === 1) ?? leader;
+          const winnerHorse = field.find((h) => h.rank === 1) ?? leader;
           if (
             !victorySnapshotUrl &&
             raceConfig.mode === 'career' &&
@@ -1836,7 +1147,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             }
           }
 
-          const runnerUp = sim.getRunnerUp();
+          const runnerUp = view.of(sim.getRunnerUp());
           playDirectorCut(player, dt);
           updatePhoto(player);
           camDirector.update({
@@ -1850,7 +1161,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             finishLineHeading: sceneBundle.finishLineHeading,
             raceDistance: raceConfig.distanceMeters,
             isPostFinish: sim.phase === 'cooldown',
-            field: sim.horses,
+            field,
           });
 
           raceController.updateFrameAtmosphereAndCommentary(camDirector, camera.position);
@@ -1896,7 +1207,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         isContextLost = true;
         return;
       }
-      rigMap.forEach((rig) => rig.updateLod?.(camera));
+      rigs.draw(camera);
       renderer.render(sceneBundle.scene, camera);
 
       // Emit HUD snapshot at ~22 Hz
@@ -1905,10 +1216,6 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         const player = sim.getPlayerHorse();
         const leader = sim.getLeader();
         const gapSec = Math.max(0, leader.distance - player.distance) / Math.max(12, player.speedMs);
-        const totalReplayFrames = Math.max(1, sim.replayFrames.length);
-        const startIdx = Math.min(totalReplayFrames - 1, Math.max(0, replayStartIdxRef.current));
-        const replaySpan = Math.max(1, totalReplayFrames - startIdx);
-
         let laneAdvice: 'inside_open' | 'outside_open' | null = null;
         if (player.blockedAhead && sim.phase === 'racing') {
           const canGoIn = player.lane >= 0.85;
@@ -1929,12 +1236,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         }
 
         const contactEdge =
-          sim.phase === 'racing' && !replayModeRef.current
+          sim.phase === 'racing' && !replayRef.current
             ? sim.getPlayerContactEdge()
             : { side: null, intensity: 0 };
 
         let scenarioCue: HudSnapshot['scenarioCue'] = null;
-        if (sim.phase === 'racing' && !replayModeRef.current) {
+        if (sim.phase === 'racing' && !replayRef.current) {
           const remM = raceConfig.distanceMeters - player.distance;
           const slingshotRem = sim.getPlayerSlingshotRemaining();
           const closeDuel =
@@ -1960,7 +1267,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           intro: introRef.current,
           introTitle: raceConfig.raceName,
           cinematic:
-            replayModeRef.current || !shotKind
+            replayRef.current || !shotKind
               ? null
               : shotKind === 'overtake'
                 ? 'overtake'
@@ -1977,7 +1284,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           overtakeStreak,
           lane: player.lane,
           laneCount: sim.track.config.laneCount,
-          phase: replayModeRef.current ? 'replay' : sim.phase,
+          phase: replayRef.current ? 'replay' : sim.phase,
           countdownSec: Math.max(0, sim.countdownTimer),
           cooldownRemainingSec:
             sim.phase === 'cooldown' ? Math.max(0, Math.round(sim.cooldownTimer * 10) / 10) : 0,
@@ -2019,12 +1326,6 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             number: h.saddleNumber ?? h.gateNumber + 1,
             progress: Math.max(0, Math.min(1, h.distance / raceConfig.distanceMeters)),
           })),
-          replayProgressFrac: Math.max(0, Math.min(1, (replayCursorRef.current - startIdx) / replaySpan)),
-          isSlowMoReplay: replayModeRef.current && replaySpeedRef.current <= 0.45,
-          replayPaused: replayPausedRef.current,
-          replaySpeed: replaySpeedRef.current,
-          replayScope: replayScopeRef.current,
-          replayFocus: replayFocusRef.current,
           weatherEventType: sim.dynamicWeather.activeEvent,
           weatherEventLabel: sim.dynamicWeather.eventLabel,
           voiceError: latestVoiceError,
@@ -2043,15 +1344,15 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           },
           driveReady: player.pace.stretch && whipWorthIt(player.stamina, raceConfig.distanceMeters - player.distance),
           onRail: player.onRail,
-          isSavedReplay: false,
           scenarioCue,
         };
         callbacksRef.current.onHudUpdate(snap);
-        callbacksRef.current.tutorialHook?.(snap);
+        if (replayRef.current) callbacksRef.current.onReplayUpdate?.(replayRef.current.hud());
+        else callbacksRef.current.tutorialHook?.(snap);
       }
 
       // Dynamic adaptive resolution scaling: keeps frame budget steady on heavy mobile GPUs
-      if (!isSoftwareGl && settingsRef.current.adaptiveResolution && rawDt > 0 && rawDt < 0.25) {
+      if (!isSoftwareGl && !camDirector.activeShot && settingsRef.current.adaptiveResolution && rawDt > 0 && rawDt < 0.25) {
         frameTimeEmaMs = frameTimeEmaMs * 0.92 + rawDt * 1000 * 0.08;
         if (frameTick % 90 === 0 && frameTick > 0) {
           const maxTargetDpr = Math.min(
@@ -2129,7 +1430,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       raceController.dispose();
       bubbles?.clear();
-      rigMap.forEach((r) => r.dispose());
+      rigs.dispose();
+      replayRef.current = null;
       sceneBundle.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
@@ -2146,7 +1448,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
 
   // 360 Orbit Drag, Portrait Touch-Slide Lane Steering & Pinch Zoom handlers
   const canSteer = () =>
-    simPhaseRef.current === 'racing' && !replayModeRef.current && cameraDirectorRef.current?.mode !== 'orbit360';
+    simPhaseRef.current === 'racing' && !replayRef.current && cameraDirectorRef.current?.mode !== 'orbit360';
   const moveStick = (x: number, y: number, steer: number, visible: boolean) => {
     const el = stickRef.current;
     if (!el) return;
@@ -2209,7 +1511,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     lastPointerRef.current = { x: e.clientX, y: e.clientY };
     if (
       cameraDirectorRef.current &&
-      (replayModeRef.current || simPhaseRef.current === 'cooldown')
+      (replayRef.current || simPhaseRef.current === 'cooldown')
     ) {
       cameraDirectorRef.current.pauseAutoOrbit = true;
     }
@@ -2227,13 +1529,13 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     lastPointerRef.current = { x: e.clientX, y: e.clientY };
 
     if (
-      (replayModeRef.current || simPhaseRef.current === 'cooldown') &&
+      (replayRef.current || simPhaseRef.current === 'cooldown') &&
       cameraDirectorRef.current.mode !== 'orbit360' &&
       Math.hypot(dx, dy) > 1.5
     ) {
       cameraDirectorRef.current.mode = 'orbit360';
       cameraDirectorRef.current.pauseAutoOrbit = true;
-      if (replayModeRef.current) replayManualCamRef.current = true;
+      replayRef.current?.takeCamera();
     }
 
     if (cameraDirectorRef.current.mode === 'orbit360') {
@@ -2283,12 +1585,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   const onWheel = (e: React.WheelEvent) => {
     if (!cameraDirectorRef.current) return;
     if (
-      (replayModeRef.current || simPhaseRef.current === 'cooldown') &&
+      (replayRef.current || simPhaseRef.current === 'cooldown') &&
       cameraDirectorRef.current.mode !== 'orbit360'
     ) {
       cameraDirectorRef.current.mode = 'orbit360';
       cameraDirectorRef.current.pauseAutoOrbit = true;
-      if (replayModeRef.current) replayManualCamRef.current = true;
+      replayRef.current?.takeCamera();
     }
     if (cameraDirectorRef.current.mode === 'orbit360') {
       cameraDirectorRef.current.adjustOrbit(0, 0, e.deltaY * 0.005);
@@ -2301,12 +1603,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     }
     if (e.touches.length === 2 && cameraDirectorRef.current) {
       if (
-        (replayModeRef.current || simPhaseRef.current === 'cooldown') &&
+        (replayRef.current || simPhaseRef.current === 'cooldown') &&
         cameraDirectorRef.current.mode !== 'orbit360'
       ) {
         cameraDirectorRef.current.mode = 'orbit360';
         cameraDirectorRef.current.pauseAutoOrbit = true;
-        if (replayModeRef.current) replayManualCamRef.current = true;
+        replayRef.current?.takeCamera();
       }
       if (cameraDirectorRef.current.mode === 'orbit360') {
         const dx = e.touches[0].clientX - e.touches[1].clientX;

@@ -73,6 +73,8 @@ export interface HorseAnimParams {
   /** 0..1 jockey gesturing at a rival on `tauntSide` */
   jockeyTaunt?: number;
   tauntSide?: 'left' | 'right';
+  /** Past the post: the rider stands up and lets the horse run out. */
+  finished?: boolean;
 }
 
 /* ------------------------------------------------------------ pose solver */

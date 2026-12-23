@@ -41,6 +41,11 @@ export class TrackGeometryEngine {
     this.startArcS = this.finishArcS - raceDistanceMeters;
   }
 
+  /** Metres from the post at which the last bend begins. */
+  public get lastBendMeters(): number {
+    return this.finishArcS + Math.PI * this.turnRadius;
+  }
+
   public wrapS(s: number): number {
     const m = s % this.lapLength;
     return m < 0 ? m + this.lapLength : m;

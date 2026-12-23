@@ -37,7 +37,8 @@ import {
   RaceControllerHandle,
 } from './components/RaceCanvas3D';
 import { LiveRaceHud } from './components/LiveRaceHud';
-import { RaceHudOverlay } from './components/RaceHudOverlay';
+import { ReplayHud } from './components/ReplayHud';
+import { ReplayHud as ReplayState } from './engine/ReplayStage';
 import { PostRaceModal } from './components/PostRaceModal';
 import { SelectionStudioScreen } from './components/SelectionStudioScreen';
 import { Showcase3DCanvas } from './components/Showcase3DCanvas';
@@ -159,12 +160,6 @@ const INITIAL_HUD: HudSnapshot = {
   cameraMode: 'follow',
   minimapOutline: [],
   runners: [],
-  replayProgressFrac: 0,
-  isSlowMoReplay: false,
-  replayPaused: false,
-  replaySpeed: 0.85,
-  replayScope: 'last600m',
-  replayFocus: 'player',
   weatherEventType: null,
   weatherEventLabel: null,
   voiceError: null,
@@ -178,7 +173,6 @@ const INITIAL_HUD: HudSnapshot = {
   postFinishReady: false,
   contactSide: null,
   contactFlash: 0,
-  isSavedReplay: false,
 };
 
 const SURFACE_LABEL: Record<SurfaceType, string> = {
@@ -223,6 +217,7 @@ export default function App() {
   const [resultsModalOpen, setResultsModalOpen] = useState(false);
   const [dailyBonusOpen, setDailyBonusOpen] = useState(false);
   const [inReplay, setInReplay] = useState(false);
+  const [replayState, setReplayState] = useState<ReplayState | null>(null);
   const [transitionBanner, setTransitionBanner] = useState<string | null>(null);
   const [tjkResumeContext, setTjkResumeContext] = useState<{
     dateStr?: string;
@@ -650,15 +645,6 @@ export default function App() {
     (payload: TjkLaunchPayload) => {
       const { dateStr, program, race, runner, isRandomPick } = payload;
       const baseHippo = HIPPODROMES.find((h) => h.id === program.gameHippoId) ?? HIPPODROMES[0];
-      const runnerCount = race.runners.length;
-      const hippo =
-        runnerCount > baseHippo.laneCount
-          ? {
-              ...baseHippo,
-              laneCount: runnerCount,
-              trackWidth: baseHippo.trackWidth + (runnerCount - baseHippo.laneCount) * 2.15,
-            }
-          : baseHippo;
 
       // Guarantee unique 0-based physical gate indices ordered by official startBox draw
       const gateOrdered = [...race.runners].sort(
@@ -679,7 +665,7 @@ export default function App() {
       launchRace({
         mode: 'tjk_live',
         raceName: `${program.city} · ${race.name}`,
-        hippodrome: hippo,
+        hippodrome: baseHippo,
         distanceMeters: race.distanceMeters,
         surface: race.surface,
         weather: race.weather,
@@ -789,12 +775,7 @@ export default function App() {
     setSavedReplayKey((k) => k + 1);
     setCommentary(null);
     setPaused(false);
-    setHud({
-      ...INITIAL_HUD,
-      phase: 'replay',
-      distanceMeters: loaded.distanceMeters,
-      isSavedReplay: true,
-    });
+    setReplayState(null);
     setScreen('saved_replay');
   }, []);
 
@@ -2069,27 +2050,23 @@ export default function App() {
           settings={settings}
           controllerRef={controllerRef}
           onHudUpdate={setHud}
+          onReplayUpdate={setReplayState}
           onCommentary={setCommentary}
           onRaceFinished={() => {}}
           onPauseToggle={() => {}}
         />
-        <RaceHudOverlay
-          hud={hud}
-          commentary={null}
-          settings={settings}
-          controllerRef={controllerRef}
-          onPause={() => {}}
-          onExitReplay={() => {
-            controllerRef.current?.stopReplay();
-            setActiveSavedReplay(null);
-            setScreen('history');
-          }}
-          onMainMenu={() => {
-            controllerRef.current?.stopReplay();
-            setActiveSavedReplay(null);
-            setScreen('hub');
-          }}
-        />
+        {replayState && (
+          <ReplayHud
+            state={replayState}
+            title={activeSavedReplay.raceName}
+            controls={() => controllerRef.current?.replay ?? null}
+            canChooseScope={false}
+            onExit={() => {
+              setActiveSavedReplay(null);
+              setScreen('history');
+            }}
+          />
+        )}
       </div>
     );
   }
@@ -2121,6 +2098,7 @@ export default function App() {
           settings={settings}
           controllerRef={controllerRef}
           onHudUpdate={setHud}
+          onReplayUpdate={setReplayState}
           onCommentary={setCommentary}
           onRaceFinished={handleRaceFinished}
           onPauseToggle={togglePause}
@@ -2128,31 +2106,22 @@ export default function App() {
         />
       )}
 
-      {inReplay || hud.phase === 'replay' ? (
-        <RaceHudOverlay
-          hud={hud}
-          commentary={commentary}
-          settings={settings}
-          controllerRef={controllerRef}
-          onPause={togglePause}
-          onExitReplay={() => {
-            controllerRef.current?.silenceCommentaryAndSfx();
-            controllerRef.current?.stopReplay();
-            setInReplay(false);
-            if (raceResult) {
+      {inReplay ? (
+        replayState && (
+          <ReplayHud
+            state={replayState}
+            title={activeRaceConfig?.raceName ?? ''}
+            controls={() => controllerRef.current?.replay ?? null}
+            canChooseScope
+            onExit={() => {
+              controllerRef.current?.stopReplay();
+              setInReplay(false);
+              setReplayState(null);
               setResultsModalOpen(true);
               menuMusicEngine.unlock();
-            }
-          }}
-          onMainMenu={() => {
-            controllerRef.current?.silenceCommentaryAndSfx();
-            const wasTjk = activeRaceConfig?.mode === 'tjk_live';
-            setRaceResult(null);
-            setResultsModalOpen(false);
-            setInReplay(false);
-            setScreen(wasTjk ? 'tjk_live' : 'hub');
-          }}
-        />
+            }}
+          />
+        )
       ) : (
         <LiveRaceHud
           hud={hud}
@@ -2266,7 +2235,7 @@ export default function App() {
           }
           onWatchReplay={(scope) => {
             setInReplay(true);
-            controllerRef.current?.startReplay(scope ?? 'last600m');
+            controllerRef.current?.startReplay(scope);
           }}
           onUpgradeHorse={() => setScreen('stable')}
           onBackToTjkProgram={

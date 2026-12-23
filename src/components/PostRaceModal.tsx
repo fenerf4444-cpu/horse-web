@@ -33,7 +33,7 @@ interface PostRaceModalProps {
   onSaveReplay10s?: () => Promise<boolean> | boolean;
   onNextStage: () => void;
   onRetry: () => void;
-  onWatchReplay: (scope?: 'last600m' | 'full') => void;
+  onWatchReplay: (scope?: 'finish' | 'full') => void;
   onUpgradeHorse: () => void;
   onMainMenu: () => void;
   onBackToTjkProgram?: () => void;
@@ -634,7 +634,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                   )}
                   <button
                     type="button"
-                    onClick={() => onWatchReplay('last600m')}
+                    onClick={() => onWatchReplay('finish')}
                     className="min-h-[38px] flex items-center gap-1.5 px-3.5 py-1 clay-btn-coral clay-press text-[11px] font-black whitespace-nowrap"
                   >
                     <Play className="w-3.5 h-3.5" />

@@ -7,6 +7,8 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import '../../src/index.css';
 import { LiveRaceHud } from '../../src/components/LiveRaceHud';
+import { ReplayHud } from '../../src/components/ReplayHud';
+import { ReplayHud as ReplayState } from '../../src/engine/ReplayStage';
 import { HudSnapshot, RaceCanvas3D, RaceControllerHandle } from '../../src/components/RaceCanvas3D';
 import { HIPPODROMES, HORSES, JOCKEYS } from '../../src/data/roster';
 import { createDefaultSettings } from '../../src/engine/SaveGameManager';
@@ -44,14 +46,16 @@ const settings = { ...createDefaultSettings(), adaptiveResolution: false, graphi
 function App() {
   const [hud, setHud] = useState<HudSnapshot | null>(null);
   const [com, setCom] = useState<CommentaryEvent | null>(null);
+  const [tape, setTape] = useState<ReplayState | null>(null);
   const ctl = useRef<RaceControllerHandle | null>(null);
   w.ctl = ctl;
   w.hud = hud;
   return (
     <div className="relative w-full h-[100dvh] overflow-hidden">
-      <RaceCanvas3D raceConfig={cfg} settings={settings} controllerRef={ctl} onHudUpdate={(h) => { w.hud = h; setHud(h); }} onCommentary={setCom}
+      <RaceCanvas3D raceConfig={cfg} settings={settings} controllerRef={ctl} onHudUpdate={(h) => { w.hud = h; setHud(h); }} onReplayUpdate={(r) => { w.tape = r; setTape(r); }} onCommentary={setCom}
         onRaceFinished={(s) => (w.result = s)} onPauseToggle={() => {}} />
-      {hud && <LiveRaceHud hud={hud} commentary={com} settings={settings} controllerRef={ctl} onPause={() => {}} onOpenResults={() => {}} />}
+      {hud?.phase === 'replay' && tape && <ReplayHud state={tape} title={cfg.raceName} controls={() => ctl.current?.replay ?? null} canChooseScope onExit={() => {}} />}
+      {hud && hud.phase !== 'replay' && <LiveRaceHud hud={hud} commentary={com} settings={settings} controllerRef={ctl} onPause={() => {}} onOpenResults={() => {}} />}
     </div>
   );
 }

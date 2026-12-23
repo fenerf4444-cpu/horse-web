@@ -10,6 +10,7 @@ const _right = new THREE.Vector3();
 const _viewDir = new THREE.Vector3();
 const _upVec = new THREE.Vector3(0, 1, 0);
 const _resetOffset = new THREE.Vector3();
+const _step = new THREE.Vector3();
 const _jockeyLookOffset = new THREE.Vector3();
 
 export type CinematicShot =
@@ -21,6 +22,7 @@ export type CinematicShot =
   | { kind: 'gates'; focus: THREE.Vector3; headingRad: number; span: number }
   | { kind: 'wire'; focus: THREE.Vector3; headingRad: number; halfWidth: number; subject: HorseSimState };
 
+const HELD_ANGLES: ReadonlySet<CameraMode> = new Set(['heli', 'front', 'rail', 'low', 'crane']);
 type DirectorAngle = 'chase' | 'crane' | 'rail' | 'front' | 'heli' | 'low';
 
 /** Running order of the broadcast. Views from behind get the most air time because the player is riding in them. */
@@ -56,6 +58,7 @@ export class CameraDirector {
   private droneElapsed = 0;
   private shakeTimer = 0;
   private shakeIntensity = 0;
+  private shakeLength = 1;
   private shot: CinematicShot | null = null;
   private shotTime = 0;
   private shotLength = 1;
@@ -68,6 +71,10 @@ export class CameraDirector {
 
   /** 0..1, how far the chase view has risen over a horse behind the rider. */
   private lift = 0;
+
+  /** Where the followed horse was last frame, so the camera can travel along with it. */
+  private readonly carriedFrom = new THREE.Vector3();
+  private carriedId = '';
 
   private queued: { shot: CinematicShot; seconds: number; wait: number } | null = null;
   private outroWiped = false;
@@ -104,6 +111,20 @@ export class CameraDirector {
   /** 0..1 progress of the running shot. */
   public get shotProgress(): number {
     return this.shot ? Math.min(1, this.shotTime / this.shotLength) : 0;
+  }
+
+  /**
+   * Moves the camera with the horse before any smoothing. What is left to smooth is the change of framing,
+   * so the picture neither trails at a gallop nor trembles when the frame rate does.
+   */
+  private carry(h: HorseSimState, position: boolean) {
+    _step.set(h.worldX, h.worldY, h.worldZ).sub(this.carriedFrom);
+    if (this.carriedId === h.id && _step.lengthSq() < 9) {
+      if (position) this.currentPos.add(_step);
+      this.currentLook.add(_step);
+    }
+    this.carriedFrom.set(h.worldX, h.worldY, h.worldZ);
+    this.carriedId = h.id;
   }
 
   private updateShot(camera: THREE.PerspectiveCamera, dt: number, halfTrack: number): boolean {
@@ -201,10 +222,12 @@ export class CameraDirector {
     }
     const snap = this.shotTime <= dt * 1.5;
     if (snap) {
+      if ('subject' in s) this.carry(s.subject, false);
       this.currentPos.copy(_desiredPos);
       this.currentLook.copy(_desiredLook);
     } else {
-      const k = 1 - Math.exp(-14 * dt);
+      if ('subject' in s) this.carry(s.subject, s.kind === 'overtake' || s.kind === 'home');
+      const k = 1 - Math.exp(-(s.kind === 'overtake' ? 7 : 14) * dt);
       this.currentPos.lerp(_desiredPos, k);
       this.currentLook.lerp(_desiredLook, k);
     }
@@ -232,8 +255,9 @@ export class CameraDirector {
 
   public triggerShake(intensity = 0.16, duration = 0.28) {
     if (this.reducedMotion) return;
-    this.shakeIntensity = Math.max(this.shakeIntensity, intensity);
-    this.shakeTimer = Math.max(this.shakeTimer, duration);
+    this.shakeIntensity = intensity;
+    this.shakeTimer = duration;
+    this.shakeLength = duration;
   }
 
   public adjustOrbit(deltaYaw: number, deltaPitch: number, deltaZoom = 0) {
@@ -397,11 +421,16 @@ export class CameraDirector {
     let posDamp = 7.5;
     let lookDamp = 9.5;
     let targetRoll = 0;
+    let travels = true;
 
     // Respect the selected camera mode across the entire track, including last 100m 360° replay
     let activeMode: CameraMode = this.mode;
-    if (activeMode === 'director') {
-      if (player.finished || isPostFinish) activeMode = 'tv';
+    if (HELD_ANGLES.has(activeMode)) {
+      if (this.angle !== activeMode) this.cutPending = true;
+      this.angle = activeMode as DirectorAngle;
+      activeMode = 'director';
+    } else     if (activeMode === 'director') {
+      if (!isReplay && (player.finished || isPostFinish)) activeMode = 'tv';
       else {
         this.direct(dt, player, player.pace.stretch, params.field ?? []);
         if (this.angle === 'chase') activeMode = 'follow';
@@ -648,6 +677,7 @@ export class CameraDirector {
         );
         targetFov = autoTeleFov;
         posDamp = 4.8;
+        travels = false;
       } else if (this.tvSubMode === 0) {
         // Inner-rail broadside tracking dolly (horses foreground, full grandstand towering behind)
         const innerDist = Math.min(halfW + 10.6, innerRailClearance + 2.8);
@@ -696,10 +726,22 @@ export class CameraDirector {
         finishLinePos,
         finishLineHeading,
       });
-      targetFov = 19.5;
-      posDamp = 42;
-      lookDamp = 42;
+      travels = false;
+      const across = Math.hypot(_desiredPos.x - _desiredLook.x, _desiredPos.z - _desiredLook.z);
+      // Wide enough for about eight metres of track at the line, whatever shape the screen has.
+      targetFov = isReplay ? THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(4 / camAspect / across)), 24, 58) : 19.5;
+      posDamp = isReplay ? 5 : 42;
+      lookDamp = posDamp;
     }
+
+    if (travels) {
+      // Framing was composed with the camera trailing a little at speed; keep that distance.
+      if (activeMode !== 'orbit360' && activeMode !== 'jockey') {
+        _desiredPos.addScaledVector(_forward, -player.speedMs / posDamp);
+        _desiredLook.addScaledVector(_forward, -player.speedMs / lookDamp);
+      }
+      this.carry(player, true);
+    } else this.carriedId = '';
 
     const modeSwitched =
       this.lastActiveMode !== null &&
@@ -743,10 +785,10 @@ export class CameraDirector {
 
     camera.position.copy(this.currentPos);
     if (this.shakeTimer > 0) {
+      // One soft bump that dies away, not a rattle.
       this.shakeTimer -= dt;
-      const amp = this.shakeIntensity * (this.shakeTimer / 0.28);
-      camera.position.x += (Math.random() - 0.5) * amp;
-      camera.position.y += (Math.random() - 0.5) * amp;
+      const left = Math.max(0, this.shakeTimer / this.shakeLength);
+      camera.position.y += Math.sin((1 - left) * Math.PI * 3) * this.shakeIntensity * 0.3 * left * left;
     } else if (
       !this.reducedMotion &&
       !isPostFinish &&

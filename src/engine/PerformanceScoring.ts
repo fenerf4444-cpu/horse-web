@@ -144,7 +144,7 @@ function computeHorseContextScore(params: {
   }
 
   // Tight turn hippodrome cornering factor (Adana 118, Kartepe 120, İzmir/Urfa 122, Elazığ 124, Diyarbakır 128)
-  const tightTurns = hippodrome.turnRadius <= 128;
+  const tightTurns = hippodrome.turnRadius <= 178;
   if (tightTurns) {
     affinity += (stats.cornering - 85) * 0.55;
     if (stats.cornering >= 89) {

@@ -1,6 +1,8 @@
+import { Camera, Vector3 } from 'three';
 import {
   CommentaryEvent,
   GameSettings,
+  HorseSimState,
   PlayerInputState,
   RaceResultSummary,
 } from '../types/game';
@@ -10,6 +12,8 @@ import {
 } from './AudioEngine';
 import { CameraDirector } from './CameraDirector';
 import { RaceSimulationEngine } from './RaceSimulationEngine';
+
+const _dir = new Vector3();
 
 /**
  * RaceController: Central race runtime orchestrator binding physics simulation,
@@ -301,6 +305,13 @@ export class RaceController {
         isFinished: this.sim.phase === 'cooldown' || player.finished || this.sim.horses.some((h) => h.finished),
       });
     }
+  }
+
+  /** Only the hooves are heard while a replay runs. */
+  public updateReplayGallop(field: readonly HorseSimState[], camera: Camera) {
+    camera.getWorldDirection(_dir);
+    this.audio.updateListener(camera.position, _dir, 'follow');
+    this.audio.updateGallop(field, this.sim.config.surface, this.sim.dynamicWeather.trackWetness > 0.25);
   }
 
   public notifyFinish() {

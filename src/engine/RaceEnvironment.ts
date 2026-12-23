@@ -27,7 +27,8 @@ export interface RaceEnvironment {
   finishLinePos: THREE.Vector3;
   finishLineHeading: number;
   photoInnerPostGroup: THREE.Group;
-  sampleTrackWearDepth: (distanceMeters: number, lane: number) => number;
+  /** Metres the hooves sink into the ground. */
+  hoofSink: number;
   setTitle: (title: string) => void;
   updateWeatherAndEffects: (
     dt: number,
@@ -270,8 +271,7 @@ export function buildRaceEnvironment(params: {
     finishLinePos: new THREE.Vector3(finish.x, 0, finish.z),
     finishLineHeading: finish.headingRad,
     photoInnerPostGroup: posts.inner,
-    // Hooves sink a little into sand and soft turf.
-    sampleTrackWearDepth: () => (surface === 'dirt' ? 0.02 : surface === 'turf' ? 0.012 + atm.wetness * 0.01 : 0.004),
+    hoofSink: surface === 'dirt' ? 0.015 : surface === 'turf' ? 0.009 + atm.wetness * 0.007 : 0.003,
     setTitle: (t) => (title = t.toLocaleUpperCase('tr-TR')),
     updateWeatherAndEffects,
     dispose: () => {

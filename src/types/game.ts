@@ -36,7 +36,12 @@ export type CameraMode =
   | 'orbit360'
   | 'jockey'
   | 'sprint'
-  | 'photofinish';
+  | 'photofinish'
+  | 'heli'
+  | 'front'
+  | 'rail'
+  | 'low'
+  | 'crane';
 
 export type GraphicsQuality = 'low' | 'medium' | 'high' | 'ultra';
 
@@ -608,6 +613,10 @@ export interface ReplayHorseSnapshot {
   accelerationMs2: number;
   rank: number;
   curvature: number;
+  /** Metres run and lane; missing in replays saved before these were recorded. */
+  distance?: number;
+  lane?: number;
+  celebrate?: number;
 }
 
 export interface ReplayFrame {
@@ -623,6 +632,9 @@ export interface SavedReplayHorseMeta {
   saddleNumber?: number;
   isPlayer: boolean;
   equippedGear?: EquippedHorseGear;
+  /** Missing in replays saved before the tracks were rebuilt to their real size. */
+  profile?: HorseProfile;
+  jockey?: JockeyProfile;
 }
 
 export interface SavedRaceReplay {
