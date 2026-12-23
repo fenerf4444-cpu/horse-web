@@ -1,0 +1,61 @@
+.tj { width: 100%; height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); color: #14213d; font-family: var(--font-sans); user-select: none; -webkit-user-select: none; --soft: #4b5b7a; }
+.tj button { font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.tj button:focus-visible, .tj input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.tj strong, .tj h1, .tj h2, .tj b, .tj em { font-family: var(--font-display); font-weight: 900; font-style: italic; }
+.tj small { font-style: normal; }
+
+.tj-top { display: flex; align-items: center; gap: 10px; padding: max(8px, env(safe-area-inset-top)) 12px 8px; }
+.tj-top > button { width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
+.tj-top h1 { flex: 1; min-width: 0; margin: 0; font-size: 24px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tj-top p { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.tj-day { display: flex; align-items: center; border-radius: 14px; }
+.tj-day button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; }
+.tj-day label { position: relative; min-width: 58px; text-align: center; font-size: 15px; font-weight: 800; line-height: 44px; }
+.tj-day input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.tj-day input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tj-day label:focus-within { outline: 3px solid #f59e0b; border-radius: 8px; }
+
+.tj-list { overflow-y: auto; padding: 6px 12px max(16px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
+.tj-row { display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 12px 12px 12px 18px; width: 100%; }
+.tj-row > span { flex: 1; min-width: 0; }
+.tj-row strong { display: block; font-size: 26px; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tj-row small { display: block; font: 600 14px/1.35 var(--font-sans); color: var(--soft); }
+.tj-row b { font-size: 26px; line-height: 1; text-align: right; } .tj-row b small { font-size: 13px; }
+.tj-row em { font-size: 34px; min-width: 26px; color: #b45309; }
+.tj-row svg { flex: none; color: var(--soft); }
+.tj-wait { margin: 24px; font-size: 17px; font-weight: 700; text-align: center; }
+.tj-note { margin: 4px 6px; font-size: 13.5px; line-height: 1.4; color: var(--soft); }
+
+.tj-mount { min-height: 0; overflow-y: auto; padding: 0 0 max(16px, env(safe-area-inset-bottom)); }
+.tj-stage { position: relative; height: 47dvh; min-height: 260px; overflow: hidden; }
+.tj-stage > button { position: absolute; top: 42%; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; }
+.tj-stage > .prev { left: 10px; } .tj-stage > .next { right: 10px; }
+.tj-plate { position: absolute; inset: auto 0 0; padding: 44px 12px 12px 16px; display: flex; align-items: flex-end; gap: 12px; color: #fff; background: linear-gradient(transparent, rgba(9, 20, 40, 0.88) 55%); pointer-events: none; }
+.tj-plate div { flex: 1; min-width: 0; }
+.tj-plate h2 { margin: 0; font-size: 30px; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tj-plate p { margin: 4px 0 0; font-size: 14px; line-height: 1.3; font-weight: 600; }
+.tj-plate button { pointer-events: auto; min-height: 54px; padding: 0 24px; font: italic 900 24px/1 var(--font-display); color: #3a1d00; }
+
+.tj-races { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px 2px; scrollbar-width: none; } .tj-races::-webkit-scrollbar { display: none; }
+.tj-races button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.7); font-size: 15px; font-weight: 700; }
+.tj-races button[aria-pressed='true'] { background: #14213d; color: #fff; }
+.tj-hint { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; font-size: 16px; font-weight: 800; }
+.tj-hint button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 800; white-space: nowrap; }
+
+.tj-runners { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0 12px; }
+.tj-runner { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 78px; padding: 8px 16px 8px 10px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 3px 10px rgba(30, 60, 110, 0.13); }
+.tj-runner.on { box-shadow: inset 0 0 0 3px #f59e0b, 0 3px 10px rgba(30, 60, 110, 0.13); }
+.tj-runner > span { flex: 1; min-width: 0; }
+.tj-runner strong { display: block; font-size: 24px; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tj-runner small { display: block; font: 600 13.5px/1.3 var(--font-sans); color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tj-runner i { display: block; height: 6px; margin-top: 5px; border-radius: 4px; overflow: hidden; background: #dce7f6; }
+.tj-runner i::after { content: ''; display: block; height: 100%; border-radius: 4px; background: #1d9a58; transform: scaleX(var(--v)); transform-origin: left; }
+.tj-runner > b { font-size: 25px; line-height: 1; text-align: right; min-width: 46px; font-variant-numeric: tabular-nums; }
+.tj-silk { position: relative; width: 54px; height: 54px; flex: none; } .tj-silk svg { width: 100%; height: 100%; }
+.tj-silk b { position: absolute; right: -5px; bottom: -3px; min-width: 24px; padding: 3px 5px; border-radius: 99px; background: #14213d; color: #fff; font: 800 13px/1.1 var(--font-sans); text-align: center; border: 2px solid #fff; }
+
+@media (min-width: 900px), (orientation: landscape) and (max-height: 520px) {
+  .tj-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tj-mount { display: grid; grid-template: 'stage races' auto 'stage hint' auto 'stage runners' minmax(0, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr); overflow: hidden; }
+  .tj-stage { grid-area: stage; height: 100%; min-height: 0; } .tj-races { grid-area: races; padding-top: 0; } .tj-hint { grid-area: hint; } .tj-runners { grid-area: runners; overflow-y: auto; align-content: start; padding-bottom: 16px; }
+}

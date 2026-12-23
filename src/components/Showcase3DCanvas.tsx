@@ -7,7 +7,7 @@ import { TrackGeometryEngine } from '../engine/TrackGeometryEngine';
 import { detectWebGLCapabilities } from '../engine/WebGLCaps';
 import { EquippedHorseGear, HorseProfile, HorseSimState, JockeyProfile } from '../types/game';
 
-export type ShowcaseMode = 'hub' | 'horse' | 'jockey' | 'stable';
+export type ShowcaseMode = 'hub' | 'horse' | 'jockey' | 'stable' | 'window';
 
 interface Showcase3DCanvasProps {
   mode: ShowcaseMode;
@@ -208,14 +208,16 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
       const jockeyView = cur.mode === 'jockey';
       // Tall screens keep their lower part for the menu, so the horse is framed in the upper part.
       const picking = cur.mode === 'horse';
-      const lift = !portrait ? 0 : cur.mode === 'hub' ? 0.225 : picking ? 0.27 : 0.06;
+      /** A framed picture of its own: the pair fills it, a little above the caption. */
+      const framed = cur.mode === 'window';
+      const lift = framed ? 0.07 : !portrait ? 0 : cur.mode === 'hub' ? 0.225 : picking ? 0.27 : 0.06;
       const focusY = jockeyView ? 1.95 : 1.3;
-      const dist = (jockeyView ? (portrait ? 4 : 3.4) : portrait ? (cur.mode === 'hub' ? 8 : picking ? 8.6 : 6.2) : picking ? 7.4 : 5.4) * zoomOffsetRef.current;
+      const dist = (framed ? Math.max(4.3, 4.9 / aspect) : jockeyView ? (portrait ? 4 : 3.4) : portrait ? (cur.mode === 'hub' ? 8 : picking ? 8.6 : 6.2) : picking ? 7.4 : 5.4) * zoomOffsetRef.current;
       const sway = cur.autoRotate && !draggingRef.current ? Math.sin(elapsed * 0.22) * 0.42 : 0;
       const yaw = HOME_YAW + yawOffsetRef.current + sway;
       const pitch = pitchOffsetRef.current;
       camera.aspect = aspect;
-      camera.fov = portrait ? 56 : 40;
+      camera.fov = framed ? 42 : portrait ? 56 : 40;
       if (lift) camera.setViewOffset(vw, vh, 0, vh * lift, vw, vh);
       else if (cur.mode === 'hub') camera.setViewOffset(vw, vh, -vw * 0.27, 0, vw, vh); // menu sits on the left
       else if (picking) camera.setViewOffset(vw, vh, vh <= 520 ? vw * 0.24 : vw * 0.02, 0, vw, vh);

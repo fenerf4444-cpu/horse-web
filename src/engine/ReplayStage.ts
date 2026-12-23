@@ -103,6 +103,7 @@ export class ReplayStage {
   };
 
   leave() {
+    this.p.scene.photoInnerPostGroup.visible = true;
     this.p.camera.clearViewOffset();
   }
 
@@ -122,6 +123,10 @@ export class ReplayStage {
     const subject = this.tape.focus === 'leader' ? leader : player;
     const remaining = this.tape.frame.leaderRemainingMeters;
     if (this.autoCamera) director.mode = PROGRAMME.find(([m]) => remaining > m)?.[1] ?? 'photofinish';
+
+    // The finish-line lens stands behind the inner post, as the real one does; take the post out of its way.
+    scene.photoInnerPostGroup.visible = director.mode !== 'photofinish';
+    camera.near = director.mode === 'photofinish' ? 1.6 : director.mode === 'jockey' ? 0.08 : 0.14;
 
     rigs.pose(horses, {
       camera: camera.position, clock: this.clock, remaining, wetness: this.p.wetness, everyDetail: true,
