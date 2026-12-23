@@ -1,3 +1,4 @@
+import { courseFor } from '../data/tracks';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -1514,8 +1515,8 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
                     </label>
                   </div>
                   <p className="text-[11px] text-slate-600 leading-relaxed font-medium">
-                    {selectedHippo.description} · Kulvar Genişliği {selectedHippo.trackWidth}m · Viraj Yarıçapı{' '}
-                    {selectedHippo.turnRadius}m
+                    {selectedHippo.description} · Pist turu{' '}
+                    {courseFor(selectedHippo, effectiveSurface).trackLengthMeters} m
                   </p>
                 </div>
               )}

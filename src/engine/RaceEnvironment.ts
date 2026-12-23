@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createTrackLife } from './environment/trackLife';
 import { JOCKEYS } from '../data/roster';
 import { createCrowdFlair } from './environment/crowdFlair';
 import { DynamicWeatherState, GraphicsQuality, HorseSimState, SurfaceType, WeatherType } from '../types/game';
@@ -156,6 +157,8 @@ export function buildRaceEnvironment(params: {
     textures.push(grass.userData.texture as THREE.Texture);
     scene.add(grass);
   }
+  const life = createTrackLife(track, paint, wind.uTime, atm.night);
+  scene.add(life.group);
   const effects = new TrackEffects(surface, atm, detail);
   scene.add(effects.group);
 
@@ -223,6 +226,7 @@ export function buildRaceEnvironment(params: {
       pack.y = track.wrapS(track.raceDistanceToArcS(lead));
       pack.z += (latSum / horses.length - pack.z) * Math.min(1, dt * 0.4);
       pack.w = 4.6;
+      life.update(lead, tail);
     }
 
     // Crowd gets on its feet as the field turns for home.

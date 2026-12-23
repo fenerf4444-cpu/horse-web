@@ -601,7 +601,8 @@ export class CameraDirector {
       // Subtle corner apex anticipation + jockey left/right glance (zero heap allocation)
       const apexAnticipation = -player.curvature * 12.0;
       const lookAngle = h + player.jockeyLookYaw * 1.15 + apexAnticipation;
-      const lookPitchDrop = isSprinting ? -1.05 : -0.88;
+      // Replay controls cover the lower part of the picture: look further down so the horse's head stays in it.
+      const lookPitchDrop = isReplay ? -3.9 : isSprinting ? -1.05 : -0.88;
       _jockeyLookOffset.set(Math.cos(lookAngle) * 18.5, lookPitchDrop, Math.sin(lookAngle) * 18.5);
       _desiredLook.copy(_desiredPos).add(_jockeyLookOffset);
 
@@ -727,6 +728,8 @@ export class CameraDirector {
         finishLineHeading,
       });
       travels = false;
+      // From up in the judge's box, still square to the line, nothing on the infield hides the legs.
+      if (isReplay) _desiredPos.y += 2.7;
       const across = Math.hypot(_desiredPos.x - _desiredLook.x, _desiredPos.z - _desiredLook.z);
       // Wide enough for about eight metres of track at the line, whatever shape the screen has.
       targetFov = isReplay ? THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(4 / camAspect / across)), 24, 58) : 19.5;

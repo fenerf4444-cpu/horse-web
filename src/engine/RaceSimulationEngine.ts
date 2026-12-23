@@ -59,7 +59,7 @@ export interface RaceConfig {
   /** Rivals that must be in the field. */
   invitedHorseIds?: string[];
   /** Set when the race belongs to the career story. */
-  story?: { chapter: number; kind: 'main' | 'prep' };
+  story?: { chapter: number; kind: 'main' | 'prep'; /** Strength of the rivals on the 1 to 12 scale of the career stages. */ rivals: number };
   existingRecordSec?: number | null;
   alreadyWonTrophy?: boolean;
   waitForVisualCooldown?: boolean;
@@ -688,7 +688,7 @@ export class RaceSimulationEngine {
 
 
     const careerTier = this.config.playerCareerTier ?? this.config.careerStageLevel ?? this.config.stage?.level ?? 1;
-    const careerStageLvl = this.config.careerStageLevel ?? this.config.stage?.level;
+    const careerStageLvl = this.config.story?.rivals ?? this.config.careerStageLevel ?? this.config.stage?.level;
 
     this.horses = runners.map((r, idx) => {
       const effectiveStats = r.isPlayer

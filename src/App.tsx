@@ -62,7 +62,7 @@ import {
 import { TjkLaunchPayload, TjkLiveModeScreen } from './components/TjkLiveModeScreen';
 import { HorsePicker } from './components/HorsePicker';
 import { CareerScreen } from './components/CareerScreen';
-import { chapterNo, chapterOf, prepRace, recordStoryRace, rivalOf, seasonDifficulty, stageOf, StoryOutcome } from './engine/careerStory';
+import { chapterNo, chapterOf, prepRace, recordStoryRace, rivalOf, rivalStrength, stageOf, StoryOutcome } from './engine/careerStory';
 import { CascadeRaceFlow, SelectedRaceSelection } from './components/CascadeRaceFlow';
 import { menuMusicEngine, playUiSound, unlockSharedAudioContext } from './engine/AudioEngine';
 import { RaceConfig } from './engine/RaceSimulationEngine';
@@ -186,7 +186,6 @@ const SURFACE_LABEL: Record<SurfaceType, string> = {
 
 export default function App() {
   const [save, setSave] = useState<CareerSaveData>(() => loadCareerSave() ?? createInitialCareerSave());
-  const [hasExistingSave, setHasExistingSave] = useState<boolean>(() => Boolean(loadCareerSave()));
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [screen, setScreen] = useState<ScreenId>('title');
   const [pickingHorse, setPickingHorse] = useState(false);
@@ -346,7 +345,6 @@ export default function App() {
 
   const updateSave = useCallback((next: CareerSaveData) => {
     setSave(next);
-    setHasExistingSave(true);
     saveCareerData(next);
   }, []);
 
@@ -466,14 +464,14 @@ export default function App() {
         playerUpgrades: getHorseUpgrades(save, currentHorse.id),
         playerEquippedGear: save.equippedGear,
         opponentCount: 9,
-        aiDifficulty: seasonDifficulty(story, main ? stage.aiDifficulty : prep.aiDifficulty),
+        aiDifficulty: stage.aiDifficulty,
         stage: main ? stage : undefined,
         careerStageLevel: main ? stage.level : undefined,
         playerCareerTier: chapterNo(story),
         alreadyWonTrophy: Boolean(save.clearedStages[stage.level]?.trophyWon),
         preferredGateZone: 'auto',
         invitedHorseIds: main ? [chapterOf(story).rival, rivalOf(story).id] : undefined,
-        story: { chapter: chapterNo(story), kind },
+        story: { chapter: chapterNo(story), kind, rivals: rivalStrength(story, kind) },
       });
     },
     [save, currentHorse, currentJockey, launchRace]
@@ -791,7 +789,6 @@ export default function App() {
         setStoryOutcome(told.outcome);
       }
       setSave(updated);
-      setHasExistingSave(true);
       setRaceResult({
         summary,
         photoEntry,
@@ -810,7 +807,6 @@ export default function App() {
     if (!ok) return false;
     const nextSave = attachReplayToHistoryEntry(save, raceResult.historyEntryId, replay.id);
     setSave(nextSave);
-    setHasExistingSave(true);
     setRaceResult((prev) => (prev ? { ...prev, replaySaved: true } : prev));
     return true;
   }, [raceResult, save]);
@@ -850,7 +846,6 @@ export default function App() {
     const res = claimDailyBonus(save);
     if (res.claimed) {
       setSave(res.save);
-      setHasExistingSave(true);
     }
     return { rewardTokens: res.rewardTokens, dayIndex: res.dayIndex, claimed: res.claimed };
   }, [save]);
@@ -860,7 +855,6 @@ export default function App() {
       const res = purchaseCosmeticGear(save, item);
       if (res.success) {
         setSave(res.save);
-        setHasExistingSave(true);
       }
     },
     [save]
@@ -870,7 +864,6 @@ export default function App() {
     (slot: CosmeticGearSlot, itemId: string | null) => {
       const next = equipCosmeticGear(save, slot, itemId);
       setSave(next);
-      setHasExistingSave(true);
     },
     [save]
   );

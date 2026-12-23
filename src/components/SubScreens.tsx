@@ -1,3 +1,4 @@
+import { courseFor } from '../data/tracks';
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -1736,7 +1737,7 @@ export const FreeRaceScreen: React.FC<{
               </div>
               <p className="text-slate-600 font-medium mt-0.5 truncate">
                 <strong className="text-amber-700">{SURFACE_TR[surface]}</strong> · {distanceMeters}m ·{' '}
-                {WEATHER_TR[weather]} · Viraj {selectedHippo.turnRadius}m
+                {WEATHER_TR[weather]} · Tur {courseFor(selectedHippo, surface).trackLengthMeters}m
               </p>
             </div>
           </div>

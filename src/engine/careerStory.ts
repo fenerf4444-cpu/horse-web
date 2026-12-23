@@ -47,13 +47,13 @@ export function prepRace(story: StorySave, horse: HorseProfile) {
   return {
     distanceMeters: Math.min(to, Math.max(from, 1400, Math.round((from + to) / 200) * 100)),
     surface: stage.surface,
-    aiDifficulty: Math.max(0.45, stage.aiDifficulty - 0.1),
     purse: Math.round((chapterOf(story).purse * PREP_SHARE) / 1000) * 1000,
   };
 }
 
-/** Rivals train between seasons too. */
-export const seasonDifficulty = (story: StorySave, base: number) => Math.min(1.08, base + (story.season - 1) * 0.06);
+/** How strong the field is, on the scale of the career stages. Rivals train between seasons too. */
+export const rivalStrength = (story: StorySave, kind: 'main' | 'prep') =>
+  Math.max(1, 1 + (chapterNo(story) - 1) * 0.8 + (story.season - 1) * 1.5 - (kind === 'prep' ? 1.5 : 0));
 
 export const rightsLeft = (story: StorySave) => Math.floor(story.wins / WINS_PER_RIGHT) - story.rightsUsed;
 export const winsToNextRight = (story: StorySave) => WINS_PER_RIGHT - (story.wins % WINS_PER_RIGHT);

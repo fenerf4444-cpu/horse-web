@@ -140,7 +140,7 @@ export class ReplayStage {
       finishLinePos: scene.finishLinePos, finishLineHeading: scene.finishLineHeading,
     });
     // On an upright phone the controls cover the lower part, so the picture is centred above them.
-    if (camera.aspect < 0.85) camera.setViewOffset(camera.aspect, 1, 0, 0.11, camera.aspect, 1);
+    if (camera.aspect < 0.85) camera.setViewOffset(camera.aspect, 1, 0, director.mode === 'jockey' ? 0.18 : 0.11, camera.aspect, 1);
     else camera.clearViewOffset();
     this.p.onFrame?.(horses);
   }

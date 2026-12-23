@@ -386,10 +386,11 @@ export function createPosts(track: TrackGeometryEngine, material: THREE.Material
   const outer: [number, number] = [f.x + f.normalX * (halfW + 1.2), f.z + f.normalZ * (halfW + 1.2)];
   const innerPos: [number, number] = [f.x - f.normalX * (halfW + 1.2), f.z - f.normalZ * (halfW + 1.2)];
   // gantry over the line
-  for (const [x, z] of [outer, innerPos]) {
-    b.tube([x - 0.35, 0, z], [x - 0.35, 7.4, z], 0.1, 0.1, WHITE, 10);
-    b.tube([x + 0.35, 0, z], [x + 0.35, 7.4, z], 0.1, 0.1, WHITE, 10);
-    for (let y = 0.6; y < 7; y += 0.8) b.tube([x - 0.35, y, z], [x + 0.35, y + 0.4, z], 0.03, 0.03, STEEL, 5);
+  const innerLeg = new MeshBuilder();
+  for (const [leg, [x, z]] of [[b, outer], [innerLeg, innerPos]] as const) {
+    leg.tube([x - 0.35, 0, z], [x - 0.35, 7.4, z], 0.1, 0.1, WHITE, 10);
+    leg.tube([x + 0.35, 0, z], [x + 0.35, 7.4, z], 0.1, 0.1, WHITE, 10);
+    for (let y = 0.6; y < 7; y += 0.8) leg.tube([x - 0.35, y, z], [x + 0.35, y + 0.4, z], 0.03, 0.03, STEEL, 5);
   }
   for (const y of [6.3, 7.4]) {
     b.tube([outer[0] - 0.35, y, outer[1]], [innerPos[0] - 0.35, y, innerPos[1]], 0.07, 0.07, WHITE, 8);
@@ -425,8 +426,9 @@ export function createPosts(track: TrackGeometryEngine, material: THREE.Material
   const banner = new THREE.Mesh(ban.build(), new THREE.MeshStandardMaterial({ map: bannerTex, roughness: 0.7 }));
   banner.castShadow = true;
 
-  // The winning post itself, hidden while the photo-finish camera shoots across the line.
+  // The winning post itself and the near leg of the gantry, hidden while the photo-finish camera shoots across the line.
   const inner = new THREE.Group();
+  inner.add(new THREE.Mesh(innerLeg.build(), material));
   const w = new MeshBuilder();
   const wx = f.x - f.normalX * (halfW + 0.95);
   const wz = f.z - f.normalZ * (halfW + 0.95);
