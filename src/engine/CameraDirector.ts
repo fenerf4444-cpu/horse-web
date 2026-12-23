@@ -492,7 +492,9 @@ export class CameraDirector {
       targetFov = baseFov;
       lookDamp = 7.8;
 
-      if (remaining < 210 && !isPostFinish && sep < 34) {
+      // In a replay the live distance is already spent, so the pack itself must be near the post.
+      const nearPost = Math.hypot(midX - finishLinePos.x, midZ - finishLinePos.z) < 215;
+      if (remaining < 210 && nearPost && !isPostFinish && sep < 34) {
         // Final Stretch Inner-Rail Finish Tower Pan (grandstands & finish banner directly behind horses)
         const finFwdX = Math.cos(finishLineHeading);
         const finFwdZ = Math.sin(finishLineHeading);
