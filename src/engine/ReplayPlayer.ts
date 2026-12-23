@@ -23,8 +23,13 @@ export class ReplayPlayer {
     private readonly frames: readonly ReplayFrame[],
     private readonly totalMeters: number,
     /** Metres from the post at which the last bend begins. */
-    private readonly lastBend: number
+    private readonly lastBend: number,
+    private readonly playerId?: string
   ) {}
+
+  private playerIn(f: ReplayFrame) {
+    return f.horses.find((h) => h.id === this.playerId);
+  }
 
   start(scope: ReplayScope) {
     this.scope = scope;
@@ -34,7 +39,9 @@ export class ReplayPlayer {
     const last = f.length - 1;
     let home = f.findIndex((x) => x.leaderRemainingMeters <= 0);
     if (home < 0) home = last;
-    // Let everyone who is close reach the line, but do not wait for stragglers.
+    // The tape runs until the player is home too, but does not wait for other stragglers.
+    const own = f.findIndex((x) => (this.playerIn(x)?.distance ?? 0) >= this.totalMeters);
+    home = Math.max(home, own);
     this.to = Math.max(this.from + 1, Math.min(last, home + Math.round(AFTER_FINISH_SEC * REPLAY_HZ)));
     this.restart();
   }
@@ -48,7 +55,11 @@ export class ReplayPlayer {
   get rate(): number {
     if (this.paused) return 0;
     if (!this.autoSpeed) return this.speed;
-    const rem = this.frames[Math.floor(this.cursor)]?.leaderRemainingMeters ?? 0;
+    const now = this.frame;
+    // Slow at the post for the winner and for the player, brisk while nobody of interest is near it.
+    const toPost = (d: number | undefined) => (d === undefined ? now.leaderRemainingMeters : Math.abs(this.totalMeters - d));
+    const lead = now.horses[0]?.distance === undefined ? undefined : Math.max(...now.horses.map((h) => h.distance!));
+    const rem = Math.min(toPost(lead), toPost(this.playerIn(now)?.distance));
     const near = Math.max(0, Math.min(1, (70 - rem) / 55));
     return 1 - 0.78 * near * near * (3 - 2 * near);
   }

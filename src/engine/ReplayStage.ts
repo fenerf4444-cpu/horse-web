@@ -63,7 +63,7 @@ export class ReplayStage {
   private clock = 0;
 
   constructor(private readonly p: StageParams) {
-    this.tape = new ReplayPlayer(p.frames, p.distanceMeters, p.track.lastBendMeters);
+    this.tape = new ReplayPlayer(p.frames, p.distanceMeters, p.track.lastBendMeters, p.horses.find((h) => h.isPlayer)?.id);
   }
 
   start(scope: ReplayScope) {
