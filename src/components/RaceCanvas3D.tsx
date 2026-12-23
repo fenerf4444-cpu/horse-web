@@ -1749,7 +1749,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               horses: sim.horses,
               inView,
             });
-            bubbles?.update(dt, camera, container.clientWidth, container.clientHeight, (line) => {
+            bubbles?.update(dt, camera, container.clientWidth, container.clientHeight, camDirector.activeShot !== null, (line) => {
               const rig = rigMap.get(line.speakerId);
               return rig ? (line.voice === 'horse' ? rig.horseAnchor : rig.jockeyAnchor) : null;
             });

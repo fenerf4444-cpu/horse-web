@@ -40,11 +40,11 @@ export class BanterBubbles {
     this.bubbles.push({ el, line, age: 0, x: 0, y: 0, w: el.offsetWidth, h: el.offsetHeight, placed: false });
   }
 
-  update(dt: number, camera: THREE.PerspectiveCamera, width: number, height: number, anchorOf: (line: BanterLine) => THREE.Object3D | null) {
+  update(dt: number, camera: THREE.PerspectiveCamera, width: number, height: number, directedShot: boolean, anchorOf: (line: BanterLine) => THREE.Object3D | null) {
     // Keep clear of the running order in the top-left corner.
     const landscape = width > height;
-    const top = landscape ? 58 : 200;
-    const left = landscape ? 160 : 8;
+    const top = landscape ? 58 : directedShot ? height * 0.09 + 12 : 200;
+    const left = landscape && !directedShot ? 160 : 8;
     const bottom = height * (height > width ? 0.64 : 0.7);
     for (let i = this.bubbles.length - 1; i >= 0; i--) {
       const b = this.bubbles[i];

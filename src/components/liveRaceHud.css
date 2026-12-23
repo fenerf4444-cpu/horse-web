@@ -42,7 +42,7 @@
 .lrh-pop { top: 31%; font-size: 32px; animation: lrh-pop 0.9s both; }
 .lrh-good { color: #7dffb4; } .lrh-ok { color: #ffe27a; } .lrh-meh { color: #ffd0a0; } .lrh-bad { color: #ff9d92; }
 .lrh-final { color: var(--gold); animation: lrh-beat 0.5s infinite alternate; }
-.lrh-pass { top: calc(9% + 14px); font-size: clamp(32px, 9vw, 52px); color: var(--gold); animation: lrh-slide 0.5s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.lrh-pass { top: max(calc(4.5% - 21px), env(safe-area-inset-top)); line-height: 42px; font-size: clamp(30px, 8.6vw, 44px); color: var(--gold); animation: lrh-slide 0.5s cubic-bezier(0.2, 1, 0.3, 1) both; }
 .lrh-advice { position: absolute; top: 50%; padding: 8px 14px; border-radius: 10px; background: var(--go); color: #05281a; font-size: 18px; font-weight: 800; }
 .lrh-advice.in { left: 10px; } .lrh-advice.out { right: 10px; }
 

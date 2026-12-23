@@ -100,9 +100,9 @@ export class CameraDirector {
         .addScaledVector(_right, camSide * wide);
       _desiredLook.y = a.worldY + (portrait ? 1.08 : 1.4);
       // Narrow screens favour the player, whose jockey is doing the talking.
-      if (portrait) _desiredLook.lerp(_viewDir.set(a.worldX, _desiredLook.y, a.worldZ), 0.35);
+      if (portrait) _desiredLook.lerp(_viewDir.set(a.worldX, _desiredLook.y, a.worldZ), 0.12);
       _desiredLook.addScaledVector(_forward, portrait ? 0.2 : 0.35);
-      fov = portrait ? 54 - ease * 5 : 44 - ease * 4;
+      fov = portrait ? 60 - ease * 5 : 44 - ease * 4;
     } else if (s.kind === 'grandstand') {
       _forward.set(Math.cos(s.headingRad), 0, Math.sin(s.headingRad));
       _right.set(-Math.sin(s.headingRad), 0, Math.cos(s.headingRad));
@@ -325,9 +325,11 @@ export class CameraDirector {
       const sprintBlend = isSprinting || activeMode === 'sprint' ? 1 : 0;
       const halfW = params.track.config.trackWidth * 0.5;
       const lat = params.track.laneToLateralOffset(player.lane);
-      const distBack = (portrait ? 4.9 : 4.6) + speedFrac * 0.35 - sprintBlend * 0.5;
-      const height = (portrait ? 2.42 : 2.1) - sprintBlend * 0.3;
-      const side = Math.max(-halfW + 0.35 - lat, portrait ? -0.95 : -1.5);
+      // Duck under the start gate's crossbar until the horse is clear of it.
+      const inGate = isPostFinish ? 0 : THREE.MathUtils.clamp(1 - player.distance / 9, 0, 1);
+      const distBack = (portrait ? 4.9 : 4.6) + speedFrac * 0.35 - sprintBlend * 0.5 - inGate * 1.9;
+      const height = (portrait ? 2.42 : 2.1) - sprintBlend * 0.3 - inGate * 0.55;
+      const side = Math.max(-halfW + 0.35 - lat, portrait ? -0.95 : -1.5) * (1 - inGate * 0.7);
 
       _desiredPos
         .set(player.worldX, player.worldY + height, player.worldZ)
