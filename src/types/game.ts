@@ -1,0 +1,761 @@
+export type SurfaceType = 'turf' | 'dirt' | 'synthetic';
+
+export type WeatherType =
+  | 'sunny'
+  | 'partly_cloudy'
+  | 'overcast'
+  | 'light_rain'
+  | 'heavy_rain'
+  | 'foggy'
+  | 'windy'
+  | 'sunset'
+  | 'night';
+
+export type DynamicWeatherEventType = 'drizzle' | 'sun_glare' | 'mist';
+
+export interface DynamicWeatherState {
+  drizzleIntensity: number; // 0..1 (Hafif Çiseleme)
+  sunGlareIntensity: number; // 0..1 (Güneş Parlaması)
+  mistDensity: number; // 0..1 (Sis)
+  trackWetness: number; // 0..1 cumulative dampness on surface shader & conditioning
+  activeEvent: DynamicWeatherEventType | null;
+  eventLabel: string | null;
+}
+
+export type CoatColor = 'al' | 'doru' | 'kir' | 'siyah' | 'yagiz' | 'boz' | 'kula'; // Chestnut, Bay, Grey, Black, Jet-Black, Iron-Grey/Roan, Buckskin
+
+export type BreedType = 'ingiliz' | 'arap';
+
+export type RunningStyle = 'front_runner' | 'stalker' | 'balanced' | 'closer';
+
+export type CameraMode =
+  | 'follow'
+  | 'drone'
+  | 'tv'
+  | 'orbit360'
+  | 'jockey'
+  | 'sprint'
+  | 'photofinish';
+
+export type GraphicsQuality = 'low' | 'medium' | 'high' | 'ultra';
+
+export type HorseAnimState =
+  | 'gate_wait'
+  | 'gate_break'
+  | 'accelerate'
+  | 'cruise'
+  | 'rhythm'
+  | 'sprint'
+  | 'corner'
+  | 'lane_shift'
+  | 'fatigued'
+  | 'finish_drive'
+  | 'cooldown';
+
+export interface HorseBaseStats {
+  speed: number;
+  stamina: number;
+  sprint: number;
+  acceleration: number;
+  cornering: number;
+  wetTrack: number;
+}
+
+export interface HorseExtraTraits {
+  startReaction: number; // 0-100
+  rhythmSkill: number;
+  jockeySync: number;
+  competitiveness: number;
+  crowdComposure: number;
+  finalStretch: number;
+  sprintRecovery: number;
+  speedRetention: number;
+}
+
+export interface HorseMorphology {
+  breed: BreedType;
+  bodyLength: number; // multiplier around 1.0
+  neckLength: number;
+  muscleBulk: number;
+  legLength: number;
+  strideFrequencyBias: number;
+}
+
+export interface HorseVisuals {
+  coat: CoatColor;
+  coatHex: string;
+  secondaryCoatHex: string;
+  maneHex: string;
+  muzzleHex: string;
+  hasBlaze: boolean;
+  socks: [boolean, boolean, boolean, boolean]; // FL, FR, RL, RR
+  dappleIntensity: number;
+}
+
+export interface HorseProfile {
+  id: string;
+  name: string;
+  title: string;
+  style: RunningStyle;
+  idealRankRange: [number, number];
+  preferredDistances: [number, number];
+  preferredSurfaces: SurfaceType[];
+  strengths: string[];
+  weaknesses: string[];
+  bio: string;
+  careerHighlights: string[];
+  stats: HorseBaseStats;
+  traits: HorseExtraTraits;
+  morphology: HorseMorphology;
+  visuals: HorseVisuals;
+  defaultGear?: EquippedHorseGear;
+}
+
+export interface JockeySpecialty {
+  energyManagement: number; // 0.85 - 1.15 multiplier
+  startTiming: number;
+  paceControl: number;
+  finalAttack: number;
+  railStrategy: number;
+  cornerControl: number;
+  contactAvoidance: number;
+  sprintEfficiency: number;
+  horseHarmony: number;
+}
+
+export interface JockeyProfile {
+  id: string;
+  name: string;
+  nickname: string;
+  silkPrimary: string;
+  silkSecondary: string;
+  silkPattern: 'stripes' | 'sash' | 'diamond' | 'stars' | 'halves';
+  extraSilkPattern?: 'solid' | 'checks' | 'dots' | 'halves' | 'stripes' | 'sash' | 'diamond' | 'stars';
+  sleeveColor?: string;
+  sleeveSecondary?: string;
+  helmetColor: string;
+  specialtyLabel: string;
+  description: string;
+  experience: number;
+  specialty: JockeySpecialty;
+}
+
+export type GrandstandStyle =
+  | 'imperial_double'
+  | 'modern_cantilever'
+  | 'coastal_arch'
+  | 'classic_column'
+  | 'mountain_lodge'
+  | 'arena_bowl';
+
+export type RaceCategory = 'grup_3' | 'grup_2' | 'grup_1' | 'acik' | 'enternasyonal';
+
+export interface HippodromeConfig {
+  id: string;
+  name: string;
+  city: string;
+  coords?: { lat: number; lon: number };
+  description: string;
+  trackLengthMeters: number; // geometric lap length
+  straightRatio: number; // 0.30 - 0.42
+  turnRadius: number; // world units (meters)
+  trackWidth: number; // meters
+  laneCount: number;
+  grandstandStyle: GrandstandStyle;
+  environmentTheme: 'metropolis' | 'steppe' | 'coastal' | 'mediterranean' | 'highland' | 'arena';
+  foliageType: 'cypress' | 'pine' | 'palm' | 'poplar' | 'mixed';
+  horizonColor: string;
+  groundTint: string;
+  adBoardColors: [string, string];
+  crowdBaseDensity: number; // 0.5 - 1.0
+}
+
+export interface CareerStage {
+  level: number;
+  raceName: string;
+  hippodromeId: string;
+  distanceMeters: number;
+  surface: SurfaceType;
+  weather: WeatherType;
+  aiDifficulty: number; // 0.55 - 1.0
+  purseXpBonus: number;
+  trophyName: string;
+  description: string;
+  raceCategory?: RaceCategory;
+  categoryCode?: string;
+  purseTokens?: number;
+}
+
+export type RegionalDifficultyLabel =
+  | 'Çok Kolay'
+  | 'Kolay'
+  | 'Orta'
+  | 'Zorlu'
+  | 'Grup 3'
+  | 'Grup 2'
+  | 'Grup 1'
+  | 'Usta'
+  | 'Şampiyon'
+  | 'Efsanevi G1';
+
+export interface RegionalRaceDef {
+  id: string;
+  hippodromeId: string;
+  tier: number; // 1..10 (Kolay -> Zorlu)
+  difficultyLabel: RegionalDifficultyLabel;
+  raceName: string;
+  distanceMeters: number;
+  surface: SurfaceType;
+  weather: WeatherType;
+  aiDifficulty: number; // 0.48 - 0.99
+  rewardTokens: number;
+  rewardXp: number;
+  categoryCode: string;
+  unlockRequirementLabel: string;
+  description: string;
+}
+
+export interface RegionalRaceStat {
+  runs: number;
+  wins: number;
+  bestRank: number;
+  bestTimeSec: number;
+}
+
+export interface RegionalRaceProgress {
+  highestUnlockedTier: number; // 1..10
+  races: Record<number, RegionalRaceStat>;
+}
+
+export type GateDrawPreference = 'auto' | 'inside' | 'middle' | 'outside';
+
+export type StakesTier = 'standard' | 'elite' | 'legendary';
+
+export type TacticalBriefing = 'balanced' | 'front_push' | 'draft_stalk' | 'late_kick';
+
+export type SeasonType = 'ilkbahar' | 'yaz' | 'sonbahar' | 'kis';
+
+export type TrackConditionType = 'iyi' | 'nemli' | 'islak' | 'agir';
+
+export interface SeasonalWeatherRoll {
+  season: SeasonType;
+  weather: WeatherType;
+  trackCondition: TrackConditionType;
+  tempC: number;
+  windKmh: number;
+  summaryLabel: string;
+}
+
+export interface MapRacePreferences {
+  gatePreference: GateDrawPreference;
+  stakesTier: StakesTier;
+  tacticalBriefing: TacticalBriefing;
+  opponentCount: number; // 5 | 7 | 9 (6, 8, or 10 runners total)
+  weatherOverride: WeatherType | 'official';
+  season: SeasonType;
+  rolledWeather: WeatherType;
+  trackCondition: TrackConditionType;
+  kuraSeed: number;
+  surfaceOverride?: SurfaceType;
+  distanceOverride?: number;
+}
+
+export interface HorseUpgradeState {
+  speed: number;
+  stamina: number;
+  sprint: number;
+  acceleration: number;
+  cornering: number;
+  wetTrack: number;
+}
+
+export interface RaceHistoryEntry {
+  id: string;
+  timestamp: number;
+  mode: 'career' | 'free' | 'scenario' | 'tjk_live';
+  stageLevel?: number;
+  regionalRace?: { hippodromeId: string; tier: number };
+  raceName: string;
+  hippodromeName: string;
+  distanceMeters: number;
+  surface: SurfaceType;
+  weather: WeatherType;
+  horseId: string;
+  jockeyId: string;
+  rank: number;
+  finishTimeSec: number;
+  gapToWinnerSec: number;
+  maxSpeedKmh: number;
+  avgSpeedKmh: number;
+  perfectRhythmRate: number;
+  xpEarned: number;
+  savedReplayId?: string;
+  isFavorite?: boolean;
+}
+
+export interface PhotoFinishEntry {
+  id: string;
+  timestamp: number;
+  raceName: string;
+  hippodromeName: string;
+  distanceMeters: number;
+  winnerName: string;
+  winnerNumber?: number;
+  winnerSilkColor?: string;
+  runnerUpName: string;
+  runnerUpNumber?: number;
+  runnerUpSilkColor?: string;
+  marginSec: number;
+  playerRank: number;
+  snapshotDataUrl?: string;
+}
+
+export interface TrackRecord {
+  key: string; // `${hippodromeId}_${distanceMeters}_${surface}`
+  raceName: string;
+  hippodromeId: string;
+  distanceMeters: number;
+  surface: SurfaceType;
+  bestTimeSec: number;
+  horseName: string;
+  jockeyName: string;
+  achievedAt: number;
+}
+
+export type CosmeticGearSlot = 'headgear' | 'bridle' | 'saddle_pad' | 'leg_wraps';
+
+export type CosmeticStyleVariant =
+  | 'ear_bonnet'
+  | 'shadow_roll'
+  | 'blinker'
+  | 'blinker_bonnet'
+  | 'gold_browband'
+  | 'pro_leather'
+  | 'royal_trim'
+  | 'wrap_classic'
+  | 'wrap_chevron';
+
+export interface CosmeticGearItem {
+  id: string;
+  name: string;
+  slot: CosmeticGearSlot;
+  description: string;
+  priceTokens: number;
+  primaryColor: string;
+  accentColor: string;
+  styleVariant: CosmeticStyleVariant;
+  badgeLabel: string;
+  rotationGroup: number; // 0 = always seasonal, 1/2 = rotating limited drops
+}
+
+export type EquippedHorseGear = Partial<Record<CosmeticGearSlot, string>>;
+
+export interface DailyBonusState {
+  lastClaimDate: string | null; // YYYY-MM-DD local date
+  streak: number; // 0..7+
+  totalClaimed: number;
+}
+
+export interface TrophyGalleryEntry {
+  id: string;
+  timestamp: number;
+  trophyName: string;
+  raceName: string;
+  hippodromeName: string;
+  distanceMeters: number;
+  surface: SurfaceType;
+  horseName: string;
+  jockeyName: string;
+  finishTimeSec: number;
+  marginSec: number;
+  snapshotDataUrl: string;
+}
+
+export type StartGateQuality = 'none' | 'perfect' | 'good' | 'early' | 'missed';
+
+export interface StartGateState {
+  cursor: number; // 0..100
+  locked: boolean;
+  quality: StartGateQuality;
+  lockedCursor: number;
+  feedbackTimer: number; // seconds shown after gate break before disappearing
+}
+
+export interface CareerSaveData {
+  schemaVersion?: number;
+  activeCareer: boolean;
+  selectedHorseId: string;
+  selectedJockeyId: string;
+  xp: number;
+  skillPoints: number;
+  tokens: number;
+  prestige: number;
+  highestUnlockedStage: number; // 1 - 12
+  clearedStages: Record<number, { bestRank: number; trophyWon: boolean; bestTimeSec: number }>;
+  regionalProgress?: Record<string, RegionalRaceProgress>;
+  horseUpgrades: Record<string, HorseUpgradeState>;
+  horseRecords: Record<
+    string,
+    {
+      races: number;
+      wins: number;
+      podiums: number;
+      topSpeedKmh: number;
+      lastRank: number | null;
+      trainingCount: number;
+    }
+  >;
+  unlockedAchievements: string[];
+  completedScenarios: string[];
+  raceHistory: RaceHistoryEntry[];
+  trackRecords: Record<string, TrackRecord>;
+  photoFinishArchive: PhotoFinishEntry[];
+  dailyBonus: DailyBonusState;
+  unlockedGearIds: string[];
+  equippedGear: EquippedHorseGear;
+  trophyGallery: TrophyGalleryEntry[];
+  jockeyRating?: number;
+  jockeyRatingHistory?: number[];
+  tjkState?: {
+    xp: number;
+    pts: number;
+    wins: number;
+    races: number;
+    streak: number;
+    bestStreak: number;
+    surpriseWins: number;
+    lastDate: string;
+  };
+}
+
+export type ColorBlindPalette = 'none' | 'deuteranopia' | 'tritanopia';
+
+export interface KeyBindingConfig {
+  steerLeft: string;
+  steerRight: string;
+  rhythm: string;
+  rein: string;
+  sprint: string;
+  ease: string;
+  camera: string;
+}
+
+export interface GameSettings {
+  graphicsQuality: GraphicsQuality;
+  adaptiveResolution: boolean;
+  reducedCameraMotion: boolean;
+  masterVolume: number; // 0 - 1
+  crowdVolume: number; // 0 - 1
+  commentaryEnabled: boolean;
+  commentaryVoiceEnabled: boolean;
+  leftHandedMobile: boolean;
+  joystickSensitivity: number; // 0.5 - 1.8
+  vibrationEnabled: boolean;
+  autoAdvanceCareer: boolean;
+  colorBlindPalette?: ColorBlindPalette;
+  hudTextScale?: 'normal' | 'large';
+  keyBindings?: KeyBindingConfig;
+}
+
+export interface RhythmState {
+  progress: number; // 0 - 100 over 3.8s
+  lastQuality: 'none' | 'early' | 'short' | 'good' | 'perfect';
+  lastTriggerTime: number;
+  bonusRemaining: number; // seconds
+  bonusStrength: number; // km/h
+  streak: number;
+  totalAttempts: number;
+  perfectCount: number;
+  goodCount: number;
+}
+
+export interface SprintState {
+  charges: number; // 0 - 5
+  maxCharges: number; // 5
+  regenTimer: number; // 0 - 5s per charge
+  activeBoostRemaining: number; // ~1.35s surge
+  chainCount: number; // consecutive sprints
+  totalUsed: number;
+  specialFinalAvailable: boolean;
+  specialFinalActive: boolean;
+  specialFinalUsed: boolean;
+}
+
+export interface RaceTelemetryPoint {
+  timeSec: number;
+  speedKmh: number;
+  stamina: number;
+  rank: number;
+  harmony: number;
+  sprintUsed: boolean;
+  rhythmHit: RhythmState['lastQuality'];
+}
+
+export interface HorseSimState {
+  id: string;
+  index: number;
+  isPlayer: boolean;
+  profile: HorseProfile;
+  jockey: JockeyProfile;
+  effectiveStats: HorseBaseStats;
+  gateNumber: number;
+  saddleNumber?: number;
+  equippedGear?: EquippedHorseGear;
+
+  // Spatial along track
+  distance: number; // meters covered along centerline
+  lane: number; // 0 (inside rail) to laneCount-1 (outside)
+  targetLane: number;
+  lateralVelocity: number;
+  worldX: number;
+  worldY: number;
+  worldZ: number;
+  headingRad: number;
+  curvature: number;
+
+  // Kinematics & Speed (m/s and km/h)
+  speedMs: number;
+  speedKmh: number;
+  targetSpeedKmh: number;
+  accelerationMs2: number;
+  maxSpeedReachedKmh: number;
+
+  // Resources & Systems
+  stamina: number; // 0 - 100
+  harmony: number; // 0 - 100
+  harmonySum: number;
+  harmonySamples: number;
+  rhythm: RhythmState;
+  sprint: SprintState;
+
+  // Race progress
+  rank: number;
+  algoRank?: number;
+  finished: boolean;
+  finishTimeSec: number | null;
+  noseCrossTimeSec: number | null;
+  contactCount: number;
+  contactPenaltyTimer: number;
+  draftingActive: boolean;
+  blockedAhead: boolean;
+
+  // Animation state
+  animState: HorseAnimState;
+  stridePhase: number; // 0 - 1 continuous cycle
+  jockeyLean: number; // 0 (upright) to 1 (sprint tuck)
+  jockeyLookYaw: number; // -1 left, 0 forward, 1 right
+  jockeyCelebrate: number;
+  isCheckingRein: boolean; // holding reins / easing pace
+  lastFootStepQuarter: number;
+  whipSide?: 'left' | 'right';
+  lastWhipSide?: 'left' | 'right';
+  sameSideWhipStreak?: number;
+  whipTriggerCount?: number;
+  tiredDriftDir?: number;
+
+  // AI internal state
+  aiPlan: {
+    archetype: 'front_runner' | 'stalker' | 'rail_saver' | 'mid_attacker' | 'stayer' | 'late_closer' | 'explosive_sprinter';
+    nextDecisionTime: number;
+    preferredLane: number;
+    targetPaceOffset: number;
+    aggression: number;
+    skillLevel: number;
+  };
+}
+
+export interface ReplayHorseSnapshot {
+  id: string;
+  worldX: number;
+  worldY: number;
+  worldZ: number;
+  headingRad: number;
+  speedKmh: number;
+  stridePhase: number;
+  animState: HorseAnimState;
+  jockeyLean: number;
+  isSprinting: boolean;
+  whipSide?: 'left' | 'right';
+  whipTriggerCount?: number;
+  isCheckingRein: boolean;
+  stamina: number;
+  accelerationMs2: number;
+  rank: number;
+  curvature: number;
+}
+
+export interface ReplayFrame {
+  raceTimeSec: number;
+  leaderRemainingMeters: number;
+  horses: ReplayHorseSnapshot[];
+}
+
+export interface SavedReplayHorseMeta {
+  id: string;
+  jockeyId: string;
+  gateNumber: number;
+  saddleNumber?: number;
+  isPlayer: boolean;
+  equippedGear?: EquippedHorseGear;
+}
+
+export interface SavedRaceReplay {
+  id: string;
+  raceName: string;
+  hippodromeId: string;
+  hippodromeName: string;
+  distanceMeters: number;
+  surface: SurfaceType;
+  weather: WeatherType;
+  playerHorseId: string;
+  createdAt: number;
+  durationSec: number;
+  horsesMeta: SavedReplayHorseMeta[];
+  frames: ReplayFrame[];
+}
+
+export interface XpBreakdownItem {
+  label: string;
+  amount: number;
+}
+
+export type VictoryStyle =
+  | 'photo_cliffhanger'
+  | 'dominant_runaway'
+  | 'record_breaker'
+  | 'podium_battle'
+  | 'brave_effort';
+
+export interface RaceResultSummary {
+  raceName: string;
+  hippodromeName: string;
+  distanceMeters: number;
+  surface: SurfaceType;
+  weather: WeatherType;
+  playerRank: number;
+  totalTimeSec: number;
+  gapToWinnerSec: number;
+  photoFinishMarginSec: number;
+  isPhotoFinish: boolean;
+  victoryStyle?: VictoryStyle;
+  standings: {
+    id: string;
+    gateNumber?: number;
+    saddleNumber?: number;
+    horseName: string;
+    jockeyName: string;
+    rank: number;
+    algoRank?: number;
+    finishTimeSec: number;
+    gapSec: number;
+    isPlayer: boolean;
+    silkColor: string;
+  }[];
+  maxSpeedKmh: number;
+  avgSpeedKmh: number;
+  remainingStamina: number;
+  sprintsUsed: number;
+  perfectRhythmRate: number;
+  avgHarmony: number;
+  contactCount: number;
+  xpBreakdown: XpBreakdownItem[];
+  totalXp: number;
+  skillPointsEarned: number;
+  tokensEarned?: number;
+  trophyWon: string | null;
+  isNewRecord: boolean;
+  unlockedNextStage: boolean;
+  coachFeedback: string;
+  telemetry: RaceTelemetryPoint[];
+  unlockedAchievements: string[];
+  passedInLast400?: number;
+  drivingReport?: {
+    idealTempoRate: number;
+    remainingStamina: number;
+    whipEfficiency: number;
+    whipLeftCount: number;
+    whipRightCount: number;
+    sameSidePenaltyCount: number;
+    laneChanges: number;
+    boxedSec: number;
+    ratingBefore: number;
+    ratingDelta: number;
+    ratingAfter: number;
+    leagueTitle: string;
+  };
+  tjkMeta?: {
+    dateStr: string;
+    hippoKey: string;
+    hippoName: string;
+    raceNo: number;
+    breed: 'ARAP' | 'INGILIZ';
+    groupLabel: string;
+    isRandomPick: boolean;
+    mountNo: number;
+    mountWinProbPct: number;
+    officialResults?: {
+      rank: number;
+      horseNo: number;
+      horseName: string;
+      jockeyName: string;
+      timeStr: string;
+      marginStr: string;
+      ganyan: number;
+    }[];
+    xpEarned?: number;
+    ptsEarned?: number;
+    surpriseBonus?: boolean;
+    randomBonus?: boolean;
+    streakCount?: number;
+    licenseBeforeTitle?: string;
+    licenseAfterTitle?: string;
+    promoted?: boolean;
+  };
+}
+
+export interface PlayerInputState {
+  steer: number; // -1 (inside/left) to +1 (outside/right)
+  rhythmJustPressed: boolean;
+  sprintJustPressed: boolean;
+  sprintSide?: 'left' | 'right';
+  reinJustPressed?: boolean;
+  easePaceHeld: boolean; // small pace check control
+  lookYaw: number; // -1 left, 0 center, +1 right (for jockey POV)
+}
+
+export interface AchievementDef {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+}
+
+export interface ScenarioDef {
+  id: string;
+  title: string;
+  description: string;
+  hippodromeId: string;
+  distanceMeters: number;
+  surface: SurfaceType;
+  weather: WeatherType;
+  goalSummary: string;
+  rewardXp: number;
+  conditionType:
+    | 'bad_start_comeback'
+    | 'beat_favorite'
+    | 'marathon_stamina'
+    | 'rain_victory'
+    | 'late_400_comeback'
+    | 'clean_race_win'
+    | 'rhythm_master'
+    | 'photo_finish_win';
+}
+
+export interface CommentaryEvent {
+  id: string;
+  text: string;
+  priority: number; // 1 (ambient) to 10 (photo finish/win)
+  intensity: number; // 0 - 1
+  timestamp: number;
+  validUntilRaceDist?: number;
+}

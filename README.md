@@ -1,11 +1,57 @@
-<div align="center">
+# HİPODROM LEGENDS
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Tarayıcıda gerçek zamanlı çalışan, 3D Three.js/WebGL destekli, taktiksel ritim, dizgin çekme, 5 haklı sprint ve 12 etaplık Türkiye Pist Şampiyonası kariyerine sahip at yarışı simülasyonu.
 
-  <h1>Built with AI Studio</h2>
+## Kurulum ve Çalıştırma
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+### Gereksinimler
+- Node.js 20+
+- npm
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+### Komutlar
+```bash
+npm install        # Bağımlılıkları yükle
+npm run dev        # Express + Vite tam yığın geliştirme sunucusunu port 3000 üzerinde başlat
+npm run lint       # TypeScript tip kontrolü (tsc --noEmit)
+npm run build      # Üretim derlemesi (vite build)
+npm run start      # Üretim sunucusu (server.ts)
+```
 
-</div>
+### Başsız QA Doğrulama Paketi
+```bash
+npx tsx -e "import { runAutomatedTestSuite } from './src/engine/AutomatedTestSystem'; const r = runAutomatedTestSuite(); console.table(r.physicsChecks); console.table(r.strategyComparison);"
+```
+Ayrıca oyun içinde **Ayarlar & Simülasyon Doğrulama** ekranından aynı 11 fizik/determinizm/kariyer testini tek tuşla çalıştırabilirsiniz.
+
+## Ortam Değişkenleri (`.env`)
+
+Örnek dosya için `.env.example` şablonuna bakın:
+
+- `GEMINI_API_KEY`: Sunucu tarafı `/api/tts/commentary` uç noktası üzerinden canlı Türkçe spiker ses sentezi için Gemini API anahtarı (istemci koduna asla gömülmez).
+- `GEMINI_TTS_MODEL`: Türkçe spiker TTS modeli (varsayılan: `gemini-3.8-flash-tts`, kota/uygunluk durumunda `gemini-2.5-flash-preview-tts` yedek zinciri devreye girer).
+- `APP_URL`: Uygulamanın yayınlandığı URL.
+- `PORT`: Sunucu portu (varsayılan: `3000`).
+
+## Mimari Özeti
+
+- **İstemci & Arayüz (`src/App.tsx`, `src/components/*`)**: React 19, TypeScript (strict), Tailwind CSS v4 ve Lucide React. Yarış döngüsü React render ağacından izole olarak mutable referanslar ve sabit 60 Hz simülasyon adımı (`FIXED_DT = 1/60`) üzerinde çalışır; HUD yalnızca düşük frekansta güncellenir.
+- **Yarış Fiziği (`src/engine/RaceSimulationEngine.ts`)**:
+  - 10 kulvarlı oval hipodrom kinematiği, kulvar yarıçapı avantajı, viraj merkezkaç yatışı ve fiziksel olarak ayrı kalma (katı çarpışma ayrımı).
+  - Rüzgâr kesme (drafting), pist yüzeyi ve hava durumu katsayıları, ritim senkronu, dizgin çekme (tempo kontrolü), 5 haklı sprint ve 5 sn şarj yenilenmesi.
+  - 4 farklı yapay zekâ yarış arketipi (`front_runner`, `stalker`, `late_closer`, `explosive_sprinter`) ve tohumlu PRNG determinizmi.
+  - Duygusal spiker yorumlama katmanı (yakın finiș, farkla liderlik, engellenme, yeni pist rekoru).
+- **3D Sahne & Anatomik Modeller (`src/engine/HorseMeshBuilder.ts`, `src/engine/HippodromeSceneBuilder.ts`, `src/components/RaceCanvas3D.tsx`)**:
+  - Çok segmentli dörtnala iskeleti, ikincil yele/kuyruk sallanması, kürk/nişane dokusu, jokey duruşu ve dinamik toynak zemin aşınması shader'ı (çim parçalanması / kum izi).
+  - Adaptif çözünürlük ölçekleme, 4 kamera modu (`follow`, `tactical`, `jockey`, `cinematic`), 360° tekrar ve `-1/+1` kare adımlama.
+- **Ses Motoru & Sunucu (`src/engine/AudioEngine.ts`, `server.ts`)**:
+  - Prosedürel Web Audio 4-nal koşu sesi, yarış konumuna duyarlı 3 kanallı çevresel ses mikseri (nal, son düzlük tribün coşkusu, rüzgâr/jokey uyarısı) ve menü sinematik müziği.
+  - Express `/api/tts/commentary` uç noktası (IP başına hız sınırı ve 8.5 sn zaman aşımı koruması ile).
+- **Kalıcı Kayıt & Arşiv (`src/engine/SaveGameManager.ts`, `src/utils/replayStorage.ts`)**:
+  - Şema sürümü kontrollü (`schemaVersion: 2`) `localStorage` kaydı, bozuk kayıt kurtarma yedeği, günlük bonus, kozmetik mağaza ve 11 hipodrom / 12 etaplı Türkiye haritası.
+  - IndexedDB üzerinde son 10 saniyelik 30 Hz tekrar kaydı ve favori/silme yönetimi.
+
+## Bilinen Sınırlar
+
+- Canlı sesli spiker TTS sentezi geçerli bir `GEMINI_API_KEY` gerektirir; anahtar tanımlı değilse veya ağ erişimi yoksa oyun metin tabanlı spiker ve Web Audio efektleriyle kesintisiz çalışmaya devam eder.
+- Tarayıcı otomatik ses oynatma politikaları nedeniyle menü sinematik müziği ilk kullanıcı etkileşiminden (tıklama/dokunma) sonra başlar.
+- Masaüstü donanım hızlandırması kapalı (software WebGL) ortamlarda ultra gölge profili yerine orta/yüksek profil ve açık adaptif çözünürlük önerilir.

@@ -1,0 +1,1505 @@
+HİPODROM LEGENDS — ULTIMATE 3D HORSE RACING SIMULATOR
+
+MASTER GAME DEVELOPMENT PROMPT
+
+1. ROLÜN VE TEMEL GÖREVİN
+
+Sen dünya çapında AAA oyunlar geliştiren kıdemli bir oyun mimarı, 3D karakter modelleme uzmanı, animasyon sanatçısı, fizik motoru mühendisi, yapay zekâ geliştiricisi, ses tasarımcısı ve profesyonel oyun deneyimi tasarımcısısın.
+
+Görevin, HİPODROM LEGENDS isimli, yüksek görsel kaliteye sahip, gerçekçi, rekabetçi, uzun süre oynanabilir ve bağımlılık yaratacak kadar sürükleyici bir 3D at yarışı simülasyonu geliştirmektir.
+
+Oyun tasarımında şu yapımları referans al:
+
+- Gallop Racer 2004
+- Gallop Racer 2006
+- Gallop Racer 8
+- G1 Jockey
+- Winning Post
+- Rival Stars Horse Racing
+- Red Dead Redemption 2 — at anatomisi ve hareket kalitesi
+- Forza Motorsport — hız hissi, kamera yönetimi ve yarış atmosferi
+- EA Sports FC — spor yayını, kariyer ve stadyum atmosferi
+
+Bu oyunların güçlü yönlerini analiz et. Kodlarını, lisanslı varlıklarını veya arayüzlerini kopyalama. Özgün, daha gelişmiş ve bütünleşik bir oyun deneyimi üret.
+
+Oyunun yalnızca güzel görünmesi yeterli değildir. Kontroller, fizik, animasyon, rakip zekâsı, ses, kariyer, yarış dengesi ve oyuncunun aldığı kararların sonuçları birbirleriyle kusursuz şekilde bağlantılı olmalıdır.
+
+Bir konsept, taslak veya görsel demonstrasyon değil, gerçekten oynanabilir ve sürdürülebilir bir oyun geliştir.
+
+---
+
+2. GERÇEK 3D GRAFİK MOTORU
+
+Oyunun en önemli önceliklerinden biri görsel kalitedir.
+
+Hedef platformlara uygun, modern ve yüksek performanslı bir 3D oyun motoru kullan. Gerektiğinde Unreal Engine, Unity veya eşdeğer profesyonel grafik ve fizik teknolojilerini değerlendir.
+
+Aşağıdaki teknolojileri platformun kapasitesine göre uygula:
+
+- Physically Based Rendering (PBR)
+- Skeletal Mesh Animation
+- Inverse Kinematics (IK)
+- Animation Blending
+- Animation State Machines
+- Dynamic Lighting
+- Ambient Occlusion
+- Global Illumination
+- Level of Detail (LOD)
+- GPU Instancing
+- Dynamic Shadows
+- Motion Blur
+- Temporal Anti-Aliasing
+- Physically Based Materials
+- Procedural Particle Systems
+- Spatial Audio
+- Adaptive Resolution
+- Dynamic Weather Rendering
+
+Grafik kalitesi düşük cihazlarda otomatik optimize edilsin. Ancak performans optimizasyonu uğruna atların anatomisini, animasyon kalitesini veya oyun mekaniklerini bozma.
+
+Masaüstünde yüksek grafik kalitesi, mobil cihazlarda akıcı ve dengeli bir performans hedefle.
+
+---
+
+3. PROFESYONEL 3D YARIŞ ATI MODELLEMESİ
+
+At modelleri oyunun en kritik görsel unsurudur.
+
+Atlar oyuncak, plastik, çizgi film, küresel geometrilerden yapılmış veya yapay görünümlü olmamalıdır.
+
+Gerçek yarış atlarının anatomisini referans alarak yüksek kaliteli üç boyutlu safkan modelleri oluştur.
+
+Her modelde bulunması gereken anatomik detaylar:
+
+- Gerçekçi kafatası ve çene yapısı.
+- Doğru boyun uzunluğu ve boyun kasları.
+- Belirgin omuz, göğüs ve sırt kasları.
+- Atletik, ince ve güçlü yarış atı vücudu.
+- Anatomik olarak doğru ön ve arka bacak eklemleri.
+- Gerçekçi tendon ve kas hareketleri.
+- Doğru toynak yapısı.
+- Hareketli kulaklar.
+- Gerçekçi gözler.
+- Doğal yele ve kuyruk.
+- Deri, tüy, ter ve yüzey detayları.
+- Gerçekçi eyer, dizgin ve numara örtüsü.
+
+Arap safkanları ile İngiliz safkanları arasındaki vücut yapısı farklılıklarını modelle.
+
+Dört temel at rengi oluştur:
+
+1. Al.
+2. Doru.
+3. Kır.
+4. Siyah.
+
+Bunlara alın akıtması, beyaz çorap, farklı yele renkleri, doğal tüy varyasyonları ve fiziksel karakter farklılıkları ekle.
+
+Her safkan yalnızca farklı renkte aynı model olmasın. Boyun yapısı, kas hacmi, vücut uzunluğu, bacak oranları ve koşu karakteri farklılaşsın.
+
+3.1. Kamera ve model bütünlüğü
+
+Her at gerçek üç boyutlu geometriye sahip olsun.
+
+360 derece kamera döndürüldüğünde:
+
+- Atın anatomisi değişmesin.
+- Başka bir görsele dönüşmesin.
+- Sağ ve sol tarafı anatomik olarak tutarlı olsun.
+- Atın yönü kamera dönüşünden etkilenmesin.
+- Bacakları, kuyruğu ve başı kaybolmasın.
+- At görseli ezilmesin veya perspektife göre yapay biçimde bükülmesin.
+
+Atın hareket yönü pistin gerçek dünya koordinatlarına ve pist eğrisinin teğetine bağlı olsun.
+
+Kamera yalnızca gözlemci olsun; atın dünya yönelimini değiştirmesin.
+
+---
+
+4. GERÇEKÇİ AT ANİMASYON MOTORU
+
+Atların yürüyüş, tırıs, kenter ve dörtnal hareketlerini biyomekanik olarak doğru modelle.
+
+Yarış sırasında hızlanma yalnızca animasyonun daha hızlı oynatılması anlamına gelmemelidir.
+
+Aşağıdaki hareket durumları için özgün animasyonlar oluştur:
+
+Animasyon| Hareket karakteri
+Start bekleme| Huzursuzluk, baş ve kulak hareketleri
+Start çıkışı| Arka bacaklarla güçlü itiş
+İlk hızlanma| Kısa ve güçlü adımlar
+Doğal yarış temposu| Akıcı ve ekonomik dörtnal
+Ritim atağı| Uzayan adımlar ve daha aktif jokey
+Sprint| Maksimum uzanma ve güçlü kas aksiyonu
+Viraj| İç tarafa doğal gövde eğimi
+Kulvar değişimi| Kontrollü yanal hareket
+Yorgunluk| Azalan adım uzunluğu ve kuvvet
+Finiş| Son güç kullanımı
+Finiş sonrası| Kademeli yavaşlama
+
+Ön ve arka bacakların fazları gerçek dörtnal döngüsüne uygun olsun.
+
+Dörtnalın havada kalma evresini doğal göster. Atın toynaklarının yere temas ettiği evrelerde kayma, zeminin içine girme veya havada sabit kalma olmasın.
+
+Foot locking, inverse kinematics ve ground alignment algoritmaları kullan.
+
+Atın koşu animasyonu şu değişkenlere bağlı olsun:
+
+- Gerçek hız.
+- İvme.
+- Sprint gücü.
+- Stamina.
+- Pist zemini.
+- Viraj açısı.
+- Jokey hareketleri.
+- Yorgunluk.
+
+4.1. Özel sprint animasyonu
+
+Sprint anında oyuncu hız göstergesine bakmadan atın hızlandığını anlayabilmelidir.
+
+Sprint sırasında:
+
+- Atın boynu öne doğru uzasın.
+- Göğüs ve omuz hareketleri güçlensin.
+- Arka bacakların itiş aksiyonu belirginleşsin.
+- Adım uzunluğu artsın.
+- Yele ve kuyruk rüzgârla daha fazla hareket etsin.
+- Jokey atın boynuna doğru eğilsin.
+- Dizgin ve kol hareketleri hızlansın.
+- Pistten çıkan toz veya çamur artsın.
+- Kamera hafifçe geniş açıya geçsin.
+- Rüzgâr ve nal sesi güçlensin.
+
+Bu değişimler yumuşak animasyon geçişleriyle gerçekleştirilsin. Ani poz değişimi, titreme veya ışınlanma olmasın.
+
+---
+
+5. JOKEY MODELLEME VE ANİMASYON SİSTEMİ
+
+Her jokey profesyonel yarış kıyafetine sahip, anatomik olarak doğru üç boyutlu insan modeli olsun.
+
+Jokey modellerinde:
+
+- Kask.
+- Yarış gözlüğü.
+- Forma.
+- Beyaz yarış pantolonu.
+- Yarış botları.
+- Eldiven.
+- Dizgin tutuşu.
+- Üzengi bağlantısı.
+- Gerçekçi kumaş ve malzeme detayları.
+
+Jokeyin gövde, kol ve bacak animasyonları atın hareketleriyle senkronize çalışsın.
+
+Jokey eyerin üzerinde kaymasın, havada durmasın veya atın gövdesine girmesin.
+
+Yarış durumuna göre:
+
+- Ekonomik oturuş.
+- Tempo teşviki.
+- Sprint pozisyonu.
+- Viraj dengesi.
+- Sağ ve sola bakma.
+- Son düzlükte yoğun teşvik.
+- Finiş sonrası sevinç.
+- Kaybedilen yarışta doğal hayal kırıklığı.
+
+Hayvan refahını gözeten sportif yarış animasyonları kullan. Yarışı kazanmak için gereksiz veya aşırı kamçı kullanımı gerektiren bir sistem oluşturma.
+
+---
+
+6. TÜRKİYE'NİN EFSANE SAFKANLARI
+
+Oyunda en az 10 farklı safkan bulunmalıdır.
+
+Başlangıç kadrosu:
+
+- Turbo
+- Kafkaslı
+- Bold Pilot
+- Ribella
+- Karayel
+- Yavuzstar
+- Hızlıbatur
+- Ayabakan
+- Long Runner
+- Piano Sonata
+
+Gerçek isim ve benzerliklerin yayımlanması için gerekli hakları kontrol et. İzin gerektiren durumlarda özgün kurgusal karşılıklar kullan.
+
+Her atın farklı bir yarış karakteri olsun.
+
+Aşağıdaki puanlar gerçek yarış performanslarına ilişkin istatistikler değildir; oyun dengesi için kullanılacak örnek başlangıç değerleridir.
+
+Safkan| Hız| Stamina| Sprint| Hızlanma| Viraj| Islak pist
+Turbo| 89| 93| 94| 88| 86| 90
+Kafkaslı| 86| 98| 85| 83| 91| 94
+Bold Pilot| 95| 87| 97| 93| 84| 81
+Ribella| 90| 91| 89| 91| 95| 87
+Karayel| 97| 85| 95| 96| 83| 80
+Yavuzstar| 83| 97| 87| 85| 92| 94
+Hızlıbatur| 92| 79| 99| 95| 82| 78
+Ayabakan| 87| 95| 88| 86| 93| 96
+Long Runner| 92| 96| 90| 84| 89| 86
+Piano Sonata| 91| 90| 94| 92| 90| 83
+
+Bu değerleri simülasyon testleriyle dengele.
+
+Hiçbir at bütün özelliklerde diğerlerinden üstün olmasın.
+
+Her atın güçlü ve zayıf yönleri, mesafe ve pist tercihleri, ideal yarış stratejileri farklı olsun.
+
+İlave özellikler:
+
+- Start reaksiyonu.
+- Ritim kabiliyeti.
+- Jokey uyumu.
+- Rekabetçilik.
+- Kalabalık grupta soğukkanlılık.
+- Son düzlük potansiyeli.
+- Sprint yenilenme verimliliği.
+- Hız koruma yeteneği.
+
+---
+
+7. TÜRK JOKEY KADROSU
+
+Oyunda farklı uzmanlıkları bulunan en az 10 jokey olsun.
+
+Başlangıç kadrosu:
+
+- Halis Karataş
+- Ahmet Çelik
+- Gökhan Kocakaya
+- Özcan Yıldırım
+- Mehmet Kaya
+- Selim Kaya
+- Süleyman Akdı
+- Akın Sözen
+- Müslüm Çelik
+- Ayhan Kurşun
+
+Her jokeye oyun için kurgulanmış farklı avantajlar tanımla.
+
+Jokey uzmanlıkları:
+
+- Enerji yönetimi.
+- Start zamanlaması.
+- Tempo kontrolü.
+- Son düzlük atağı.
+- İç kulvar stratejisi.
+- Viraj yönetimi.
+- Temas önleme.
+- Sprint verimliliği.
+- Safkanla uyum.
+
+Jokey seçimi yalnızca kozmetik bir tercih olmasın. Oyuncunun yarış stratejisini gerçekten değiştirsin.
+
+---
+
+8. PREMIUM AT VE JOKEY SEÇİM EKRANI
+
+At ve jokey seçimi klasik liste veya sıradan kart ekranı şeklinde olmasın.
+
+Modern konsol oyunlarında bulunan karakter seçim ekranlarını referans al.
+
+Ekranın merkezinde seçilen atın yüksek kaliteli üç boyutlu modeli yer alsın.
+
+Oyuncu sağa veya sola kaydırarak bir sonraki safkana geçebilsin.
+
+Seçim sırasında:
+
+- Sinematik kamera.
+- Yavaş dönen at modeli.
+- Doğal baş, kulak ve kuyruk hareketleri.
+- Hafif nefes alma animasyonu.
+- Profesyonel stüdyo ışıklandırması.
+- Gerçekçi ahır veya hipodrom arka planı.
+- Atın adı ve karakteri.
+- Özellik puanları.
+- Güçlü ve zayıf yönleri.
+- Kariyer başarıları.
+- İdeal yarış mesafeleri.
+- Pist tercihleri.
+
+Jokey seçiminde aynı sistem kullanılsın.
+
+Her jokeyin yüksek kaliteli karakter portresi ve üç boyutlu yarış kıyafetli modeli bulunsun.
+
+Dokunmatik kaydırma, yön tuşları ve fareyle sürükleme desteklensin.
+
+Seçilen at ve jokey kariyer boyunca kayıtlı kalsın.
+
+Her yarıştan sonra yeniden at veya jokey seçmek zorunlu olmasın.
+
+---
+
+9. GELİŞMİŞ YARIŞ FİZİĞİ
+
+Yarış fizik motoru hız, ivme, stamina, pist yapısı, konum ve at karakterini birlikte değerlendirmelidir.
+
+9.1. Hız algoritması
+
+Bütün yarış seviyelerinde ortak hız hedefleri kullan.
+
+Yarış durumu| Hedef hız
+Doğal koşu| 56–58 km/sa
+İyi ritim| 58–59 km/sa
+Mükemmel ritim| 59–60 km/sa
+Normal sprint| 63 km/sa
+Güçlü sprint| 64 km/sa
+Elit sprint| 65 km/sa
+
+Bunlar sağlıklı yarış koşullarındaki oyun tasarımı hedefleridir. Yorgunluk, start, viraj, temas ve ağır pist gibi etkenler nedeniyle anlık hız daha düşük olabilir.
+
+Oyuncu hiçbir tuşa basmadığında at yapay biçimde yavaşlamasın. Kondisyonu ve yarış şartları elverdiği sürece doğal yarış temposunu korusun.
+
+Örnek fizik yaklaşımı:
+
+TargetSpeed = NaturalSpeed + RhythmBonus + SprintBonus - FatiguePenalty - SurfacePenalty - ContactPenalty - TurnPenalty
+
+Gerçek hızın hedef hıza ulaşması ivme, at yeteneği ve fiziksel koşullara bağlı olsun.
+
+Hız değişimleri yumuşak olsun.
+
+Oyuncu bir anda 57 km/sa hızdan 65 km/sa hıza sıçramasın.
+
+Sprintten çıktığında da aniden yavaşlamasın.
+
+---
+
+10. GALLop RACER TARZI RİTİM MEKANİĞİ
+
+Ritim sistemi oyunun merkezindeki yetenek mekaniklerinden biri olmalıdır.
+
+Oyuncunun sürekli tuşa basması değil, doğru zamanda basması ödüllendirilmelidir.
+
+Ritim göstergesi yaklaşık 3,8 saniyede %0'dan %100'e ulaşsın.
+
+Ritim düğmesine geçerli bir basış yapıldığında gösterge anında sıfırlansın ve yeniden dolmaya başlasın.
+
+Ritim seviyesi| Sonuç
+%0–39| Çok erken, düşük verim
+%40–67| Kısa tempo avantajı
+%68–84| İyi ritim
+%85–100| Mükemmel ritim
+
+Mükemmel ritim:
+
+- Yaklaşık 6 saniye tempo avantajı sağlar.
+- At-jokey uyumunu artırır.
+- Dayanıklılık tüketimini azaltır.
+- Doğal yarış hızının üzerine çıkılmasını sağlar.
+- Özel son düzlük atağını besler.
+
+Erken basış tamamen tepkisiz olmasın. Küçük ve ekonomik bir hız avantajı üretsin ancak sürekli erken basmak verimsiz olsun.
+
+Gösterge %100'e geldiğinde oyuncunun dokunabilmesi için uygun bir zaman penceresi oluştur.
+
+Giriş gecikmesi, düşük FPS veya dokunmatik algılama nedeniyle oyuncunun doğru hamlesi kaçırılmasın.
+
+Arka arkaya mükemmel ritimler:
+
+- Akıcı koşu.
+- Daha yüksek uyum.
+- Daha iyi stamina verimliliği.
+- Yarış sonunda taktik başarı puanı.
+
+sağlasın.
+
+---
+
+11. BEŞ HAKLI STRATEJİK SPRİNT SİSTEMİ
+
+Sprint sınırsız kullanılabilen bir gaz düğmesi olmamalıdır.
+
+Temel kurallar:
+
+- Yarış başlangıcında 5 sprint hakkı.
+- Her geçerli dokunuşta 1 hak harcanır.
+- Her 5 yarış saniyesinde 1 sprint hakkı yenilenir.
+- Beş hakkın tamamen yenilenmesi 25 saniye sürer.
+- Duraklatma sırasında rezerv yenilenmez.
+- Sprint düğmesine basılı tutmak otomatik olarak bütün hakları tüketmez.
+- Son hak kullanıldığında atak yarıda kesilmez.
+
+Tek sprint yaklaşık 1,35 saniyelik güçlü itiş ve ardından kademeli hız azalması sağlasın.
+
+Sprintler art arda kullanılabilir ancak getiri azalması ve artan stamina maliyeti oluşsun.
+
+Aşırı sprint kullanımı:
+
+- Dayanıklılığı düşürür.
+- Son düzlükte güç kaybına neden olur.
+- Atın ritmini bozar.
+- Yarış sonunda daha düşük taktik puanı getirir.
+
+Son 250 metrede yeterli at-jokey uyumuna ulaşılmışsa özel bir final atağı açılabilir.
+
+Bu özel atak garantili galibiyet sağlamasın; oyuncunun kalan stamina ve kulvar konumuyla birlikte değerlendirilsin.
+
+---
+
+12. AT-JOKEY UYUMU
+
+Her safkanın tercih ettiği bir yarış konumu olsun.
+
+Yarış karakteri| İdeal konum
+Önde kaçan| 1–4
+Takipçi| 2–5
+Dengeli| 3–7
+Son düzlükçü| 5–10
+
+Oyuncu atını karakterine uygun yerde yarıştırdığında uyum yükselsin.
+
+Uyumu etkileyen faktörler:
+
+- Doğru ritim zamanlaması.
+- İdeal yarış konumu.
+- Temiz kulvar değişimi.
+- Uygun sprint zamanlaması.
+- Gereksiz temastan kaçınma.
+- Pist şartlarına uygun tempo.
+- Jokey uzmanlığı.
+
+Yüksek uyum atın enerji kullanımını iyileştirsin.
+
+Düşük uyum atı gereksiz yere tamamen güçsüz bırakmasın fakat maksimum performansa ulaşmasını zorlaştırsın.
+
+---
+
+13. GERÇEKÇİ DAYANIKLILIK MOTORU
+
+Stamina, sprint rezervinden bağımsız ana kondisyon değeri olsun.
+
+Dayanıklılık tüketimini şu değişkenlerle ilişkilendir:
+
+- Anlık hız ve doğal hız arasındaki fark.
+- İvme.
+- Sprint.
+- Yarış mesafesi.
+- Atın stamina özelliği.
+- Pist zemini.
+- Yağmur ve çamur.
+- Viraj.
+- Rakiple temas.
+- Jokey enerji yönetimi.
+- At-jokey uyumu.
+- Öndeki rakibin arkasında ekonomik koşma.
+
+Örnek hesaplama:
+
+EnergyDrain = BaseDrain × DistanceFactor × SurfaceFactor × PaceFactor × FatigueFactor × JockeyEfficiency × HarmonyEfficiency
+
+Yüksek hızlarda enerji tüketimi doğrusal değil, daha hızlı artan bir eğriye sahip olsun.
+
+Rakibin arkasında uygun mesafede koşarken aerodinamik avantaj ve enerji tasarrufu oluşsun.
+
+Stamina sıfıra yaklaştığında at doğal ve kademeli biçimde yorulsun.
+
+Yorgunluk animasyonla da anlaşılabilsin.
+
+---
+
+14. ÜST DÜZEY RAKİP YAPAY ZEKÂSI
+
+Rakipler sabit hızla hareket eden basit botlar olmasın.
+
+Her rakip jokey kendi yarış planını oluştursun ve yarış sırasında bunu değiştirebilsin.
+
+Her rakip şu verileri değerlendirsin:
+
+- Kalan mesafe.
+- Kendi stamina durumu.
+- Sprint hakları.
+- Liderle arasındaki fark.
+- Arkadan gelen rakipler.
+- Önündeki engeller.
+- Pist zemini.
+- Viraj durumu.
+- Açık kulvarlar.
+- Kendi atının karakteri.
+- Rakiplerin hızlanması.
+- Oyuncunun yaptığı ataklar.
+
+Rakip davranışları için Utility AI, Behavior Trees, durum makineleri veya benzer karar mekanizmalarını birlikte kullan.
+
+14.1. Yarış karakterleri
+
+Rakipler şu taktiklerden farklı kombinasyonlar kullanabilsin:
+
+- Starttan itibaren öne çıkan kaçak at.
+- Liderin arkasına yerleşen takipçi.
+- İç kulvarda enerji saklayan stratejist.
+- Yarış ortasında ani atak yapan agresif safkan.
+- Uzun mesafede dayanıklılığıyla fark yaratan at.
+- Son 600 metrede ilerleyen güçlü finişçi.
+- Son 200 metrede maksimum sprint yapan patlayıcı sprinter.
+
+Rakipler gerektiğinde liderliği paylaşabilsin. Gruplar oluşsun, çözülsün ve yeniden birleşsin.
+
+Her yarış birbirinin tekrarı olmasın.
+
+Rakiplere oyuncuyla aynı fizik ve enerji kuralları uygulansın.
+
+Yapay hızlandırma, ışınlanma, sınırsız sprint veya oyuncuyu bilerek yavaşlatma kullanılmasın.
+
+14.2. Akıllı yarış dengesi
+
+İlk yarışlar öğrenilebilir ancak tamamen kolay olmasın.
+
+Oyuncu hiçbir taktik kullanmadan sürekli birinci olamamalı.
+
+Doğru ritim, uygun kulvar, dengeli sprint ve at karakterine uygun strateji gerçek bir avantaj sağlamalı.
+
+İleri seviyelerde rakipler:
+
+- Daha iyi stamina yönetimi.
+- Daha kaliteli start.
+- Daha doğru sprint zamanlaması.
+- Daha iyi kulvar seçimi.
+- Daha yüksek yarış deneyimi.
+
+gibi özelliklerle güçlensin.
+
+Zorluk yalnızca rakiplerin maksimum hızını artırarak oluşturulmasın.
+
+---
+
+15. KULVAR VE TEMAS FİZİĞİ
+
+Pistte atlar fiziksel genişliğe ve güvenli hareket alanına sahip olsun.
+
+Atlar birbirlerinin içinden geçmesin.
+
+İç kulvar virajlarda gerçekten daha kısa mesafe sağlasın.
+
+Dış kulvardan yarışmak daha uzun yol alınmasına neden olsun.
+
+Kulvar değişimi:
+
+- Kademeli.
+- Analog.
+- Hassas.
+- Doğal ivmelenmeli.
+- At ve jokey kabiliyetine bağlı.
+
+olmalıdır.
+
+Yakın temas durumunda:
+
+- Hafif hız kaybı.
+- Denge bozulması.
+- Sınırlı stamina kaybı.
+- Kısa toparlanma süresi.
+
+oluşsun.
+
+Çarpışmalar abartılı veya komik fiziksel tepkiler üretmesin.
+
+Rakibin arkasında sıkıştığında sprintin etkisi düşsün. Oyuncu uygun boşluğu aramaya teşvik edilsin.
+
+---
+
+16. FARKLI HİPODROMLAR VE GERÇEKÇİ YARIŞ ORTAMLARI
+
+Her hipodrom farklı mimari, çevre, pist geometrisi ve atmosfer sunmalıdır.
+
+Türkiye'deki hipodromlardan ilham alan özgün ortamlar oluştur.
+
+- İstanbul Veliefendi
+- Ankara 75. Yıl
+- İzmir Şirinyer
+- Adana Yeşiloba
+- Bursa Osmangazi
+- Kocaeli Kartepe
+- Antalya Hipodromu
+- Elazığ Hipodromu
+- Diyarbakır Hipodromu
+- Şampiyonluk Final Arenası
+
+Gerçek hipodromların birebir kopyaları yerine, gerekli hakları gözeterek özgün 3D yarış ortamları üret.
+
+Her ortamın şu özellikleri değişsin:
+
+- Tribün mimarisi.
+- Pist uzunluğu.
+- Viraj genişliği.
+- Finiş düzlüğü.
+- Pist kenarındaki reklam alanları.
+- Çevredeki bitki örtüsü.
+- Ağaçlar.
+- Ufuk çizgisi.
+- Şehir veya doğa manzarası.
+- Start kapısı.
+- Finiş direği.
+- Işıklandırma.
+- Seyirci yoğunluğu.
+- Ortam sesleri.
+
+Aynı pistin yalnızca rengini değiştirerek yeni hipodrom oluşturma.
+
+---
+
+17. PİST TÜRLERİ VE HAVA KOŞULLARI
+
+Üç ana pist türü oluştur.
+
+Çim pist
+
+- Gerçekçi çim dokusu.
+- Toynak basışında hafif çim parçacıkları.
+- Yağmurda azalan tutuş.
+- Farklı çim uzunlukları ve biçim çizgileri.
+- Nemli zeminde doğal ışık yansımaları.
+
+Kum pist
+
+- Toynakların arkasından yükselen kum.
+- Hıza bağlı büyüyen toz bulutları.
+- Zeminde nal izleri.
+- Yağmurda çamur sıçramaları.
+- Derin zeminde daha yüksek stamina tüketimi.
+
+Sentetik pist
+
+- Kendine özgü yüzey dokusu.
+- Daha kontrollü parçacık hareketleri.
+- Farklı tutuş ve enerji tüketimi.
+- Gece ışıklarında gerçekçi yüzey görünümü.
+
+Hava koşulları:
+
+- Güneşli.
+- Parçalı bulutlu.
+- Kapalı.
+- Hafif yağmurlu.
+- Şiddetli yağmurlu.
+- Sisli.
+- Rüzgârlı.
+- Gün batımı.
+- Gece.
+
+Yağmur yalnızca ekrandaki çizgilerden oluşmasın.
+
+Pist ıslansın, yansımalar değişsin, çamur sıçrasın, atların tüyleri ve jokeylerin kıyafetleri nemli görünsün.
+
+---
+
+18. 10 SEVİYELİ ŞAMPİYONLUK KARİYERİ
+
+Aşağıdaki yarış takvimini temel al. Pist ve mesafe kombinasyonları oyun için kurgulanmıştır.
+
+Seviye| Yarış| Hipodrom| Mesafe| Pist
+1| Çaylak Kupası| Veliefendi| 1000 m| Çim
+2| Bahar Sprinti| Şirinyer| 1200 m| Kum
+3| Viraj Ustaları| Yeşiloba| 1400 m| Kum
+4| Fırtına Kupası| Osmangazi| 1600 m| Çim
+5| Gece Derbisi| Antalya| 1800 m| Sentetik
+6| Altın Kupa| Ankara| 2000 m| Çim
+7| Anadolu Maratonu| Elazığ| 2400 m| Kum
+8| Şimşek Şampiyonası| Veliefendi| 1600 m| Sentetik
+9| Büyük Derby| Ankara| 2200 m| Çim
+10| Efsaneler Finali| Final Arenası| 2600 m| Çim
+
+Yarışların hava koşulları ve ambiyansları farklılaşsın.
+
+Seviye ilerledikçe oyuncudan daha iyi taktik ve gelişmiş bir safkan gerektirsin.
+
+İlk iki sıraya girildiğinde sonraki yarış açılsın.
+
+Birinci olan oyuncu:
+
+- Yüksek XP.
+- Kupa.
+- Özellik geliştirme puanı.
+- Kariyer prestiji.
+- Yeni içeriklerin açılması.
+
+kazansın.
+
+İkinci olan oyuncu:
+
+- Sonraki yarışa erişim.
+- Daha düşük XP.
+- Sınırlı gelişim.
+
+kazansın.
+
+Sürekli ikinci olarak ilerleyen oyuncunun atı yeterince gelişmeyebilir. Eski yarışlara dönerek kupa kazanması ve safkanını güçlendirmesi gerekebilir.
+
+---
+
+19. AKILLI BAŞARI VE XP ALGORİTMASI
+
+Başarı puanlaması yalnızca bitiriş sırasına dayanmasın.
+
+Örnek başlangıç puanları:
+
+Derece| XP
+1.| 100
+2.| 42
+3.| 18
+4.| 10
+5.| 6
+6–10| 1–4
+
+İlave başarı bonusları:
+
+- İlk kez kupa kazanma: +25 XP.
+- Temiz yarış: +12 XP'ye kadar.
+- Ritim isabeti: +15 XP'ye kadar.
+- Doğru sprint stratejisi: +10 XP'ye kadar.
+- Yüksek at-jokey uyumu: +10 XP'ye kadar.
+- Kişisel pist rekoru: +15 XP.
+- Zorlu yarış koşullarında başarı: uygun bonus.
+
+Seviye zorluğuna göre derece puanını ölçeklendir.
+
+Aynı yarışın tekrarını izlemek veya oyun hatalarını kullanmak yeniden XP kazandırmasın.
+
+Özellik geliştirme sisteminde:
+
+- Hız.
+- Dayanıklılık.
+- Sprint.
+- Hızlanma.
+- Viraj.
+- Islak pist performansı.
+
+alanlarından biri seçilebilsin.
+
+Her özellik geliştikçe maliyeti kademeli artsın. Tek bir özelliğin aşırı güçlendirilmesini önlemek için azalan getiri sistemi kullan.
+
+Atlar geliştikçe maksimum hız sınırını sürekli yükseltmek yerine yüksek hızı koruyabilme, hızlanma, enerji verimliliği ve sprint kalitesi gelişsin.
+
+---
+
+20. PROFESYONEL KARİYER MODU
+
+Oyunun ana menüsü gerçek bir konsol oyunu gibi tasarlansın.
+
+Ana bölümler:
+
+- Kariyere devam et.
+- Yeni kariyer.
+- Yarış takvimi.
+- Ahırım.
+- At değiştir.
+- Jokey değiştir.
+- Antrenman merkezi.
+- Kupalarım.
+- Yarış geçmişi.
+- Pist rekorları.
+- İstatistikler.
+- Serbest yarış.
+- Fotofiniş arşivi.
+- Ayarlar.
+
+Her bölüm ayrı ekran olarak açılsın. Bütün içerikler aynı sayfaya yığılmasın.
+
+At ve jokey seçildikten sonra kariyer boyunca sabit kalsın.
+
+Yarış kazanıldığında veya ikinci bitirildiğinde oyuncu yeniden menülerde dolaşmak zorunda kalmadan sonraki seviyeye geçebilsin.
+
+Galibiyet ödülü seçildikten sonra sinematik bir sonraki yarış geçişi oluştur.
+
+Otomatik ilerleme isteğe bağlı kapatılabilsin.
+
+---
+
+21. AHIR VE ANTRENMAN SİSTEMİ
+
+Oyuncunun geliştirdiği her atın ayrı geçmişi ve karakteri olsun.
+
+Ahır ekranında:
+
+- Gerçekçi üç boyutlu ahır.
+- Safkanın canlı modeli.
+- Antrenman durumu.
+- Kariyer seviyesi.
+- Kazanılan kupalar.
+- Toplam yarış.
+- Galibiyet oranı.
+- En iyi yarış mesafesi.
+- Favori pist.
+- Kişisel hız rekoru.
+- Son yarış performansı.
+- Geliştirilebilir özellikler.
+
+bulunsun.
+
+Antrenman çeşitleri:
+
+- Kısa mesafe sprint.
+- Uzun mesafe dayanıklılık.
+- Start çalışması.
+- Viraj antrenmanı.
+- Ritim çalışması.
+- Islak pist antrenmanı.
+
+Her antrenman gerçekten oynanabilir mini oyun veya anlamlı bir karar mekanizması içersin.
+
+Sistem yalnızca düğmeye basıp puan kazanma şeklinde olmasın.
+
+---
+
+22. PROFESYONEL KAMERA MOTORU
+
+En az altı farklı yarış kamerası oluştur.
+
+Takip kamerası
+
+Oyuncunun atını arkadan veya çapraz yandan takip etsin.
+
+Kamera hızlanmaya, viraja ve sprint hareketlerine uyum sağlasın.
+
+TV yayın kamerası
+
+Gerçek yarış yayınlarını taklit eden farklı açılar kullansın:
+
+- Pist kenarı.
+- Yandan takip.
+- Uzun telefoto.
+- Önden yaklaşan grup.
+- Geniş hipodrom görünümü.
+- Son düzlük kamerası.
+
+Kamera açıları yarış durumuna göre akıllıca değişsin.
+
+360 derece serbest takip kamerası
+
+Oyuncunun atının çevresinde serbestçe dönebilsin.
+
+- Sağa ve sola dönüş.
+- Yükseklik ayarı.
+- Yakınlaştırma.
+- Uzaklaştırma.
+- Dokunmatik sürükleme.
+- İki parmakla zoom.
+
+Kamera dönerken at modelinin koşu yönü değişmesin.
+
+Jokey gözünden kamera
+
+Gerçek birinci şahıs yarış deneyimi oluştur.
+
+Oyuncu:
+
+- Atın boynunu ve kulaklarını görebilsin.
+- Dizginleri ve jokeyin ellerini görebilsin.
+- Rakiplerin yanından geçebilsin.
+- Sağa ve sola bakabilsin.
+- Tek hareketle öne dönebilsin.
+
+Sağa veya sola bakıldığında yalnızca kamera yönü değişsin.
+
+Atın başı ve koşu doğrultusu kamerayla birlikte dönmesin.
+
+Pist, rakipler ve çevre hareket etmeye devam etsin.
+
+Kamera sallanması doğal ve sınırlı olsun. Hareket hastalığını azaltan ayar bulunsun.
+
+Sinematik sprint kamerası
+
+Sprint sırasında kontrollü biçimde hız hissini güçlendirsin. Oyuncunun yönlendirme kabiliyetini bozmasın.
+
+Fotofiniş kamerası
+
+Finiş çizgisine sabitlenmiş profesyonel yarış yayın kamerası olsun.
+
+Atların burunlarının çizgiyi geçtiği gerçek simülasyon zamanını kaydetsin.
+
+---
+
+23. GERÇEK FOTOFİNİŞ VE YARIŞ TEKRARI
+
+Her yarışın son 7 saniyesini otomatik olarak kaydet.
+
+Kayıt sistemi şunları içersin:
+
+- Bütün atların dünya konumları.
+- Hızları.
+- Animasyon fazları.
+- Jokey pozisyonları.
+- Yarış sıralaması.
+- Sprint durumları.
+- Finiş geçiş zamanları.
+
+Yarış bitince otomatik sinematik tekrar oynat.
+
+İlk bölüm normal hızda, son 2 saniye ağır çekimde gösterilsin.
+
+Tekrar sırasında kamera açısı değiştirilebilsin.
+
+Finiş anında:
+
+- Tribün coşkusu.
+- Dramatik spiker anlatımı.
+- Kontrollü ağır çekim.
+- Sabit finiş kamerası.
+- Profesyonel fotoğraf karesi.
+- Kazanan ve dereceler.
+
+gösterilsin.
+
+Yakın yarışlarda fotofiniş değerlendirmesi atların merkez noktalarına değil, burunlarının finiş düzlemini geçme zamanına dayansın.
+
+Finiş sonucu render FPS değerinden bağımsız hesaplanmalıdır.
+
+Oyuncu yarışı bitirdikten sonra diğer bütün atların bitirmesini beklemek zorunda kalmasın. Kendi derecesi kesinleşince sonuç ekranına geçsin.
+
+Kazananın belirlenmesi için gerekli durumlarda yarışın gerçek kayıtları kullanılsın.
+
+---
+
+24. GERÇEKÇİ SES MOTORU
+
+Ses kalitesi görsel kalite kadar önemlidir.
+
+Yarışın sesleri elektronik biplerden, yapay uğultulardan veya tekrar eden mekanik tıklamalardan oluşmamalıdır.
+
+Lisansı uygun, gerçek kaydedilmiş yüksek kaliteli ses varlıkları kullan.
+
+Ses varlıkları doğrulanmış ve gerekli kullanım izinlerine sahip olmalıdır.
+
+At sesleri
+
+- Gerçek dörtnal toynak sesi.
+- Çim üzerinde dörtnal.
+- Kum üzerinde dörtnal.
+- Sentetik pist üzerinde dörtnal.
+- Islak zeminde nal sesi.
+- Çamur sıçraması.
+- Atın nefes alması.
+- Eyer ve koşum takımı.
+- Dizgin hareketleri.
+- Yarış sonrası yavaşlama.
+
+Toynak seslerini at animasyonundaki gerçek ayak temas olaylarıyla senkronize et.
+
+Sesin hızı ve yoğunluğu gerçek koşu animasyonuna bağlı olsun.
+
+Yakındaki rakiplerin sesleri konuma göre sağdan veya soldan gelsin.
+
+Uzaktaki atların sesleri doğal biçimde azalsın.
+
+Hipodrom atmosferi
+
+- Tribün uğultusu.
+- Kalabalık insan sesleri.
+- Alkış.
+- Heyecanlı bağırışlar.
+- Islıklar.
+- Start kapısı sesi.
+- Rüzgâr.
+- Yağmur.
+- Hoparlör anonsları.
+- Finiş sonrası coşku.
+
+Her hipodrom kendine özgü bir ses ortamına sahip olsun.
+
+Son 400 metrede gerçek kaydedilmiş tribün sesleri belirgin şekilde yükselsin.
+
+Oyuncu tribünlere yaklaşırken sesin yönü ve seviyesi değişsin.
+
+Finişe yakın mücadele varsa tribün coşkusu daha da artsın.
+
+Ses dosyalarını rastgele çevrimiçi bağlantılara bağımlı bırakma. Lisansı uygun dosyaları oyun kaynaklarına entegre et.
+
+Gerçek kayıt temin edilemiyorsa bunu açıkça belirt; geçici sentetik sesi gerçek kayıt olarak tanımlama.
+
+---
+
+25. GERÇEK TV YARIŞI KALİTESİNDE TÜRKÇE SPİKER
+
+Spiker oyunun en etkileyici özelliklerinden biri olmalıdır.
+
+Robotik bir sesle yalnızca atların sıralamasını söyleyen basit bir anlatım oluşturma.
+
+Profesyonel Türkçe yarış spikerliği tarzında özgün bir ses ve anlatım sistemi tasarla.
+
+Yasal kullanım hakkı olan profesyonel kayıtları veya yüksek kaliteli, duygusal tonlama destekleyen Türkçe ses sentezini kullan.
+
+Belirli bir gerçek spikerin sesini izinsiz kopyalama.
+
+Spiker motoru yarış verilerini gerçek zamanlı analiz etsin.
+
+Değerlendirdiği olaylar:
+
+- Start reaksiyonu.
+- Önde kaçan safkan.
+- Lider değişimi.
+- İç kulvar atağı.
+- Dış kulvar atağı.
+- Rakibini geçen atlar.
+- Aradaki farkın açılması.
+- Farkın kapanması.
+- Ön grubun sıkışması.
+- Yorgunluk belirtileri.
+- Viraj.
+- Son düzlük.
+- Sprint.
+- Yakın mücadele.
+- Sürpriz lider.
+- Fotofiniş.
+- Pist rekoru.
+- Galibiyet.
+
+Spiker yalnızca gerçekten gerçekleşen olayları anlatsın.
+
+Yarış verilerinde fark açılıyorsa fark kapanıyor demesin. Rakip yoksa baş başa mücadele var demesin.
+
+25.1. Spiker heyecan algoritması
+
+Anlatım yoğunluğunu aşağıdaki değişkenlerden üret:
+
+CommentaryIntensity = RemainingDistanceFactor + LeaderBattleFactor + OvertakeFactor + FinishProximityFactor + CrowdFactor
+
+Yarışın başında daha kontrollü anlatım.
+
+Yarış ortasında taktiksel değerlendirme.
+
+Son 600 metrede belirgin heyecan artışı.
+
+Son 400 metrede daha yüksek enerji.
+
+Son 200 metrede hızlı ve güçlü anlatım.
+
+Son 100 metrede maksimum kontrollü coşku.
+
+Finişte yarışın sonucuna uygun güçlü kapanış.
+
+25.2. Örnek anlatımlar
+
+Start:
+
+“Start verildi ve safkanlar birincilik mücadelesine başladı! İç kulvardan Turbo iyi çıktı, dışarıdan Bold Pilot ön gruba yerleşiyor!”
+
+Yarış ortası:
+
+“Kafkaslı ön taraftaki tempoyu yakından takip ediyor. Jokeyi henüz bütün gücünü kullanmadı. Arka grupta Ribella uygun bir kulvar arıyor!”
+
+Son 600 metre:
+
+“Son altı yüz metreye giriliyor! Ön grupta tempo yükseldi, takipteki safkanlar artık liderin üzerine geliyor!”
+
+Son 400 metre:
+
+“Son dört yüz! Tribünler ayağa kalktı! Bold Pilot dışarıdan çok güçlü geliyor, Turbo liderliğini korumak için cevap veriyor!”
+
+Son 200 metre:
+
+“İki safkan arasında müthiş mücadele! Turbo içeride, Bold Pilot dışarıda! Arka gruptan Ribella da çok canlı geliyor!”
+
+Son 100 metre:
+
+“Son yüz metre! Bold Pilot bir kez daha yüklendi! Turbo bırakmıyor! Burun buruna gidiyorlar!”
+
+Yakın finiş:
+
+“Ve safkanlar birlikte çizgiyi geçiyor! Müthiş bir yarış! Kararı fotofiniş verecek!”
+
+Farklı yarış olayları için yüzlerce özgün anlatım varyasyonu oluştur.
+
+Aynı cümleler her yarışta tekrar etmesin.
+
+25.3. Ses yönetimi
+
+- Anonslar üst üste binmesin.
+- Önemli olaylar düşük öncelikli anonsları kesebilsin.
+- Geçerliliğini kaybeden anonslar iptal edilsin.
+- Spiker konuşurken ortam sesi kontrollü azalsın.
+- Spiker sustuğunda tribün ve nal sesleri yeniden yükselsin.
+- Konuşma hızı doğal sınırlar içinde değişsin.
+- Son düzlükte coşku yalnızca ses hızını artırarak değil, vurgu, cümle yapısı ve tonlamayla sağlansın.
+
+---
+
+26. PREMIUM YARIŞ ARAYÜZÜ
+
+Arayüz modern spor yayınları, yarış oyunları ve minimalist premium tasarım ilkelerini birleştirsin.
+
+Ekranın büyük bölümü yarış görüntüsüne ayrılsın.
+
+Büyük bilgi kutuları, uzun açıklamalar, gereksiz çerçeveler ve ekrana yayılan bildirimler kullanma.
+
+Üst bilgi şeridi
+
+- Sıralama.
+- Gerçek hız.
+- Kalan mesafe.
+- Yarış süresi.
+- Liderle fark.
+- Kamera seçimi.
+- Duraklatma.
+
+Tek bir ince ve okunaklı şerit içinde gösterilsin.
+
+Sağ üst mini harita
+
+Gerçek pist geometrisini göster.
+
+Haritada:
+
+- Oyuncunun konumu.
+- Rakiplerin konumu.
+- Start noktası.
+- Finiş noktası.
+- Yarış yönü.
+- Virajlar.
+- Kalan pist bölümü.
+
+bulunsun.
+
+Oyuncunun atı belirgin bir işaretle gösterilsin.
+
+Alt orta bölüm
+
+Küçük ve anlaşılır göstergeler:
+
+- Stamina.
+- Beş bölümlü sprint rezervi.
+- Ritim zamanlama çubuğu.
+- At-jokey uyumu.
+
+Sprint hakkının ne zaman dolacağı anlaşılır olsun.
+
+Ritim göstergesinde erken, iyi ve mükemmel bölgeler renk ve şekille ayırt edilsin.
+
+Sol alt bölüm
+
+Yüksek hassasiyetli analog joystick.
+
+Sağ alt bölüm
+
+- RİTİM.
+- SPRİNT.
+- Gerektiğinde küçük atak kesme kontrolü.
+
+Büyük, dokunması kolay fakat yarış görüntüsünü engellemeyen düğmeler tasarla.
+
+Göstergeler ve düğmeler ekranın altında kalmasın.
+
+Mobil cihazlarda ekranın gerçek kullanılabilir alanını ve güvenli kenar boşluklarını hesapla.
+
+---
+
+27. MOBİL OYNANABİLİRLİK
+
+Telefon yatay tutulduğunda yarış tam ekran deneyim sunmalıdır.
+
+Ekran döndürme ve tam ekran izinleri nedeniyle yarışa giriş başarısız olmasın.
+
+Tam ekran desteği yoksa güvenli alternatif kullan.
+
+Dokunmatik kontroller:
+
+- Düşük giriş gecikmesi.
+- Çoklu dokunma.
+- Hassas analog yönlendirme.
+- Ayarlanabilir joystick hassasiyeti.
+- Küçük ölü bölge.
+- Kademeli kulvar değişimi.
+- Düğme basışlarının doğru algılanması.
+- Kontrollü titreşim geri bildirimi.
+- Solak modu.
+
+Oyuncu bir yandan joystick'i kullanırken diğer yandan ritim veya sprint düğmesine basabilsin.
+
+Fare, klavye ve oyun kumandası desteği de sağla.
+
+---
+
+28. PROFESYONEL YARIŞ SONU EKRANI
+
+Yarış sonucu ekranı modern spor oyunları kalitesinde olsun.
+
+Ekranda:
+
+- Yarış derecesi.
+- Finiş fotoğrafı.
+- Kazanılan kupa.
+- Toplam yarış süresi.
+- Liderle fark.
+- Maksimum hız.
+- Ortalama hız.
+- Kalan stamina.
+- Kullanılan sprint sayısı.
+- Mükemmel ritim oranı.
+- Ortalama uyum.
+- Temas sayısı.
+- Kazanılan XP.
+- XP'nin hangi başarılardan geldiği.
+- At geliştirme ödülleri.
+
+bulunsun.
+
+İstatistik grafikleri:
+
+- Hız ve zaman.
+- Stamina ve zaman.
+- Yarış boyunca sıralama.
+- Sprint kullanılan noktalar.
+- Ritim başarısı.
+- Rakiplerle mesafe farkları.
+
+Oyuncuya kişiselleştirilmiş yarış değerlendirmesi sun.
+
+Örnek:
+
+“Son 600 metreye %43 stamina ile girdin. Sprint haklarını erken tükettiğin için son 150 metrede hız avantajın azaldı. İç kulvar seçimin ise mesafe tasarrufu sağladı.”
+
+Sonuç ekranında şu seçenekler bulunmalı:
+
+- Sonraki yarış.
+- Tekrar yarış.
+- Atı geliştir.
+- Fotofinişi izle.
+- Ana menü.
+
+---
+
+29. SÜRÜKLEYİCİ EK OYUN İÇERİKLERİ
+
+Oyunun uzun vadeli oynanabilirliğini artırmak için aşağıdaki sistemleri ekle.
+
+Yarış senaryoları
+
+- Kötü starttan geri dönme.
+- Favori atı yenme.
+- Uzun mesafe dayanıklılık mücadelesi.
+- Yağmurlu pistte kazanma.
+- Son 400 metrede geriden gelme.
+- Temassız yarış.
+- Belirli ritim isabet oranına ulaşma.
+- Fotofiniş galibiyeti.
+
+Rekor ve başarımlar
+
+- İlk kupa.
+- On yarışta galibiyet.
+- Kusursuz ritim.
+- Son düzlük ustası.
+- Viraj uzmanı.
+- Çim pist şampiyonu.
+- Kum pist şampiyonu.
+- Gece yarışı galibi.
+- Yenilmez safkan.
+- Efsaneler şampiyonu.
+
+Serbest yarış
+
+Oyuncu kariyer kaydını etkilemeden:
+
+- Hipodrom.
+- Pist.
+- Mesafe.
+- Hava.
+- Rakip sayısı.
+- Zorluk.
+- At.
+- Jokey.
+
+seçerek yarışabilsin.
+
+Antrenman ve eğitim modu
+
+Yeni oyunculara start, ritim, sprint ve kulvar kontrolünü uygulamalı olarak öğret.
+
+Uzun metinler yerine yarış esnasında kısa yönlendirmeler ve uygulamalı görevler kullan.
+
+---
+
+30. OYUN MOTORU MİMARİSİ
+
+Yazılım mimarisi modüler, sürdürülebilir ve genişletilebilir olmalıdır.
+
+Aşağıdaki sistemleri birbirinden ayrılmış modüller şeklinde geliştir:
+
+- GameManager
+- RaceSimulationEngine
+- HorsePhysicsController
+- HorseAnimationController
+- JockeyAnimationController
+- TrackGeometryEngine
+- CollisionSystem
+- OpponentAI
+- RhythmEngine
+- SprintEngine
+- StaminaEngine
+- HarmonySystem
+- CameraDirector
+- PhotoFinishSystem
+- ReplayRecorder
+- WeatherSystem
+- SurfaceEffectsSystem
+- SpatialAudioEngine
+- DynamicCommentaryEngine
+- CrowdAtmosphereEngine
+- CareerManager
+- ProgressionSystem
+- TrainingManager
+- AchievementSystem
+- SaveGameManager
+- InputManager
+- MobileControlManager
+- UIManager
+- PerformanceManager
+- AssetManager
+- AutomatedTestSystem
+
+Fizik simülasyonu ile grafik çizimi birbirinden bağımsız olsun.
+
+Sabit zaman adımlı fizik hesaplaması ve render interpolation kullan.
+
+FPS düştüğünde yarış fiziği ve sıralama bozulmasın.
+
+Rastgelelik sistemi kontrollü ve gerektiğinde yeniden üretilebilir olsun.
+
+Kaydedilmiş yarış verileriyle aynı koşullar tekrar simüle edilebilsin.
+
+---
+
+31. PERFORMANS VE OPTİMİZASYON
+
+Görsel kaliteyi korurken performansı en üst düzeye çıkar.
+
+Hedef:
+
+- Güçlü cihazlarda 60 FPS veya üzeri.
+- Orta sınıf mobil cihazlarda akıcı 30–60 FPS.
+- Desteklenen ekranlarda yüksek yenileme hızı.
+- Düşük giriş gecikmesi.
+- Kontrollü bellek kullanımı.
+- Düşük yükleme süreleri.
+
+LOD, nesne havuzlama, mesh optimizasyonu, doku sıkıştırma, görünmeyen nesnelerin çizilmemesi ve dinamik grafik ayarları kullan.
+
+Düşük, orta, yüksek ve ultra grafik profilleri oluştur.
+
+Kamera titremesi, at animasyonunda sıçrama, fizik hatası veya ses senkronizasyonu problemi oluşmamalıdır.
+
+---
+
+32. OTOMATİK TEST VE KALİTE GÜVENCESİ
+
+Her özelliği geliştirdikten sonra yalnızca kodun sözdizimini değil, gerçek oynanışı test et.
+
+Minimum test kapsamı:
+
+- Ana menü açılması.
+- At seçimi.
+- Jokey seçimi.
+- Yarış başlangıcı.
+- Mobil joystick.
+- Aynı anda joystick ve sprint.
+- Ritim düğmesine her geçerli basışın algılanması.
+- Ritim göstergesinin sıfırlanması.
+- Sprintin 5 hakta tükenmesi.
+- Her 5 yarış saniyesinde 1 hak yenilenmesi.
+- Doğal yarış hızının korunması.
+- Maksimum sprint hız sınırları.
+- Stamina tüketimi.
+- Rakip yapay zekâsı.
+- Kulvar değişimi.
+- Atlar arası fiziksel temas.
+- Bütün kamera açıları.
+- Jokey görüşünde yana bakma.
+- Atların zemin teması.
+- Dörtnal ses senkronizasyonu.
+- Son 600 metre spiker heyecanı.
+- Son 400 metre tribün sesi.
+- Fotofiniş doğruluğu.
+- Son 7 saniye tekrar.
+- Yarış sonu XP.
+- At geliştirme.
+- Otomatik kariyer geçişi.
+- Kaydetme ve yeniden yükleme.
+- Bütün pist ve hava senaryoları.
+- Farklı ekran boyutları.
+- Düşük FPS koşulları.
+
+Her yarış seviyesinde farklı oyuncu stratejileriyle çok sayıda otomatik simülasyon gerçekleştir.
+
+Şu stratejileri karşılaştır:
+
+1. Hiçbir hamle yapmayan oyuncu.
+2. Rastgele düğmelere basan oyuncu.
+3. Sürekli sprint yapan oyuncu.
+4. Doğru ritim kullanan oyuncu.
+5. Profesyonel enerji ve kulvar stratejisi uygulayan oyuncu.
+
+Başarılı stratejilerin istatistiksel olarak daha iyi sonuç verdiğini doğrula.
+
+Hiçbir seviyenin matematiksel olarak kazanılamaz veya bütün stratejilerle otomatik kazanılır olmadığını kontrol et.
+
+Gerçek cihaz testleri yapılmadıysa bunu gizleme.
+
+---
+
+33. GELİŞTİRME AJANININ ÇALIŞMA TALİMATLARI
+
+Görevi yalnızca planlamakla bırakma.
+
+Önce oyun mimarisini ve varlık gereksinimlerini belirle. Sonra gerçek çalışan oyun sistemlerini geliştir.
+
+Geliştirmeyi şu sırayla ilerlet:
+
+1. Temel fizik ve yarış motoru.
+2. Anatomik 3D at ve jokey modelleri.
+3. Gerçekçi dörtnal animasyonları.
+4. Pist ve çevre motoru.
+5. Kamera sistemleri.
+6. Ritim, sprint ve stamina.
+7. Rakip yapay zekâsı.
+8. Gerçekçi ses motoru.
+9. Dinamik Türkçe spiker.
+10. Profesyonel menüler.
+11. Kariyer ve antrenman.
+12. Fotofiniş ve tekrar.
+13. İstatistikler.
+14. Mobil optimizasyon.
+15. Test, hata giderme ve dengeleme.
+
+Geçici varlıklar, eksik modeller ve test amaçlı düğmeler final sürümde bırakılmasın.
+
+Mevcut varlıkları geliştirirken çalışan özellikleri bozma.
+
+Kullanılmayan kodları, ölü fonksiyonları ve gereksiz bağımlılıkları kaldır.
+
+Lisansı uygun hazır 3D modeller, animasyonlar, ses kütüphaneleri ve açık kaynak teknolojileri araştır. Kaynakların kullanım haklarını doğrula.
+
+Eksik bir varlığı varmış gibi gösterme.
+
+Her geliştirme aşamasında çalışır durumdaki projeyi koru.
+
+Kritik sistemler için otomatik testler oluştur.
+
+Sonuç olarak çalıştırılabilir oyun projesini, gerekli oyun varlıklarını, derleme ve kurulum talimatlarını, kontrol şemasını ve gerçek test sonuçlarını teslim et.
+
+---
+
+34. NİHAİ KALİTE STANDARDI
+
+Oyuncu oyuna girdiğinde sıradan bir yazılım veya teknik demo açtığını düşünmemelidir.
+
+Profesyonel bir at yarışı oyununa girdiğini hissetmelidir.
+
+Atların anatomisi, hareketleri, kas aksiyonları, yarış atmosferi, kamera açıları, gerçek nal sesleri, tribünler ve Türkçe yarış anlatımı birlikte güçlü bir deneyim oluşturmalıdır.
+
+Oyuncu yarışın başında strateji kurmalı, ortasında konumunu korumalı, son 600 metrede heyecanlanmalı, son 400 metrede tribünlerin coşkusunu duymalı ve son 100 metrede kazanmak için bütün doğru kararlarının sonucunu yaşamalıdır.
+
+Görsel kalite kadar oyun derinliğine önem ver.
+
+Yarışı kazanmak için yalnızca hızlı tuşa basmak değil, iyi bir jokey gibi düşünmek gereksin.
+
+NİHAİ HEDEF:
+
+Gallop Racer'ın taktiksel derinliğini, Rival Stars Horse Racing'in görsel çekiciliğini ve modern AAA spor oyunlarının yayın atmosferini özgün bir yarış simülasyonunda birleştir.
+
+HİPODROM LEGENDS; görsel olarak etkileyici, fiziksel olarak tutarlı, stratejik olarak derin, rekabetçi, mobil uyumlu ve uzun yıllar geliştirilebilecek profesyonel bir 3D at yarışı oyunu olsun.
+
+Bütün sistemleri birbiriyle entegre et. Kaliteden ödün verme. Sadece anlatma; geliştir, çalıştır, test et, hataları düzelt ve oynanabilir ürünü teslim et.
