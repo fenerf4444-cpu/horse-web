@@ -201,6 +201,8 @@ interface RigState {
   talk: number;
   lookH: number;
   lookJ: number;
+  /** 0..1 standing in the irons after the post. */
+  stand: number;
   roll: number;
   duel: number;
   sway: number;
@@ -210,6 +212,8 @@ interface RigState {
   seatV: number;
   whipT: number;
   whipSide: number;
+  /** 0..1 while the whip is handed across the neck. */
+  swapT: number;
   whipCount: number;
   whipKick: number;
   dirt: number;
@@ -372,6 +376,7 @@ export function buildHorseRig(
     talk: 0,
     lookH: 0,
     lookJ: 0,
+    stand: 0,
     roll: 0,
     duel: 0,
     sway: 0,
@@ -381,6 +386,7 @@ export function buildHorseRig(
     seatV: 0,
     whipT: 1,
     whipSide: 1,
+    swapT: 1,
     whipCount: -1,
     whipKick: 0,
     dirt: 0,
@@ -504,6 +510,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   s.rein = k(s.rein, p.isCheckingRein ? 1 : 0, 7);
   s.lean = k(s.lean, moving ? p.jockeyLean : 0.42, 5);
   s.celebrate = k(s.celebrate, clamp(p.jockeyCelebrate, 0, 1), 4);
+  s.stand = k(s.stand, p.finished ? 1 : 0, 1.6);
   s.taunt = k(s.taunt, clamp(p.jockeyTaunt ?? 0, 0, 1), 8);
   if ((p.jockeyTaunt ?? 0) > 0.05) s.tauntSide = p.tauntSide === 'left' ? -1 : 1;
   s.talk = k(s.talk, clamp(p.horseTalk ?? 0, 0, 1), 8);
@@ -525,10 +532,15 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   s.whipCount = count;
   if (s.whipT < 1) {
     const before = s.whipT;
-    s.whipT = Math.min(1, s.whipT + dt / 0.5);
+    s.whipT = Math.min(1, s.whipT + dt / 0.58);
     if (before < 0.55 && s.whipT >= 0.55) s.whipKick = 1;
   } else if (s.taunt < 0.05) {
-    s.whipSide = p.whipSide === 'left' ? -1 : 1;
+    const side = p.whipSide === 'left' ? -1 : 1;
+    if (side !== s.whipSide && s.swapT >= 1) s.swapT = 0;
+    if (s.swapT < 1) {
+      s.swapT = Math.min(1, s.swapT + dt / 0.42);
+      if (s.swapT >= 0.5) s.whipSide = side;
+    }
   }
   s.whipKick = Math.max(0, s.whipKick - dt * 1.6);
 
@@ -628,8 +640,15 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
 
   /* ================= JOCKEY ================= */
   const cel = s.celebrate;
-  const drive = s.move * clamp(0.35 + 0.75 * s.sprint + 0.3 * s.duel - 0.5 * s.rein, 0, 1.15) * (1 - cel);
-  const beat = Math.sin(TAU * (p.stridePhase + 0.12));
+  const drive = s.move * clamp(0.35 + 0.75 * s.sprint + 0.3 * s.duel - 0.5 * s.rein, 0, 1.25) * (1 - cel) * (1 - s.stand);
+  // A quick shove as the neck reaches out, a slower gather as it comes back
+  const swing = TAU * (p.stridePhase + 0.12);
+  const beat = Math.sin(swing + 0.45 * Math.cos(swing));
+  const stand = s.stand * (1 - cel * 0.6);
+  // Every few seconds a rider checks what is coming, under the arm on alternating sides
+  const round = time * 0.13 + s.seed * 7;
+  const turn = round % 1;
+  const glance = s.move * (1 - s.taunt) * (s.whipT < 1 ? 0 : 1) * (1 - 0.8 * s.sprint) * smooth(0, 0.05, turn) * (1 - smooth(0.1, 0.16, turn)) * (Math.floor(round) % 2 ? 1 : -1);
   // Seat rides on a damped spring above the saddle: the jockey floats while the horse moves underneath
   const saddle = _target.subVectors(_v2.set(0.12, 1.55, 0), t.bind[ix.chest]).applyQuaternion(s.rot[ix.chest]).add(s.pos[ix.chest]);
   const saddleDy = saddle.y - 1.55;
@@ -646,13 +665,13 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   const jp = ix.jpel;
   const upright = clamp((0.58 - s.lean) * 1.1, -0.42, 0.55) * (1 - cel);
   s.pos[jp].copy(t.bind[jp]);
-  s.pos[jp].y += s.seatY + 0.09 * cel + upright * 0.05 - s.sprint * 0.035 - 0.012 * drive * beat - s.rein * 0.03;
-  s.pos[jp].x += saddleDx * 0.6 - s.rein * 0.05 - upright * 0.03 + 0.022 * drive * beat - cel * 0.02;
+  s.pos[jp].y += s.seatY + 0.09 * cel + upright * 0.05 - s.sprint * 0.045 - 0.02 * drive * beat - s.rein * 0.03 + stand * 0.085;
+  s.pos[jp].x += saddleDx * 0.6 - s.rein * 0.05 - upright * 0.03 + 0.036 * drive * beat - cel * 0.02;
   s.pos[jp].z = 0;
   const horsePitch = pitch[ix.chest];
-  const torso = upright + horsePitch * 0.25 + cel * 0.95 + 0.055 * drive * beat + s.rein * 0.16;
-  const twist = s.whipT < 1 ? s.whipSide * Math.sin(Math.min(1, s.whipT * 1.7) * Math.PI) * 0.30 : 0;
-  const tauntTwist = s.taunt * s.tauntSide * 0.32;
+  const torso = upright + horsePitch * 0.25 + cel * 0.95 + 0.085 * drive * beat + s.rein * 0.2 - 0.07 * s.sprint * (1 - cel) + stand * 0.62;
+  const twist = s.whipT < 1 ? s.whipSide * Math.sin(Math.min(1, s.whipT * 1.7) * Math.PI) * 0.44 : 0;
+  const tauntTwist = s.taunt * s.tauntSide * 0.32 + glance * 0.3;
   const setJ = (name: string, pz: number, yw: number, rx = 0) => {
     const i = ix[name];
     _e.set(rx, -yw, pz, 'YXZ');
@@ -662,9 +681,9 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   setJ('jpel', torso * 0.55, twist * 0.15);
   setJ('jsp', torso * 0.85, (twist + tauntTwist) * 0.4);
   setJ('jch', torso, (twist + tauntTwist) * 0.85, -s.roll * 0.2);
-  const headYaw = s.lookJ + s.taunt * s.tauntSide * 0.85;
+  const headYaw = s.lookJ + s.taunt * s.tauntSide * 0.85 + glance * 1.05;
   setJ('jnk', torso * 0.7 + 0.02, headYaw * 0.45);
-  setJ('jhd', torso * 0.25 + 0.05 * drive * beat - 0.05 + s.taunt * 0.05 * Math.sin(time * 13), headYaw, s.taunt * 0.12 * Math.sin(time * 9));
+  setJ('jhd', torso * 0.25 - 0.06 * drive * beat - 0.05 + stand * 0.12 - Math.abs(glance) * 0.18 + s.taunt * 0.05 * Math.sin(time * 13), headYaw, s.taunt * 0.12 * Math.sin(time * 9));
 
   // Legs: feet stay in the irons
   for (const side of SIDES) {
@@ -686,8 +705,9 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     const hd = ix[`jha${side}`];
     placeChild(s, ua);
     _target.subVectors(t.bind[hd], t.bind[neck]).applyQuaternion(s.rot[neck]).add(s.pos[neck]);
-    _target.x += 0.05 * drive * beat + 0.03 * s.sprint - s.rein * 0.15;
-    _target.y += 0.012 * drive * beat + s.rein * 0.06 + upright * 0.03;
+    _target.x += 0.085 * drive * beat + 0.045 * s.sprint * (1 - stand) - s.rein * 0.17 - stand * 0.1;
+    _target.y += 0.022 * drive * beat + s.rein * 0.07 + upright * 0.03 + stand * 0.09;
+    if (s.swapT < 1) _target.z -= sd * 0.07 * Math.sin(Math.PI * s.swapT);
     let handZ = 0;
     let handX = 0;
     const active = s.whipT < 1 && s.whipSide === sd;
@@ -696,17 +716,23 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
       const w = s.whipT;
       const up = smooth(0, 0.34, w) * (1 - smooth(0.40, 0.56, w));
       const hit = smooth(0.40, 0.56, w) * (1 - smooth(0.66, 1, w));
-      _v2.set(s.pos[jp].x + 0.10, s.pos[jp].y + 0.42, 0.44 * sd);
+      _v2.set(s.pos[jp].x + 0.16, s.pos[jp].y + 0.55, 0.50 * sd);
       _target.lerp(_v2, up);
-      _v2.set(s.pos[jp].x - 0.13, s.pos[jp].y - 0.10, 0.40 * sd);
+      _v2.set(s.pos[jp].x - 0.24, s.pos[jp].y - 0.08, 0.42 * sd);
       _target.lerp(_v2, hit);
-      handZ = -1.15 * up + 0.62 * hit;
+      handZ = -1.35 * up + 0.72 * hit;
       handX = sd * 0.15 * hit;
     } else if (s.taunt > 0.02 && s.tauntSide === sd) {
       const wag = Math.sin(time * 12) * 0.05;
       _v2.set(s.pos[ix.jch].x + 0.10, s.pos[ix.jch].y + 0.10 + wag, 0.60 * sd);
       _target.lerp(_v2, s.taunt);
       handZ = 0.5 * s.taunt + wag * 4;
+    }
+    else if (stand > 0.3 && sd === -1 && cel < 0.1) {
+      // Well done: a few pats on the neck on the way to pulling up
+      const pat = smooth(0.3, 0.9, stand) * smooth(0.35, 0.5, (time * 0.21 + s.seed) % 1);
+      _v2.copy(s.pos[neck]).add(_v.set(0.2, 0.12 + 0.045 * Math.sin(time * 15), -0.13));
+      _target.lerp(_v2, pat);
     }
     if (cel > 0.02 && sd === 1) {
       _v2.set(s.pos[ix.jch].x + 0.06 + 0.05 * Math.sin(time * 6), s.pos[ix.jch].y + 0.62, 0.30 + 0.07 * Math.sin(time * 6));

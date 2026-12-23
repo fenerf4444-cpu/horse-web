@@ -7,6 +7,7 @@ import { distanceMisfit, LEG_TYPES } from '../engine/pacing';
 import { applyUpgradesToStats } from '../engine/RaceSimulationEngine';
 import { getHorseUpgrades } from '../engine/SaveGameManager';
 import { CareerSaveData, HorseBaseStats, HorseProfile, RunningStyle, SurfaceType } from '../types/game';
+import { portraitOf } from './horsePortraits';
 import './horsePicker.css';
 
 export type Suitability = { tone: 'good' | 'mid' | 'bad'; label: string };
@@ -28,8 +29,6 @@ interface HorsePickerProps {
   onBack: () => void;
 }
 
-const PORTRAITS = import.meta.glob<string>('../assets/horses/*.webp', { eager: true, query: '?url', import: 'default' });
-const portraitOf = (id: string) => PORTRAITS[`../assets/horses/${id}.webp`];
 
 const LEG_ORDER: RunningStyle[] = ['closer', 'balanced', 'stalker', 'front_runner'];
 const SURFACES: Record<SurfaceType, string> = { turf: 'Çim', dirt: 'Kum', synthetic: 'Sentetik' };
@@ -47,7 +46,7 @@ const NEAR = 800;
 const FAR = 2800;
 const at = (m: number) => `${(Math.max(0, Math.min(1, (m - NEAR) / (FAR - NEAR))) * 100).toFixed(1)}%`;
 
-function distanceNote(range: [number, number], meters: number): { ok: boolean; text: string } {
+export function distanceNote(range: [number, number], meters: number): { ok: boolean; text: string } {
   const off = distanceMisfit(range, meters);
   if (off === 0) return { ok: true, text: `${meters} m tam ona göre` };
   return off > 0

@@ -18,6 +18,7 @@ import {
   RaceResultSummary,
   RaceTelemetryPoint,
   ReplayFrame,
+  RunningStyle,
   SavedRaceReplay,
   SeasonType,
   StakesTier,
@@ -55,6 +56,10 @@ export interface RaceConfig {
   careerStageLevel?: number;
   playerCareerTier?: number;
   badStartHandicap?: boolean; // for scenario
+  /** Rivals that must be in the field. */
+  invitedHorseIds?: string[];
+  /** Set when the race belongs to the career story. */
+  story?: { chapter: number; kind: 'main' | 'prep' };
   existingRecordSec?: number | null;
   alreadyWonTrophy?: boolean;
   waitForVisualCooldown?: boolean;
@@ -91,6 +96,10 @@ export interface RaceConfig {
     prevTjkState?: TjkSaveState;
   };
 }
+
+const RIDDEN: Record<RunningStyle, HorseSimState['aiPlan']['archetype']> = {
+  front_runner: 'front_runner', stalker: 'stalker', balanced: 'stayer', closer: 'late_closer',
+};
 
 class SeededRandom {
   private s: number;
@@ -620,6 +629,8 @@ export class RaceSimulationEngine {
       const j = Math.floor(this.rng.next() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
+    const invited = this.config.invitedHorseIds ?? [];
+    pool.sort((a, b) => Number(invited.includes(b.id)) - Number(invited.includes(a.id)));
     const chosenOpponents = pool.slice(0, totalRunners - 1);
 
     const jockeyPool = JOCKEYS.filter((j) => j.id !== this.config.playerJockey.id);
@@ -675,15 +686,6 @@ export class RaceSimulationEngine {
       usedGates.add(r.gate);
     });
 
-    const archetypes: HorseSimState['aiPlan']['archetype'][] = [
-      'front_runner',
-      'stalker',
-      'rail_saver',
-      'mid_attacker',
-      'stayer',
-      'late_closer',
-      'explosive_sprinter',
-    ];
 
     const careerTier = this.config.playerCareerTier ?? this.config.careerStageLevel ?? this.config.stage?.level ?? 1;
     const careerStageLvl = this.config.careerStageLevel ?? this.config.stage?.level;
@@ -694,19 +696,8 @@ export class RaceSimulationEngine {
         : this.scaleAiStats(r.horse.stats, careerStageLvl);
 
       const startSample = this.track.sampleHorsePosition(0, r.gate);
-      let archetype: HorseSimState['aiPlan']['archetype'] = 'stalker';
-      if (!r.isPlayer && totalRunners >= 5 && (idx === totalRunners - 1 || idx === totalRunners - 2)) {
-        // Guarantee dedicated late-closing sprinter threats in every field
-        archetype = idx === totalRunners - 1 ? 'explosive_sprinter' : 'late_closer';
-      } else if (r.horse.style === 'front_runner') {
-        archetype = idx % 2 === 0 ? 'front_runner' : 'rail_saver';
-      } else if (r.horse.style === 'closer') {
-        archetype = idx % 2 === 0 ? 'late_closer' : 'explosive_sprinter';
-      } else if (r.horse.style === 'balanced') {
-        archetype = this.config.distanceMeters >= 2000 ? 'stayer' : 'mid_attacker';
-      } else {
-        archetype = archetypes[idx % archetypes.length];
-      }
+      // Every horse is ridden the way it really runs.
+      const archetype = r.horse.style === 'balanced' && this.config.distanceMeters < 2000 ? 'mid_attacker' : RIDDEN[r.horse.style];
 
       return {
         id: r.horse.id,

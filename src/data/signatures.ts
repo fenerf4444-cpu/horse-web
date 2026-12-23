@@ -31,10 +31,10 @@ const SIGNATURES: Record<string, HorseSignature> = {
     gain: 2.5, seconds: 4,
   },
   karayel: {
-    name: 'Kapı Şimşeği',
-    how: 'Start kapısından herkesten önce fırlar.',
-    shout: 'Siz daha uyanmadınız mı?',
-    when: (h) => h.distance > 25,
+    name: 'Vites Değiştirme',
+    how: 'Arkadan izler, son 350 metrede önü açılınca bir anda hızlanır.',
+    shout: 'Şimdi vites değiştiriyorum!',
+    when: (h, c) => c.remaining < 350 && (!h.blockedAhead || c.remaining < 160),
     gain: 2.6, seconds: 3.8,
   },
   turbo: {

@@ -61,6 +61,8 @@ import {
 } from './components/GalleryAndShopScreens';
 import { TjkLaunchPayload, TjkLiveModeScreen } from './components/TjkLiveModeScreen';
 import { HorsePicker } from './components/HorsePicker';
+import { CareerScreen } from './components/CareerScreen';
+import { chapterNo, chapterOf, prepRace, recordStoryRace, rivalOf, seasonDifficulty, stageOf, StoryOutcome } from './engine/careerStory';
 import { CascadeRaceFlow, SelectedRaceSelection } from './components/CascadeRaceFlow';
 import { menuMusicEngine, playUiSound, unlockSharedAudioContext } from './engine/AudioEngine';
 import { RaceConfig } from './engine/RaceSimulationEngine';
@@ -105,6 +107,7 @@ import { deleteRaceReplay10s, loadRaceReplay10s, saveRaceReplay10s } from './uti
 type ScreenId =
   | 'title'
   | 'hub'
+  | 'career'
   | 'calendar'
   | 'stable'
   | 'select_horse'
@@ -197,6 +200,10 @@ export default function App() {
   const [horseTapToast, setHorseTapToast] = useState<string | null>(null);
   const horseTapTimerRef = useRef<number>(0);
 
+  const [storyOutcome, setStoryOutcome] = useState<StoryOutcome | null>(null);
+  /** Where the stable was opened from. */
+  const [stableBack, setStableBack] = useState<ScreenId>('hub');
+
   const [activeRaceConfig, setActiveRaceConfig] = useState<RaceConfig | null>(null);
   const [activeScenarioId, setActiveScenarioId] = useState<string | undefined>(undefined);
   const [isTutorialRace, setIsTutorialRace] = useState(false);
@@ -249,7 +256,7 @@ export default function App() {
           ? 'title'
           : screen === 'calendar' || screen === 'free_race' || screen === 'scenarios' || screen === 'tjk_live'
             ? 'map'
-            : screen === 'stable' || screen === 'select_horse' || screen === 'select_jockey' || screen === 'gear_shop'
+            : screen === 'stable' || screen === 'select_horse' || screen === 'select_jockey' || screen === 'gear_shop' || screen === 'career'
               ? 'stable'
               : 'hub';
     menuMusicEngine.setState(musicActive, settings.masterVolume, mood);
@@ -330,7 +337,7 @@ export default function App() {
       if (e.code === 'Enter' || e.code === 'Space') {
         e.preventDefault();
         menuMusicEngine.unlock();
-        setScreen('hub');
+        setScreen('career');
       }
     };
     window.addEventListener('keydown', onKey);
@@ -434,6 +441,39 @@ export default function App() {
         tacticalBriefing: prefs?.tacticalBriefing ?? 'balanced',
         rewardMultiplier,
         seed: prefs?.kuraSeed,
+      });
+    },
+    [save, currentHorse, currentJockey, launchRace]
+  );
+
+  const startStoryRace = useCallback(
+    (kind: 'main' | 'prep') => {
+      const story = save.story;
+      if (!story) return;
+      const stage = stageOf(story);
+      const hippo = HIPPODROMES.find((h) => h.id === stage.hippodromeId) ?? HIPPODROMES[0];
+      const prep = prepRace(story, currentHorse);
+      const main = kind === 'main';
+      launchRace({
+        mode: main ? 'career' : 'free',
+        raceName: main ? stage.raceName : `${hippo.city} Hazırlık Koşusu`,
+        hippodrome: hippo,
+        distanceMeters: main ? stage.distanceMeters : prep.distanceMeters,
+        surface: stage.surface,
+        weather: main ? stage.weather : 'partly_cloudy',
+        playerHorse: currentHorse,
+        playerJockey: currentJockey,
+        playerUpgrades: getHorseUpgrades(save, currentHorse.id),
+        playerEquippedGear: save.equippedGear,
+        opponentCount: 9,
+        aiDifficulty: seasonDifficulty(story, main ? stage.aiDifficulty : prep.aiDifficulty),
+        stage: main ? stage : undefined,
+        careerStageLevel: main ? stage.level : undefined,
+        playerCareerTier: chapterNo(story),
+        alreadyWonTrophy: Boolean(save.clearedStages[stage.level]?.trophyWon),
+        preferredGateZone: 'auto',
+        invitedHorseIds: main ? [chapterOf(story).rival, rivalOf(story).id] : undefined,
+        story: { chapter: chapterNo(story), kind },
       });
     },
     [save, currentHorse, currentJockey, launchRace]
@@ -627,7 +667,7 @@ export default function App() {
         mode: 'free',
         raceName: 'Eğitim Koşusu',
         hippodrome: HIPPODROMES[0],
-        distanceMeters: 1000,
+        distanceMeters: 1200,
         surface: 'turf',
         weather: 'sunny',
         playerHorse: currentHorse,
@@ -743,6 +783,13 @@ export default function App() {
         victorySnapshotUrl,
         scenarioId: activeScenarioId,
       });
+      if (cfg.story && updated.story) {
+        const told = recordStoryRace(updated.story, cfg.story, summary.playerRank);
+        updated.story = told.story;
+        if (told.outcome.skillPoint) updated.skillPoints += 1;
+        saveCareerData(updated);
+        setStoryOutcome(told.outcome);
+      }
       setSave(updated);
       setHasExistingSave(true);
       setRaceResult({
@@ -908,7 +955,7 @@ export default function App() {
               </h1>
 
               <p className="short:hidden mt-3 text-xs sm:text-sm text-sky-50/95 max-w-md leading-relaxed font-medium anim-title-body drop-shadow">
-                11 şehir hipodromu, 110 bölge yarışı ve 12 etaplı Şampiyonluk Turu. Dokun, ritmi yakala, zafere koş!
+                Dedenden kalan ahır, tek bir at ve on iki büyük koşu. Atını seç, tempoyu tut, ahırını kurtar.
               </p>
 
               {/* Active Stable Clay Badge */}
@@ -924,14 +971,14 @@ export default function App() {
                 <button
                   onClick={() => {
                     unlockSharedAudioContext();
-                    menuMusicEngine.setState(true, settings.masterVolume, 'hub');
+                    menuMusicEngine.setState(true, settings.masterVolume, 'stable');
                     menuMusicEngine.unlock();
-                    setScreen('hub');
+                    setScreen('career');
                   }}
                   className="min-h-[54px] px-7 py-3.5 clay-cushion-amber font-display-turf text-2xl font-black tracking-wide flex items-center gap-2.5 whitespace-nowrap shrink-0"
                 >
                   <Play className="w-5 h-5 fill-current" />
-                  <span>{hasExistingSave ? 'YARIŞA BAŞLA' : 'KARİYERE BAŞLA'}</span>
+                  <span>{save.story ? 'KARİYERE DEVAM' : 'KARİYERE BAŞLA'}</span>
                 </button>
 
                 <button
@@ -966,12 +1013,12 @@ export default function App() {
                       unlockSharedAudioContext();
                       menuMusicEngine.setState(true, settings.masterVolume, 'hub');
                       menuMusicEngine.unlock();
-                      setScreen('free_race');
+                      setScreen('hub');
                     }}
                     className="min-h-[46px] px-4 py-2.5 clay-btn-cream clay-press font-display-turf text-base font-extrabold tracking-wide flex items-center gap-1.5 whitespace-nowrap shrink-0"
                   >
                     <Flag className="w-4 h-4 text-emerald-600" />
-                    <span>SERBEST</span>
+                    <span>HIZLI YARIŞ</span>
                   </button>
                 </div>
               </div>
@@ -1024,6 +1071,7 @@ export default function App() {
     const dailyReady = canClaimDailyBonus(save);
 
     const navTabs: { id: ScreenId; label: string }[] = [
+      { id: 'career', label: 'Kariyer' },
       { id: 'tjk_live', label: 'TJK Canlı' },
       { id: 'calendar', label: 'Türkiye Haritası' },
       { id: 'stable', label: 'Ahır' },
@@ -1176,6 +1224,14 @@ export default function App() {
             >
               <GraduationCap className="w-3.5 h-3.5" />
               <span>Eğitim</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateScreen('career', 'nav')}
+              className="min-h-[36px] px-2.5 py-1 clay-btn-amber clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
+            >
+              <Trophy className="w-3.5 h-3.5" />
+              <span>Kariyer</span>
             </button>
             <button
               type="button"
@@ -1358,7 +1414,7 @@ export default function App() {
                 <div className="flex-1 min-w-0 grid grid-cols-3 gap-1 clay-inset p-1">
                   {(
                     [
-                      { id: 'launch', label: 'Kariyer' },
+                      { id: 'launch', label: 'Etaplar' },
                       { id: 'squad', label: 'Ekip & Kayıt' },
                       { id: 'modes', label: 'Müze & Mod' },
                     ] as const
@@ -1861,6 +1917,26 @@ export default function App() {
     );
   }
 
+  if (screen === 'career') {
+    return (
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+        <CareerScreen
+          save={save}
+          masterVolume={settings.masterVolume}
+          outcome={storyOutcome}
+          onOutcomeSeen={() => setStoryOutcome(null)}
+          onSave={updateSave}
+          onRace={startStoryRace}
+          onStable={() => {
+            setStableBack('career');
+            navigateScreen('stable', 'nav');
+          }}
+          onBack={() => navigateScreen('title', 'back')}
+        />
+      </div>
+    );
+  }
+
   if (screen === 'select_horse') {
     return (
       <div className="relative w-full h-[100dvh] overflow-hidden bg-[#5690dc]">
@@ -1896,7 +1972,10 @@ export default function App() {
             navigateScreen('hub', 'confirm');
           }}
           onUpgradeStat={handleUpgradeStat}
-          onBack={() => navigateScreen('hub', 'back')}
+          onBack={() => {
+            navigateScreen(stableBack, 'back');
+            setStableBack('hub');
+          }}
         />
       </div>
     );
@@ -2190,7 +2269,7 @@ export default function App() {
                 setRaceResult(null);
                 setResultsModalOpen(false);
                 setInReplay(false);
-                setScreen(wasTjk ? 'tjk_live' : 'hub');
+                setScreen(wasTjk ? 'tjk_live' : activeRaceConfig?.story ? 'career' : 'hub');
               }}
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
             >
@@ -2205,7 +2284,7 @@ export default function App() {
         <PostRaceModal
           summary={raceResult.summary}
           photoEntry={raceResult.photoEntry}
-          hasNextStage={canAdvanceNext && settings.autoAdvanceCareer}
+          hasNextStage={!activeRaceConfig?.story && canAdvanceNext && settings.autoAdvanceCareer}
           replaySaved={Boolean(raceResult.replaySaved)}
           onSaveReplay10s={raceResult.historyEntryId ? handleSaveReplay10s : undefined}
           onNextStage={() => {
@@ -2245,6 +2324,17 @@ export default function App() {
                   setRaceResult(null);
                   setResultsModalOpen(false);
                   setScreen('tjk_live');
+                }
+              : undefined
+          }
+          canRetry={!(activeRaceConfig?.story && storyOutcome?.advanced)}
+          onBackToStory={
+            activeRaceConfig?.story
+              ? () => {
+                  controllerRef.current?.silenceCommentaryAndSfx();
+                  setRaceResult(null);
+                  setResultsModalOpen(false);
+                  setScreen('career');
                 }
               : undefined
           }

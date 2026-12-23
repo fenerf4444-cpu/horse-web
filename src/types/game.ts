@@ -387,7 +387,26 @@ export interface StartGateState {
   feedbackTimer: number; // seconds shown after gate break before disappearing
 }
 
+/** The career story; absent until its first horse is chosen. */
+export interface StorySave {
+  season: number;
+  /** 1 to 12, 13 once the season is won. */
+  chapter: number;
+  /** Horses in the player's stable, in the order they arrived. */
+  horses: string[];
+  /** Prize money in lira. */
+  money: number;
+  wins: number;
+  races: number;
+  rightsUsed: number;
+  /** Best place per chapter this season. */
+  results: Record<number, number>;
+  /** Last chapter whose opening scene has been watched. */
+  heard: number;
+}
+
 export interface CareerSaveData {
+  story?: StorySave;
   schemaVersion?: number;
   activeCareer: boolean;
   selectedHorseId: string;
