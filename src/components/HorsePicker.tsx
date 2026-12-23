@@ -1,0 +1,235 @@
+import React, { useEffect, useRef } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { HORSES, JOCKEYS } from '../data/roster';
+import { signatureOf } from '../data/signatures';
+import { playUiSound } from '../engine/AudioEngine';
+import { distanceMisfit, LEG_TYPES } from '../engine/pacing';
+import { applyUpgradesToStats } from '../engine/RaceSimulationEngine';
+import { getHorseUpgrades } from '../engine/SaveGameManager';
+import { CareerSaveData, HorseBaseStats, HorseProfile, RunningStyle, SurfaceType } from '../types/game';
+import './horsePicker.css';
+
+export type Suitability = { tone: 'good' | 'mid' | 'bad'; label: string };
+
+interface HorsePickerProps {
+  save: CareerSaveData;
+  masterVolume: number;
+  horseId: string;
+  jockeyId: string;
+  title: string;
+  subtitle: string;
+  cta: string;
+  /** The race being entered; without it the horse is judged on its own. */
+  race?: { surface: SurfaceType; distanceMeters: number };
+  suitability?: (horse: HorseProfile) => Suitability;
+  onHorse: (id: string) => void;
+  onJockey: (id: string) => void;
+  onConfirm: () => void;
+  onBack: () => void;
+}
+
+const PORTRAITS = import.meta.glob<string>('../assets/horses/*.webp', { eager: true, query: '?url', import: 'default' });
+const portraitOf = (id: string) => PORTRAITS[`../assets/horses/${id}.webp`];
+
+const LEG_ORDER: RunningStyle[] = ['closer', 'balanced', 'stalker', 'front_runner'];
+const SURFACES: Record<SurfaceType, string> = { turf: 'Çim', dirt: 'Kum', synthetic: 'Sentetik' };
+const COATS: Record<HorseProfile['visuals']['coat'], string> = { doru: 'Doru', al: 'Al', kir: 'Kır', siyah: 'Siyah', yagiz: 'Yağız', kula: 'Kula', boz: 'Boz' };
+const STATS: [keyof HorseBaseStats, string][] = [
+  ['speed', 'Hız'],
+  ['stamina', 'Dayanım'],
+  ['sprint', 'Sprint'],
+  ['acceleration', 'Kalkış'],
+  ['cornering', 'Viraj'],
+  ['wetTrack', 'Islak pist'],
+];
+const DOTS = { good: '#1d9a58', mid: '#e79a18', bad: '#d5453f' };
+const NEAR = 800;
+const FAR = 2800;
+const at = (m: number) => `${(Math.max(0, Math.min(1, (m - NEAR) / (FAR - NEAR))) * 100).toFixed(1)}%`;
+
+function distanceNote(range: [number, number], meters: number): { ok: boolean; text: string } {
+  const off = distanceMisfit(range, meters);
+  if (off === 0) return { ok: true, text: `${meters} m tam ona göre` };
+  return off > 0
+    ? { ok: false, text: `${off} m uzun, gücü erken biter` }
+    : { ok: false, text: `${-off} m kısa, temposu zor oturur` };
+}
+
+/** Full-screen horse choice, laid over the live 3D stage that shows the horse being considered. */
+export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
+  const { save, masterVolume, race, suitability, onBack } = props;
+  const index = Math.max(0, HORSES.findIndex((h) => h.id === props.horseId));
+  const horse = HORSES[index];
+  const leg = LEG_TYPES[horse.style];
+  const stats = applyUpgradesToStats(horse.stats, getHorseUpgrades(save, horse.id), save.highestUnlockedStage);
+  const verdict = suitability?.(horse);
+  const note = race && distanceNote(horse.preferredDistances, race.distanceMeters);
+  const surfaceFits = !race || horse.preferredSurfaces.includes(race.surface);
+  const signature = signatureOf(horse);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const infoRef = useRef<HTMLElement>(null);
+
+  const pick = (i: number) => {
+    playUiSound('tab', masterVolume, false);
+    props.onHorse(HORSES[(i + HORSES.length) % HORSES.length].id);
+  };
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
+  const indexRef = useRef(index);
+  indexRef.current = index;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === 'ArrowLeft') pickRef.current(indexRef.current - 1);
+      else if (e.code === 'ArrowRight') pickRef.current(indexRef.current + 1);
+      else if (e.code === 'Escape') onBack();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onBack]);
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    const card = strip?.children[index] as HTMLElement | undefined;
+    if (!strip || !card) return;
+    strip.scrollTo({
+      left: card.offsetLeft - strip.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2,
+      top: card.offsetTop - strip.offsetTop - (strip.clientHeight - card.offsetHeight) / 2,
+    });
+    infoRef.current?.scrollTo({ top: 0 });
+  }, [index]);
+
+  return (
+    <div className="hp" role="dialog" aria-label="At seçimi">
+      <header className="hp-top">
+        <button type="button" className="hp-back clay-btn-cream clay-press" onClick={onBack} aria-label="Geri">
+          <ArrowLeft size={22} />
+        </button>
+        <div className="hp-race">
+          <b>{props.title}</b>
+          <span>{props.subtitle}</span>
+        </div>
+      </header>
+
+      <div className="hp-stage">
+        <button type="button" className="clay-btn-cream clay-press" onClick={() => pick(index - 1)} aria-label="Önceki at">
+          <ChevronLeft size={26} />
+        </button>
+        <button type="button" className="clay-btn-cream clay-press" onClick={() => pick(index + 1)} aria-label="Sonraki at">
+          <ChevronRight size={26} />
+        </button>
+      </div>
+
+      <div className="hp-strip" ref={stripRef}>
+        {HORSES.map((h, i) => {
+          const fit = suitability?.(h);
+          return (
+            <button key={h.id} type="button" className="hp-horse" aria-pressed={i === index} onClick={() => pick(i)}>
+              <img src={portraitOf(h.id)} alt="" width={256} height={256} />
+              {fit && <span className="dot" style={{ background: DOTS[fit.tone] }} title={fit.label} />}
+              <span className="name">{h.name}</span>
+              <span className="style">{LEG_TYPES[h.style].label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <section className="hp-info" ref={infoRef} aria-live="polite">
+        <div className="hp-head">
+          <div>
+            <h2>{horse.name}</h2>
+            <p>
+              {horse.morphology.breed === 'arap' ? 'Safkan Arap' : 'Safkan İngiliz'}, {COATS[horse.visuals.coat].toLocaleLowerCase('tr')}
+            </p>
+          </div>
+          {verdict && <span className={`hp-verdict ${verdict.tone}`}>{verdict.label}</span>}
+        </div>
+
+        <div>
+          <div className="hp-label">
+            <span>Koşu stili</span>
+            <b>{leg.label}</b>
+          </div>
+          <div className="hp-legs" aria-hidden="true">
+            {LEG_ORDER.map((s) => (
+              <span key={s} className={s === horse.style ? 'on' : ''}>
+                {LEG_TYPES[s].label}
+              </span>
+            ))}
+          </div>
+          <p className="hp-plan">{leg.plan}</p>
+        </div>
+
+        <div>
+          <div className="hp-label">
+            <span>İdeal mesafe</span>
+            {note ? <b className={note.ok ? 'ok' : 'warn'}>{note.text}</b> : <b>{horse.preferredDistances.join(' - ')} m</b>}
+          </div>
+          <div className="hp-dist">
+            <i style={{ left: at(horse.preferredDistances[0]), right: `calc(100% - ${at(horse.preferredDistances[1])})` }} />
+            {race && <em style={{ left: at(race.distanceMeters) }} />}
+          </div>
+          <div className="hp-dist-scale">
+            <span>{NEAR} m</span>
+            <span>
+              {horse.preferredDistances[0]} - {horse.preferredDistances[1]} m
+            </span>
+            <span>{FAR} m</span>
+          </div>
+        </div>
+
+        <div className="hp-label" style={{ margin: 0 }}>
+          <span>Sevdiği pist</span>
+          <b className={race ? (surfaceFits ? 'ok' : 'warn') : ''}>
+            {horse.preferredSurfaces.map((s) => SURFACES[s]).join(', ')}
+            {race && !surfaceFits && ` (bu koşu ${SURFACES[race.surface].toLocaleLowerCase('tr')})`}
+          </b>
+        </div>
+
+        <div className="hp-stats">
+          {STATS.map(([key, label]) => (
+            <div key={key} className="hp-stat">
+              <span>{label}</span>
+              <i style={{ '--v': Math.max(0.06, Math.min(1, (stats[key] - 60) / 40)) } as React.CSSProperties} />
+              <b>{Math.round(stats[key])}</b>
+            </div>
+          ))}
+        </div>
+
+        <p className="hp-sign">
+          <b>{signature.name}.</b> {signature.how}
+        </p>
+
+        <div>
+          <div className="hp-label">
+            <span>Jokey</span>
+            <b>{JOCKEYS.find((j) => j.id === props.jockeyId)?.specialtyLabel}</b>
+          </div>
+          <div className="hp-jockeys">
+            {JOCKEYS.map((j) => (
+              <button
+                key={j.id}
+                type="button"
+                aria-pressed={j.id === props.jockeyId}
+                onClick={() => {
+                  playUiSound('tab', masterVolume, false);
+                  props.onJockey(j.id);
+                }}
+              >
+                <i style={{ background: j.silkPrimary }} />
+                {j.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="hp-cta">
+        <button type="button" className="clay-btn-amber clay-press" onClick={props.onConfirm}>
+          {props.cta}
+          <ChevronRight size={24} strokeWidth={3} />
+        </button>
+      </div>
+    </div>
+  );
+};

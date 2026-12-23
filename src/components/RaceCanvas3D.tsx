@@ -4,6 +4,7 @@ import { HIPPODROMES, HORSES, JOCKEYS } from '../data/roster';
 import { signatureOf } from '../data/signatures';
 import { SpatialAudioEngine, unlockSharedAudioContext } from '../engine/AudioEngine';
 import { CameraDirector } from '../engine/CameraDirector';
+import { createPace, whipWorthIt } from '../engine/pacing';
 import { RaceController } from '../engine/RaceController';
 import { BanterDirector } from '../engine/BanterDirector';
 import { buildRaceEnvironment } from '../engine/RaceEnvironment';
@@ -54,6 +55,8 @@ export interface HudSnapshot {
   photo?: PhotoReveal | null;
   /** Counts up on the winning nose, for the camera flash. */
   flashSeq?: number;
+  /** Headline over the running close-up. */
+  duelTitle?: string;
   overtakeStreak: number;
   lane: number;
   laneCount: number;
@@ -111,6 +114,11 @@ export interface HudSnapshot {
   postFinishReady: boolean;
   contactSide: 'left' | 'right' | 'both' | null;
   contactFlash: number;
+  /** Tempo gauge: marker, comfortable zone and what it is worth right now. */
+  pace?: { effort: number; low: number; high: number; inZone: boolean; flow: number; revolution: boolean; stretch: boolean };
+  /** Enough left in the tank for an all-out drive to the post. */
+  driveReady?: boolean;
+  onRail?: boolean;
   isSavedReplay?: boolean;
   scenarioCue?: { label: string; tone: 'gold' | 'emerald' | 'sky' | 'rose' } | null;
 }
@@ -124,6 +132,7 @@ export interface RaceControllerHandle {
   triggerStartGate: () => void;
   triggerSprint: (side?: 'left' | 'right') => void;
   setEasePace: (held: boolean) => void;
+  setPush: (held: boolean) => void;
   setLookYaw: (yaw: number) => void;
   setPaused: (paused: boolean) => void;
   skipPostFinishCooldown: () => void;
@@ -159,12 +168,21 @@ interface RaceCanvas3DProps {
   tutorialHook?: (snap: HudSnapshot) => void;
 }
 
-const CAMERA_CYCLE: CameraMode[] = ['follow', 'drone', 'jockey', 'tv', 'orbit360'];
+const CAMERA_CYCLE: CameraMode[] = ['director', 'follow', 'drone', 'jockey', 'tv', 'orbit360'];
 const INTRO_SECONDS = 5.2;
-const OVERTAKE_SHOT_SECONDS = 2.5;
+const CAMERA_KEY = 'horsetjk_camera';
 const PHOTO_SECONDS = 5;
 /** Front-runners travel proud and high, closers low and long. */
 const CARRIAGE: Record<RunningStyle, number> = { front_runner: 0.07, balanced: 0.02, stalker: -0.02, closer: -0.06 };
+/** The camera the player chose last time; the broadcast director otherwise. */
+function readCamera(): CameraMode {
+  try {
+    const saved = localStorage.getItem(CAMERA_KEY);
+    return saved === 'follow' || saved === 'jockey' || saved === 'drone' ? saved : 'director';
+  } catch {
+    return 'director';
+  }
+}
 const _viewPoint = new THREE.Vector3();
 const _focusVec = new THREE.Vector3();
 const _noseWorldPos = new THREE.Vector3();
@@ -228,6 +246,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     typeof window !== 'undefined' ? window.innerWidth > window.innerHeight : false
   );
   const easePaceTouchRef = useRef(false);
+  const pushTouchRef = useRef(false);
   const lookYawTouchRef = useRef(0);
 
   // Orbit drag, pinch state & double-tap camera switch tracking
@@ -384,6 +403,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         triggerStartGate: () => {},
         triggerSprint: () => {},
         setEasePace: () => {},
+        setPush: () => {},
         setLookYaw: () => {},
         setPaused: (p) => {
           pausedRef.current = p;
@@ -554,6 +574,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               harmony: 80,
               harmonySum: 80,
               harmonySamples: 1,
+              pace: createPace(),
+              onRail: false,
               rhythm: {
                 progress: 0,
                 lastQuality: 'none',
@@ -784,6 +806,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     const camera = new THREE.PerspectiveCamera(54, w / h, 0.15, 1500);
     const camDirector = new CameraDirector();
     camDirector.reducedMotion = settingsRef.current.reducedCameraMotion;
+    camDirector.mode = readCamera();
     cameraDirectorRef.current = camDirector;
 
     const audio = new SpatialAudioEngine();
@@ -929,6 +952,13 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       setCameraMode: (m) => {
         audio.ensureStarted();
         camDirector.mode = m;
+        if (!replayModeRef.current) {
+          try {
+            localStorage.setItem(CAMERA_KEY, m);
+          } catch {
+            /* private browsing */
+          }
+        }
         if (replayModeRef.current) {
           replayManualCamRef.current = true;
         }
@@ -959,8 +989,6 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       },
       triggerRhythm: () => {
         audio.ensureStarted();
-        // A nervous double tap must not spoil the stride that was just timed well.
-        if (sim.phase === 'racing' && sim.raceTimeSec - sim.getPlayerHorse().rhythm.lastTriggerTime < 0.7) return;
         pendingRhythmRef.current = true;
       },
       triggerRein: () => {
@@ -983,6 +1011,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       },
       setEasePace: (held) => {
         easePaceTouchRef.current = held;
+      },
+      setPush: (held) => {
+        pushTouchRef.current = held;
       },
       setLookYaw: (yaw) => {
         lookYawTouchRef.current = yaw;
@@ -1094,9 +1125,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let lastHudEmit = 0;
     let resultDispatched = false;
     let timeScale = 1;
-    let overtakeCount = 0;
+    let duelCount = 0;
+    let duelTitle = '';
     let overtakeStreak = 0;
-    let nextOvertakeShotAt = 6;
     let wireShotPlayed = false;
     let breakShotPlayed = false;
     let homeShotPlayed = false;
@@ -1119,9 +1150,6 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const character = ((speaker.index * 37) % 11) / 10;
       audio.playBanterVoice(line.voice, character, line.text);
     };
-    const frustum = new THREE.Frustum();
-    const viewProj = new THREE.Matrix4();
-    const inView = (h: HorseSimState) => frustum.containsPoint(_viewPoint.set(h.worldX, h.worldY + 1.6, h.worldZ));
     const gateFocus = sim.track.sampleHorsePosition(0, (sim.track.config.laneCount - 1) / 2);
     const announceSignature = (h: HorseSimState, player: HorseSimState) => {
       if (!h.isPlayer && (Math.abs(h.distance - player.distance) > 9 || elapsedTotal < signatureUntil)) return;
@@ -1164,21 +1192,20 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     const playDirectorCut = (player: HorseSimState, wallDt: number) => {
       const cfg = settingsRef.current;
       const remaining = raceConfig.distanceMeters - player.distance;
-      const pass = sim.phase === 'racing' ? banter.detectOvertake(player, sim.horses, sim.raceTimeSec) : null;
-      if (pass) {
-        overtakeStreak = pass.byPlayer ? overtakeStreak + 1 : 0;
-        if (cfg.banterEnabled) banter.overtake(pass);
-        const wantsShot =
-          pass.byPlayer &&
-          cfg.cinematicOvertakes &&
-          !cfg.reducedCameraMotion &&
-          !player.finished &&
-          remaining > 90 &&
-          elapsedTotal > nextOvertakeShotAt &&
-          camDirector.mode !== 'orbit360';
-        if (wantsShot) {
-          camDirector.playShot({ kind: 'overtake', subject: player, rival: pass.passed, variant: overtakeCount++ }, OVERTAKE_SHOT_SECONDS);
-          nextOvertakeShotAt = elapsedTotal + 13;
+      const racing = sim.phase === 'racing' && !player.finished;
+      const pass = racing ? banter.detectOvertake(player, sim.horses, sim.raceTimeSec) : null;
+      if (pass) overtakeStreak = pass.byPlayer ? overtakeStreak + 1 : 0;
+      // Level with a rival: the two get a close-up and a word each, except when the finish needs both hands.
+      const level = racing && sim.raceTimeSec > 6 ? banter.alongside(player, sim.horses, wallDt) : null;
+      const rival = pass ? (pass.byPlayer ? pass.passed : pass.passer) : level;
+      if (rival && cfg.banterEnabled && remaining > 230 && !camDirector.activeShot) {
+        const seconds = banter.duel(player, rival, pass ? pass.byPlayer : player.distance >= rival.distance);
+        if (seconds > 0) {
+          bubbles?.clear();
+          duelTitle = pass?.byPlayer ? (player.rank === 1 ? 'Liderliği aldın!' : `${player.rank}. sıraya yükseldin!`) : 'Omuz omuza!';
+        }
+        if (seconds > 0 && cfg.cinematicOvertakes && !cfg.reducedCameraMotion && camDirector.mode !== 'orbit360') {
+          camDirector.playShot({ kind: 'overtake', subject: player, rival, variant: duelCount++, speaker: () => banter.speaker }, seconds + 0.2);
           audio.playSprintWhoosh();
         }
       }
@@ -1191,7 +1218,6 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         homeShotPlayed = true;
         if (directed && player.distance > 450 && !camDirector.activeShot) {
           camDirector.playShot({ kind: 'home', subject: player }, 2.3);
-          nextOvertakeShotAt = Math.max(nextOvertakeShotAt, elapsedTotal + 6);
         }
       }
       // Fixed camera on the winning post for the last strides.
@@ -1211,7 +1237,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const shot = camDirector.activeShot;
       const p = camDirector.shotProgress;
       const target =
-        shot === 'overtake' ? (p < 0.76 ? 0.3 : 0.3 + ((p - 0.76) / 0.24) * 0.7)
+        shot === 'overtake' ? (p < 0.86 ? 0.2 : 0.2 + ((p - 0.86) / 0.14) * 0.8)
         : shot === 'wire' ? (elapsedTotal < holdWireUntil ? 0.07 : player.finished && p > 0.72 ? 0.9 : 0.42)
         : shot === 'break' ? 0.4 + 0.5 * p
         : shot === 'home' ? 0.5 + 0.5 * Math.max(0, (p - 0.8) / 0.2)
@@ -1487,7 +1513,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
                   },
                   INTRO_SECONDS
                 );
-                if (settingsRef.current.banterEnabled) banter.gateChat(sim.horses);
+                if (settingsRef.current.banterEnabled) banter.gateChat(sim.getPlayerHorse());
               }
             }
             if (introRemaining <= 0) camDirector.endShot();
@@ -1517,6 +1543,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               reinJustPressed: pendingReinRef.current,
               sprintJustPressed: pendingSprintRef.current,
               sprintSide: pendingSprintSideRef.current,
+              pushHeld: pushTouchRef.current || keys.has('Space') || keys.has(kb?.rhythm ?? 'Space'),
               easePaceHeld:
                 easePaceTouchRef.current ||
                 keys.has(easeCode) ||
@@ -1577,6 +1604,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             const dx = hSim.worldX - camX;
             const dz = hSim.worldZ - camZ;
             const distSq = dx * dx + dz * dz;
+            // Nobody gallops through the lens.
+            rig.root.visible = hSim.isPlayer || distSq > 5.8;
             const wantShadow = isCooldownOrGate || hSim.isPlayer || distSq <= 46 * 46;
             if (rigShadowEnabledMap.get(hSim.id) !== wantShadow) {
               const meshes = rigShadowMeshesMap.get(hSim.id);
@@ -1821,19 +1850,18 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             finishLineHeading: sceneBundle.finishLineHeading,
             raceDistance: raceConfig.distanceMeters,
             isPostFinish: sim.phase === 'cooldown',
+            field: sim.horses,
           });
 
           raceController.updateFrameAtmosphereAndCommentary(camDirector, camera.position);
 
           camera.updateMatrixWorld();
-          frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
           if (settingsRef.current.banterEnabled) {
             banter.update(dt, {
               racing: sim.phase === 'racing' && sim.raceTimeSec > 5 && !camDirector.activeShot,
               remaining: raceConfig.distanceMeters - player.distance,
               player,
-              horses: sim.horses,
-              inView,
+              fieldSize: sim.horses.length,
             });
             bubbles?.update(dt, camera, container.clientWidth, container.clientHeight, camDirector.activeShot !== null, (line) => {
               const rig = rigMap.get(line.speakerId);
@@ -1942,6 +1970,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
                     ? shotKind
                     : 'intro',
           wipeSeq: camDirector.wipeSeq,
+          duelTitle,
           flashSeq: wireFlashSeq,
           signature: elapsedTotal < signatureUntil ? signature : null,
           photo,
@@ -2003,6 +2032,17 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           postFinishReady: sim.postFinishReady,
           contactSide: contactEdge.side,
           contactFlash: contactEdge.intensity,
+          pace: {
+            effort: player.pace.effort,
+            low: player.pace.center - player.pace.half,
+            high: player.pace.center + player.pace.half,
+            inZone: player.pace.inZone,
+            flow: player.pace.flow,
+            revolution: player.pace.revolution,
+            stretch: player.pace.stretch,
+          },
+          driveReady: player.pace.stretch && whipWorthIt(player.stamina, raceConfig.distanceMeters - player.distance),
+          onRail: player.onRail,
           isSavedReplay: false,
           scenarioCue,
         };

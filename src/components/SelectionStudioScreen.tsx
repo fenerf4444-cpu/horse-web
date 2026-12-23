@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { signatureOf } from '../data/signatures';
 import {
   ArrowLeft,
   Check,
@@ -14,15 +13,15 @@ import {
 } from 'lucide-react';
 import { HORSES, JOCKEYS } from '../data/roster';
 import { playUiSound } from '../engine/AudioEngine';
+import { LEG_TYPES } from '../engine/pacing';
 import { applyUpgradesToStats } from '../engine/RaceSimulationEngine';
 import { getHorseUpgrades, getUpgradeCost } from '../engine/SaveGameManager';
 import { CareerSaveData, HorseUpgradeState } from '../types/game';
 import { Showcase3DCanvas } from './Showcase3DCanvas';
 
 interface SelectionStudioScreenProps {
-  mode: 'horse' | 'jockey' | 'stable';
+  mode: 'jockey' | 'stable';
   save: CareerSaveData;
-  onSelectHorse: (horseId: string) => void;
   onSelectJockey: (jockeyId: string) => void;
   onUpgradeStat: (horseId: string, stat: keyof HorseUpgradeState) => void;
   onBack: () => void;
@@ -37,24 +36,13 @@ const STAT_META: { key: keyof HorseUpgradeState; label: string }[] = [
   { key: 'wetTrack', label: 'Islak' },
 ];
 
-const STYLE_LABELS = {
-  front_runner: 'Önde Kaçan',
-  stalker: 'Takipçi',
-  balanced: 'Dengeli',
-  closer: 'Son Düzlükçü',
-};
-
 export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
   mode,
   save,
-  onSelectHorse,
   onSelectJockey,
   onUpgradeStat,
   onBack,
 }) => {
-  const [horseIdx, setHorseIdx] = useState(() =>
-    Math.max(0, HORSES.findIndex((h) => h.id === save.selectedHorseId))
-  );
   const [jockeyIdx, setJockeyIdx] = useState(() =>
     Math.max(0, JOCKEYS.findIndex((j) => j.id === save.selectedJockeyId))
   );
@@ -64,10 +52,7 @@ export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
   const stageSwipeStartRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const dockSwipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  const activeHorse =
-    mode === 'stable'
-      ? HORSES.find((h) => h.id === save.selectedHorseId) ?? HORSES[0]
-      : HORSES[horseIdx];
+  const activeHorse = HORSES.find((h) => h.id === save.selectedHorseId) ?? HORSES[0];
   const activeJockey =
     mode === 'jockey'
       ? JOCKEYS[jockeyIdx]
@@ -81,21 +66,9 @@ export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
   );
   const careerBonus = Math.round(Math.max(0, Math.min(9, save.highestUnlockedStage - 1)) * 0.85 * 10) / 10;
 
-  const record = save.horseRecords[activeHorse.id] ?? {
-    races: 0,
-    wins: 0,
-    podiums: 0,
-    topSpeedKmh: 0,
-    lastRank: null,
-    trainingCount: 0,
-  };
-
   const stepItem = useCallback(
     (dir: -1 | 1) => {
-      if (mode === 'horse') {
-        playUiSound('tab', 0.4, false);
-        setHorseIdx((i) => (i + dir + HORSES.length) % HORSES.length);
-      } else if (mode === 'jockey') {
+      if (mode === 'jockey') {
         playUiSound('tab', 0.4, false);
         setJockeyIdx((i) => (i + dir + JOCKEYS.length) % JOCKEYS.length);
       }
@@ -116,13 +89,7 @@ export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [stepItem, onBack]);
 
-  const isSelected =
-    mode === 'horse'
-      ? activeHorse.id === save.selectedHorseId
-      : activeJockey.id === save.selectedJockeyId;
-
-  const totalItems = mode === 'jockey' ? JOCKEYS.length : HORSES.length;
-  const activeIdx = mode === 'jockey' ? jockeyIdx : horseIdx;
+  const isSelected = activeJockey.id === save.selectedJockeyId;
 
   return (
     <div
@@ -167,11 +134,7 @@ export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
 
         <div className="px-4 py-1.5 clay-card rounded-full text-center min-w-0">
           <div className="text-[10px] font-extrabold tracking-wider text-amber-600 uppercase leading-none">
-            {mode === 'horse'
-              ? `Safkan (${horseIdx + 1}/${HORSES.length})`
-              : mode === 'jockey'
-                ? `Jokey (${jockeyIdx + 1}/${JOCKEYS.length})`
-                : 'Ahırım'}
+            {mode === 'jockey' ? `Jokey (${jockeyIdx + 1}/${JOCKEYS.length})` : 'Ahırım'}
           </div>
           <div className="font-display-turf font-black italic text-lg sm:text-xl text-slate-900 leading-tight truncate">
             {mode === 'jockey' ? activeJockey.name : activeHorse.name}
@@ -228,49 +191,15 @@ export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
           onPointerDown={(e) => e.stopPropagation()}
           className="absolute top-16 right-3 sm:right-5 z-20 w-[min(325px,90vw)] clay-card p-4 text-xs"
         >
-          {mode === 'jockey' ? (
-            <div className="flex flex-col gap-1.5">
-              <div className="font-extrabold text-amber-600">
-                {activeJockey.nickname} · {activeJockey.specialtyLabel}
-              </div>
-              <p className="text-slate-700 leading-snug">{activeJockey.description}</p>
-              <div className="text-[11px] text-slate-500">
-                Deneyim: <strong className="text-slate-900">{activeJockey.experience}</strong>
-              </div>
+          <div className="flex flex-col gap-1.5">
+            <div className="font-extrabold text-amber-600">
+              {activeJockey.nickname} · {activeJockey.specialtyLabel}
             </div>
-          ) : (
-            <div className="flex flex-col gap-1.5">
-              <p className="text-slate-700 leading-snug">{activeHorse.bio}</p>
-              <p className="text-slate-700 leading-snug">
-                <strong className="text-amber-700">{signatureOf(activeHorse).name}:</strong> {signatureOf(activeHorse).how}
-              </p>
-              <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
-                <span>
-                  Mesafe:{' '}
-                  <strong className="text-slate-900 font-mono">
-                    {activeHorse.preferredDistances[0]}–{activeHorse.preferredDistances[1]}m
-                  </strong>
-                </span>
-                <span>
-                  Pist:{' '}
-                  <strong className="text-slate-900">
-                    {activeHorse.preferredSurfaces
-                      .map((s) => (s === 'turf' ? 'Çim' : s === 'dirt' ? 'Kum' : 'Sentetik'))
-                      .join(', ')}
-                  </strong>
-                </span>
-              </div>
-              <div className="text-[11px] font-bold text-emerald-700">
-                + {activeHorse.strengths.slice(0, 2).join(' · ')}
-              </div>
-              <div className="text-[11px] font-bold text-rose-600">− {activeHorse.weaknesses[0]}</div>
-              <div className="flex items-center justify-between pt-1.5 border-t border-sky-200/70 text-[11px] text-slate-600 font-mono tabular-nums">
-                <span>Yarış: {record.races}</span>
-                <span>Galibiyet: {record.wins}</span>
-                <span>Maks: {record.topSpeedKmh > 0 ? `${record.topSpeedKmh}` : '—'}</span>
-              </div>
+            <p className="text-slate-700 leading-snug">{activeJockey.description}</p>
+            <div className="text-[11px] text-slate-500">
+              Deneyim: <strong className="text-slate-900">{activeJockey.experience}</strong>
             </div>
-          )}
+          </div>
         </div>
       )}
 
@@ -297,17 +226,16 @@ export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
               ◄ Sürükleyerek değiştir ►
             </span>
             <div className="flex items-center gap-1.5">
-              {Array.from({ length: totalItems }).map((_, idx) => (
+              {Array.from({ length: JOCKEYS.length }).map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => {
                     playUiSound('tab', 0.4, false);
-                    if (mode === 'jockey') setJockeyIdx(idx);
-                    else setHorseIdx(idx);
+                    setJockeyIdx(idx);
                   }}
                   className={`h-2 rounded-full transition-all ${
-                    idx === activeIdx ? 'w-6 bg-amber-500' : 'w-2 bg-slate-300 hover:bg-slate-400'
+                    idx === jockeyIdx ? 'w-6 bg-amber-500' : 'w-2 bg-slate-300 hover:bg-slate-400'
                   }`}
                   aria-label={`Öğe ${idx + 1}`}
                 />
@@ -381,7 +309,7 @@ export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
                 </h3>
                 <span className="text-[11px] font-extrabold text-amber-600">
                   {activeHorse.morphology.breed === 'arap' ? 'Arap' : 'İngiliz'} ·{' '}
-                  {STYLE_LABELS[activeHorse.style]}
+                  {LEG_TYPES[activeHorse.style].label}
                 </span>
                 {careerBonus > 0 && (
                   <span className="text-[10px] font-mono font-extrabold text-emerald-700">
@@ -390,26 +318,11 @@ export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
                 )}
               </div>
 
-              {mode === 'horse' ? (
-                <button
-                  onClick={() => {
-                    playUiSound('confirm', 0.45, false);
-                    onSelectHorse(activeHorse.id);
-                  }}
-                  className={`min-h-[42px] px-4 py-1.5 font-display-turf font-black text-base tracking-wide flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 clay-press ${
-                    isSelected ? 'clay-btn-emerald' : 'clay-cushion-amber'
-                  }`}
-                >
-                  <Check className="w-4 h-4" />
-                  <span>{isSelected ? 'SEÇİLİ' : 'BU SAFKANI SEÇ'}</span>
-                </button>
-              ) : (
-                <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 font-extrabold">
-                  <Trophy className="w-3.5 h-3.5 text-amber-500" />
-                  <Shield className="w-3.5 h-3.5" />
-                  <span>Ahır Geliştirme</span>
-                </div>
-              )}
+              <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 font-extrabold">
+                <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                <Shield className="w-3.5 h-3.5" />
+                <span>Ahır Geliştirme</span>
+              </div>
             </div>
 
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-x-2.5 gap-y-2">

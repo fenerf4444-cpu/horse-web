@@ -13,12 +13,23 @@ const _resetOffset = new THREE.Vector3();
 const _jockeyLookOffset = new THREE.Vector3();
 
 export type CinematicShot =
-  | { kind: 'overtake'; subject: HorseSimState; rival: HorseSimState; variant: number }
+  /** Close two-shot of a duel; `speaker` tells the lens whom to favour. */
+  | { kind: 'overtake'; subject: HorseSimState; rival: HorseSimState; variant: number; speaker: () => HorseSimState | null }
   | { kind: 'break'; subject: HorseSimState; origin: THREE.Vector3; headingRad: number }
   | { kind: 'home'; subject: HorseSimState }
   | { kind: 'grandstand'; focus: THREE.Vector3; headingRad: number }
   | { kind: 'gates'; focus: THREE.Vector3; headingRad: number; span: number }
   | { kind: 'wire'; focus: THREE.Vector3; headingRad: number; halfWidth: number; subject: HorseSimState };
+
+type DirectorAngle = 'chase' | 'crane' | 'rail' | 'front' | 'heli' | 'low';
+
+/** Running order of the broadcast. Views from behind get the most air time because the player is riding in them. */
+const BROADCAST: [DirectorAngle, number][] = [
+  ['chase', 7], ['heli', 4.2], ['chase', 6], ['rail', 4], ['crane', 6], ['chase', 6], ['front', 3.2], ['low', 5],
+];
+const BROADCAST_FINAL: [DirectorAngle, number][] = [['crane', 4], ['low', 6], ['rail', 3], ['chase', 8]];
+/** Views in which left on the screen is not left for the rider. */
+const SIDE_ON: ReadonlySet<DirectorAngle> = new Set(['rail', 'front', 'heli']);
 
 /** Seconds between the start of a wipe and the moment it covers the whole picture. */
 const WIPE_LEAD = 0.2;
@@ -50,6 +61,13 @@ export class CameraDirector {
   private shotLength = 1;
   private cutPending = false;
   private heading = 0;
+  private favour = 0;
+  private angle: DirectorAngle = 'chase';
+  private angleLeft = 5;
+  private angleIndex = 0;
+
+  /** 0..1, how far the chase view has risen over a horse behind the rider. */
+  private lift = 0;
 
   private queued: { shot: CinematicShot; seconds: number; wait: number } | null = null;
   private outroWiped = false;
@@ -115,19 +133,20 @@ export class CameraDirector {
       // Even variants keep the player in the foreground, odd ones the rival being passed.
       const camSide = s.variant % 2 === 0 ? -rivalSide : rivalSide;
       const near = camSide === rivalSide ? b : a;
-      _desiredLook.set((a.worldX + b.worldX) / 2, 0, (a.worldZ + b.worldZ) / 2);
-      const low = s.variant % 3 === 2;
-      const ahead = (portrait ? 5.6 : 4.9) - ease * 1.5;
-      const wide = (portrait ? 3.7 : 3.9) + ease * 0.5;
+      const talker = s.speaker();
+      this.favour += ((talker === a ? -1 : talker === b ? 1 : 0) - this.favour) * Math.min(1, dt * 3.2);
+      // The further apart the two horses, the wider the lens and the less it leans to one of them.
+      const apart = THREE.MathUtils.clamp((Math.hypot(a.worldX - b.worldX, a.worldZ - b.worldZ) - 2.6) / 3, 0, 1);
+      const lean = 0.5 + this.favour * (portrait ? 0.34 : 0.22) * (1 - apart);
+      const ahead = (portrait ? 4.7 : 4.1) - ease * 0.7;
+      const wide = (portrait ? 2.6 : 2.9) + ease * 0.35;
       _desiredPos
-        .set(near.worldX, near.worldY + (low ? 0.75 : 1.55) + ease * 0.2, near.worldZ)
+        .set(near.worldX, near.worldY + 1.72 + Math.sin(t * Math.PI) * 0.14, near.worldZ)
         .addScaledVector(_forward, ahead)
         .addScaledVector(_right, camSide * wide);
-      _desiredLook.y = a.worldY + (portrait ? 1.08 : 1.4);
-      // Narrow screens favour the player, whose jockey is doing the talking.
-      if (portrait) _desiredLook.lerp(_viewDir.set(a.worldX, _desiredLook.y, a.worldZ), 0.12);
-      _desiredLook.addScaledVector(_forward, portrait ? 0.2 : 0.35);
-      fov = portrait ? 60 - ease * 5 : 44 - ease * 4;
+      _desiredLook.set(a.worldX + (b.worldX - a.worldX) * lean, a.worldY + (portrait ? 1.42 : 1.62), a.worldZ + (b.worldZ - a.worldZ) * lean);
+      _desiredLook.addScaledVector(_forward, 0.75);
+      fov = (portrait ? 54 - ease * 4 : 38 - ease * 3) + apart * 12;
     } else if (s.kind === 'break') {
       // Lens in the sand right in front of the stalls as the field explodes out of them.
       const h = s.headingRad;
@@ -308,6 +327,25 @@ export class CameraDirector {
     camera.updateMatrixWorld(true);
   }
 
+  /** Picks the next broadcast angle; never leaves the rider looking at the race from the side while steering out of trouble. */
+  private direct(dt: number, player: HorseSimState, final: boolean, field: readonly HorseSimState[]) {
+    this.angleLeft -= dt;
+    const busy = Math.abs(player.lateralVelocity) > 0.5 || player.blockedAhead;
+    // Is another horse standing between this angle's camera and the rider?
+    const hidden = (angle: DirectorAngle) =>
+      (angle === 'front' || angle === 'rail') &&
+      field.some((o) => {
+        const ahead = o.distance - player.distance;
+        return o !== player && o.lane < player.lane + 0.4 && (angle === 'front' ? ahead > 0.8 && ahead < 15 : Math.abs(ahead) < 2.6);
+      });
+    if (this.angleLeft > 0 && !(busy && SIDE_ON.has(this.angle)) && !hidden(this.angle)) return;
+    const list = final ? BROADCAST_FINAL : BROADCAST;
+    let next = list[this.angleIndex++ % list.length];
+    if ((busy && SIDE_ON.has(next[0])) || hidden(next[0])) next = ['chase', 3];
+    if (next[0] !== this.angle) this.cutPending = true;
+    [this.angle, this.angleLeft] = next;
+  }
+
   public update(params: {
     camera: THREE.PerspectiveCamera;
     dt: number;
@@ -320,6 +358,8 @@ export class CameraDirector {
     raceDistance: number;
     isReplay?: boolean;
     isPostFinish?: boolean;
+    /** The field, so the chase view can rise over a rival galloping between it and the rider. */
+    field?: readonly HorseSimState[];
   }) {
     const {
       camera,
@@ -359,7 +399,14 @@ export class CameraDirector {
     let targetRoll = 0;
 
     // Respect the selected camera mode across the entire track, including last 100m 360° replay
-    const activeMode: CameraMode = this.mode;
+    let activeMode: CameraMode = this.mode;
+    if (activeMode === 'director') {
+      if (player.finished || isPostFinish) activeMode = 'tv';
+      else {
+        this.direct(dt, player, player.pace.stretch, params.field ?? []);
+        if (this.angle === 'chase') activeMode = 'follow';
+      }
+    }
 
     if (activeMode === 'follow' || activeMode === 'sprint') {
       // Chase camera: low and close enough to feel the speed, always on the sunlit side of the horse.
@@ -368,9 +415,15 @@ export class CameraDirector {
       const halfW = params.track.config.trackWidth * 0.5;
       const lat = params.track.laneToLateralOffset(player.lane);
       // Duck under the start gate's crossbar until the horse is clear of it.
+      let shadowed = 0;
+      for (const o of params.field ?? []) {
+        const back = player.distance - o.distance;
+        if (o !== player && back > 1.6 && back < 9 && Math.abs(o.lane - player.lane) < 1.6) shadowed = 1;
+      }
+      this.lift += (shadowed - this.lift) * Math.min(1, dt * 1.8);
       const inGate = isPostFinish ? 0 : THREE.MathUtils.clamp(1 - player.distance / 9, 0, 1);
-      const distBack = (portrait ? 4.9 : 4.6) + speedFrac * 0.35 - sprintBlend * 0.5 - inGate * 1.9;
-      const height = (portrait ? 2.42 : 2.1) - sprintBlend * 0.3 - inGate * 0.55;
+      const distBack = (portrait ? 4.9 : 4.6) + speedFrac * 0.35 - sprintBlend * 0.5 - inGate * 1.9 - this.lift * 0.5;
+      const height = (portrait ? 2.42 : 2.1) - sprintBlend * 0.3 - inGate * 0.55 + this.lift * 1.9;
       const side = Math.max(-halfW + 0.35 - lat, portrait ? -0.95 : -1.5) * (1 - inGate * 0.7);
 
       _desiredPos
@@ -387,6 +440,45 @@ export class CameraDirector {
         : THREE.MathUtils.clamp(-player.curvature * 7.5 + player.lateralVelocity * 0.018, -0.06, 0.06);
       targetFov = (portrait ? 60 : 50) + speedFrac * 5 + sprintBlend * 7;
       posDamp = sprintBlend ? 11 : 9.5;
+    } else if (activeMode === 'director') {
+      const portrait = camAspect < 0.85;
+      const halfW = params.track.config.trackWidth * 0.5;
+      const lat = params.track.laneToLateralOffset(player.lane);
+      _desiredPos.set(player.worldX, player.worldY, player.worldZ);
+      _desiredLook.set(player.worldX, player.worldY + 1.3, player.worldZ);
+      if (this.angle === 'crane') {
+        // High and behind: the whole field and the gaps in it.
+        _desiredPos.addScaledVector(_forward, portrait ? -8.5 : -9.5).addScaledVector(_right, -0.6);
+        _desiredPos.y += portrait ? 5.4 : 4.8;
+        _desiredLook.addScaledVector(_forward, 8);
+        targetFov = portrait ? 60 : 50;
+      } else if (this.angle === 'low') {
+        // Hooves and flying turf, a hand above the ground.
+        _desiredPos.addScaledVector(_forward, portrait ? -5.4 : -5).addScaledVector(_right, Math.max(-halfW + 0.4 - lat, -1.9));
+        _desiredPos.y += 0.95;
+        _desiredLook.addScaledVector(_forward, 5);
+        _desiredLook.y += 0.35;
+        targetFov = portrait ? 62 : 52;
+      } else if (this.angle === 'rail') {
+        // Camera car on the inside rail, level with the player, the stands behind.
+        _desiredPos.addScaledVector(_forward, 2.2).addScaledVector(_right, -(halfW + 2.6) - lat);
+        _desiredPos.y += 1.9;
+        _desiredLook.addScaledVector(_forward, 0.8);
+        targetFov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(3.4 / Math.max(4, halfW + 2.6 + lat))) * (portrait ? 1.35 : 1), 22, 62);
+      } else if (this.angle === 'front') {
+        // Long lens ahead of the field.
+        _desiredPos.addScaledVector(_forward, 15).addScaledVector(_right, -(halfW - 1) - lat);
+        _desiredPos.y += 2.3;
+        targetFov = portrait ? 36 : 24;
+      } else {
+        // Helicopter off the outside shoulder.
+        _desiredPos.addScaledVector(_forward, -7).addScaledVector(_right, 9.5);
+        _desiredPos.y += 9;
+        _desiredLook.addScaledVector(_forward, 4.5);
+        targetFov = portrait ? 62 : 48;
+      }
+      posDamp = 11;
+      lookDamp = 13;
     } else if (activeMode === 'drone') {
       // Aerial Broadcast Drone: sweeping low-mid altitude gimbal tracking the pack & oval curves
       this.droneElapsed += dt;

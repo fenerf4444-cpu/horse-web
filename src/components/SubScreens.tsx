@@ -1075,7 +1075,7 @@ export const HistoryAndRecordsScreen: React.FC<{
                   </div>
                 </div>
                 <div className="clay-card p-4">
-                  <div className="text-xs font-bold text-slate-500">Ort. Mükemmel Ritim</div>
+                  <div className="text-xs font-bold text-slate-500">Ort. Tempo Uyumu</div>
                   <div className="font-mono text-2xl font-black tabular-nums text-emerald-600 mt-1">
                     %{avgRhythm}
                   </div>
@@ -2041,7 +2041,7 @@ export const FreeRaceScreen: React.FC<{
 const KEY_ACTION_LABELS: { key: keyof KeyBindingConfig; label: string }[] = [
   { key: 'steerLeft', label: 'Kulvar Sola' },
   { key: 'steerRight', label: 'Kulvar Sağa' },
-  { key: 'rhythm', label: 'Ritim Vuruşu' },
+  { key: 'rhythm', label: 'Sür (tempo)' },
   { key: 'rein', label: 'Dizgin Çekme' },
   { key: 'sprint', label: 'Sprint / Kamçı' },
   { key: 'ease', label: 'Tempo Tut' },

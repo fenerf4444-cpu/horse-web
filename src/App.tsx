@@ -59,6 +59,7 @@ import {
   TrophyGalleryScreen,
 } from './components/GalleryAndShopScreens';
 import { TjkLaunchPayload, TjkLiveModeScreen } from './components/TjkLiveModeScreen';
+import { HorsePicker } from './components/HorsePicker';
 import { CascadeRaceFlow, SelectedRaceSelection } from './components/CascadeRaceFlow';
 import { menuMusicEngine, playUiSound, unlockSharedAudioContext } from './engine/AudioEngine';
 import { RaceConfig } from './engine/RaceSimulationEngine';
@@ -191,6 +192,7 @@ export default function App() {
   const [hasExistingSave, setHasExistingSave] = useState<boolean>(() => Boolean(loadCareerSave()));
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [screen, setScreen] = useState<ScreenId>('title');
+  const [pickingHorse, setPickingHorse] = useState(false);
   const [introDone, setIntroDone] = useState(false);
   const [titleRevealKey, setTitleRevealKey] = useState(1);
   const [musicRunning, setMusicRunning] = useState(() => menuMusicEngine.isRunning());
@@ -716,14 +718,16 @@ export default function App() {
   const handleTutorialHook = useCallback(
     (snap: HudSnapshot) => {
       if (!isTutorialRace || snap.phase !== 'racing') return;
-      if (snap.raceTimeSec < 4.5) {
-        setTutorialHint('1/4 Yön: Parmağını sola sürükle, virajdan önce iç kulvara geç! (Klavye: A ve D)');
-      } else if (snap.rhythmStreak === 0 && snap.remainingMeters > 500) {
-        setTutorialHint('2/4 Tempo: Halka yeşile gelince SÜR’e bas. Dizgini basılı tutarsan halka hızlı dolar. (Klavye: Boşluk)');
-      } else if (snap.remainingMeters > 350) {
-        setTutorialHint('3/4 Güç: İyi gidiyorsun! Kamçı haklarını son 350 metreye sakla.');
+      if (snap.raceTimeSec < 5) {
+        setTutorialHint('1/4 Yön: Parmağını sola sürükle ve iç kulvara geç. Virajda iç kulvar daha kısadır ve güç harcatmaz. (Klavye: A ve D)');
+      } else if (snap.pace && !snap.pace.stretch) {
+        setTutorialHint(
+          snap.blockedAhead
+            ? '3/4 Geçiş: Önün kapalı! Boş tarafa sürükle, Sür’e basılı tut ve rakibini geç.'
+            : '2/4 Tempo: Alttaki işaretçiyi yeşilde tut. Sür hızlandırır, Dizgin yavaşlatır. Yeşilde kalan at gücünü saklar. (Klavye: Boşluk ve S)'
+        );
       } else {
-        setTutorialHint('4/4 Final: Şimdi KAMÇI! (Klavye: Shift)');
+        setTutorialHint('4/4 Son düzlük: Sür’e basılı tut, Kamçı parlayınca vur! (Klavye: Shift)');
       }
     },
     [isTutorialRace]
@@ -1096,7 +1100,7 @@ export default function App() {
         {/* Live Centered Interactive 3D Paddock Stage */}
         <div className="absolute inset-0">
           <Showcase3DCanvas
-            mode="hub"
+            mode={pickingHorse ? 'horse' : 'hub'}
             horse={currentHorse}
             jockey={currentJockey}
             equippedGear={save.equippedGear}
@@ -1110,7 +1114,7 @@ export default function App() {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#244a8a]/80 via-[#244a8a]/32 to-transparent" />
 
         {/* Top Claymorphism Bar (Single-Row, Mobile-Friendly) */}
-        <header className="relative z-20 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 pt-3 pb-1.5">
+        <header className={`relative z-20 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 pt-3 pb-1.5 ${pickingHorse ? 'invisible' : ''}`}>
           <button
             type="button"
             onClick={() => {
@@ -1177,7 +1181,7 @@ export default function App() {
         </header>
 
         {/* Main Interactive Stage: Cascading Şehir -> Koşu -> At Menu + Live 3D Showcase */}
-        <main className="anim-screen-enter relative z-10 flex-1 min-h-0 flex flex-col px-3 sm:px-6 pb-3 sm:pb-5 pt-1 gap-2 pointer-events-none overflow-hidden">
+        <main className={`anim-screen-enter relative z-10 flex-1 min-h-0 flex flex-col px-3 sm:px-6 pb-3 sm:pb-5 pt-1 gap-2 pointer-events-none overflow-hidden ${pickingHorse ? 'invisible' : ''}`}>
           {/* Compact Mobile Quick-Access Bar (keeps all modes 1 tap away without any bottom KOŞ! dock) */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto shrink-0 lg:hidden short:hidden pb-0.5">
             <button
@@ -1300,6 +1304,7 @@ export default function App() {
                   }
                 }}
                 onOpenFullMap={() => navigateScreen('calendar', 'nav')}
+                onPickingChange={setPickingHorse}
               />
             </div>
 
@@ -1875,18 +1880,36 @@ export default function App() {
     );
   }
 
-  if (screen === 'select_horse' || screen === 'select_jockey' || screen === 'stable') {
-    const mode =
-      screen === 'select_horse' ? 'horse' : screen === 'select_jockey' ? 'jockey' : 'stable';
+  if (screen === 'select_horse') {
+    return (
+      <div className="relative w-full h-[100dvh] overflow-hidden bg-[#5690dc]">
+        <div className="absolute inset-0">
+          <Showcase3DCanvas mode="horse" horse={currentHorse} jockey={currentJockey} equippedGear={save.equippedGear} autoRotate />
+        </div>
+        <HorsePicker
+          save={save}
+          masterVolume={settings.masterVolume}
+          horseId={currentHorse.id}
+          jockeyId={currentJockey.id}
+          title="Atını seç"
+          subtitle="Yarışlara bu atla gireceksin"
+          cta="Bu atı seç"
+          onHorse={(id) => updateSave({ ...save, selectedHorseId: id })}
+          onJockey={(id) => updateSave({ ...save, selectedJockeyId: id })}
+          onConfirm={() => navigateScreen('hub', 'confirm')}
+          onBack={() => navigateScreen('hub', 'back')}
+        />
+      </div>
+    );
+  }
+
+  if (screen === 'select_jockey' || screen === 'stable') {
+    const mode = screen === 'select_jockey' ? 'jockey' : 'stable';
     return (
       <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
         <SelectionStudioScreen
           mode={mode}
           save={save}
-          onSelectHorse={(id) => {
-            updateSave({ ...save, selectedHorseId: id });
-            navigateScreen('hub', 'confirm');
-          }}
           onSelectJockey={(id) => {
             updateSave({ ...save, selectedJockeyId: id });
             navigateScreen('hub', 'confirm');

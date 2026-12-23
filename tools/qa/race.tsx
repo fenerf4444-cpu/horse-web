@@ -57,14 +57,17 @@ function App() {
 }
 createRoot(document.getElementById('root')!).render(<App />);
 
-/** Plays like a decent human: hits the green zone, drifts inside, whips in the straight. */
+/** Plays like a decent human: holds the tempo zone, drifts inside, whips in the straight. */
 function autopilot(h: HudSnapshot) {
   const c = w.ctl.current as RaceControllerHandle;
   if (h.phase === 'countdown' && !h.startGate.locked && h.startGate.cursor > 78 && h.startGate.cursor < 89) c.triggerStartGate();
   if (h.phase !== 'racing') return;
-  if (h.rhythmProgress >= 84 && h.rhythmProgress < 99) c.triggerRhythm();
+  if (h.pace) {
+    c.setPush(h.pace.stretch);
+    if (!h.pace.stretch && h.pace.effort < (h.pace.low + h.pace.high) / 2 - 4 && Math.random() < 0.15) c.triggerRhythm();
+  }
   c.setJoystickSteer(h.blockedAhead ? (h.laneAdvice === 'inside_open' ? -0.8 : 0.8) : h.lane > 2.2 ? -0.35 : 0);
-  if ((h.remainingMeters < 380 && !h.isSprinting && h.sprintCharges > 0) || (h.blockedAhead && h.sprintCharges > 3)) c.triggerSprint();
+  if (h.driveReady && !h.isSprinting && h.sprintCharges > 0) c.triggerSprint();
 }
 
 w.run = async (o: { seconds?: number; fps?: number; auto?: boolean; until?: string; max?: number; draw?: boolean }) => {

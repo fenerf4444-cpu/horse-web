@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { signatureOf } from '../data/signatures';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Check,
   ChevronDown,
@@ -10,23 +10,20 @@ import {
   MapPin,
   RefreshCw,
   SlidersHorizontal,
-  Sparkles,
   Trophy,
-  User,
 } from 'lucide-react';
 import {
   CAREER_STAGES,
   HIPPODROMES,
   HORSES,
-  JOCKEYS,
   SEASON_LABELS,
   TRACK_CONDITION_LABELS,
   getRegionalRaces,
   rollSeasonalWeather,
 } from '../data/roster';
 import { playUiSound, unlockSharedAudioContext } from '../engine/AudioEngine';
+import { distanceMisfit } from '../engine/pacing';
 import { evaluatePerformanceScore } from '../engine/PerformanceScoring';
-import { applyUpgradesToStats } from '../engine/RaceSimulationEngine';
 import { getHorseUpgrades, getRegionalProgress } from '../engine/SaveGameManager';
 import {
   CareerSaveData,
@@ -39,6 +36,7 @@ import {
   SurfaceType,
   WeatherType,
 } from '../types/game';
+import { HorsePicker, Suitability } from './HorsePicker';
 import {
   CityCustomRaceConfig,
   computePreferenceRewardMultiplier,
@@ -65,19 +63,14 @@ interface CascadeRaceFlowProps {
     jockeyId: string
   ) => void;
   onOpenFullMap: () => void;
+  /** The horse choice covers the whole screen; the hub steps aside while it is open. */
+  onPickingChange: (picking: boolean) => void;
 }
 
 const SURFACE_TR: Record<SurfaceType, string> = {
   turf: 'Çim',
   dirt: 'Kum',
   synthetic: 'Sentetik',
-};
-
-const STYLE_TR = {
-  front_runner: 'Önde Kaçan',
-  stalker: 'Takipçi',
-  balanced: 'Dengeli',
-  closer: 'Son Düzlükçü',
 };
 
 const DISTANCES = [1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400];
@@ -97,6 +90,7 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
   onSelectJockeyOnly,
   onLaunchSelection,
   onOpenFullMap,
+  onPickingChange,
 }) => {
   const [step, setStep] = useState<FlowStep>(1);
   const [selectedHippoId, setSelectedHippoId] = useState<string>(() => {
@@ -274,6 +268,39 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
       ),
     };
   }, [chosenSelection, customSurface, customDistance, seasonalRoll, stakesTier]);
+
+  const suitabilities = useMemo(() => {
+    const out: Record<string, Suitability> = {};
+    for (const horse of HORSES) {
+      const perf = evaluatePerformanceScore({
+        horse,
+        upgrades: getHorseUpgrades(save, horse.id),
+        hippodrome: selectedHippo,
+        ...raceContext,
+        careerTier: save.highestUnlockedStage,
+      });
+      const wrongTrip = distanceMisfit(horse.preferredDistances, raceContext.distanceMeters) !== 0;
+      if (wrongTrip && perf.verdict !== 'zorlu') {
+        out[horse.id] = { tone: 'mid', label: 'Mesafesi değil' };
+        continue;
+      }
+      out[horse.id] = {
+        tone: perf.verdict === 'favori' ? 'good' : perf.verdict === 'rekabetci' ? 'mid' : 'bad',
+        label: perf.verdictLabel,
+      };
+    }
+    return out;
+  }, [save, selectedHippo, raceContext]);
+
+  const picking = step === 3;
+  useEffect(() => {
+    onPickingChange(picking);
+    return () => onPickingChange(false);
+  }, [picking, onPickingChange]);
+  const backToRaces = useCallback(() => {
+    playUiSound('back', masterVolume, false);
+    setStep(2);
+  }, [masterVolume]);
 
   const jumpToStep = (target: FlowStep) => {
     if (target > step && !(target === 3 && chosenSelection)) return;
@@ -746,146 +773,31 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
         </section>
       )}
 
-      {/* STEP 3: ATI SEÇ -> YARIŞ HEMEN BAŞLASIN */}
-      {step === 3 && chosenSelection && (
-        <section className="anim-tab-panel clay-card p-3.5 sm:p-4 flex flex-col gap-2.5 min-h-0 flex-1 overflow-hidden">
-          <div className="flex items-center justify-between gap-2 shrink-0">
-            <div>
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Adım 3 / 3 · Dokun ve Koş!</span>
-              </div>
-              <h2 className="font-display-turf font-black italic text-2xl sm:text-3xl text-slate-900 leading-none mt-0.5">
-                ATINI SEÇ, YARIŞ BAŞLASIN
-              </h2>
-            </div>
-            <span className="text-[11px] font-mono font-extrabold text-amber-700 shrink-0">
-              {raceContext.rewardMult.toFixed(2).replace(/\.00$/, '')}× Ödül
-            </span>
-          </div>
-
-          {/* Compact Jokey Selector Strip */}
-          <div className="clay-inset p-2 flex flex-col gap-1.5 shrink-0">
-            <div className="flex items-center justify-between text-[10.5px] font-extrabold text-slate-700 px-1">
-              <span className="flex items-center gap-1">
-                <User className="w-3.5 h-3.5 text-sky-600" />
-                <span>Jokey:</span>
-              </span>
-              <span className="text-sky-700 truncate max-w-[65%]">
-                {JOCKEYS.find((j) => j.id === selectedJockeyId)?.specialtyLabel}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-              {JOCKEYS.map((j) => {
-                const active = j.id === selectedJockeyId;
-                return (
-                  <button
-                    key={j.id}
-                    type="button"
-                    onClick={() => {
-                      playUiSound('tab', masterVolume, false);
-                      onSelectJockeyOnly(j.id);
-                    }}
-                    className={`min-h-[38px] px-2.5 py-1 rounded-xl text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                      active ? 'clay-btn-sky' : 'clay-btn-cream'
-                    }`}
-                  >
-                    <span
-                      className="w-3 h-3 rounded-full border border-white/80 shrink-0"
-                      style={{ backgroundColor: j.silkPrimary }}
-                    />
-                    <span>{j.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Horse Cards: Tap any horse to immediately launch the race */}
-          <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid auto-rows-max content-start grid-cols-1 sm:grid-cols-2 gap-2">
-            {HORSES.map((horse) => {
-              const upgrades = getHorseUpgrades(save, horse.id);
-              const eff = applyUpgradesToStats(horse.stats, upgrades, save.highestUnlockedStage);
-              const perf = evaluatePerformanceScore({
-                horse,
-                upgrades,
-                hippodrome: selectedHippo,
-                surface: raceContext.surface,
-                distanceMeters: raceContext.distanceMeters,
-                weather: raceContext.weather,
-                trackCondition: raceContext.trackCondition,
-                aiDifficulty: raceContext.aiDifficulty,
-                stageLevel: raceContext.stageLevel,
-                careerTier: save.highestUnlockedStage,
-                stakesTier: raceContext.stakesTier,
-              });
-              const isCurrent = horse.id === selectedHorseId;
-              const verdictColor =
-                perf.verdict === 'favori'
-                  ? 'text-emerald-700'
-                  : perf.verdict === 'rekabetci'
-                    ? 'text-amber-700'
-                    : 'text-rose-700';
-
-              return (
-                <button
-                  key={horse.id}
-                  type="button"
-                  onMouseEnter={() => onSelectHorseOnly(horse.id)}
-                  onFocus={() => onSelectHorseOnly(horse.id)}
-                  onClick={() => {
-                    unlockSharedAudioContext();
-                    playUiSound('confirm', masterVolume, false);
-                    onLaunchSelection(chosenSelection, horse.id, selectedJockeyId);
-                  }}
-                  className={`min-h-[82px] p-3 text-left clay-press flex flex-col justify-between gap-1.5 ${
-                    isCurrent ? 'clay-btn-cream ring-2 ring-emerald-500' : 'clay-btn-cream'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="w-4 h-4 rounded-full border-2 border-white shadow shrink-0"
-                        style={{ backgroundColor: horse.visuals.coatHex }}
-                      />
-                      <div className="min-w-0">
-                        <div className="font-display-turf font-black italic text-lg text-slate-900 truncate leading-none">
-                          {horse.name}
-                        </div>
-                        <div className="text-[10.5px] font-bold text-slate-500 truncate mt-0.5">
-                          {horse.morphology.breed === 'ingiliz' ? 'İngiliz' : 'Arap'} ·{' '}
-                          {STYLE_TR[horse.style]}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className={`text-right shrink-0 ${verdictColor}`}>
-                      <div className="text-[11px] font-black">{perf.verdictLabel}</div>
-                      <div className="text-[10px] font-mono font-bold tabular-nums">
-                        {perf.overallScore} Puan
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="text-[12px] leading-snug font-semibold text-slate-600">
-                    <strong className="font-extrabold text-amber-700">{signatureOf(horse).name}.</strong> {signatureOf(horse).how}
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70 text-[10.5px] font-mono font-extrabold text-slate-700 tabular-nums">
-                    <span>
-                      H:{Math.round(eff.speed)} D:{Math.round(eff.stamina)} S:{Math.round(eff.sprint)}
-                    </span>
-                    <span className="text-emerald-700 font-sans font-black flex items-center gap-0.5">
-                      <span>Yarışı Başlat</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      {/* STEP 3: at seçimi bütün ekranı kullanır */}
+      {step === 3 &&
+        chosenSelection &&
+        createPortal(
+          <HorsePicker
+            save={save}
+            masterVolume={masterVolume}
+            horseId={selectedHorseId}
+            jockeyId={selectedJockeyId}
+            title="Atını seç"
+            subtitle={raceContext.label}
+            cta="Yarışa başla"
+            race={raceContext}
+            suitability={(horse) => suitabilities[horse.id]}
+            onHorse={onSelectHorseOnly}
+            onJockey={onSelectJockeyOnly}
+            onBack={backToRaces}
+            onConfirm={() => {
+              unlockSharedAudioContext();
+              playUiSound('confirm', masterVolume, false);
+              onLaunchSelection(chosenSelection, selectedHorseId, selectedJockeyId);
+            }}
+          />,
+          document.body
+        )}
     </div>
   );
 };

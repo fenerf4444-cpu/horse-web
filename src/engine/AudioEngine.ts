@@ -11,6 +11,9 @@ import {
 import { GallopRunner, RaceSamples } from './RaceSamples';
 import { analyzeRacePerformance } from './AnalysisEngine';
 
+/** Overall loudness of the race sounds at full volume. */
+const SFX_LEVEL = 0.8;
+
 let sharedAudioContext: AudioContext | null = null;
 let sharedSilentUnlocked = false;
 
@@ -52,76 +55,28 @@ export function unlockSharedAudioContext(): AudioContext | null {
 }
 
 /**
- * CrowdAtmosphere: Multi-layered procedural stadium crowd synthesis tuned for
- * mobile + desktop audio stability (pre-baked clap buffers, zero per-clap filter allocations,
- * lookahead scheduling to eliminate crackling).
+ * Grandstand mix: a murmur that swells into a roar down the straight, with a surge at each furlong.
+ * Recordings only; scattering live noise bursts on top is heard as crackle.
  */
 export class CrowdAtmosphere {
   private ctx: AudioContext | null = null;
-  private sfxGain: GainNode | null = null;
-  private clapBuffer: AudioBuffer | null = null;
-
   private samples: RaceSamples | null = null;
-  private lastApplauseTime = 0;
   private lastCheerBurstTime = 0;
   private stretchTriggered = { m400: false, m200: false, m100: false };
 
-  public init(
-    ctx: AudioContext,
-    sfxGain: AudioNode,
-    clapBuffer: AudioBuffer,
-    samples: RaceSamples
-  ) {
+  public init(ctx: AudioContext, samples: RaceSamples) {
     this.samples = samples;
     this.ctx = ctx;
-    this.sfxGain = sfxGain as GainNode;
-    this.clapBuffer = clapBuffer;
     this.resetMilestones();
   }
 
   public resetMilestones() {
     this.stretchTriggered = { m400: false, m200: false, m100: false };
-    this.lastApplauseTime = 0;
     this.lastCheerBurstTime = 0;
   }
 
-  private playApplauseClap(intensity: number, pan: number, crowdVolume: number, duckLevel: number) {
-    if (!this.ctx || !this.sfxGain || !this.clapBuffer) return;
-    if (this.ctx.state !== 'running') return;
-    const t = this.ctx.currentTime + 0.014;
-
-    const src = this.ctx.createBufferSource();
-    src.buffer = this.clapBuffer;
-    src.playbackRate.value = 0.88 + Math.random() * 0.34;
-
-    const g = this.ctx.createGain();
-    const peak = Math.min(0.145, 0.058 + intensity * 0.085) * crowdVolume * duckLevel;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(Math.max(0.0002, peak), t + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.078);
-
-    let panner: StereoPannerNode | null = null;
-    if (typeof this.ctx.createStereoPanner === 'function') {
-      panner = this.ctx.createStereoPanner();
-      panner.pan.value = Math.max(-0.9, Math.min(0.9, pan));
-      src.connect(g);
-      g.connect(panner);
-      panner.connect(this.sfxGain);
-    } else {
-      src.connect(g);
-      g.connect(this.sfxGain);
-    }
-
-    src.onended = () => {
-      src.disconnect();
-      g.disconnect();
-      panner?.disconnect();
-    };
-    src.start(t);
-  }
-
   public triggerRoarWave(intensity: number, crowdVolume: number, duckLevel: number) {
-    this.samples?.playSurge((0.16 + intensity * 0.42) * crowdVolume * duckLevel);
+    this.samples?.playSurge((0.1 + intensity * 0.26) * crowdVolume * duckLevel);
   }
 
   public update(params: {
@@ -171,7 +126,7 @@ export class CrowdAtmosphere {
       params.crowdVolume *
       params.duckLevel;
     const cheerTarget =
-      (stretchFactor * 0.62 * params.crowdDensity +
+      (stretchFactor * 0.42 * params.crowdDensity +
         (params.isSprinting ? 0.04 : 0) +
         battleFactor * (0.04 + stretchFactor * 0.16)) *
       roleCheerMult *
@@ -195,7 +150,6 @@ export class CrowdAtmosphere {
       this.triggerRoarWave(0.98, params.crowdVolume, params.duckLevel);
     }
 
-    // Mobile-safe applause cadence: smooth stereo claps without CPU audio-thread underruns
     const excitement = Math.min(
       1,
       stretchFactor * 0.9 +
@@ -204,17 +158,7 @@ export class CrowdAtmosphere {
         (params.gapToClosestSec < 0.45 ? 0.24 : 0)
     );
     if (inFinal400 || excitement > 0.36) {
-      const clapInterval = Math.max(0.095, 0.26 - excitement * 0.14);
-      if (now - this.lastApplauseTime >= clapInterval) {
-        this.lastApplauseTime = now;
-        this.playApplauseClap(
-          excitement,
-          (Math.random() - 0.5) * 1.6,
-          params.crowdVolume,
-          params.duckLevel
-        );
-      }
-      const swellInterval = Math.max(2.4, 5.2 - excitement * 2.6);
+      const swellInterval = Math.max(4.2, 7 - excitement * 2.6);
       if (now - this.lastCheerBurstTime >= swellInterval) {
         this.lastCheerBurstTime = now;
         this.triggerRoarWave(excitement, params.crowdVolume, params.duckLevel);
@@ -376,17 +320,11 @@ export class SpatialAudioEngine {
 
   // Layered SFX Sub-Buses
   private hoofBus: GainNode | null = null;
-  private wetReverbSend: GainNode | null = null;
   private breathBus: GainNode | null = null;
   private jockeyBus: GainNode | null = null;
   private crowdBus: GainNode | null = null;
   private crowdWeatherFilter: BiquadFilterNode | null = null;
 
-  // Continuous Breath + Pant + Snort Subsystem
-  private breathLoopGain: GainNode | null = null;
-  private breathLoopFilter: BiquadFilterNode | null = null;
-  private breathLfoOsc: OscillatorNode | null = null;
-  private breathLfoGain: GainNode | null = null;
   private nextSnortAtSec = 0;
 
   private windGain: GainNode | null = null;
@@ -424,38 +362,41 @@ export class SpatialAudioEngine {
 
       // 1. Isolated SFX Master Bus (Hoof, Breath, Jockey, Crowd, Wind) -> Safety Limiter
       this.sfxMasterGain = this.ctx.createGain();
-      this.sfxMasterGain.gain.value = this.muted || this.pausedSilenced ? 0 : this.masterVolume * 1.0;
+      this.sfxMasterGain.gain.value = this.muted || this.pausedSilenced ? 0 : this.masterVolume * SFX_LEVEL;
 
       this.sfxLimiter = this.ctx.createDynamicsCompressor();
-      this.sfxLimiter.threshold.value = -4;
-      this.sfxLimiter.knee.value = 14;
-      this.sfxLimiter.ratio.value = 3.5;
-      this.sfxLimiter.attack.value = 0.004;
-      this.sfxLimiter.release.value = 0.16;
+      this.sfxLimiter.threshold.value = -16;
+      this.sfxLimiter.knee.value = 16;
+      this.sfxLimiter.ratio.value = 3;
+      this.sfxLimiter.attack.value = 0.008;
+      this.sfxLimiter.release.value = 0.22;
 
-      this.sfxMasterGain.connect(this.sfxLimiter);
-      this.sfxLimiter.connect(this.ctx.destination);
+      // Nothing in a race needs energy up where small speakers turn it into hiss.
+      const softTop = this.ctx.createBiquadFilter();
+      softTop.type = 'lowpass';
+      softTop.frequency.value = 5200;
+      softTop.Q.value = 0.5;
+      // Catches the rare moment when a whole field lands at once, so the output never clips.
+      const ceiling = this.ctx.createDynamicsCompressor();
+      ceiling.threshold.value = -5;
+      ceiling.knee.value = 3;
+      ceiling.ratio.value = 20;
+      ceiling.attack.value = 0.001;
+      ceiling.release.value = 0.09;
+      // The browser adds make-up gain to every compressor; take it back.
+      const trim = this.ctx.createGain();
+      trim.gain.value = 0.8;
+
+      this.sfxMasterGain.connect(softTop);
+      softTop.connect(this.sfxLimiter);
+      this.sfxLimiter.connect(ceiling);
+      ceiling.connect(trim);
+      trim.connect(this.ctx.destination);
 
       // 1b. Dedicated Sub-Buses
       this.hoofBus = this.ctx.createGain();
-      this.hoofBus.gain.value = 1.0;
+      this.hoofBus.gain.value = 0.62;
       this.hoofBus.connect(this.sfxMasterGain);
-
-      // Subtle Wet Track Reflection Delay/Reverb Return for Rain/Wet Hooves
-      this.wetReverbSend = this.ctx.createGain();
-      this.wetReverbSend.gain.value = 0.24;
-      const wetDelay = this.ctx.createDelay(0.25);
-      wetDelay.delayTime.value = 0.068;
-      const wetFilter = this.ctx.createBiquadFilter();
-      wetFilter.type = 'lowpass';
-      wetFilter.frequency.value = 1420;
-      const wetFeedback = this.ctx.createGain();
-      wetFeedback.gain.value = 0.22;
-      this.wetReverbSend.connect(wetDelay);
-      wetDelay.connect(wetFilter);
-      wetFilter.connect(this.hoofBus);
-      wetFilter.connect(wetFeedback);
-      wetFeedback.connect(wetDelay);
 
       this.breathBus = this.ctx.createGain();
       this.breathBus.gain.value = 0.92;
@@ -546,35 +487,13 @@ export class SpatialAudioEngine {
         const env = Math.sin(Math.min(1, t / 0.12) * Math.PI * 0.5) * Math.pow(1 - t, 2.2);
         const w = Math.random() * 2 - 1;
         prevC = prevC * 0.48 + w * 0.52;
-        clapData[i] = (w - prevC * 0.65) * env * 0.65;
+        clapData[i] = prevC * env * 0.8;
       }
 
       // Initialize CrowdAtmosphere Subsystem on crowdBus
       this.samples = new RaceSamples(this.ctx, this.hoofBus, this.crowdBus);
-      this.crowdAtmosphere.init(this.ctx, this.crowdBus, this.clapBuffer, this.samples);
+      this.crowdAtmosphere.init(this.ctx, this.samples);
 
-      // Continuous Rhythmic Equine Breath & Pant Loop on breathBus
-      const breathSrc = this.ctx.createBufferSource();
-      breathSrc.buffer = this.noiseBuffer;
-      breathSrc.loop = true;
-      breathSrc.playbackRate.value = 0.88;
-      this.breathLoopFilter = this.ctx.createBiquadFilter();
-      this.breathLoopFilter.type = 'bandpass';
-      this.breathLoopFilter.frequency.value = 440;
-      this.breathLoopFilter.Q.value = 1.75;
-      this.breathLoopGain = this.ctx.createGain();
-      this.breathLoopGain.gain.value = 0.0001;
-      this.breathLfoOsc = this.ctx.createOscillator();
-      this.breathLfoOsc.frequency.value = 1.45;
-      this.breathLfoGain = this.ctx.createGain();
-      this.breathLfoGain.gain.value = 0.0;
-      this.breathLfoOsc.connect(this.breathLfoGain);
-      this.breathLfoGain.connect(this.breathLoopGain.gain);
-      breathSrc.connect(this.breathLoopFilter);
-      this.breathLoopFilter.connect(this.breathLoopGain);
-      this.breathLoopGain.connect(this.breathBus);
-      breathSrc.start(this.ctx.currentTime + 0.02);
-      this.breathLfoOsc.start(this.ctx.currentTime + 0.02);
       this.nextSnortAtSec = this.ctx.currentTime + 4.5 + Math.random() * 3.5;
 
       // Continuous Wind Rush Loop
@@ -583,7 +502,7 @@ export class SpatialAudioEngine {
       windSrc.loop = true;
       const windFilter = this.ctx.createBiquadFilter();
       windFilter.type = 'lowpass';
-      windFilter.frequency.value = 400;
+      windFilter.frequency.value = 260;
       this.windGain = this.ctx.createGain();
       this.windGain.gain.value = 0.008;
       windSrc.connect(windFilter);
@@ -600,7 +519,7 @@ export class SpatialAudioEngine {
     }
     const now = this.ctx.currentTime;
     if (this.sfxMasterGain) {
-      this.sfxMasterGain.gain.setTargetAtTime(this.muted ? 0 : this.masterVolume * 1.0, now, 0.03);
+      this.sfxMasterGain.gain.setTargetAtTime(this.muted ? 0 : this.masterVolume * SFX_LEVEL, now, 0.03);
     }
     if (this.voiceMasterGain) {
       this.voiceMasterGain.gain.setTargetAtTime(
@@ -626,7 +545,7 @@ export class SpatialAudioEngine {
     if (this.ctx) {
       const now = this.ctx.currentTime;
       if (this.sfxMasterGain) {
-        this.sfxMasterGain.gain.setTargetAtTime(muted ? 0 : master * 1.0, now, 0.04);
+        this.sfxMasterGain.gain.setTargetAtTime(muted ? 0 : master * SFX_LEVEL, now, 0.04);
       }
       if (this.voiceMasterGain) {
         this.voiceMasterGain.gain.setTargetAtTime(
@@ -766,7 +685,7 @@ export class SpatialAudioEngine {
           ? 0.65
           : 1.0;
     const windLevel =
-      (0.018 + speedFactor * 0.075 + (params.isSprinting ? 0.075 : 0)) *
+      (0.008 + speedFactor * 0.03 + (params.isSprinting ? 0.015 : 0)) *
       camWindScale *
       this.duckLevel;
     this.windGain.gain.setTargetAtTime(windLevel, now, 0.14);
@@ -784,162 +703,11 @@ export class SpatialAudioEngine {
       this.jockeyBus.gain.setTargetAtTime(camJockeyScale, now, 0.15);
     }
 
-    // Continuous Rhythmic Equine Breath + Pant + Natural Random Snort (Secretariat-style proximity layer)
-    if (this.breathLoopGain && this.breathLoopFilter && this.breathLfoOsc && this.breathLfoGain) {
-      const stamina = params.stamina ?? 80;
-      const fatigueFactor = stamina < 42 ? Math.min(1, (42 - stamina) / 42) : 0;
-      const effort = Math.max(
-        0,
-        Math.min(1, speedFactor * 0.62 + (params.isSprinting ? 0.36 : 0) + fatigueFactor * 0.22)
-      );
-      const camBreathScale =
-        !(params.isRacing ?? true) && params.playerSpeedKmh < 10
-          ? 0.06
-          : this.currentCameraMode === 'jockey'
-            ? 1.28
-            : this.currentCameraMode === 'follow'
-              ? 0.88
-              : this.currentCameraMode === 'sprint' || this.currentCameraMode === 'orbit360'
-                ? 0.52
-                : 0.18;
-      const baseBreath =
-        params.playerSpeedKmh > 12
-          ? (0.014 + effort * 0.072 + (params.isSprinting ? 0.032 : 0)) * camBreathScale * this.duckLevel
-          : 0.0001;
-      const lfoDepth = params.playerSpeedKmh > 12 ? baseBreath * (0.45 - fatigueFactor * 0.15) : 0;
-      const breathHz = Math.max(1.0, 1.35 + speedFactor * 1.25 + (params.isSprinting ? 0.45 : 0) - fatigueFactor * 0.35);
-      const formantHz = Math.max(280, 420 + effort * 260 - fatigueFactor * 95);
-
-      this.breathLoopGain.gain.setTargetAtTime(baseBreath, now, 0.15);
-      this.breathLfoGain.gain.setTargetAtTime(lfoDepth, now, 0.15);
-      this.breathLfoOsc.frequency.setTargetAtTime(breathHz, now, 0.18);
-      this.breathLoopFilter.frequency.setTargetAtTime(formantHz, now, 0.18);
-
-      if (
-        (params.isRacing ?? true) &&
-        !this.muted &&
-        !this.pausedSilenced &&
-        params.playerSpeedKmh > 22 &&
-        camBreathScale >= 0.4 &&
-        now >= this.nextSnortAtSec
-      ) {
-        this.nextSnortAtSec = now + 4.2 + Math.random() * 3.8;
-        this.playHorseSnort(effort, (Math.random() - 0.5) * 0.24);
-      }
-    }
-
-    // Dynamic Jockey Vocal Urges & Encouragement stem based on position & race phase
-    if ((params.isRacing ?? true) && !this.muted && !this.pausedSilenced && params.playerSpeedKmh > 28) {
-      if (now - this.lastJockeyUrgeSec >= mix.jockeyUrgeCooldownSec) {
-        this.lastJockeyUrgeSec = now;
-        this.playJockeyUrgeCue(mix.jockeyUrgeMode, mix.jockeyUrgeGainScale);
-      }
-    }
-  }
-
-  /**
-   * Procedural Jockey Encouragement / Urge Cue ("Hadi!", "Haydi!", rhythmic drive):
-   * Dual-formant vowel contour (/a/ -> /i/) + soft breath articulation, ducked cleanly under AI spiker.
-   */
-  public playJockeyUrgeCue(
-    mode: 'steady' | 'chase_urge' | 'sprint_drive',
-    gainScale = 1.0
-  ) {
-    const outBus = this.jockeyBus ?? this.sfxMasterGain;
-    if (!this.ctx || !outBus || !this.noiseBuffer || this.muted || this.pausedSilenced) return;
-    if (this.ctx.state !== 'running') return;
-
-    const now = this.ctx.currentTime;
-    const t = now + 0.014;
-    const duckMult = this.commentarySpeaking ? 0.42 : 0.96;
-    const burstCount = mode === 'sprint_drive' ? 2 : 1;
-
-    for (let b = 0; b < burstCount; b++) {
-      const bt = t + b * 0.165;
-      const dur = mode === 'steady' ? 0.13 : mode === 'chase_urge' ? 0.15 : 0.165;
-      const basePitch =
-        mode === 'sprint_drive'
-          ? 198 + b * 26 + Math.random() * 12
-          : mode === 'chase_urge'
-            ? 172 + Math.random() * 12
-            : 142 + Math.random() * 10;
-
-      // Glottal dual-formant vowel urge (F1 + F2 warm masculine projection sweeping /a/ -> /i/)
-      const osc = this.ctx.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(basePitch, bt);
-      osc.frequency.linearRampToValueAtTime(
-        basePitch * (mode === 'sprint_drive' ? 1.26 : mode === 'chase_urge' ? 1.16 : 0.98),
-        bt + dur * 0.55
-      );
-      osc.frequency.exponentialRampToValueAtTime(basePitch * 0.85, bt + dur);
-
-      const formantA = this.ctx.createBiquadFilter();
-      formantA.type = 'bandpass';
-      formantA.frequency.setValueAtTime(mode === 'sprint_drive' ? 920 : 790, bt);
-      formantA.frequency.linearRampToValueAtTime(mode === 'sprint_drive' ? 1280 : 980, bt + dur * 0.62);
-      formantA.Q.value = 3.2;
-
-      const formantB = this.ctx.createBiquadFilter();
-      formantB.type = 'bandpass';
-      formantB.frequency.setValueAtTime(mode === 'sprint_drive' ? 1680 : 1480, bt);
-      formantB.frequency.linearRampToValueAtTime(mode === 'sprint_drive' ? 2180 : 1850, bt + dur * 0.65);
-      formantB.Q.value = 3.6;
-
-      const vGain = this.ctx.createGain();
-      const peak =
-        (mode === 'sprint_drive' ? 0.128 : mode === 'chase_urge' ? 0.102 : 0.064) *
-        Math.max(0.45, Math.min(1.45, gainScale)) *
-        duckMult *
-        this.duckLevel;
-      vGain.gain.setValueAtTime(0.0001, bt);
-      vGain.gain.linearRampToValueAtTime(Math.max(0.0005, peak), bt + 0.016);
-      vGain.gain.exponentialRampToValueAtTime(0.0001, bt + dur);
-
-      let panner: StereoPannerNode | null = null;
-      osc.connect(formantA);
-      osc.connect(formantB);
-      formantA.connect(vGain);
-      formantB.connect(vGain);
-      if (typeof this.ctx.createStereoPanner === 'function') {
-        panner = this.ctx.createStereoPanner();
-        panner.pan.value = b === 0 ? -0.05 : 0.07;
-        vGain.connect(panner);
-        panner.connect(outBus);
-      } else {
-        vGain.connect(outBus);
-      }
-
-      osc.onended = () => {
-        osc.disconnect();
-        formantA.disconnect();
-        formantB.disconnect();
-        vGain.disconnect();
-        panner?.disconnect();
-      };
-      osc.start(bt);
-      osc.stop(bt + dur + 0.02);
-
-      // Breath / urgent consonant air puff ("H-" onset)
-      const breathSrc = this.ctx.createBufferSource();
-      breathSrc.buffer = this.noiseBuffer;
-      const breathFilter = this.ctx.createBiquadFilter();
-      breathFilter.type = 'bandpass';
-      breathFilter.frequency.value = mode === 'sprint_drive' ? 2050 : 1620;
-      breathFilter.Q.value = 1.65;
-      const breathGain = this.ctx.createGain();
-      breathGain.gain.setValueAtTime(0.0001, bt);
-      breathGain.gain.linearRampToValueAtTime(peak * 0.44, bt + 0.012);
-      breathGain.gain.exponentialRampToValueAtTime(0.0001, bt + dur * 0.68);
-      breathSrc.connect(breathFilter);
-      breathFilter.connect(breathGain);
-      breathGain.connect(outBus);
-      breathSrc.onended = () => {
-        breathSrc.disconnect();
-        breathFilter.disconnect();
-        breathGain.disconnect();
-      };
-      breathSrc.start(bt, Math.random() * 1.1, dur * 0.75);
+    // An occasional snort, only when the camera is close enough to hear one.
+    const close = this.currentCameraMode === 'jockey' || this.currentCameraMode === 'follow';
+    if ((params.isRacing ?? true) && !this.muted && !this.pausedSilenced && close && params.playerSpeedKmh > 22 && now >= this.nextSnortAtSec) {
+      this.nextSnortAtSec = now + 7 + Math.random() * 6;
+      this.playHorseSnort(speedFactor, (Math.random() - 0.5) * 0.24);
     }
   }
 
@@ -970,7 +738,7 @@ export class SpatialAudioEngine {
     bp.Q.value = 1.9;
 
     const g = this.ctx.createGain();
-    const peak = (0.048 + e * 0.052) * this.duckLevel;
+    const peak = (0.02 + e * 0.025) * this.duckLevel;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(peak, t + 0.018);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -1020,10 +788,10 @@ export class SpatialAudioEngine {
     const flutterOsc = this.ctx.createOscillator();
     flutterOsc.frequency.value = 24;
     const flutterDepth = this.ctx.createGain();
-    flutterDepth.gain.value = 0.028 * e * this.duckLevel;
+    flutterDepth.gain.value = 0.012 * e * this.duckLevel;
 
     const g = this.ctx.createGain();
-    const peak = (0.068 + e * 0.062) * this.duckLevel;
+    const peak = (0.03 + e * 0.03) * this.duckLevel;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(peak, t + 0.025);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -1128,13 +896,13 @@ export class SpatialAudioEngine {
       const step = voice === 'horse' ? 0.125 : 0.092;
       const n = Math.min(vowels.length, voice === 'horse' ? 13 : 18);
       const master = this.ctx.createGain();
-      master.gain.value = voice === 'horse' ? 0.2 : 0.17;
+      master.gain.value = voice === 'horse' ? 0.2 : 0.12;
       master.connect(outBus);
       let t = this.ctx.currentTime + 0.02;
       for (let i = 0; i < n; i++) {
         const [f1, f2] = formants[vowels[i]] ?? formants.a;
         const osc = this.ctx.createOscillator();
-        osc.type = voice === 'horse' ? 'sawtooth' : 'triangle';
+        osc.type = 'triangle';
         const lift = 1 + 0.16 * Math.sin(i * 1.9 + character * 9) + (i === n - 1 && text.endsWith('?') ? 0.32 : 0);
         osc.frequency.setValueAtTime(base * lift, t);
         osc.frequency.exponentialRampToValueAtTime(base * lift * 0.88, t + step * 0.9);
@@ -1178,11 +946,11 @@ export class SpatialAudioEngine {
       const swishFilter = this.ctx.createBiquadFilter();
       swishFilter.type = 'bandpass';
       swishFilter.frequency.setValueAtTime(950 * pitchJitter, t);
-      swishFilter.frequency.exponentialRampToValueAtTime(3400 * pitchJitter, t + 0.055);
+      swishFilter.frequency.exponentialRampToValueAtTime(2000 * pitchJitter, t + 0.055);
       swishFilter.Q.value = 1.8;
       const swishGain = this.ctx.createGain();
       swishGain.gain.setValueAtTime(0.0001, t);
-      swishGain.gain.linearRampToValueAtTime(0.16 * scale, t + 0.036);
+      swishGain.gain.linearRampToValueAtTime(0.05 * scale, t + 0.036);
       swishGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
       swish.connect(swishFilter);
       swishFilter.connect(swishGain);
@@ -1200,8 +968,9 @@ export class SpatialAudioEngine {
       snap.buffer = this.clapBuffer ?? this.noiseBuffer;
       snap.playbackRate.value = pitchJitter;
       const snapFilter = this.ctx.createBiquadFilter();
-      snapFilter.type = 'highpass';
-      snapFilter.frequency.value = 1480;
+      snapFilter.type = 'bandpass';
+      snapFilter.frequency.value = 1250;
+      snapFilter.Q.value = 0.7;
       const snapGain = this.ctx.createGain();
       snapGain.gain.setValueAtTime(0.0001, snapTime);
       snapGain.gain.linearRampToValueAtTime(0.30 * scale, snapTime + 0.003);
@@ -1223,7 +992,7 @@ export class SpatialAudioEngine {
       slapOsc.frequency.exponentialRampToValueAtTime(76, snapTime + 0.048);
       const slapGain = this.ctx.createGain();
       slapGain.gain.setValueAtTime(0.0001, snapTime);
-      slapGain.gain.linearRampToValueAtTime(0.14 * scale, snapTime + 0.004);
+      slapGain.gain.linearRampToValueAtTime(0.2 * scale, snapTime + 0.004);
       slapGain.gain.exponentialRampToValueAtTime(0.0001, snapTime + 0.052);
       slapOsc.connect(slapGain);
       slapGain.connect(outBus);
@@ -1266,7 +1035,7 @@ export class SpatialAudioEngine {
         clankFilter.Q.value = 2.4;
         const clankGain = this.ctx.createGain();
         clankGain.gain.setValueAtTime(0.0001, t);
-        clankGain.gain.linearRampToValueAtTime(0.24 * this.duckLevel, t + 0.005);
+        clankGain.gain.linearRampToValueAtTime(0.14 * this.duckLevel, t + 0.005);
         clankGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
         clank.connect(clankFilter);
         clankFilter.connect(clankGain);
@@ -1297,13 +1066,13 @@ export class SpatialAudioEngine {
       latchPing.stop(t + 0.12);
 
       // Bronze starting bell harmonics
-      for (const freq of [880, 1320, 1760]) {
+      for (const freq of [587, 880, 1174]) {
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, t + 0.01);
         g.gain.setValueAtTime(0.0001, t + 0.01);
-        g.gain.linearRampToValueAtTime(0.165, t + 0.02);
+        g.gain.linearRampToValueAtTime(0.07, t + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.58);
         osc.connect(g);
         g.connect(this.sfxMasterGain);
@@ -1323,14 +1092,14 @@ export class SpatialAudioEngine {
       const t = this.ctx.currentTime + 0.012;
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
-      osc.type = quality === 'perfect' ? 'sine' : 'triangle';
+      osc.type = 'sine';
       const f = quality === 'perfect' ? 660 : quality === 'good' ? 520 : quality === 'short' ? 400 : 280;
       osc.frequency.setValueAtTime(f, t);
       if (quality === 'perfect') {
         osc.frequency.exponentialRampToValueAtTime(880, t + 0.09);
       }
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.145, t + 0.008);
+      g.gain.linearRampToValueAtTime(0.07, t + 0.016);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
       osc.connect(g);
       g.connect(this.sfxMasterGain);
@@ -1355,7 +1124,7 @@ export class SpatialAudioEngine {
       filter.frequency.exponentialRampToValueAtTime(1180, t + 0.24);
       const g = this.ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.24, t + 0.04);
+      g.gain.linearRampToValueAtTime(0.08, t + 0.07);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.44);
       src.connect(filter);
       filter.connect(g);
@@ -1373,7 +1142,7 @@ export class SpatialAudioEngine {
   public playPhotoShutter() {
     if (!this.ctx || !this.sfxMasterGain || !this.noiseBuffer || this.muted || this.ctx.state !== 'running') return;
     const t = this.ctx.currentTime + 0.01;
-    for (const [at, freq, len, peak] of [[0, 2600, 0.018, 0.5], [0.05, 1500, 0.03, 0.62], [0.13, 3400, 0.014, 0.34]]) {
+    for (const [at, freq, len, peak] of [[0, 1900, 0.018, 0.24], [0.05, 1200, 0.03, 0.3], [0.13, 2300, 0.014, 0.16]]) {
       const src = this.ctx.createBufferSource();
       src.buffer = this.noiseBuffer;
       const f = this.ctx.createBiquadFilter();
@@ -1420,7 +1189,7 @@ export class SpatialAudioEngine {
       bitOsc.frequency.setValueAtTime(2950 + Math.random() * 240, t + 0.008);
       bitOsc.frequency.exponentialRampToValueAtTime(1820, t + 0.032);
       bitGain.gain.setValueAtTime(0.0001, t + 0.008);
-      bitGain.gain.linearRampToValueAtTime(0.036 * this.duckLevel, t + 0.011);
+      bitGain.gain.linearRampToValueAtTime(0.008 * this.duckLevel, t + 0.011);
       bitGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.036);
       bitOsc.connect(bitGain);
       bitGain.connect(outBus);
@@ -1442,8 +1211,6 @@ export class SpatialAudioEngine {
       const now = this.ctx.currentTime;
       this.sfxMasterGain?.gain.setTargetAtTime(0.0001, now, 0.03);
       this.windGain?.gain.setTargetAtTime(0.0001, now, 0.03);
-      this.breathLoopGain?.gain.setTargetAtTime(0.0001, now, 0.03);
-      this.breathLfoGain?.gain.setTargetAtTime(0.0, now, 0.03);
     }
   }
 }

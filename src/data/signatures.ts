@@ -88,9 +88,9 @@ const SIGNATURES: Record<string, HorseSignature> = {
   },
   piano_sonata: {
     name: 'Kusursuz Beste',
-    how: 'Arka arkaya iki mükemmel tempo tuttur, müziği başlasın.',
+    how: 'Tempoyu tutturup akışa girince müziği başlar.',
     shout: 'Bu parça benim bestem!',
-    when: (h, c) => c.progress > 0.2 && (h.rhythm.streak >= 2 || c.remaining < 240),
+    when: (h, c) => c.progress > 0.2 && (h.pace.revolution || c.remaining < 240),
     gain: 2.3, seconds: 3.8,
   },
   sahbatur: {

@@ -29,6 +29,7 @@ export type BreedType = 'ingiliz' | 'arap';
 export type RunningStyle = 'front_runner' | 'stalker' | 'balanced' | 'closer';
 
 export type CameraMode =
+  | 'director'
   | 'follow'
   | 'drone'
   | 'tv'
@@ -495,6 +496,21 @@ export interface RaceTelemetryPoint {
   rhythmHit: RhythmState['lastQuality'];
 }
 
+export interface PaceState {
+  /** Where the rider holds the horse on the 0-100 tempo gauge. */
+  effort: number;
+  /** Middle and half width of the zone this horse runs in without wasting energy. */
+  center: number;
+  half: number;
+  inZone: boolean;
+  /** 0-1, fills while the tempo is held. */
+  flow: number;
+  /** Full flow: cheaper and slightly faster until the tempo is lost. */
+  revolution: boolean;
+  /** Home straight: time to drive and whip. */
+  stretch: boolean;
+}
+
 export interface HorseSimState {
   id: string;
   index: number;
@@ -530,6 +546,9 @@ export interface HorseSimState {
   harmonySum: number;
   harmonySamples: number;
   rhythm: RhythmState;
+  pace: PaceState;
+  /** Saving ground against the rail on a bend. */
+  onRail: boolean;
   sprint: SprintState;
 
   // Race progress
@@ -726,6 +745,8 @@ export interface PlayerInputState {
   sprintJustPressed: boolean;
   sprintSide?: 'left' | 'right';
   reinJustPressed?: boolean;
+  /** Drive held down: keeps asking for more tempo. */
+  pushHeld?: boolean;
   easePaceHeld: boolean; // small pace check control
   lookYaw: number; // -1 left, 0 center, +1 right (for jockey POV)
 }

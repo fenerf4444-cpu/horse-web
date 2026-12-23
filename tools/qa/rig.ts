@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { HORSES, JOCKEYS } from '../../src/data/roster';
 import { buildHorseRig, updateHorseRigAnimation, preloadHorseGlbModel, HorseAnimParams } from '../../src/engine/HorseMeshBuilder';
 
-const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 r.setSize(innerWidth, innerHeight);
 r.toneMapping = THREE.ACESFilmicToneMapping;
 r.shadowMap.enabled = true;
@@ -25,7 +25,7 @@ floor.receiveShadow = true;
 scene.add(floor);
 const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
 
-type Shot = { horse?: number; jockey?: number; cam: [number, number, number]; look: [number, number, number]; fov?: number; settle?: number; seq?: number; mask?: boolean; p?: Partial<HorseAnimParams> };
+type Shot = { horse?: number; jockey?: number; cam: [number, number, number]; look: [number, number, number]; fov?: number; settle?: number; seq?: number; mask?: boolean; portrait?: boolean; p?: Partial<HorseAnimParams> };
 (window as unknown as { shot: (s: Shot[]) => Promise<string> }).shot = async (shots) => {
   await preloadHorseGlbModel();
   const cv = document.createElement('canvas');
@@ -60,10 +60,20 @@ type Shot = { horse?: number; jockey?: number; cam: [number, number, number]; lo
         if (m && !Array.isArray(m) && m.transparent) o.visible = false;
       });
     }
+    if (s.portrait) {
+      // Selection screen thumbnails: just the horse, on nothing.
+      scene.background = null;
+      r.setClearColor(0, 0);
+      floor.visible = false;
+      rig.root.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+        if (/^(jockey|whip|cloth|hood)/.test(o.name) || (m && !Array.isArray(m) && m.transparent)) o.visible = false;
+      });
+    }
     r.render(scene, cam);
     g.drawImage(r.domElement, (i % cols) * innerWidth, Math.floor(i / cols) * innerHeight);
     scene.remove(rig.root);
     rig.dispose();
   });
-  return cv.toDataURL('image/jpeg', 0.9);
+  return shots.some((s) => s.portrait) ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.9);
 };

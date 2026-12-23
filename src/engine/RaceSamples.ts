@@ -19,7 +19,7 @@ export const FOOTFALLS = [0.02, 0.16, 0.34, 0.5] as const;
 const FOOT_WEIGHT = [0.86, 0.94, 0.9, 1.12];
 const LOOKAHEAD_SEC = 0.12;
 const AUDIBLE_METERS = 34;
-const MAX_CLOSE_HORSES = 5;
+const MAX_CLOSE_HORSES = 4;
 
 export interface GallopRunner {
   id: string;
@@ -155,7 +155,7 @@ export class RaceSamples {
       if (d < AUDIBLE_METERS) this.near.push({ r, d });
       else this.strides.delete(r.id);
     }
-    this.packGain.gain.setTargetAtTime(Math.min(0.5, rumble * 0.2), now, 0.25);
+    this.packGain.gain.setTargetAtTime(Math.min(0.34, rumble * 0.14), now, 0.25);
     this.packSource?.playbackRate.setTargetAtTime(0.8 + Math.min(1, speed / 65) * 0.22, now, 0.4);
 
     const bank = this.hoof.get(wet ? 'wet' : surface === 'dirt' ? 'dirt' : 'turf');
@@ -178,7 +178,7 @@ export class RaceSamples {
       const seen = Math.max(0, step) / dt;
       s.rate = s.rate === 0 ? seen : s.rate + (seen - s.rate) * Math.min(1, dt * 14);
       if (!bank || n >= MAX_CLOSE_HORSES || r.speedKmh < 8 || s.rate < 0.15) continue;
-      const level = (r.isPlayer ? 1 : 0.8) / (1 + (d / 8) ** 1.6);
+      const level = (r.isPlayer ? 1 : 0.5) / (1 + (d / 8) ** 1.6);
       const pan = Math.max(-0.85, Math.min(0.85, ((r.worldX - listener.x) * rx + (r.worldZ - listener.z) * rz) / (d + 2.5)));
       for (let k = 0; k < 4; k++) {
         const next = Math.floor(s.unwrapped - FOOTFALLS[k]) + 1 + FOOTFALLS[k];

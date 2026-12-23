@@ -114,9 +114,18 @@ export class TrackEffects {
       const k = 0.75 + 0.45 * Math.abs(Math.sin(cp.getX(i) * 9 + cp.getY(i) * 5 + cp.getZ(i) * 7));
       cp.setXYZ(i, cp.getX(i) * k, cp.getY(i) * k * 0.7, cp.getZ(i) * k);
     }
+    const clodMat = new THREE.MeshLambertMaterial({ color: surface === 'turf' ? '#43381f' : surface === 'dirt' ? '#7d5f42' : '#3a332c' });
+    clodMat.onBeforeCompile = (shader) => {
+      // A clod flying past the lens would fill the picture; let it vanish first.
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        transformed *= smoothstep(1.2, 3.2, distance((modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz, cameraPosition));`
+      );
+    };
     this.clodMesh = new THREE.InstancedMesh(
       clodGeo,
-      new THREE.MeshLambertMaterial({ color: surface === 'turf' ? '#43381f' : surface === 'dirt' ? '#7d5f42' : '#3a332c' }),
+      clodMat,
       clodCount
     );
     this.clodMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

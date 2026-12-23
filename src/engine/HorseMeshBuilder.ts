@@ -400,6 +400,7 @@ export function buildHorseRig(
     const add = (name: string, mat: THREE.Material, cast: boolean) => {
       if (!materials.includes(mat)) materials.push(mat);
       const mesh = new THREE.SkinnedMesh(t.data.geometries[name], mat);
+      mesh.name = name;
       mesh.bindMode = THREE.DetachedBindMode;
       mesh.bind(skeleton, new THREE.Matrix4());
       mesh.boundingSphere = t.data.geometries[name].boundingSphere!.clone();
