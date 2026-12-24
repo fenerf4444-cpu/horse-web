@@ -6,7 +6,7 @@ import { TjkComputedRunner, TjkHippodromeProgram, TjkHippodromeSummary, TjkRaceE
 import { fetchDailyHippodromes, fetchHippodromeProgram } from '../engine/TjkDataService';
 import { playUiSound } from '../engine/AudioEngine';
 import { Showcase3DCanvas } from './Showcase3DCanvas';
-import { loadSilk, silkIdOf, silkUrl } from '../engine/silkImage';
+import { inOwnColours, loadSilk, silkIdOf, silkUrl } from '../engine/silkImage';
 import './tjkScreen.css';
 
 type Step = 'hippos' | 'races' | 'mount';
@@ -167,12 +167,15 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
   }, []);
 
   const race = program?.races.find((r) => r.no === raceNo) ?? program?.races[0] ?? null;
+  const [, setSilksIn] = useState(0);
   useEffect(() => {
     // Ready before the horses line up, so the riders walk out in their real colours
-    for (const r of race?.runners ?? []) {
-      const id = silkIdOf(r.horse.silkText);
-      if (id) void loadSilk(id);
-    }
+    let gone = false;
+    const ids = (race?.runners ?? []).map((r) => silkIdOf(r.horse.silkText)).filter((id) => id !== null);
+    void Promise.all(ids.map(loadSilk)).then(() => !gone && setSilksIn((k) => k + 1));
+    return () => {
+      gone = true;
+    };
   }, [race]);
   const favourite = useMemo(() => race && [...race.runners].sort((a, b) => b.pFinal - a.pFinal)[0], [race]);
   const shown = race?.runners.find((r) => r.horse.no === shownNo) ?? favourite;
@@ -258,7 +261,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
       {step === 'mount' && race && shown && (
         <main className="tj-mount">
           <section className="tj-stage" aria-label={`${shown.horse.name} yakından`}>
-            <Showcase3DCanvas mode="window" horse={shown.gameHorse} jockey={shown.gameJockey} equippedGear={shown.gameHorse.defaultGear} autoRotate />
+            <Showcase3DCanvas mode="window" horse={shown.gameHorse} jockey={inOwnColours(shown.gameJockey)} number={shown.horse.no} equippedGear={shown.gameHorse.defaultGear} autoRotate />
             <button type="button" className="prev clay-btn-cream" onClick={() => browse(-1)} aria-label="Önceki at"><ChevronLeft size={26} /></button>
             <button type="button" className="next clay-btn-cream" onClick={() => browse(1)} aria-label="Sonraki at"><ChevronRight size={26} /></button>
             <div className="tj-plate">

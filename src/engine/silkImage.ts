@@ -40,11 +40,10 @@ type Rgb = [number, number, number];
 const hex = (c: Rgb) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 const apart = (a: ArrayLike<number>, i: number, c: Rgb) => Math.abs(a[i] - c[0]) + Math.abs(a[i + 1] - c[1]) + Math.abs(a[i + 2] - c[2]);
 
-/** Bounding box of the biggest connected drawing among the rows [from, to). */
-function biggest(ink: Uint8Array, w: number, from: number, to: number): Box | null {
+/** Bounding box of the drawing among the rows [from, to), specks left out. Thin outlines may be broken into pieces. */
+function bounds(ink: Uint8Array, w: number, from: number, to: number): Box | null {
   const seen = new Uint8Array(ink.length);
   let best: Box | null = null;
-  let most = 0;
   for (let s = from * w; s < to * w; s++) {
     if (!ink[s] || seen[s]) continue;
     const box: Box = [w, to, 0, 0];
@@ -65,7 +64,8 @@ function biggest(ink: Uint8Array, w: number, from: number, to: number): Box | nu
           stack.push(j);
         }
     }
-    if (n > most) { most = n; best = box; }
+    if (n < 12) continue;
+    best = best ? [Math.min(best[0], box[0]), Math.min(best[1], box[1]), Math.max(best[2], box[2]), Math.max(best[3], box[3])] : box;
   }
   return best;
 }
@@ -97,6 +97,8 @@ export function layOutSilk(img: CanvasImageSource, w: number, h: number): SilkIm
   cv.width = w;
   cv.height = h;
   const g = cv.getContext('2d', { willReadFrequently: true })!;
+  g.fillStyle = '#fff'; // some of the drawings are transparent
+  g.fillRect(0, 0, w, h);
   g.drawImage(img, 0, 0);
   const data = g.getImageData(0, 0, w, h);
   const px = data.data;
@@ -115,23 +117,40 @@ export function layOutSilk(img: CanvasImageSource, w: number, h: number): SilkIm
   y += 5;
   while (y < h * 0.5 && perRow(y)) y++;
   if (y >= h * 0.5) return null;
-  const cap = biggest(ink, w, 0, y);
-  const jacket = biggest(ink, w, y, h);
+  const cap = bounds(ink, w, 0, y);
+  const jacket = bounds(ink, w, y, h);
   if (!cap || !jacket || jacket[2] - jacket[0] < w * 0.5) return null;
 
-  // Paper outside the drawing: whatever can be reached from the edge without crossing ink
+  // Paper outside the drawing: whatever can be reached from the edge without crossing ink.
+  // The flood keeps a pixel away from it, so it cannot slip through a gap in a thin outline.
+  const wall = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = i % w;
+    for (let dy = -1; dy <= 1 && !wall[i]; dy++)
+      for (let dx = -1; dx <= 1; dx++) if (x + dx >= 0 && x + dx < w && ink[i + dy * w + dx]) wall[i] = 1;
+  }
   const paper = new Uint8Array(n);
   const stack: number[] = [];
   for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x);
   for (let r = 0; r < h; r++) stack.push(r * w, r * w + w - 1);
   while (stack.length) {
     const i = stack.pop()!;
-    if (i < 0 || i >= n || paper[i] || ink[i]) continue;
+    if (i < 0 || i >= n || paper[i] || wall[i]) continue;
     paper[i] = 1;
     const x = i % w;
     if (x > 0) stack.push(i - 1);
     if (x < w - 1) stack.push(i + 1);
     stack.push(i - w, i + w);
+  }
+  const reached = paper.slice();
+  for (let i = 0; i < n; i++) {
+    if (!reached[i]) continue;
+    const x = i % w;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const j = i + dy * w + dx;
+        if (x + dx >= 0 && x + dx < w && j >= 0 && j < n && !ink[j]) paper[j] = 1;
+      }
   }
   // The gap between arm and body is paper too: a small white patch ringed by the pen
   const seen = new Uint8Array(n);
@@ -187,7 +206,16 @@ export function layOutSilk(img: CanvasImageSource, w: number, h: number): SilkIm
     return same >= 3;
   };
   let colours = palette(px, (i) => cloth(i) && flat(i));
-  // A dark colour that never fills an area is a thicker pen
+  // A dark or grey colour that never fills an area is a thicker or paler pen
+  const penLike = (c: Rgb) => {
+    const top = Math.max(...c);
+    if (top < 80 || (top < 200 && top - Math.min(...c) < 60)) return true;
+    // cloth darkened by the pen beside it
+    return colours.some((o) => {
+      const t = top / Math.max(...o.c);
+      return t > 0.35 && t < 0.88 && apart(c, 0, o.c.map((v) => v * t) as Rgb) < 45;
+    });
+  };
   const solid = (c: Rgb) => {
     let area = 0, core = 0;
     for (let i = 0; i < n; i++) {
@@ -197,7 +225,7 @@ export function layOutSilk(img: CanvasImageSource, w: number, h: number): SilkIm
       if (x < 2 || r < 2 || x > w - 3 || r > h - 3) continue;
       if ([i - 2, i + 2, i - 2 * w, i + 2 * w].every((j) => apart(px, j * 4, c) <= 80)) core++;
     }
-    return core > area * 0.2;
+    return core > area * 0.1;
   };
   // White that is only the inside of the collar and the soft edge against the paper is not cloth
   const worn = (c: Rgb) => {
@@ -212,7 +240,7 @@ export function layOutSilk(img: CanvasImageSource, w: number, h: number): SilkIm
     }
     return area > n * 0.006;
   };
-  const kept = colours.filter(({ c }) => (Math.max(...c) > 80 || solid(c)) && (Math.min(...c) < 200 || worn(c)));
+  const kept = colours.filter(({ c }) => (!penLike(c) || solid(c)) && (Math.min(...c) < 200 || worn(c)));
   if (kept.length) colours = kept;
   if (colours.length === 0) return null;
   const snap = new Uint8Array(n);
