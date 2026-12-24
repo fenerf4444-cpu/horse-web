@@ -238,6 +238,16 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
         <div className={`lrh-bump lrh-bump-${hud.contactSide}`} style={{ opacity: hud.contactFlash * 0.8 }} />
       )}
 
+      {hud.starring && (cinematic || done) && (
+        <div className={`lrh-star ${hud.starring.isPlayer ? 'mine' : ''} ${done ? 'home' : ''}`} key={`n${hud.starring.jockey}${hud.starring.horse}`}>
+          <i style={{ background: hud.starring.colors[0] }}><b style={{ background: hud.starring.colors[1] }} /></i>
+          <div><strong>{hud.starring.jockey}</strong><span>{hud.starring.number} {hud.starring.horse}</span></div>
+        </div>
+      )}
+      {hud.dare && hud.phase === 'countdown' && !hud.intro && (
+        <p className="lrh-dare"><b>{hud.dare.from}</b> {hud.dare.says}<em>{hud.dare.text}: +{hud.dare.reward} jeton</em></p>
+      )}
+
       <header className="lrh-top">
         <div className="lrh-rank" aria-label={`${hud.rank}. sıradasın`}>
           <b key={hud.rank}>{hud.rank}</b>
@@ -261,7 +271,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
       {!countdown && (
         <ol className="lrh-tower" aria-label="Koşu sırası">
           {towerRows(hud.runners, 5).map((r) => (
-            <li key={r.id} className={r.isPlayer ? 'me' : ''}>
+            <li key={r.id} className={r.isPlayer ? 'me' : hud.dare?.kind === 'beat' && hud.dare.rivalId === r.id ? 'dare' : ''}>
               <em>{r.rank}</em>
               <i style={{ background: r.silkColor }} />
               <span>{r.name}</span>

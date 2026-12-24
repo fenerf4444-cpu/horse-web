@@ -1,7 +1,7 @@
 """Jockey: a real body (see rider_pose.py) dressed in silks, breeches, boots, gloves and a helmet.
 
 The clothes are cut from the signed distance field of the posed body, so they sit on real anatomy.
-Part ids: 0 silk torso, 1 sleeve, 2 breeches, 3 boot, 4 skin, 5 helmet, 6 peak / straps / soles, 7 goggle lens, 8 glove, 10 white collar and cuffs
+Part ids: 0 silk torso, 1 sleeve, 2 breeches, 3 boot, 4 skin, 5 helmet, 6 peak / straps / soles, 7 goggle lens, 8 glove, 9 eye, 10 white collar and cuffs, 11 teeth
 """
 import os
 import cv2
@@ -15,7 +15,7 @@ from horse_sdf import Grid, smax, smin
 from human import DATA
 from jskel import JH, JI, JN
 from paths import WORK
-from rider_pose import pose, spin
+from rider_pose import MORPH, pose, spin
 
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 h, rest, posed, moves, ok = pose()
@@ -305,13 +305,78 @@ span = np.abs(np.arctan2(L[..., 2], L[..., 0] - (eye[0] - 0.080)))
 edge = np.maximum(np.abs(high) + nosegap - 0.0205, (span - 0.92) * 0.08)
 frame_ = np.sqrt((bow - 0.0855) ** 2 + edge ** 2) - 0.0048
 frame_[L[..., 0] < 0.02] = 9
-s.D = np.minimum(s.D, frame_)
+rims = Grid(HLO, HHI, 0.0035)
+rims.D = frame_.astype(np.float32)
 U = (L - c) / (r + [0.022, 0.023, 0.018])
 strap = np.maximum(np.abs((np.sqrt((U ** 2).sum(-1)) - 1) * 0.09) - 0.0022, np.abs(L[..., 1] - (eye[1] + 0.004 + 0.30 * np.clip(eye[0] - 0.055 - L[..., 0], 0, 0.12))) - 0.011)
 strap[L[..., 0] > eye[0] - 0.045] = 9
 s.D = np.minimum(s.D, strap).astype(np.float32)
 
 SKIN = cv2.cvtColor(cv2.imread(os.path.join(DATA, 'skins/young_caucasian_male/textures/young_lightskinned_male_diffuse.png')), cv2.COLOR_BGR2RGB).astype(float) / 255
+
+
+# Expressions: MakeHuman's own face units, carried over to the posed head as offsets per vertex
+UNIT = 'expression/units/caucasian/'
+FACES = {
+    'smile': {'mouth-corner-puller': 1.0, 'mouth-part-later': 0.55, 'eye-left-slit': 0.35, 'eye-right-slit': 0.35, 'eyebrows-left-extern-up': 0.4, 'eyebrows-right-extern-up': 0.4},
+    'open': {'mouth-open': 1.0},
+    'effort': {'mouth-depression-retraction': 0.8, 'mouth-part-later': 0.6, 'eyebrows-left-down': 1.0, 'eyebrows-right-down': 1.0, 'nose-compression': 0.8, 'eye-left-slit': 0.5, 'eye-right-slit': 0.5},
+    'blink': {'eye-left-closure': 1.0, 'eye-right-closure': 1.0},
+    'surprise': {'eyebrows-left-up': 1.0, 'eyebrows-right-up': 1.0, 'eye-left-opened-up': 0.8, 'eye-right-opened-up': 0.8},
+}
+headv = used[np.array(JN)[label] == 'jhd']
+FIT = np.linalg.lstsq(np.c_[rest[headv], np.ones(len(headv))], posed[headv], rcond=None)[0]
+to_head = lambda p: p @ FIT[:3] + FIT[3]
+
+
+def face_offsets(index):
+    unit_scale = np.ptp(rest[used, 1]) / np.ptp(h.morph(MORPH)[used, 1])
+    out = []
+    for units in FACES.values():
+        d = sum(w * 1e-3 * h.targets[h.names[UNIT + k]][index].astype(float) for k, w in units.items())
+        out.append(np.stack([d[:, 2], d[:, 1], -d[:, 0]], 1) * unit_scale @ FIT[:3])
+    return np.stack(out, 1)
+
+
+def helper(name):
+    q, _ = h.body_quads(name)
+    ids = np.unique(q)
+    m = np.zeros(len(rest), int)
+    m[ids] = np.arange(len(ids))
+    f = m[q]
+    v = to_head(rest[ids])
+    return v, f, face_offsets(ids)
+
+
+def teeth():
+    parts_, n0 = [], 0
+    for name in ('helper-upper-teeth', 'helper-lower-teeth'):
+        v, f, d = helper(name)
+        v = v + (np.array([-0.002, -0.0025 if 'upper' in name else -0.0045, 0]) @ R.T)  # a natural smile shows the upper row
+        parts_.append((v, np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]) + n0, normals(v, f), d))
+        n0 += len(v)
+    return [np.concatenate(x) for x in zip(*parts_)]
+
+
+def eyes():
+    """Two balls with rings at the pupil, the iris and the white; tone tells the shader how far out it is."""
+    V_, F_, N_, T_ = [], [], [], []
+    ring = np.radians([0, 9, 11, 24, 27, 45, 70, 95])
+    n0 = 0
+    for S in 'lr':
+        v, *_ = helper(f'helper-{S}-eye')
+        c0, r0 = (v.max(0) + v.min(0)) / 2, np.ptp(v[:, 2]) / 2
+        a = np.linspace(0, 2 * np.pi, 15)
+        t, p = np.meshgrid(ring, a, indexing='ij')
+        d = np.stack([np.cos(t), np.sin(t) * np.sin(p), np.sin(t) * np.cos(p)], -1) @ R.T
+        i = np.arange(t.size).reshape(t.shape)
+        q = [x.ravel() for x in (i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:])]
+        V_.append((c0 + d * r0).reshape(-1, 3))
+        N_.append(d.reshape(-1, 3))
+        F_.append(np.concatenate([np.stack([q[0], q[1], q[2]], 1), np.stack([q[0], q[2], q[3]], 1)]) + n0)
+        T_.append((t / np.pi).ravel())
+        n0 += t.size
+    return [np.concatenate(x) for x in (V_, F_, N_, T_)]
 
 
 def head_mesh():
@@ -324,6 +389,7 @@ def head_mesh():
     m = np.full(len(BV), -1)
     m[us] = np.arange(len(us))
     v, f, uv, w = BV[us], m[f], uv[us], BW[us]
+    d = face_offsets(used[us])
     hgt, wid = SKIN.shape[:2]
     rgb = np.stack([map_coordinates(SKIN[..., k], [(1 - uv[:, 1]) * hgt - 0.5, uv[:, 0] * wid - 0.5], order=1, mode='nearest') for k in range(3)], 1)
     n = normals(v, f)
@@ -331,7 +397,7 @@ def head_mesh():
     hid = map_coordinates(helmet.D, ((v - helmet.lo) / helmet.h).T, order=1, cval=1.0) < -0.012
     f = f[~hid[f].all(1)]
     t = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]])
-    return v, t, n, rgb, w
+    return v, t, n, rgb, w, d
 
 
 # ------------------------------------------------------------------ meshing
@@ -351,7 +417,10 @@ def grad(q, P, e):
 solid = list(parts.values()) + [cuffs, collar]
 
 
-def shade(P, n):
+bare = [q for q in solid if q is not parts[7]]  # the face is lit as it is with the goggles pushed up
+
+
+def shade(P, n, solid=solid):
     s = w = 0
     for d, k in ((0.012, 1.0), (0.03, 0.8), (0.06, 0.6)):
         near = np.min([samp(q, P + n * d) for q in solid] + [tree.query(P + n * d, workers=4)[0]], 0)
@@ -383,7 +452,7 @@ def skin_to(P, pid, name=''):
             W[m] = nearest(t, w, P[m])
     if pid in (5, 6, 7) and name != 'sole':
         W[:] = 0
-        W[:, JI['jhd']] = 1
+        W[:, JI['jgog' if name == 'goggles' else 'jhd']] = 1
     if pid == 3 or name == 'sole':
         for S in 'LR':
             m = (P[:, 2] * side(S) > 0) & ((P[:, 1] < P_('jft' + S)[1] - 0.02) | (name == 'sole'))
@@ -392,27 +461,48 @@ def skin_to(P, pid, name=''):
     return W
 
 
-jobs = [(0, parts[0], 2600), (1, parts[1], 2200), (2, parts[2], 2000), (3, parts[3], 1500), (6, sole, 420), (5, parts[5], 900), (6, parts[6], 1000), (7, parts[7], 420), (8, parts[8], 1500), (10, cuffs, 300), (10, collar, 160)]
+jobs = [(0, parts[0], 2600), (1, parts[1], 2200), (2, parts[2], 2000), (3, parts[3], 1500), (6, sole, 420), (5, parts[5], 900), (6, parts[6], 700), (6, rims, 420), (7, parts[7], 420), (8, parts[8], 1500), (10, cuffs, 300), (10, collar, 160)]
 raw = [surface(q) for _, q, _ in jobs]
 out = {}
 for k, sc in enumerate((1, 0.2, 0.075)):
     R_ = [[] for _ in range(6)]
     n0 = 0
-    v, f, n, rgb, w = head_mesh()
-    v2, f2 = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=(3400, 800, 180)[k], agg=4)
-    i = cKDTree(v).query(v2)[1]
-    v, f, n, rgb, w = v2.astype(float), f2, n[i], rgb[i], w[i]
+    v, f, n, rgb, w, d = head_mesh()
+    if k == 0:
+        print('head', len(v), len(f))
+    v2, f2 = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=(5200, 800, 180)[k], agg=4)
+    # upper and lower lip touch, so the match also looks at which way the surface faces
+    fn = np.cross(v2[f2[:, 1]] - v2[f2[:, 0]], v2[f2[:, 2]] - v2[f2[:, 0]])
+    n2 = np.zeros((len(v2), 3))
+    for c_ in range(3):
+        np.add.at(n2, f2[:, c_], fn)
+    n2 /= np.maximum(np.linalg.norm(n2, axis=1, keepdims=True), 1e-12)
+    i = cKDTree(np.c_[v, n * 0.008]).query(np.c_[v2, n2 * 0.008])[1]
+    v, f, n, rgb, w, d = v2.astype(float), f2, n[i], rgb[i], w[i], d[i]
     mean = np.array([0.72, 0.53, 0.44])
     tone = np.clip(rgb.mean(1) / mean.mean() * 0.5, 0, 1)
+    for S in 'lr':  # eyebrows
+        e = helper(f'helper-{S}-eye')[0]
+        q = (v - (e.max(0) + e.min(0)) / 2) @ R
+        out_ = q[:, 2] * np.sign(e[:, 2].mean())
+        arch = 0.0185 + 0.004 * ss(-0.016, 0.008, out_) - 0.006 * ss(0.010, 0.026, out_)
+        tone *= 1 - 0.68 * np.exp(-((q[:, 1] - arch) / 0.0034) ** 2) * ss(-0.021, -0.013, out_) * (1 - ss(0.020, 0.028, out_)) * (n[:, 0] > 0.1)
     red = np.clip((rgb[:, 0] - rgb[:, 1]) / (mean[0] - mean[1]) * 0.5, 0, 1)
-    rows = [(v, f, n, shade(v, n), 4, w, tone, red)]
+    rows = [(v, f, n, shade(v, n, bare), 4, w, tone, red)]
+    if k == 0:
+        only_head = lambda n_: np.tile(np.eye(len(JN))[JI['jhd']], (n_, 1))
+        ev, ef, en, et = eyes()
+        tv, tf, tn, td = teeth()
+        rows += [(ev, ef, en, np.ones(len(ev)), 9, only_head(len(ev)), et, et), (tv, tf, tn, np.ones(len(tv)), 11, only_head(len(tv)), np.full(len(tv), 0.5), np.full(len(tv), 0.5))]
+        out['D0'] = np.concatenate([d, np.zeros((len(ev),) + d.shape[1:]), td])
+        print('face offsets', out['D0'].shape, np.abs(out['D0']).max((0, 2)))
     for (pid, q, budget), (V0, F0) in zip(jobs, raw):
-        if k == 2 and (pid in (7, 10) or q is sole):
+        if k == 2 and (pid in (7, 10) or q is sole or q is rims):
             continue
         v, f = fs.simplify(V0.astype(np.float32), F0.astype(np.int32), target_count=max(40, int(budget * sc)), agg=5)
         v = v.astype(float)
         n = grad(q, v, q.h * (1.6 if pid in (0, 1, 2, 3) else 1.0))
-        rows.append((v, f, n, shade(v, n), pid, skin_to(v, pid, 'sole' if q is sole else 'cuffs' if q is cuffs else ''), np.full(len(v), 0.5), np.full(len(v), 0.5)))
+        rows.append((v, f, n, shade(v, n), pid, skin_to(v, pid, 'sole' if q is sole else 'cuffs' if q is cuffs else 'goggles' if q is rims or pid == 7 else ''), np.full(len(v), 0.5), np.full(len(v), 0.5)))
     A = [np.concatenate(x) for x in zip(*[(v, n, a, np.full(len(v), pid), w, t, rd) for v, f, n, a, pid, w, t, rd in rows])]
     fs_, n0 = [], 0
     for v, f, *_ in rows:
@@ -425,6 +515,6 @@ for k, sc in enumerate((1, 0.2, 0.075)):
     w4 /= w4.sum(1, keepdims=True)
     out.update({f'V{k}': v, f'F{k}': f, f'N{k}': n, f'A{k}': a, f'P{k}': pid, f'J{k}': o, f'W{k}': w4, f'T{k}': np.stack([tone, red], 1)})
     print(k, v.shape, f.shape)
-C = np.array([[0.75, 0.05, 0.08], [0.95, 0.8, 0.1], [0.85, 0.85, 0.85], [0.03, 0.03, 0.03], [0.6, 0.35, 0.25], [0.75, 0.05, 0.08], [0.02, 0.02, 0.02], [0.05, 0.08, 0.12], [0.05, 0.05, 0.05], [0.1, 0.1, 0.1], [0.9, 0.9, 0.9]])
+C = np.array([[0.75, 0.05, 0.08], [0.95, 0.8, 0.1], [0.85, 0.85, 0.85], [0.03, 0.03, 0.03], [0.6, 0.35, 0.25], [0.75, 0.05, 0.08], [0.02, 0.02, 0.02], [0.05, 0.08, 0.12], [0.05, 0.05, 0.05], [0.1, 0.1, 0.1], [0.9, 0.9, 0.9], [0.9, 0.9, 0.85]])
 out['V'], out['F'], out['C'] = out['V0'], out['F0'], C[out['P0']]
 np.savez(WORK + '/jockey_rig.npz', **out)

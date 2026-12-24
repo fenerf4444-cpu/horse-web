@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useBack } from '../utils/backStack';
 import { PEOPLE, Speaker, StoryLine } from '../data/story';
 import { playUiSound } from '../engine/AudioEngine';
 import { HorseProfile } from '../types/game';
@@ -12,10 +13,12 @@ interface StorySceneProps {
   rival?: HorseProfile;
   masterVolume: number;
   onDone: () => void;
+  /** Where the phone's back button leads from the first line; without it the scene just ends. */
+  onBack?: () => void;
 }
 
 /** A conversation, one line at a time. A touch anywhere moves it on. */
-export const StoryScene: React.FC<StorySceneProps> = ({ title, lines, horse, rival, masterVolume, onDone }) => {
+export const StoryScene: React.FC<StorySceneProps> = ({ title, lines, horse, rival, masterVolume, onDone, onBack }) => {
   const [at, setAt] = useState(0);
   const [who, text] = lines[at];
   useEffect(preloadPeople, []);
@@ -29,6 +32,11 @@ export const StoryScene: React.FC<StorySceneProps> = ({ title, lines, horse, riv
     if (at + 1 < lines.length) setAt(at + 1);
     else onDone();
   };
+  useBack(true, () => {
+    playUiSound('back', masterVolume, false);
+    if (at > 0) setAt(at - 1);
+    else (onBack ?? onDone)();
+  });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat) return;

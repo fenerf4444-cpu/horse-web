@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { OnBack } from '../utils/backStack';
 import {
   Activity,
   ArrowLeft,
@@ -307,6 +308,7 @@ export const TrainingCenterScreen: React.FC<TrainingCenterScreenProps> = ({
           </div>
         ) : (
           <div className="p-5 sm:p-6 clay-card max-w-2xl mx-auto w-full flex flex-col gap-5 my-auto">
+            <OnBack run={() => setActiveDrill(null)} />
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="p-2 rounded-2xl clay-inset shrink-0">{activeDrill.icon}</div>

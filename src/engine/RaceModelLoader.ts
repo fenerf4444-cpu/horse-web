@@ -28,6 +28,8 @@ interface MeshDef {
   col: number;
   idx: number;
   uv?: number;
+  /** Expressions of the rider's face: offsets for the first `n` vertices, `k` blocks of them. */
+  face?: { n: number; k: number; scale: number; at: number };
 }
 
 export interface RaceModelData {
@@ -66,6 +68,15 @@ function parse(buffer: ArrayBuffer): RaceModelData {
     geo.setAttribute('aData', new THREE.BufferAttribute(new Uint8Array(buffer, base + m.col, m.n * 4), 4));
     if (m.uv !== undefined) {
       geo.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(buffer, base + m.uv, m.n * 2), 2, true));
+    }
+    if (m.face) {
+      const { n, k, scale, at } = m.face;
+      const raw = new Int8Array(buffer, base + at, n * k * 3);
+      for (let e = 0; e < k; e++) {
+        const off = new Float32Array(m.n * 3);
+        for (let i = 0; i < n * 3; i++) off[i] = (raw[e * n * 3 + i] / 127) * scale;
+        geo.setAttribute(`face${e}`, new THREE.BufferAttribute(off, 3));
+      }
     }
     geo.setIndex(new THREE.BufferAttribute(new Uint16Array(buffer, base + m.idx, m.i), 1));
     geo.boundingSphere = sphere;

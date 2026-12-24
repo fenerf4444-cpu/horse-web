@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { OnBack } from '../utils/backStack';
 import { createPortal } from 'react-dom';
 import {
   Check,
@@ -310,6 +311,7 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
 
   return (
     <div className="w-full flex flex-col gap-2.5 min-h-0">
+      {step > 1 && <OnBack run={() => (step === 3 ? backToRaces() : jumpToStep(1))} />}
       {/* Guided 3-Step Breadcrumb Strip */}
       <div className="clay-card px-3 py-2 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">

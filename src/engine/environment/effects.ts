@@ -34,6 +34,8 @@ export class TrackEffects {
   private clodCursor = 0;
   private printCursor = 0;
   private printCount: number;
+  private readonly cold: boolean;
+  private readonly nextBreath = new Map<string, number>();
   private readonly m = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly e = new THREE.Euler();
@@ -45,7 +47,9 @@ export class TrackEffects {
     atmosphere: Atmosphere,
     detail: number
   ) {
-    const puffCount = Math.round(260 * detail);
+    // Overcast, wet and floodlit air is cold enough to see a horse breathe
+    this.cold = atmosphere.night || atmosphere.rain > 0;
+    const puffCount = Math.round(300 * detail);
     this.puffs = Array.from({ length: puffCount }, blank);
     const quad = new THREE.InstancedBufferGeometry();
     quad.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
@@ -66,15 +70,16 @@ export class TrackEffects {
         THREE.UniformsLib.fog,
         {
           uColor: { value: new THREE.Color(dust).multiply(new THREE.Color(atmosphere.spriteLight)) },
+          uBreath: { value: new THREE.Color('#e9eef4').multiply(new THREE.Color(atmosphere.spriteLight)) },
           uStrength: { value: surface === 'dirt' ? 0.5 : 0.16 },
         },
       ]),
       vertexShader: /* glsl */ `
         #include <common>
         #include <fog_pars_vertex>
-        attribute vec4 iPos; attribute vec2 iDat; varying vec2 vP; varying float vA; varying float vSeed;
+        attribute vec4 iPos; attribute vec2 iDat; varying vec2 vP; varying float vA; varying float vSeed; varying float vBreath;
         void main() {
-          vA = iDat.x; vSeed = iDat.y;
+          vA = abs(iDat.x); vBreath = step(iDat.x, 0.0); vSeed = iDat.y;
           float c = cos(iDat.y), s = sin(iDat.y);
           vP = position.xy;
           vec4 mvPosition = viewMatrix * vec4(iPos.xyz, 1.0);
@@ -87,16 +92,16 @@ export class TrackEffects {
       fragmentShader: /* glsl */ `
         #include <common>
         #include <fog_pars_fragment>
-        uniform vec3 uColor; uniform float uStrength; varying vec2 vP; varying float vA, vSeed;
+        uniform vec3 uColor, uBreath; uniform float uStrength; varying vec2 vP; varying float vA, vSeed, vBreath;
         float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
           return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.0), f.x), f.y); }
         void main() {
           float r = length(vP);
           float cloud = n(vP * 2.1 + vSeed * 7.0) * 0.6 + n(vP * 4.7 - vSeed * 3.0) * 0.4;
-          float a = smoothstep(1.0, 0.15, r + (0.5 - cloud) * 0.75) * vA * uStrength;
+          float a = smoothstep(1.0, 0.15, r + (0.5 - cloud) * 0.75) * vA * mix(uStrength, 0.55, vBreath);
           if (a < 0.004) discard;
-          gl_FragColor = vec4(uColor * (0.86 + 0.32 * cloud + 0.12 * vP.y), a);
+          gl_FragColor = vec4(mix(uColor, uBreath, vBreath) * (0.86 + 0.32 * cloud + 0.12 * vP.y), a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
           #include <fog_fragment>
@@ -222,6 +227,14 @@ export class TrackEffects {
   update(dt: number, time: number, horses: HorseSimState[], focus: THREE.Vector3, rain: number, wetness: number) {
     const dusty = Math.max(0, 1 - wetness * 1.1);
     for (const h of horses) {
+      if ((this.cold || h.finished) && time > (this.nextBreath.get(h.id) ?? 0) && Math.hypot(h.worldX - focus.x, h.worldZ - focus.z) < 30) {
+        this.nextBreath.set(h.id, time + (h.speedKmh > 30 ? 0.42 : 1.15) * (0.9 + Math.random() * 0.2));
+        const fx = Math.cos(h.headingRad), fz = Math.sin(h.headingRad);
+        const go = h.speedMs * 0.86 + 0.7;
+        this.spawn(this.puffs, this.puffCursor, h.worldX + fx * 1.78, h.worldY + 1.42, h.worldZ + fz * 1.78, fx * go, -0.25, fz * go, 0.6, 0.06);
+        this.puffs[this.puffCursor].heavy = -1;
+        this.puffCursor = (this.puffCursor + 1) % this.puffs.length;
+      }
       if (h.speedKmh < 10) continue;
       let beat = 0;
       for (let k = 0; k < 4; k++) if (h.stridePhase >= FOOT_PHASES[k]) beat = k;

@@ -17,7 +17,7 @@ import { createContactShadowTexture } from './ProceduralTextures';
 import { getRaceModelsSync, loadRaceModels, RaceModelData } from './RaceModelLoader';
 
 /**
- * Horse + jockey rig: one 57-bone skeleton shared by all meshes of a runner.
+ * Horse + jockey rig: one 62-bone skeleton shared by all meshes of a runner.
  *
  * Bones have identity bind rotations, so every pose is written as world rotations in model space
  * (X forward, Y up, Z right). We solve FK/IK ourselves and write straight into the skeleton's matrix
@@ -73,6 +73,14 @@ export interface HorseAnimParams {
   /** 0..1 jockey gesturing at a rival on `tauntSide` */
   jockeyTaunt?: number;
   tauntSide?: 'left' | 'right';
+  /** 0..1 while the rider is saying something, which moves the mouth. */
+  jockeyTalk?: number;
+  /** 0..1 the rider has just been teased and can't believe it. */
+  jockeySurprise?: number;
+  /** 0..1 how far the horse's tongue hangs out. */
+  horseTongue?: number;
+  /** Goggles on the helmet instead of over the eyes. */
+  gogglesUp?: boolean;
   /** Past the post: the rider stands up and lets the horse run out. */
   finished?: boolean;
   /** Reaching out to the rider alongside: size 0..1, sign = side (+ right). */
@@ -209,6 +217,12 @@ interface RigState {
   loop: THREE.Vector3;
   loopV: THREE.Vector3;
   talk: number;
+  jtalk: number;
+  shock: number;
+  tongue: number;
+  goggles: number;
+  /** Lower jaw of the horse, radians. */
+  gape: number;
   lookH: number;
   lookJ: number;
   /** 0..1 standing in the irons after the post. */
@@ -278,7 +292,7 @@ function writeMatrices(s: RigState, hideHead: boolean) {
     e[12] -= e[0] * b.x + e[4] * b.y + e[8] * b.z;
     e[13] -= e[1] * b.x + e[5] * b.y + e[9] * b.z;
     e[14] -= e[2] * b.x + e[6] * b.y + e[10] * b.z;
-    if (hideHead && i === head) {
+    if (hideHead && (i === head || i === t.index.jgog)) {
       e.fill(0);
       e[12] = s.pos[i].x;
       e[13] = s.pos[i].y;
@@ -401,8 +415,8 @@ export function buildHorseRig(
     skeleton: null,
     rot: [],
     pos: [],
-    pitch: new Float32Array(64),
-    yaw: new Float32Array(64),
+    pitch: new Float32Array(72),
+    yaw: new Float32Array(72),
     u,
     meshes: { near: [] },
     lod: 0,
@@ -424,6 +438,11 @@ export function buildHorseRig(
     loop: new THREE.Vector3(),
     loopV: new THREE.Vector3(),
     talk: 0,
+    jtalk: 0,
+    shock: 0,
+    tongue: 0,
+    goggles: 0,
+    gape: 0,
     lookH: 0,
     lookJ: 0,
     stand: 0,
@@ -566,6 +585,9 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   s.taunt = k(s.taunt, clamp(p.jockeyTaunt ?? 0, 0, 1), 8);
   if ((p.jockeyTaunt ?? 0) > 0.05) s.tauntSide = p.tauntSide === 'left' ? -1 : 1;
   s.talk = k(s.talk, clamp(p.horseTalk ?? 0, 0, 1), 8);
+  s.jtalk = k(s.jtalk, clamp(p.jockeyTalk ?? 0, 0, 1), 10);
+  s.shock = k(s.shock, clamp(p.jockeySurprise ?? 0, 0, 1), 7);
+  s.goggles = k(s.goggles, p.gogglesUp || (p.finished && s.sinceHome > 2.6) ? 1 : 0, 5);
   s.lookH = k(s.lookH, clamp(p.horseLookYaw ?? 0, -0.9, 0.9), 6);
   s.lookJ = k(s.lookJ, clamp(p.jockeyLookYaw, -1, 1) * 0.95, 7);
   s.duel = k(s.duel, clamp(p.headToHeadStretch ?? 0, 0, 1), 4);
@@ -648,6 +670,22 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     pitch[e] = pitch[ix.head] + pin * 0.85 + flick * (side === 'L' ? 1 : 0.3);
     yaw[e] = yaw[ix.head];
   }
+  // Mouth: chews the words while talking, breathes through it when spent, and the tongue lolls to one side
+  const horseTired = Math.max(s.fatigue * 0.8, s.stand * 0.55 * (1 - smooth(9, 14, s.sinceHome)));
+  s.tongue = k(s.tongue, Math.max(clamp(p.horseTongue ?? 0, 0, 1), horseTired), 6);
+  const chew = s.talk * (0.10 + 0.13 * Math.sin(time * 15 + s.seed) + 0.07 * Math.sin(time * 23.7));
+  s.gape = Math.max(0, chew, s.tongue * (0.20 + 0.03 * Math.sin(time * 5)), horseTired * (0.09 + 0.03 * Math.sin(time * 6)), s.rein * s.move * 0.08);
+  const jaw = ix.hjaw;
+  const loll = (s.seed * 10) % 2 < 1 ? -1 : 1;
+  const flap = s.tongue * (0.10 * Math.sin(time * 9.5 + s.seed) + 0.12 * s.move * Math.sin(TAU * p.stridePhase));
+  pitch[jaw] = pitch[ix.head] - s.gape;
+  yaw[jaw] = yaw[ix.head] + s.talk * 0.05 * Math.sin(time * 11);
+  pitch[ix.tng1] = pitch[jaw] + s.tongue * 0.06;
+  yaw[ix.tng1] = yaw[jaw] + loll * s.tongue * 0.16;
+  pitch[ix.tng2] = pitch[jaw] - s.tongue * 0.62 + flap;
+  yaw[ix.tng2] = yaw[jaw] + loll * s.tongue * 0.42;
+  pitch[ix.tng3] = pitch[jaw] - s.tongue * 1.25 + flap * 1.8;
+  yaw[ix.tng3] = yaw[jaw] + loll * s.tongue * 0.62;
   // Tail streams with speed and lags lateral motion
   s.swayV += (-lateral * 0.22 - s.sway) * 42 * dt - s.swayV * 6 * dt;
   s.sway = clamp(s.sway + s.swayV * dt, -0.8, 0.8);
@@ -675,6 +713,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   for (let i = 0; i < t.horseBoneCount; i++) {
     setRot(i);
     if (t.parent[i] >= 0) placeChild(s, i);
+    if (i === ix.tng1) s.pos[i].add(_v.set(0.088, -0.034, 0).multiplyScalar(s.tongue).applyQuaternion(s.rot[jaw]));
   }
   // Ground contact: lowest hoof follows the measured clearance curve, never sinks into the track
   const floorOf = (h: Template['hoofs'][number]) => {
@@ -768,6 +807,24 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     headYaw,
     s.taunt * 0.12 * Math.sin(time * 9) + s.greet * 0.08
   );
+
+  // Goggles go up on the helmet once there is nothing left to see but the winner's enclosure
+  const gog = ix.jgog;
+  s.rot[gog].copy(s.rot[ix.jhd]).multiply(_q.setFromAxisAngle(Z_AXIS, s.goggles * 0.42));
+  placeChild(s, gog);
+  s.pos[gog].add(_v.set(0.055 * Math.sin(Math.PI * s.goggles) + 0.004 * s.goggles, 0.084 * s.goggles, 0).applyQuaternion(s.rot[ix.jhd]));
+
+  // The face
+  const face = s.u.uFace.value;
+  const strike = s.whipT < 1 ? smooth(0.1, 0.4, s.whipT) * (1 - smooth(0.65, 1, s.whipT)) : 0;
+  const words = s.jtalk * (0.30 + 0.28 * Math.sin(time * 14 + s.seed) + 0.18 * Math.sin(time * 22.3));
+  const cheer = cel * (0.45 + 0.35 * Math.sin(time * 6.5));
+  const blinkAt = (time * 0.31 + s.seed * 3) % 1;
+  face[0] = clamp(Math.max(cel, s.taunt * 0.85, greet * 0.9) - s.shock * 0.5, 0, 1);
+  face[1] = clamp(Math.max(words, cheer, strike * 0.55, s.shock * 0.75, s.stand * (1 - cel) * 0.16 * (1 + Math.sin(time * 5.2))), 0, 1);
+  face[2] = clamp(Math.max(s.move * (0.25 + 0.55 * s.sprint + 0.35 * s.duel) * (1 - stand), strike, downcast * 2.4) * (1 - face[0]) - s.shock * 0.4, 0, 1);
+  face[3] = Math.max(0, 1 - Math.abs(blinkAt - 0.5) * 34);
+  face[4] = clamp(Math.max(s.shock, cel * 0.6, s.taunt * 0.4), 0, 1);
 
   // Legs: the ball of the foot stays in the iron, the heel gives with every landing
   for (const side of SIDES) {

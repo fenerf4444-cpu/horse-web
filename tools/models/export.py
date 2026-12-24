@@ -2,7 +2,7 @@ from paths import REPO, WORK
 import numpy as np,json,sys,os
 from skel import *;from jskel import *;import pose
 nb=len(N);RB=nb+len(JN);TB=RB+len(RN)
-rig=np.load(WORK+'/horse_rig.npz');jr=np.load(WORK+'/jockey_rig.npz');tk=np.load(WORK+'/tack.npy',allow_pickle=True).item()
+rig=np.load(WORK+'/horse_mouth.npz');jr=np.load(WORK+'/jockey_rig.npz');tk=np.load(WORK+'/tack.npy',allow_pickle=True).item()
 blob=bytearray();meshes={}
 def put(a):
     while len(blob)%4: blob.append(0)
@@ -35,8 +35,11 @@ def mesh(name,V,F,Nn,W,color,uv=None):
 def full(J,W,off): 
     o=np.zeros((len(J),TB));np.put_along_axis(o,J+off,W,1);return o
 for k in range(3):
-    mesh(f'body{k}',rig[f'V{k}'],rig[f'F{k}'],rig[f'N{k}'],full(rig[f'J{k}'],rig[f'W{k}'],0),(rig[f'A{k}'][:,None]*255))
+    mesh(f'body{k}',rig[f'V{k}'],rig[f'F{k}'],rig[f'N{k}'],full(rig[f'J{k}'],rig[f'W{k}'],0),np.c_[rig[f'A{k}']*255,rig[f'M{k}']])
     mesh(f'jockey{k}',jr[f'V{k}'],jr[f'F{k}'],jr[f'N{k}'],full(jr[f'J{k}'],jr[f'W{k}'],nb),np.c_[jr[f'A{k}']*255,jr[f'P{k}'],jr[f'T{k}']*255])
+# expressions of the full-detail face: int8 offsets for its first vertices, one block per expression
+D=jr['D0'];FS=.04;assert np.abs(D).max()<FS
+meshes['jockey0']['face']=dict(n=len(D),k=D.shape[1],scale=FS,at=put(np.round(np.transpose(D,(1,0,2))/FS*127).astype(np.int8)))
 pad=lambda W:np.c_[W,np.zeros((len(W),TB-nb))]
 L=tk['leather'];LV,LF,LN,LW,LC=[L['V']],[L['F']],[L['N']],[pad(L['W'])],[L['C'][:,0]];n=len(L['V'])
 def ribbon(a,b,ba,bb,wid,up,col,seg=10,sag=.0,both=True):

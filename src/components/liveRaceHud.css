@@ -28,7 +28,7 @@
 
 .lrh-tower { list-style: none; margin: 8px 0 0; padding: 4px 0; width: 132px; background: var(--ink); border-radius: 12px; font-size: 15px; line-height: 23px; }
 .lrh-tower li { display: flex; align-items: center; gap: 7px; padding: 0 10px; }
-.lrh-tower li.me { background: var(--gold); color: #14181d; font-weight: 800; }
+.lrh-tower li.dare { color: #ffb27a; font-weight: 800; } .lrh-tower li.me { background: var(--gold); color: #14181d; font-weight: 800; }
 .lrh-tower em { font-style: normal; width: 15px; text-align: right; font-variant-numeric: tabular-nums; }
 .lrh-tower i { width: 9px; height: 14px; border-radius: 2px; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4); }
 .lrh-tower span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -203,3 +203,13 @@
 @keyframes lrh-comment { 0%, 100% { opacity: 0; } 8%, 86% { opacity: 1; } }
 @keyframes lrh-hint { 10%, 85% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .lrh *, .banter { animation-duration: 0.01s !important; } .lrh-comment { animation: none; } .lrh-wipe, .lrh-flash { display: none; } .lrh-photo li { animation-delay: 0s !important; } }
+
+/* Name of the rider the director is showing */
+.lrh-star { position: absolute; z-index: 2; left: 16px; bottom: calc(9% + 14px); display: flex; align-items: stretch; gap: 0; max-width: calc(100% - 32px); border-radius: 6px; overflow: hidden; background: var(--ink); color: #fff; animation: lrh-slide 0.35s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.lrh-star i { flex: none; width: 26px; display: flex; align-items: flex-end; } .lrh-star i b { display: block; width: 100%; height: 42%; }
+.lrh-star div { padding: 7px 16px 8px 12px; min-width: 0; } .lrh-star strong, .lrh-star span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrh-star strong { font: 800 27px/1.05 var(--font-display); } .lrh-star span { font: 700 17px/1.25 var(--font-display); color: #c9d6e4; } .lrh-star.mine span { color: var(--gold); }
+.lrh-star.home { bottom: 190px; animation: none; }
+.lrh-dare { position: absolute; left: 14px; right: 14px; top: calc(max(10px, env(safe-area-inset-top)) + 78px); max-width: 440px; margin: 0 auto; padding: 10px 16px 12px; border-radius: 14px; background: #fff; color: #16202c; font: 700 17px/1.3 var(--font-sans); animation: banter-in 0.25s; }
+.lrh-dare b { display: block; font: 700 14px/1.3 var(--font-display); color: #55606d; } .lrh-dare em { display: block; margin-top: 6px; font: 800 18px/1.2 var(--font-display); color: #a4510a; }
+@media (orientation: landscape) and (max-height: 520px) { .lrh-star { left: auto; right: 18px; } .lrh-star.home { bottom: auto; right: 18px; top: 104px; } .lrh-dare { left: auto; right: 14px; top: 62px; width: 320px; padding: 8px 14px; font-size: 15px; } .lrh-dare em { font-size: 16px; } }

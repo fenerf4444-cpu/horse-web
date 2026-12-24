@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { NewspaperTab } from './NewspaperTab';
+import { OnBack } from '../utils/backStack';
 import {
   Activity,
   BarChart3,
@@ -18,7 +20,7 @@ import {
   Trophy,
   X,
   ZoomIn,
-  ZoomOut,
+  ZoomOut, Newspaper
 } from 'lucide-react';
 import { PhotoFinishEntry, RaceResultSummary } from '../types/game';
 import { analyzeRacePerformance } from '../engine/AnalysisEngine';
@@ -42,30 +44,36 @@ interface PostRaceModalProps {
   canRetry?: boolean;
 }
 
-type ResultTabId = 'stats' | 'photo' | 'standings' | 'analysis';
+type ResultTabId = 'paper' | 'stats' | 'photo' | 'standings' | 'analysis';
 
 const RESULT_TABS: { id: ResultTabId; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   {
+    id: 'paper',
+    label: '1. GAZETE',
+    shortLabel: 'Gazete',
+    icon: <Newspaper className="w-3.5 h-3.5 shrink-0" />,
+  },
+  {
     id: 'stats',
-    label: '1. ÖZET & İSTATİSTİK',
+    label: '2. ÖZET & İSTATİSTİK',
     shortLabel: 'Özet',
     icon: <BarChart3 className="w-3.5 h-3.5 shrink-0" />,
   },
   {
     id: 'photo',
-    label: '2. FOTOFİNİŞ AYNASI',
+    label: '3. FOTOFİNİŞ AYNASI',
     shortLabel: 'Foto',
     icon: <Camera className="w-3.5 h-3.5 shrink-0" />,
   },
   {
     id: 'standings',
-    label: '3. RESMİ SIRALAMA',
+    label: '4. RESMİ SIRALAMA',
     shortLabel: 'Sıra',
     icon: <ListOrdered className="w-3.5 h-3.5 shrink-0" />,
   },
   {
     id: 'analysis',
-    label: '4. ANALİZ & GELİŞİM',
+    label: '5. ANALİZ & GELİŞİM',
     shortLabel: 'Analiz',
     icon: <Activity className="w-3.5 h-3.5 shrink-0" />,
   },
@@ -86,7 +94,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
   onBackToStory,
   canRetry = true,
 }) => {
-  const [activeTab, setActiveTab] = useState<ResultTabId>('stats');
+  const [activeTab, setActiveTab] = useState<ResultTabId>('paper');
   const [standingsView, setStandingsView] = useState<'sim' | 'official'>('sim');
   const [zoomPhotoOpen, setZoomPhotoOpen] = useState(false);
   const [wireZoomed, setWireZoomed] = useState(false);
@@ -124,12 +132,14 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
         e.preventDefault();
         stepTab(1);
       } else if (e.code === 'Digit1') {
-        selectTab('stats');
+        selectTab('paper');
       } else if (e.code === 'Digit2') {
-        selectTab('photo');
+        selectTab('stats');
       } else if (e.code === 'Digit3') {
-        selectTab('standings');
+        selectTab('photo');
       } else if (e.code === 'Digit4') {
+        selectTab('standings');
+      } else if (e.code === 'Digit5') {
         selectTab('analysis');
       }
     };
@@ -155,8 +165,10 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
         .toLowerCase()
         .replace(/[^a-z0-9]+/gi, '-')
         .replace(/^-|-$/g, '') || 'yaris';
-    const fileName = `fotofinis-${safeSlug}-${summary.distanceMeters}m.jpg`;
+    await shareImage(dataUrl, `fotofinis-${safeSlug}-${summary.distanceMeters}m.jpg`, `${leader?.horseName ?? photoEntry.winnerName} · ${officialMarginText}`);
+  };
 
+  const shareImage = async (dataUrl: string, fileName: string, text: string) => {
     const triggerDownload = () => {
       const link = document.createElement('a');
       link.href = dataUrl;
@@ -178,8 +190,8 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
       if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
         await nav.share({
           files: [file],
-          title: `${summary.raceName} — Resmi Fotofiniş`,
-          text: `${leader?.horseName ?? photoEntry.winnerName} · ${officialMarginText}`,
+          title: summary.raceName,
+          text,
         });
         setShareFeedback('Paylaşıldı ✓');
         window.setTimeout(() => setShareFeedback(null), 2200);
@@ -313,6 +325,13 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
           </div>
         </header>
 
+        {summary.dare && (
+          <p className={`shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold ${summary.dare.won ? 'clay-btn-amber' : 'clay-inset text-slate-700'}`}>
+            {summary.dare.won ? `Meydan okumayı kazandın, +${summary.dare.reward} jeton` : 'Meydan okuma bu sefer olmadı'}
+            <span className="font-semibold"> · {summary.dare.text}</span>
+          </p>
+        )}
+
         {/* Clay Console Tab Strip — Full-Width Clean Grid on Mobile, L1/R1 Steppers on sm+ */}
         <nav
           aria-label="Sonuç sekmeleri"
@@ -328,7 +347,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
             <span>L1</span>
           </button>
 
-          <div className="flex-1 grid grid-cols-4 gap-1 sm:gap-1.5">
+          <div className="flex-1 grid grid-cols-5 gap-1 sm:gap-1.5">
             {RESULT_TABS.map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -363,6 +382,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
 
         {/* TAB CONTENT STAGE */}
         <div key={activeTab} className="anim-tab-panel flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
+          {activeTab === 'paper' && <NewspaperTab summary={summary} photoEntry={photoEntry} onShare={(url, name) => void shareImage(url, name, `horsetjk Gazetesi: ${leader?.horseName ?? ''}`)} />}
           {activeTab === 'stats' && (
             <div className="lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-2.5">
               {/* Left 7 Cols: KPI Telemetry + Dual Charts + Broadcast Grade */}
@@ -1144,6 +1164,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
         </footer>
       </div>
 
+      {zoomPhotoOpen && <OnBack run={() => setZoomPhotoOpen(false)} />}
       {zoomPhotoOpen && photoEntry.snapshotDataUrl && (
         <div
           className="fixed inset-0 z-50 bg-[#0d1c38]/85 flex flex-col items-center justify-center p-3 sm:p-4"

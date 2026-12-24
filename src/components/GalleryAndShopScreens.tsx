@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { OnBack } from '../utils/backStack';
 import {
   ArrowLeft,
   Calendar,
@@ -322,6 +323,7 @@ export const CosmeticShopScreen: React.FC<CosmeticShopScreenProps> = ({
               <span className="text-amber-300 font-bold"> · {previewItem.name}</span>
             )}
           </div>
+          {previewItem && <OnBack run={() => setPreviewItem(null)} />}
           {previewItem && (
             <button
               type="button"
@@ -723,6 +725,7 @@ export const TrophyGalleryScreen: React.FC<TrophyGalleryScreenProps> = ({
         )}
       </main>
 
+      {selected && <OnBack run={() => setSelected(null)} />}
       {selected && (
         <div
           className="fixed inset-0 z-50 bg-[#0d1c38]/80 flex items-center justify-center p-3 sm:p-4"

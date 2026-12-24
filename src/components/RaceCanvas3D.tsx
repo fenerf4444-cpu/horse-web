@@ -10,6 +10,7 @@ import { RideEvent } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
 import { whipWorthIt } from '../engine/pacing';
 import { RaceController } from '../engine/RaceController';
+import { makeDare, RaceDare, settleDare } from '../engine/raceDare';
 import { BanterDirector } from '../engine/BanterDirector';
 import { buildRaceEnvironment } from '../engine/RaceEnvironment';
 import { HorseRig, preloadHorseGlbModel } from '../engine/HorseMeshBuilder';
@@ -59,6 +60,10 @@ export interface HudSnapshot {
   flashSeq?: number;
   /** Headline over the running close-up. */
   duelTitle?: string;
+  /** Rider named on screen while the director holds a shot of them. */
+  starring?: { jockey: string; horse: string; number: number; colors: [string, string]; isPlayer: boolean } | null;
+  /** The rival's challenge for this race. */
+  dare?: RaceDare | null;
   overtakeStreak: number;
   lane: number;
   laneCount: number;
@@ -706,6 +711,20 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let nextPulse = 0;
     let shotBefore: string | null = null;
     let duelRival: HorseSimState | null = null;
+    const dare = callbacksRef.current.tutorialHook ? null : makeDare(sim.horses);
+    /** Who the picture is about right now: the one talking in a two-shot, otherwise the player's rider. */
+    const starring = (field: readonly HorseSimState[]): HudSnapshot['starring'] => {
+      const kind = camDirector.activeShot;
+      const own = field.find((h) => h.isPlayer);
+      const who =
+        replayRef.current || photo ? null
+        : kind === 'overtake' ? (banter.speaker ?? own)
+        : (kind && kind !== 'grandstand') || sim.phase === 'cooldown' ? own
+        : null;
+      return who
+        ? { jockey: who.jockey.name, horse: who.profile.name, number: who.saddleNumber ?? who.gateNumber + 1, colors: [who.jockey.silkPrimary, who.jockey.sleeveColor ?? who.jockey.silkSecondary], isPlayer: who.isPlayer }
+        : null;
+    };
     const banter = new BanterDirector(raceConfig.weather);
     const bubbles = bubbleLayerRef.current ? new BanterBubbles(bubbleLayerRef.current) : null;
     banter.onLine = (line) => {
@@ -1288,6 +1307,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
 
             const snapUrl = winnerWireSnapshotUrl ?? capturePhotoFinishFrame();
             const { summary, photoEntry } = sim.buildResultSummary(snapUrl);
+            summary.dare = dare && settleDare(dare, summary);
+            if (summary.dare?.won && summary.tokensEarned !== undefined) summary.tokensEarned += summary.dare.reward;
             raceController.notifyPostRaceSummary(summary);
             callbacksRef.current.onRaceFinished(summary, photoEntry, victorySnapshotUrl);
           }
@@ -1370,6 +1391,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
                     : 'intro',
           wipeSeq: camDirector.wipeSeq,
           duelTitle,
+          starring: starring(view.horses),
+          dare,
           flashSeq: wireFlashSeq,
           signature: elapsedTotal < signatureUntil ? signature : null,
           photo,

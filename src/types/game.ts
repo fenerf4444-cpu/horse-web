@@ -746,6 +746,8 @@ export interface RaceResultSummary {
   skillPointsEarned: number;
   tokensEarned?: number;
   trophyWon: string | null;
+  /** Outcome of the rival's challenge. */
+  dare?: { text: string; from: string; reward: number; won: boolean } | null;
   isNewRecord: boolean;
   unlockedNextStage: boolean;
   coachFeedback: string;

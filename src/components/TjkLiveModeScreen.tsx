@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { OnBack } from '../utils/backStack';
 import { ArrowLeft, ChevronLeft, ChevronRight, Dice5 } from 'lucide-react';
 import { CareerSaveData } from '../types/game';
 import { TjkComputedRunner, TjkHippodromeProgram, TjkHippodromeSummary, TjkRaceEntry, TjkSilkSpec } from '../types/tjk';
@@ -187,6 +188,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
 
   return (
     <div className="tj clay-screen-bg">
+      {step !== 'hippos' && <OnBack run={back} />}
       <header className="tj-top">
         <button type="button" className="clay-btn-cream clay-press" onClick={back} aria-label="Geri"><ArrowLeft size={22} /></button>
         <h1>{title}</h1>
