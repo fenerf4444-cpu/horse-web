@@ -3,7 +3,7 @@ import { PEOPLE, Speaker, StoryLine } from '../data/story';
 import { playUiSound } from '../engine/AudioEngine';
 import { HorseProfile } from '../types/game';
 import { portraitOf } from './horsePortraits';
-import { Person } from './StoryPeople';
+import { Person, preloadPeople } from './StoryPeople';
 
 interface StorySceneProps {
   title: string;
@@ -18,6 +18,7 @@ interface StorySceneProps {
 export const StoryScene: React.FC<StorySceneProps> = ({ title, lines, horse, rival, masterVolume, onDone }) => {
   const [at, setAt] = useState(0);
   const [who, text] = lines[at];
+  useEffect(preloadPeople, []);
   const talker: Record<Speaker, { name: string; role: string }> = {
     ...PEOPLE,
     at: { name: horse?.name ?? '', role: 'Senin atın' },

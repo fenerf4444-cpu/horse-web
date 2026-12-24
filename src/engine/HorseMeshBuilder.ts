@@ -17,7 +17,7 @@ import { createContactShadowTexture } from './ProceduralTextures';
 import { getRaceModelsSync, loadRaceModels, RaceModelData } from './RaceModelLoader';
 
 /**
- * Horse + jockey rig: one 46-bone skeleton shared by all meshes of a runner.
+ * Horse + jockey rig: one 57-bone skeleton shared by all meshes of a runner.
  *
  * Bones have identity bind rotations, so every pose is written as world rotations in model space
  * (X forward, Y up, Z right). We solve FK/IK ourselves and write straight into the skeleton's matrix
@@ -75,6 +75,8 @@ export interface HorseAnimParams {
   tauntSide?: 'left' | 'right';
   /** Past the post: the rider stands up and lets the horse run out. */
   finished?: boolean;
+  /** Reaching out to the rider alongside: size 0..1, sign = side (+ right). */
+  jockeyGreet?: number;
 }
 
 /* ------------------------------------------------------------ pose solver */
@@ -198,6 +200,14 @@ interface RigState {
   celebrate: number;
   taunt: number;
   tauntSide: number;
+  greet: number;
+  /** Seconds since the post, for the run-out routine. */
+  sinceHome: number;
+  /** 0..1 per hand: how far it has let go of the reins, handing them to the other. */
+  free: [number, number];
+  /** Loop of spare rein, swinging a moment behind the hands. */
+  loop: THREE.Vector3;
+  loopV: THREE.Vector3;
   talk: number;
   lookH: number;
   lookJ: number;
@@ -294,6 +304,41 @@ function idlePitch(name: string, time: number, seed: number): number {
   }
 }
 
+/**
+ * Both reins run from the bit to the fists. A hand that lets go passes its rein to the other one,
+ * the curve between hand and bit takes up the slack, and the spare loop swings on the neck.
+ */
+function poseReins(s: RigState, dt: number) {
+  const t = s.t!;
+  const ix = t.index;
+  const fist = (out: THREE.Vector3, side: Side) =>
+    out.subVectors(t.bind[ix[`rn${side}`]], t.bind[ix[`jha${side}`]]).applyQuaternion(s.rot[ix[`jha${side}`]]).add(s.pos[ix[`jha${side}`]]);
+  const gl = s.pos[ix.rnL];
+  const gr = s.pos[ix.rnR];
+  fist(gl, 'L');
+  fist(gr, 'R');
+  _v.copy(gl);
+  gl.lerp(gr, s.free[0]);
+  gr.lerp(_v, s.free[1] * (1 - s.free[0]));
+  gl.y += 0.012 * s.free[0];
+  gr.y += 0.012 * s.free[1];
+  for (const side of SIDES) {
+    const sd = side === 'L' ? -1 : 1;
+    const grip = s.pos[ix[`rn${side}`]];
+    _v.set(1.559, 1.402, 0.082 * sd).sub(t.bind[ix.head]).applyQuaternion(s.rot[ix.head]).add(s.pos[ix.head]);
+    const slack = clamp((0.86 - _v.distanceTo(grip)) * 1.1, 0.012, 0.16);
+    const mid = s.pos[ix[`rm${side}`]].addVectors(grip, _v).multiplyScalar(0.5);
+    mid.y -= slack;
+    // Lies along the side of the neck instead of running through it
+    mid.z = 0.2 * sd;
+  }
+  const rest = _v.addVectors(gl, gr).multiplyScalar(0.5).add(_v2.set(0.07, -0.30, 0.20));
+  if (!s.init || s.loop.distanceToSquared(rest) > 0.5) s.loop.copy(rest);
+  s.loopV.addScaledVector(_v2.subVectors(rest, s.loop), 130 * Math.min(dt, 0.02)).multiplyScalar(Math.exp(-7 * dt));
+  s.loop.addScaledVector(s.loopV, Math.min(dt, 0.02));
+  s.pos[ix.rb].copy(s.loop);
+}
+
 /* --------------------------------------------------------------- builder */
 
 const EMPTY = {} as ReturnType<typeof resolveEquippedGearItems>;
@@ -373,6 +418,11 @@ export function buildHorseRig(
     celebrate: 0,
     taunt: 0,
     tauntSide: 1,
+    greet: 0,
+    sinceHome: 0,
+    free: [0, 0],
+    loop: new THREE.Vector3(),
+    loopV: new THREE.Vector3(),
     talk: 0,
     lookH: 0,
     lookJ: 0,
@@ -510,7 +560,9 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   s.rein = k(s.rein, p.isCheckingRein ? 1 : 0, 7);
   s.lean = k(s.lean, moving ? p.jockeyLean : 0.42, 5);
   s.celebrate = k(s.celebrate, clamp(p.jockeyCelebrate, 0, 1), 4);
+  s.sinceHome = p.finished ? s.sinceHome + dt : 0;
   s.stand = k(s.stand, p.finished ? 1 : 0, 1.6);
+  s.greet = k(s.greet, clamp(p.jockeyGreet ?? 0, -1, 1), 5);
   s.taunt = k(s.taunt, clamp(p.jockeyTaunt ?? 0, 0, 1), 8);
   if ((p.jockeyTaunt ?? 0) > 0.05) s.tauntSide = p.tauntSide === 'left' ? -1 : 1;
   s.talk = k(s.talk, clamp(p.horseTalk ?? 0, 0, 1), 8);
@@ -625,14 +677,33 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     if (t.parent[i] >= 0) placeChild(s, i);
   }
   // Ground contact: lowest hoof follows the measured clearance curve, never sinks into the track
-  let lowest = 9;
-  for (const h of t.hoofs) {
+  const floorOf = (h: Template['hoofs'][number]) => {
+    let y = 9;
     for (const pt of [h.tip, h.heel]) {
       _v.subVectors(pt, t.bind[h.bone]).applyQuaternion(s.rot[h.bone]);
-      lowest = Math.min(lowest, _v.y + s.pos[h.bone].y);
+      y = Math.min(y, _v.y + s.pos[h.bone].y);
     }
-  }
+    return y;
+  };
+  let lowest = 9;
+  for (const h of t.hoofs) lowest = Math.min(lowest, floorOf(h));
   const clear = Math.max(0, sampleKeys(g.clear, frame)) * airborne;
+  // A leg that takes the weight sinks in the fetlock and sets its hoof flat; the free ones fold up
+  const landed = 1 - smooth(0.02, 0.12, clear);
+  const planted = lowest;
+  lowest = 9;
+  for (const h of t.hoofs) {
+    const load = landed * (1 - smooth(0.015, 0.075, floorOf(h) - planted)) * (0.35 + 0.65 * s.move);
+    const pastern = t.parent[h.bone];
+    if (load > 0.01) {
+      pitch[pastern] += 0.36 * load * s.move;
+      pitch[h.bone] = lerp(pitch[h.bone], Math.min(pitch[h.bone], 0) * 0.5, load);
+      setRot(pastern);
+      setRot(h.bone);
+      placeChild(s, h.bone);
+    }
+    lowest = Math.min(lowest, floorOf(h));
+  }
   const lift = clear - lowest;
   s.bodyY = s.init ? damp(s.bodyY, lift, lift > s.bodyY ? 60 : 22, dt) : lift;
   if (s.bodyY < -lowest) s.bodyY = -lowest;
@@ -644,7 +715,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   // A quick shove as the neck reaches out, a slower gather as it comes back
   const swing = TAU * (p.stridePhase + 0.12);
   const beat = Math.sin(swing + 0.45 * Math.cos(swing));
-  const stand = s.stand * (1 - cel * 0.6);
+  const stand = s.stand;
   // Every few seconds a rider checks what is coming, under the arm on alternating sides
   const round = time * 0.13 + s.seed * 7;
   const turn = round % 1;
@@ -663,53 +734,72 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   s.seatY = clamp(s.seatY, saddleDy - 0.10, saddleDy + 0.13);
 
   const jp = ix.jpel;
-  const upright = clamp((0.58 - s.lean) * 1.1, -0.42, 0.55) * (1 - cel);
+  const greet = Math.abs(s.greet);
+  const greetSide = s.greet < 0 ? -1 : 1;
+  const upright = clamp((0.52 - s.lean) * 1.0, -0.42, 0.5) * (1 - cel) * (1 - stand);
   s.pos[jp].copy(t.bind[jp]);
-  s.pos[jp].y += s.seatY + 0.09 * cel + upright * 0.05 - s.sprint * 0.045 - 0.02 * drive * beat - s.rein * 0.03 + stand * 0.085;
-  s.pos[jp].x += saddleDx * 0.6 - s.rein * 0.05 - upright * 0.03 + 0.036 * drive * beat - cel * 0.02;
-  s.pos[jp].z = 0;
+  s.pos[jp].y += s.seatY + 0.03 * cel + upright * 0.05 - s.sprint * 0.05 - 0.024 * drive * beat - s.rein * 0.03 * (1 - stand) + stand * 0.045;
+  s.pos[jp].x += saddleDx * 0.6 - s.rein * 0.05 * (1 - stand) - upright * 0.03 + 0.042 * drive * beat - cel * 0.02 + stand * 0.03;
+  s.pos[jp].z = 0.03 * s.greet;
   const horsePitch = pitch[ix.chest];
-  const torso = upright + horsePitch * 0.25 + cel * 0.95 + 0.085 * drive * beat + s.rein * 0.2 - 0.07 * s.sprint * (1 - cel) + stand * 0.62;
+  // Nobody sits like a statue: the back gives with the stride and the chest heaves after the race
+  const breath = s.stand * 0.022 * Math.sin(time * 5.2 + s.seed);
+  const torso =
+    upright + horsePitch * 0.25 + cel * 0.34 + 0.10 * drive * beat + s.rein * 0.2 * (1 - stand) - 0.08 * s.sprint * (1 - cel) + stand * 0.5 + breath - greet * 0.06;
   const twist = s.whipT < 1 ? s.whipSide * Math.sin(Math.min(1, s.whipT * 1.7) * Math.PI) * 0.44 : 0;
-  const tauntTwist = s.taunt * s.tauntSide * 0.32 + glance * 0.3;
+  const tauntTwist = s.taunt * s.tauntSide * 0.32 + glance * 0.3 + s.greet * 0.34;
   const setJ = (name: string, pz: number, yw: number, rx = 0) => {
     const i = ix[name];
     _e.set(rx, -yw, pz, 'YXZ');
     s.rot[i].setFromEuler(_e);
     if (i !== jp) placeChild(s, i);
   };
-  setJ('jpel', torso * 0.55, twist * 0.15);
-  setJ('jsp', torso * 0.85, (twist + tauntTwist) * 0.4);
-  setJ('jch', torso, (twist + tauntTwist) * 0.85, -s.roll * 0.2);
-  const headYaw = s.lookJ + s.taunt * s.tauntSide * 0.85 + glance * 1.05;
-  setJ('jnk', torso * 0.7 + 0.02, headYaw * 0.45);
-  setJ('jhd', torso * 0.25 - 0.06 * drive * beat - 0.05 + stand * 0.12 - Math.abs(glance) * 0.18 + s.taunt * 0.05 * Math.sin(time * 13), headYaw, s.taunt * 0.12 * Math.sin(time * 9));
+  const leanOver = s.greet * 0.16 - s.roll * 0.2;
+  setJ('jpel', torso * 0.55, twist * 0.15, leanOver * 0.3);
+  setJ('jsp', torso * 0.85, (twist + tauntTwist) * 0.4, leanOver * 0.7);
+  setJ('jch', torso, (twist + tauntTwist) * 0.85, leanOver);
+  // Beaten riders drop their eyes for a moment before they look up again
+  const downcast = s.stand * (1 - cel) * (1 - greet) * smooth(0.8, 1.8, s.sinceHome) * (1 - smooth(3.4, 4.8, s.sinceHome)) * 0.3;
+  const headYaw = s.lookJ + s.taunt * s.tauntSide * 0.85 + glance * 1.05 + s.greet * 0.75;
+  setJ('jnk', torso * 0.7 + 0.02 - downcast * 0.4, headYaw * 0.45);
+  setJ(
+    'jhd',
+    torso * 0.25 - 0.06 * drive * beat - 0.05 + stand * 0.1 - downcast - Math.abs(glance) * 0.18 + s.taunt * 0.05 * Math.sin(time * 13) + cel * 0.12,
+    headYaw,
+    s.taunt * 0.12 * Math.sin(time * 9) + s.greet * 0.08
+  );
 
-  // Legs: feet stay in the irons
+  // Legs: the ball of the foot stays in the iron, the heel gives with every landing
   for (const side of SIDES) {
     const sd = side === 'L' ? -1 : 1;
     const th = ix[`jth${side}`];
     const ft = ix[`jft${side}`];
     placeChild(s, th);
     _target.subVectors(t.bind[ft], t.bind[ix.chest]).applyQuaternion(s.rot[ix.chest]).add(s.pos[ix.chest]);
-    _pole.set(0.9, 0.35, 0.34 * sd);
+    const give = clamp((saddleDy - s.seatY) * 0.5, -0.03, 0.03) * s.move;
+    _target.y += give;
+    _target.x -= 0.018 * drive * beat;
+    _pole.set(0.9, 0.35, (0.34 + 0.05 * drive * beat) * sd);
     solveLimb(s, th, ix[`jsh${side}`], ft, _target, _pole.clone());
-    s.rot[ft].setFromAxisAngle(Z_AXIS, horsePitch * 0.5 - 0.06);
+    s.rot[ft].setFromAxisAngle(Z_AXIS, horsePitch * 0.5 + 0.04 - give * 6 + 0.05 * drive * beat);
   }
 
-  // Arms: hands follow the neck, pushing with every stride
+  // Arms: both fists carry the reins low over the crest and go with the head on every stride
   const neck = ix.neck1;
   for (const side of SIDES) {
     const sd = side === 'L' ? -1 : 1;
+    const at = side === 'L' ? 0 : 1;
     const ua = ix[`jua${side}`];
     const hd = ix[`jha${side}`];
     placeChild(s, ua);
     _target.subVectors(t.bind[hd], t.bind[neck]).applyQuaternion(s.rot[neck]).add(s.pos[neck]);
-    _target.x += 0.085 * drive * beat + 0.045 * s.sprint * (1 - stand) - s.rein * 0.17 - stand * 0.1;
-    _target.y += 0.022 * drive * beat + s.rein * 0.07 + upright * 0.03 + stand * 0.09;
-    if (s.swapT < 1) _target.z -= sd * 0.07 * Math.sin(Math.PI * s.swapT);
+    _target.x += -0.075 + 0.105 * drive * beat + 0.045 * s.sprint * (1 - stand) - s.rein * 0.14 * (1 - stand) - stand * 0.13;
+    _target.y += 0.062 + 0.012 * drive * beat + s.rein * 0.05 * (1 - stand) + upright * 0.03 + stand * 0.05;
+    if (s.swapT < 1) _target.z -= sd * 0.06 * Math.sin(Math.PI * s.swapT);
+    _target.z += 0.022 * sd;
     let handZ = 0;
     let handX = 0;
+    let free = 0;
     const active = s.whipT < 1 && s.whipSide === sd;
     if (active) {
       // wind-up → crack on the quarter → follow through back to the reins
@@ -722,30 +812,46 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
       _target.lerp(_v2, hit);
       handZ = -1.35 * up + 0.72 * hit;
       handX = sd * 0.15 * hit;
+      free = Math.min(1, (up + hit) * 1.6);
     } else if (s.taunt > 0.02 && s.tauntSide === sd) {
       const wag = Math.sin(time * 12) * 0.05;
       _v2.set(s.pos[ix.jch].x + 0.10, s.pos[ix.jch].y + 0.10 + wag, 0.60 * sd);
       _target.lerp(_v2, s.taunt);
       handZ = 0.5 * s.taunt + wag * 4;
-    }
-    else if (stand > 0.3 && sd === -1 && cel < 0.1) {
+      free = s.taunt;
+    } else if (greet > 0.02 && greetSide === sd) {
+      // Hand out to the rider alongside: a clasp and a shake
+      const shake = 0.035 * Math.sin(time * 14) * smooth(0.7, 1, greet);
+      _v2.set(s.pos[ix.jch].x + 0.18, s.pos[ix.jch].y - 0.10 + shake, 0.74 * sd);
+      _target.lerp(_v2, greet);
+      free = greet;
+    } else if (cel > 0.02 && sd === s.whipSide) {
+      // Fist driven up two or three times, then held high
+      const pump = 0.5 + 0.5 * Math.cos(s.sinceHome * 9.5);
+      const high = 1 - 0.55 * pump * (1 - smooth(1.6, 2.2, s.sinceHome));
+      _v2.set(s.pos[ix.jch].x + 0.16, s.pos[ix.jch].y + 0.16 + 0.36 * high, 0.30 * sd);
+      _target.lerp(_v2, smooth(0.15, 0.7, cel));
+      handZ = 1.0 * cel;
+      free = smooth(0.05, 0.4, cel);
+    } else if (stand > 0.3 && sd === -s.whipSide) {
       // Well done: a few pats on the neck on the way to pulling up
-      const pat = smooth(0.3, 0.9, stand) * smooth(0.35, 0.5, (time * 0.21 + s.seed) % 1);
-      _v2.copy(s.pos[neck]).add(_v.set(0.2, 0.12 + 0.045 * Math.sin(time * 15), -0.13));
+      const pat = smooth(0.3, 0.9, stand) * (1 - cel) * (1 - greet) * smooth(4.2, 4.8, s.sinceHome) * smooth(0.45, 0.55, (s.sinceHome * 0.16 + s.seed * 0.4) % 1) * (1 - smooth(0.92, 1, (s.sinceHome * 0.16 + s.seed * 0.4) % 1));
+      _v2.copy(s.pos[neck]).add(_v.set(0.22, 0.10 + 0.035 * Math.sin(time * 14), 0.15 * sd));
       _target.lerp(_v2, pat);
+      free = pat;
     }
-    if (cel > 0.02 && sd === 1) {
-      _v2.set(s.pos[ix.jch].x + 0.06 + 0.05 * Math.sin(time * 6), s.pos[ix.jch].y + 0.62, 0.30 + 0.07 * Math.sin(time * 6));
-      _target.lerp(_v2, smooth(0.3, 0.8, cel));
-      handZ -= 1.0 * cel;
-    }
-    solveLimb(s, ua, ix[`jfa${side}`], hd, _target, _pole.set(-0.45, -0.72, 0.52 * sd).clone());
-    s.rot[hd].copy(s.rot[ix[`jfa${side}`]]);
+    s.free[at] = free;
+    const spread = s.taunt + greet + cel;
+    solveLimb(s, ua, ix[`jfa${side}`], hd, _target, _pole.set(-0.42, -0.72, (0.46 + 0.3 * free * Math.min(1, spread)) * sd).clone());
+    // The fist lines up with the rein, not with the forearm
+    _q.setFromAxisAngle(Z_AXIS, clamp(pitch[neck] * 0.7 + 0.05 * drive * beat - stand * 0.12, -0.5, 0.5));
+    s.rot[hd].copy(s.rot[ix[`jfa${side}`]]).slerp(_q, 0.72 * (1 - free));
     if (handZ !== 0 || handX !== 0) {
       _q2.setFromEuler(_e.set(handX, 0, handZ, 'XYZ'));
       s.rot[hd].slerp(_q2, 0.75);
     }
   }
+  poseReins(s, dt);
 
   if (s.meshes.whipL && s.meshes.whipR) {
     s.meshes.whipL.visible = s.whipSide < 0 && s.lod < 2;

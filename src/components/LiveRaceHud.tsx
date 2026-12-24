@@ -83,7 +83,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   const ctl = () => controllerRef.current;
   const [pop, setPop] = useState<{ id: number; text: string; tone: string } | null>(null);
   const [camLabel, setCamLabel] = useState<string | null>(null);
-  const seen = useRef({ pop: 0, gate: 'none' as string, mode: hud.cameraMode });
+  const seen = useRef({ pop: 0, gate: 'none' as string, mode: hud.cameraMode as string });
 
   const flash = (text: string, tone: string) => setPop({ id: ++seen.current.pop, text, tone });
 
@@ -137,12 +137,19 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   }, [gateQuality]);
 
   useEffect(() => {
-    if (hud.cameraMode === seen.current.mode) return;
-    seen.current.mode = hud.cameraMode;
-    setCamLabel(CAMERA_NAMES[hud.cameraMode] ?? null);
+    const live = hud.cameraMode === 'director' && riding ? `${hud.cameraMode}:${hud.onAir}` : hud.cameraMode;
+    if (live === seen.current.mode) return;
+    const chosen = !live.startsWith(seen.current.mode.split(':')[0]);
+    seen.current.mode = live;
+    // The director says so when he puts the player in the saddle; other cuts explain themselves.
+    if (!chosen && hud.onAir !== 'jockey') return;
+    setCamLabel(chosen ? CAMERA_NAMES[hud.cameraMode] ?? null : CAMERA_NAMES.jockey);
+  }, [hud.cameraMode, hud.onAir, riding]);
+  useEffect(() => {
+    if (!camLabel) return;
     const t = window.setTimeout(() => setCamLabel(null), 1300);
     return () => window.clearTimeout(t);
-  }, [hud.cameraMode]);
+  }, [camLabel]);
 
   useEffect(() => {
     if (!pop) return;
@@ -289,7 +296,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
         <footer className="lrh-bottom">
           <div className="lrh-gauge">
             {note && <div className={`lrh-lap ${note.tone}`}>{note.text}</div>}
-            <div className="lrh-kmh"><b>{Math.round(hud.speedKmh)}</b> km/sa</div>
+            <div className={`lrh-kmh ${hud.surging ? 'up' : ''}`}><b>{Math.round(hud.speedKmh)}</b> km/sa</div>
             <div className="lrh-steerhint">Sürükle: sağa sola yön, geri çekince dizgin</div>
           </div>
           <div className="lrh-pads" ref={pads}>

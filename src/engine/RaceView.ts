@@ -71,6 +71,7 @@ export class RaceView {
       v.sprint = { ...this.source[i].sprint, activeBoostRemaining: now.isSprinting ? 1.15 : 0 };
       v.finished = v.distance >= totalMeters;
       v.jockeyLookYaw = 0;
+      v.jockeyGreet = 0;
       v.jockeyCelebrate = now.celebrate ?? 0;
       v.blockedAhead = false;
     });

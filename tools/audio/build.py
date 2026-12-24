@@ -47,9 +47,11 @@ def save(name, x, rate, peak=0.89):
 BODY = ((62, 0.62, 0.034), (100, 0.95, 0.026), (160, 1.0, 0.020), (255, 0.78, 0.015), (400, 0.80, 0.013), (640, 0.86, 0.011), (1000, 0.78, 0.009), (1650, 0.50, 0.007))
 SURFACES = {
     # low / mid / top = tilt of the knock, grit = thrown material (level, brightest Hz, grains, seconds)
-    'turf': dict(low=1.12, mid=0.92, top=0.74, grit=(0.10, 2300, 26, 0.060)),
-    'dirt': dict(low=1.0, mid=1.05, top=0.85, grit=(0.17, 3000, 44, 0.075)),
-    'wet': dict(low=1.0, mid=0.78, top=0.60, grit=(0.26, 2800, 34, 0.110)),
+    # thud = weight of half a tonne going into the ground (level, start Hz, end Hz, seconds)
+    # scuff = the hoof sliding and digging in (level, low Hz, high Hz, seconds)
+    'turf': dict(low=1.12, mid=0.86, top=0.56, grit=(0.10, 2300, 26, 0.060), thud=(1.1, 104, 47, 0.058), scuff=(0.30, 240, 1500, 0.050)),
+    'dirt': dict(low=1.0, mid=0.98, top=0.66, grit=(0.17, 3000, 44, 0.075), thud=(1.1, 112, 52, 0.050), scuff=(0.46, 380, 2600, 0.064)),
+    'wet': dict(low=1.0, mid=0.74, top=0.46, grit=(0.26, 2800, 34, 0.110), thud=(1.0, 98, 45, 0.062), scuff=(0.62, 300, 1900, 0.092)),
 }
 
 
@@ -70,6 +72,19 @@ def strike(rng, s, hind):
     late = int(rng.uniform(0.026, 0.040) * SR)
     push = np.concatenate([np.zeros(late), band(knock, 0, 420, 1)[:-late]])
     out = knock + (0.42 if hind else 0.24) * push
+    # Under the knock the ground itself gives: a falling thump that is felt more than heard.
+    level, f0, f1, decay = s['thud']
+    decay *= rng.uniform(0.85, 1.2) * (1.12 if hind else 1)
+    fall = f1 + (f0 - f1) * np.exp(-t / 0.018)
+    out += level * np.sin(2 * np.pi * np.cumsum(fall * size) / SR) * (1 - np.exp(-t / 0.003)) * np.exp(-t / decay)
+    # The toe digs and slides just after the landing, louder when the hind leg pushes off.
+    level, lo, hi, long = s['scuff']
+    rough = band(rng.normal(size=n + 2000), lo * size, hi * size, 1)[2000:]
+    rough *= 0.55 + 0.45 * np.abs(band(rng.normal(size=n + 2000), 0, 90, 1)[2000:]) / 0.05
+    late = rng.uniform(0.010, 0.022)
+    rise = np.clip((t - late * 0.4) / late, 0, 1) ** 2
+    rough *= rise * np.exp(-np.maximum(t - late, 0) / long)
+    out += level * (1.25 if hind else 0.9) * rough / (np.abs(rough).max() + 1e-9) * 1.5
     # Turf crumbs and sand land one by one instead of hissing.
     level, bright, grains, spread = s['grit']
     for _ in range(int(grains * rng.uniform(0.75, 1.25))):
@@ -80,7 +95,11 @@ def strike(rng, s, hind):
         f = rng.uniform(500, bright)
         grain = np.sin(2 * np.pi * f * np.arange(m) / SR + rng.uniform(0, 6)) * np.hanning(m)
         out[at:at + m] += level * rng.uniform(0.3, 1) ** 2 * 2.2 * grain * np.exp(-at / SR / spread)
-    out = band(np.tanh(out * 0.55), 42, 6500, 1)
+    # First echoes off the rail, the track and the horse's own belly put the strike outdoors.
+    for ms, g in ((7.3, 0.16), (13.1, 0.10), (23.7, 0.07), (41.0, 0.045)):
+        d = int(ms * rng.uniform(0.92, 1.08) * SR / 1000)
+        out[d:] += g * band(out, 0, 1400, 1)[:-d]
+    out = band(np.tanh(out * 0.5), 38, 6500, 1)
     return out * np.clip((SLOT - 0.06 - t) / 0.08, 0, 1)
 
 

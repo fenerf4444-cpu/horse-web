@@ -25,7 +25,7 @@ floor.receiveShadow = true;
 scene.add(floor);
 const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
 
-type Shot = { horse?: number; jockey?: number; cam: [number, number, number]; look: [number, number, number]; fov?: number; settle?: number; seq?: number; mask?: boolean; portrait?: boolean; p?: Partial<HorseAnimParams> };
+type Shot = { horse?: number; jockey?: number; cam: [number, number, number]; look: [number, number, number]; fov?: number; settle?: number; seq?: number; mask?: boolean; hide?: string; portrait?: boolean; p?: Partial<HorseAnimParams> };
 (window as unknown as { shot: (s: Shot[]) => Promise<string> }).shot = async (shots) => {
   await preloadHorseGlbModel();
   const cv = document.createElement('canvas');
@@ -50,6 +50,7 @@ type Shot = { horse?: number; jockey?: number; cam: [number, number, number]; lo
     cam.lookAt(...s.look);
     cam.updateMatrixWorld();
     rig.updateLod(cam);
+    if (s.hide) rig.root.traverse((o) => { if (o.name && new RegExp(s.hide!).test(o.name)) o.visible = false; });
     if (s.mask) {
       // Black cut-out on white, the source of the logo silhouette.
       scene.background = new THREE.Color('#fff');

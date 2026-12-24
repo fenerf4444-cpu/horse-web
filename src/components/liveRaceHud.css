@@ -42,7 +42,7 @@
 .lrh-pop { top: 31%; font-size: 32px; animation: lrh-pop 0.9s both; }
 .lrh-good { color: #7dffb4; } .lrh-ok { color: #ffe27a; } .lrh-meh { color: #ffd0a0; } .lrh-bad { color: #ff9d92; }
 .lrh-final { color: var(--gold); animation: lrh-beat 0.5s infinite alternate; }
-.lrh-pass { top: max(calc(4.5% - 21px), env(safe-area-inset-top)); line-height: 42px; font-size: clamp(30px, 8.6vw, 44px); color: var(--gold); animation: lrh-slide 0.5s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.lrh-pass { top: calc(max(10px, env(safe-area-inset-top)) + 70px); line-height: 42px; font-size: clamp(30px, 8.6vw, 44px); color: var(--gold); animation: lrh-slide 0.5s cubic-bezier(0.2, 1, 0.3, 1) both; }
 .lrh-advice { position: absolute; top: 42%; padding: 8px 14px; border-radius: 10px; background: var(--go); color: #05281a; font-size: 18px; font-weight: 800; }
 .lrh-advice.in { left: 10px; } .lrh-advice.out { right: 10px; }
 
@@ -75,9 +75,18 @@
 .lrh-bars::before, .lrh-bars::after { content: ''; position: absolute; left: 0; right: 0; height: 9%; background: #000; transition: transform 0.28s; }
 .lrh-bars::before { top: 0; transform: translateY(-101%); } .lrh-bars::after { bottom: 0; transform: translateY(101%); }
 .lrh-cine .lrh-bars::before, .lrh-cine .lrh-bars::after, .lrh-intro .lrh-bars::before, .lrh-intro .lrh-bars::after { transform: none; }
-.lrh-cine .lrh-top, .lrh-cine .lrh-tower, .lrh-cine .lrh-gauge { opacity: 0; }
+.lrh-cine .lrh-tower, .lrh-cine .lrh-gauge, .lrh-cine .lrh-icon { opacity: 0; }
+.lrh-cine .lrh-top { position: relative; z-index: 1; }
 .lrh-cine .lrh-pads { opacity: 0.35; } .lrh-top, .lrh-tower, .lrh-gauge, .lrh-pads { transition: opacity 0.2s; }
 .lrh-speed { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 52%, transparent 52%, rgba(255, 255, 255, 0.2) 100%); animation: lrh-in 0.2s; }
+.lrh-kmh { transform-origin: 0 100%; transition: transform 0.18s; }
+.lrh-kmh.up { transform: scale(1.22); color: var(--gold); } .lrh-kmh.up::after { content: ''; display: inline-block; margin-left: 6px; border: 7px solid transparent; border-bottom: 11px solid var(--gold); border-top: 0; animation: lrh-climb 0.45s linear infinite; }
+@keyframes lrh-climb { 0% { transform: translateY(5px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-7px); opacity: 0; } }
+/* Flag over the player's own horse in the wide views */
+.own-mark { position: absolute; left: 0; top: 0; z-index: 19; pointer-events: none; opacity: 0; will-change: transform; }
+.own-mark.on { opacity: 1; transition: opacity 0.15s; }
+.own-mark span { position: absolute; left: 0; bottom: 12px; transform: translateX(-50%); white-space: nowrap; padding: 4px 11px 5px; border-radius: 9px; background: #ffc52e; color: #14181d; font: 800 17px/1.1 var(--font-display); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+.own-mark::after { content: ''; position: absolute; left: -8px; bottom: 1px; border: 8px solid transparent; border-top: 12px solid #ffc52e; border-bottom: 0; }
 .lrh-bump { position: absolute; top: 0; bottom: 0; width: 9%; } .lrh-bump-left { left: 0; background: linear-gradient(90deg, rgba(226, 53, 47, 0.55), transparent); } .lrh-bump-right { right: 0; background: linear-gradient(-90deg, rgba(226, 53, 47, 0.55), transparent); }
 .lrh-bump-both { left: 0; width: 100%; box-shadow: inset 0 0 40px rgba(226, 53, 47, 0.5); }
 

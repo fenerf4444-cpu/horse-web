@@ -100,6 +100,7 @@ export class FieldRigs {
         jockeyTaunt: talk?.jockeyTaunt,
         tauntSide: talk?.tauntSide,
         finished: h.finished,
+        jockeyGreet: h.jockeyGreet,
       });
     }
   }
