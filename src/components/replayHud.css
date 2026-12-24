@@ -1,0 +1,41 @@
+.rph {
+  --ink: rgba(9, 20, 33, 0.84);
+  --gold: #ffc52e;
+  position: absolute; inset: 0; z-index: 24; pointer-events: none; color: #fff; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  font-family: var(--font-display); font-weight: 700; user-select: none; -webkit-user-select: none;
+}
+.rph button, .rph input { pointer-events: auto; }
+.rph button { border: 0; color: #fff; cursor: pointer; font: inherit; }
+.rph button:focus-visible, .rph input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.rph header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7); }
+.rph header strong { display: block; font-size: 26px; line-height: 1; font-weight: 800; color: var(--gold); }
+.rph header span { font-size: 17px; }
+.rph header button { width: 48px; height: 48px; border-radius: 12px; background: var(--ink); display: grid; place-items: center; flex: none; }
+.rph-order { position: absolute; left: max(10px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 62px); list-style: none; margin: 0; padding: 4px 0; width: 148px; border-radius: 10px; background: var(--ink); font-size: 15px; line-height: 24px; }
+.rph-order li { display: flex; align-items: center; gap: 7px; padding: 0 10px; }
+.rph-order li.me { background: var(--gold); color: #14181d; }
+.rph-order em { font-style: normal; width: 15px; text-align: right; } .rph-order i { width: 9px; height: 14px; border-radius: 2px; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4); }
+.rph-order span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rph footer { background: linear-gradient(transparent, rgba(6, 13, 22, 0.86) 26%); padding: 34px 0 max(12px, env(safe-area-inset-bottom)); display: grid; gap: 8px; }
+.rph-time { display: flex; justify-content: space-between; align-items: baseline; padding: 0 14px; font-variant-numeric: tabular-nums; }
+.rph-time b { font-size: 22px; font-weight: 800; } .rph-time span { font-size: 17px; opacity: 0.85; }
+.rph input[type='range'] { -webkit-appearance: none; appearance: none; margin: 0 14px; height: 32px; background: none; touch-action: none; }
+.rph input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--gold) var(--at), rgba(255, 255, 255, 0.3) var(--at)); }
+.rph input::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--gold) var(--at), rgba(255, 255, 255, 0.3) var(--at)); }
+.rph input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+.rph input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; }
+.rph-transport { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; }
+.rph-transport button { width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); display: grid; place-items: center; flex: none; }
+.rph-transport button.play { width: 60px; height: 60px; background: var(--gold); color: #14181d; }
+.rph-transport button.focus { width: auto; min-width: 100px; padding: 0 14px; border-radius: 12px; font-size: 16px; line-height: 1.1; display: block; }
+.rph-transport small { display: block; font: 600 11px/1.2 var(--font-sans); opacity: 0.8; }
+.rph-row { display: flex; gap: 6px; overflow-x: auto; padding: 0 14px 2px; scrollbar-width: none; pointer-events: auto; touch-action: pan-x; }
+.rph-row::-webkit-scrollbar { display: none; }
+.rph-row button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.14); font-size: 16px; white-space: nowrap; touch-action: pan-x; }
+.rph-row button[aria-pressed='true'] { background: var(--gold); color: #14181d; }
+.rph-row button.scope { background: #1c5f94; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .rph footer { grid-template-columns: auto 1fr; gap: 4px 0; padding-top: 24px; } .rph-time { order: 1; gap: 14px; } .rph-transport { order: 3; gap: 5px; } .rph input[type='range'] { order: 2; }
+  .rph-transport button, .rph-transport button.play { width: 44px; height: 44px; } .rph-row { order: 4; min-width: 0; } .rph-row + .rph-row { grid-column: 1 / -1; order: 5; }
+}

@@ -1,4 +1,5 @@
 import { CAREER_STAGES, HORSES, JOCKEYS, SCENARIOS } from '../data/roster';
+import { readStory } from './careerStory';
 import {
   CareerSaveData,
   CosmeticGearItem,
@@ -119,6 +120,7 @@ export function migrateCareerSave(rawParsed: unknown): CareerSaveData | null {
     ...defaults,
     ...parsed,
     schemaVersion: CURRENT_SAVE_SCHEMA_VERSION,
+    story: readStory(parsed.story),
     selectedHorseId:
       typeof parsed.selectedHorseId === 'string' && HORSES.some((h) => h.id === parsed.selectedHorseId)
         ? parsed.selectedHorseId

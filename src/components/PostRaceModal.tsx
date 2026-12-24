@@ -33,10 +33,13 @@ interface PostRaceModalProps {
   onSaveReplay10s?: () => Promise<boolean> | boolean;
   onNextStage: () => void;
   onRetry: () => void;
-  onWatchReplay: (scope?: 'last600m' | 'full') => void;
+  onWatchReplay: (scope?: 'finish' | 'full') => void;
   onUpgradeHorse: () => void;
   onMainMenu: () => void;
   onBackToTjkProgram?: () => void;
+  /** Set after a career race: the story goes on from here. */
+  onBackToStory?: () => void;
+  canRetry?: boolean;
 }
 
 type ResultTabId = 'stats' | 'photo' | 'standings' | 'analysis';
@@ -80,6 +83,8 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
   onUpgradeHorse,
   onMainMenu,
   onBackToTjkProgram,
+  onBackToStory,
+  canRetry = true,
 }) => {
   const [activeTab, setActiveTab] = useState<ResultTabId>('stats');
   const [standingsView, setStandingsView] = useState<'sim' | 'official'>('sim');
@@ -632,14 +637,6 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                       </button>
                     </>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => onWatchReplay('last600m')}
-                    className="min-h-[38px] flex items-center gap-1.5 px-3.5 py-1 clay-btn-coral clay-press text-[11px] font-black whitespace-nowrap"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    <span>Son 600m (Sinematik İzle)</span>
-                  </button>
                   {onSaveReplay10s && (
                     <button
                       type="button"
@@ -1107,14 +1104,16 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                 <span>Atı Geliştir</span>
               </button>
             )}
-            <button
-              onClick={onRetry}
-              className="min-h-[44px] flex items-center justify-center gap-1.5 px-2 sm:px-4 py-2 clay-btn-cream clay-press text-[11px] sm:text-xs font-extrabold text-slate-800 whitespace-nowrap"
-            >
-              <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="sm:hidden">Tekrar</span>
-              <span className="hidden sm:inline">Tekrar Yarış</span>
-            </button>
+            {canRetry && (
+              <button
+                onClick={onRetry}
+                className="min-h-[44px] flex items-center justify-center gap-1.5 px-2 sm:px-4 py-2 clay-btn-cream clay-press text-[11px] sm:text-xs font-extrabold text-slate-800 whitespace-nowrap"
+              >
+                <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span className="sm:hidden">Tekrar</span>
+                <span className="hidden sm:inline">Tekrar Yarış</span>
+              </button>
+            )}
             <button
               onClick={onMainMenu}
               className="min-h-[44px] flex items-center justify-center gap-1.5 px-2 sm:px-4 py-2 clay-btn-cream clay-press text-[11px] sm:text-xs font-extrabold text-slate-800 whitespace-nowrap"
@@ -1124,19 +1123,24 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
             </button>
           </div>
 
-          <span className="hidden xl:inline text-[11px] font-mono text-slate-500">
-            [Q / E] veya [◀ / ▶] ile sekmeler arası geç
-          </span>
-
-          {hasNextStage && (
+          <div className="flex gap-2 w-full sm:w-auto order-first sm:order-none">
             <button
-              onClick={onNextStage}
-              className="w-full sm:w-auto min-h-[46px] flex items-center justify-center gap-2 px-6 py-2 clay-cushion-amber font-display-turf font-black text-base sm:text-lg tracking-wide whitespace-nowrap"
+              onClick={() => onWatchReplay('finish')}
+              className="flex-1 min-h-[56px] flex items-center justify-center gap-2 px-4 py-2 clay-btn-coral clay-press font-display-turf font-black italic text-lg sm:text-xl whitespace-nowrap"
             >
-              <span>SONRAKİ YARIŞ</span>
-              <ChevronRight className="w-5 h-5" />
+              <Play className="w-5 h-5 fill-current shrink-0" />
+              <span>Tekrarı izle</span>
             </button>
-          )}
+            {(onBackToStory || hasNextStage) && (
+              <button
+                onClick={onBackToStory ?? onNextStage}
+                className="flex-1 min-h-[56px] flex items-center justify-center gap-2 px-5 py-2 clay-cushion-amber font-display-turf font-black italic text-lg sm:text-xl whitespace-nowrap"
+              >
+                <span>{onBackToStory ? 'Hikâyeye dön' : 'Sonraki yarış'}</span>
+                <ChevronRight className="w-5 h-5 shrink-0" />
+              </button>
+            )}
+          </div>
         </footer>
       </div>
 

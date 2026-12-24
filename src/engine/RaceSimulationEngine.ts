@@ -18,6 +18,7 @@ import {
   RaceResultSummary,
   RaceTelemetryPoint,
   ReplayFrame,
+  RunningStyle,
   SavedRaceReplay,
   SeasonType,
   StakesTier,
@@ -28,6 +29,8 @@ import {
   WeatherType,
   XpBreakdownItem,
 } from '../types/game';
+import { courseFor } from '../data/tracks';
+import { REPLAY_HZ } from './ReplayPlayer';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 import { calculateTjkReward, DEFAULT_TJK_SAVE } from './TjkAlgoEngine';
 import { createPace, distanceMisfit, driveReserve, EFFORT_KMH, effortCost, legTypeOf, placeZone, rideEffort, updateFlow } from './pacing';
@@ -53,6 +56,10 @@ export interface RaceConfig {
   careerStageLevel?: number;
   playerCareerTier?: number;
   badStartHandicap?: boolean; // for scenario
+  /** Rivals that must be in the field. */
+  invitedHorseIds?: string[];
+  /** Set when the race belongs to the career story. */
+  story?: { chapter: number; kind: 'main' | 'prep'; /** Strength of the rivals on the 1 to 12 scale of the career stages. */ rivals: number };
   existingRecordSec?: number | null;
   alreadyWonTrophy?: boolean;
   waitForVisualCooldown?: boolean;
@@ -90,6 +97,10 @@ export interface RaceConfig {
   };
 }
 
+const RIDDEN: Record<RunningStyle, HorseSimState['aiPlan']['archetype']> = {
+  front_runner: 'front_runner', stalker: 'stalker', balanced: 'stayer', closer: 'late_closer',
+};
+
 class SeededRandom {
   private s: number;
   constructor(seed: number) {
@@ -114,7 +125,8 @@ const CRUISE_BUDGET = 62;
 const STRETCH_DRAIN = 1.02;
 const WHIP_COST = 4;
 const SPRINT_REGEN_SEC = 5.0;
-const REPLAY_BUFFER_SEC = 48.0;
+/** Long enough for the longest race on the calendar. */
+const REPLAY_BUFFER_SEC = 230;
 
 function computeHorseWhipCapacity(stats: HorseBaseStats): number {
   const composite = stats.sprint * 0.52 + stats.stamina * 0.48;
@@ -332,8 +344,9 @@ export class RaceSimulationEngine {
   };
 
   constructor(config: RaceConfig) {
-    this.config = config;
-    this.track = new TrackGeometryEngine(config.hippodrome, config.distanceMeters);
+    const runners = config.customField?.length ?? config.opponentCount + 1;
+    this.config = { ...config, hippodrome: courseFor(config.hippodrome, config.surface, runners) };
+    this.track = new TrackGeometryEngine(this.config.hippodrome, config.distanceMeters);
     let straight = 0;
     while (straight < 480 && this.track.sampleHorsePosition(config.distanceMeters - straight - 5, 0).curvature <= 0) straight += 5;
     this.stretchMeters = Math.max(360, Math.min(450, straight));
@@ -616,6 +629,8 @@ export class RaceSimulationEngine {
       const j = Math.floor(this.rng.next() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
+    const invited = this.config.invitedHorseIds ?? [];
+    pool.sort((a, b) => Number(invited.includes(b.id)) - Number(invited.includes(a.id)));
     const chosenOpponents = pool.slice(0, totalRunners - 1);
 
     const jockeyPool = JOCKEYS.filter((j) => j.id !== this.config.playerJockey.id);
@@ -671,18 +686,9 @@ export class RaceSimulationEngine {
       usedGates.add(r.gate);
     });
 
-    const archetypes: HorseSimState['aiPlan']['archetype'][] = [
-      'front_runner',
-      'stalker',
-      'rail_saver',
-      'mid_attacker',
-      'stayer',
-      'late_closer',
-      'explosive_sprinter',
-    ];
 
     const careerTier = this.config.playerCareerTier ?? this.config.careerStageLevel ?? this.config.stage?.level ?? 1;
-    const careerStageLvl = this.config.careerStageLevel ?? this.config.stage?.level;
+    const careerStageLvl = this.config.story?.rivals ?? this.config.careerStageLevel ?? this.config.stage?.level;
 
     this.horses = runners.map((r, idx) => {
       const effectiveStats = r.isPlayer
@@ -690,19 +696,8 @@ export class RaceSimulationEngine {
         : this.scaleAiStats(r.horse.stats, careerStageLvl);
 
       const startSample = this.track.sampleHorsePosition(0, r.gate);
-      let archetype: HorseSimState['aiPlan']['archetype'] = 'stalker';
-      if (!r.isPlayer && totalRunners >= 5 && (idx === totalRunners - 1 || idx === totalRunners - 2)) {
-        // Guarantee dedicated late-closing sprinter threats in every field
-        archetype = idx === totalRunners - 1 ? 'explosive_sprinter' : 'late_closer';
-      } else if (r.horse.style === 'front_runner') {
-        archetype = idx % 2 === 0 ? 'front_runner' : 'rail_saver';
-      } else if (r.horse.style === 'closer') {
-        archetype = idx % 2 === 0 ? 'late_closer' : 'explosive_sprinter';
-      } else if (r.horse.style === 'balanced') {
-        archetype = this.config.distanceMeters >= 2000 ? 'stayer' : 'mid_attacker';
-      } else {
-        archetype = archetypes[idx % archetypes.length];
-      }
+      // Every horse is ridden the way it really runs.
+      const archetype = r.horse.style === 'balanced' && this.config.distanceMeters < 2000 ? 'mid_attacker' : RIDDEN[r.horse.style];
 
       return {
         id: r.horse.id,
@@ -1615,7 +1610,7 @@ export class RaceSimulationEngine {
     let turnPenalty = 0;
     if (sample.curvature > 0) {
       const cornerNorm = (stats.cornering / 100) * jockey.cornerControl;
-      const tightTurnScale = this.config.hippodrome.turnRadius <= 128 ? 1.35 : 1.0;
+      const tightTurnScale = this.config.hippodrome.turnRadius <= 178 ? 1.35 : 1.0;
       turnPenalty = Math.max(0.1, (1.18 - cornerNorm) * 2.2 * tightTurnScale);
     }
 
@@ -2292,10 +2287,13 @@ export class RaceSimulationEngine {
     this.dynamicWeather.eventLabel = currentLabel ?? base.eventLabel;
   }
 
-  private recordTelemetryAndReplay(includeTelemetry = true) {
+  private replayTick = 0;
+
+  /** The whole race at half the simulation rate; the replay draws the positions in between. */
+  private recordReplayFrame() {
+    if (this.replayTick++ % Math.round(1 / FIXED_DT / REPLAY_HZ) !== 0) return;
     const leaderDist = this.horses.reduce((m, h) => Math.max(m, h.distance), 0);
-    // 48-second ring buffer at 60Hz (captures full last 600m + crossing + post-wire celebration)
-    const frame: ReplayFrame = {
+    this.replayFrames.push({
       raceTimeSec: this.raceTimeSec,
       leaderRemainingMeters: Math.max(0, this.config.distanceMeters - leaderDist),
       horses: this.horses.map((h) => ({
@@ -2316,13 +2314,16 @@ export class RaceSimulationEngine {
         accelerationMs2: h.accelerationMs2,
         rank: h.rank,
         curvature: h.curvature,
+        distance: h.distance,
+        lane: h.lane,
+        celebrate: h.jockeyCelebrate,
       })),
-    };
-    this.replayFrames.push(frame);
-    const maxFrames = Math.ceil(REPLAY_BUFFER_SEC * 60);
-    if (this.replayFrames.length > maxFrames) {
-      this.replayFrames.shift();
-    }
+    });
+    if (this.replayFrames.length > REPLAY_BUFFER_SEC * REPLAY_HZ) this.replayFrames.shift();
+  }
+
+  private recordTelemetryAndReplay(includeTelemetry = true) {
+    this.recordReplayFrame();
 
     // Telemetry sample every 0.5s
     if (includeTelemetry && this.raceTimeSec - this.lastTelemetrySampleTime >= 0.5) {
@@ -2378,16 +2379,7 @@ export class RaceSimulationEngine {
     const windowFrames = this.replayFrames.filter((f) => f.raceTimeSec >= cutoffTime);
     const srcFrames = windowFrames.length >= 4 ? windowFrames : this.replayFrames;
 
-    // Compact 30Hz downsample while preserving the exact final frame
-    const frames: ReplayFrame[] = [];
-    for (let i = 0; i < srcFrames.length; i += 2) {
-      frames.push(srcFrames[i]);
-    }
-    const last = srcFrames[srcFrames.length - 1];
-    if (frames[frames.length - 1] !== last) {
-      frames.push(last);
-    }
-
+    const frames = [...srcFrames];
     const firstTime = frames[0]?.raceTimeSec ?? 0;
     const endTime = frames[frames.length - 1]?.raceTimeSec ?? firstTime;
 
@@ -2408,6 +2400,8 @@ export class RaceSimulationEngine {
         gateNumber: h.gateNumber,
         saddleNumber: h.saddleNumber,
         isPlayer: h.isPlayer,
+        profile: h.profile,
+        jockey: h.jockey,
         equippedGear: h.equippedGear ?? (h.isPlayer ? equippedGear : undefined),
       })),
       frames,

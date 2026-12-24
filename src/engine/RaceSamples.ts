@@ -10,9 +10,10 @@ import { SurfaceType } from '../types/game';
 /** Layout written by tools/audio/build.py. */
 const LEAD_SEC = 0.1;
 const SLOT_SEC = 0.42;
-const VARIANTS = 8;
+const VARIANTS = 12;
 const LOOP_SEC = 8;
-const LOOP_PAD = 0.25;
+/** Audio wrapped round both ends of every loop, so the encoder's silence never sounds. */
+export const LOOP_PAD = 0.25;
 
 /** Footfalls of a transverse gallop within one stride; the gap after the last is the moment of suspension. */
 export const FOOTFALLS = [0.02, 0.16, 0.34, 0.5] as const;
@@ -41,7 +42,7 @@ interface Stride {
 
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
 
-function load(ctx: AudioContext, url: string): Promise<AudioBuffer | null> {
+export function loadAudio(ctx: AudioContext, url: string): Promise<AudioBuffer | null> {
   let p = buffers.get(url);
   if (!p) {
     p = fetch(url)
@@ -90,12 +91,12 @@ export class RaceSamples {
     this.murmurGain = gain(crowdBus);
     this.roarGain = gain(crowdBus);
     for (const [key, url] of [['turf', turfUrl], ['dirt', dirtUrl], ['wet', wetUrl]] as const) {
-      void load(ctx, url).then((buffer) => buffer && this.hoof.set(key, { buffer, shift: findShift(buffer) }));
+      void loadAudio(ctx, url).then((buffer) => buffer && this.hoof.set(key, { buffer, shift: findShift(buffer) }));
     }
-    void load(ctx, packUrl).then((b) => (this.packSource = this.loop(b, this.packGain)));
-    void load(ctx, murmurUrl).then((b) => this.loop(b, this.murmurGain));
-    void load(ctx, roarUrl).then((b) => this.loop(b, this.roarGain));
-    void load(ctx, surgeUrl).then((b) => (this.surge = b));
+    void loadAudio(ctx, packUrl).then((b) => (this.packSource = this.loop(b, this.packGain)));
+    void loadAudio(ctx, murmurUrl).then((b) => this.loop(b, this.murmurGain));
+    void loadAudio(ctx, roarUrl).then((b) => this.loop(b, this.roarGain));
+    void loadAudio(ctx, surgeUrl).then((b) => (this.surge = b));
   }
 
   private loop(buffer: AudioBuffer | null, to: AudioNode): AudioBufferSourceNode | null {
@@ -155,7 +156,7 @@ export class RaceSamples {
       if (d < AUDIBLE_METERS) this.near.push({ r, d });
       else this.strides.delete(r.id);
     }
-    this.packGain.gain.setTargetAtTime(Math.min(0.34, rumble * 0.14), now, 0.25);
+    this.packGain.gain.setTargetAtTime(Math.min(0.26, rumble * 0.11), now, 0.25);
     this.packSource?.playbackRate.setTargetAtTime(0.8 + Math.min(1, speed / 65) * 0.22, now, 0.4);
 
     const bank = this.hoof.get(wet ? 'wet' : surface === 'dirt' ? 'dirt' : 'turf');

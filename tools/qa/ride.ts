@@ -1,5 +1,6 @@
-/** `npx tsx tools/qa/ride.ts [races]`: rides every horse with different riding habits and prints how each one fares. */
+/** `npx tsx tools/qa/ride.ts [races] [riders] [horse] [training]`: rides every horse with different riding habits and prints how each one fares. With a horse it rides that one through the whole career. */
 import { CAREER_STAGES, HIPPODROMES, HORSES, JOCKEYS } from '../../src/data/roster';
+import { rivalStrength, startStory } from '../../src/engine/careerStory';
 import { FIXED_DT, RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
 import { driveReserve, whipWorthIt } from '../../src/engine/pacing';
 import { HorseSimState, PlayerInputState } from '../../src/types/game';
@@ -44,15 +45,19 @@ for (const [name, parts] of Object.entries(riders)) {
   const byStage = new Map<number, number[]>();
   const byStyle = new Map<string, number[]>();
   let stretch = 0, end = 0, n = 0, zone = 0, passes = 0;
-  for (const lvl of [1, 3, 5, 8, 12]) {
+  const solo = process.argv[4];
+  const trained = Number(process.argv[5] ?? 0);
+  for (const lvl of solo ? CAREER_STAGES.map((s) => s.level) : [1, 3, 5, 8, 12]) {
     const stage = CAREER_STAGES[lvl - 1];
     for (const horse of HORSES) {
-      if (horse.preferredDistances[0] > stage.distanceMeters || horse.preferredDistances[1] < stage.distanceMeters) continue;
+      if (solo ? horse.id !== solo : horse.preferredDistances[0] > stage.distanceMeters || horse.preferredDistances[1] < stage.distanceMeters) continue;
       for (let r = 0; r < reps; r++) {
         const sim = new RaceSimulationEngine({
           mode: 'career', raceName: '', hippodrome: HIPPODROMES.find((h) => h.id === stage.hippodromeId)!, distanceMeters: stage.distanceMeters,
           surface: stage.surface, weather: stage.weather, playerHorse: horse, playerJockey: JOCKEYS[r % 4], opponentCount: 9,
-          aiDifficulty: stage.aiDifficulty, seed: 900 + r * 71 + lvl, stage,
+          aiDifficulty: stage.aiDifficulty, seed: 900 + r * 71 + lvl, stage, playerCareerTier: solo ? lvl : undefined,
+          story: solo ? { chapter: lvl, kind: 'main', rivals: rivalStrength({ ...startStory(horse.id), chapter: lvl }, 'main') } : undefined,
+          playerUpgrades: { speed: trained, stamina: trained, sprint: trained, acceleration: trained, cornering: trained, wetTrack: trained },
         });
         while (sim.phase === 'countdown') sim.step(FIXED_DT, { ...blank(), rhythmJustPressed: name !== 'idle' && sim.startGate.cursor > 72 });
         let t = 0, seen = false, rank = 0;

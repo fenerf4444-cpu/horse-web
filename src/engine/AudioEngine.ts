@@ -8,11 +8,14 @@ import {
   SurfaceType,
   WeatherType,
 } from '../types/game';
-import { GallopRunner, RaceSamples } from './RaceSamples';
+import calmUrl from '../assets/audio/calm.mp3?url';
+import { GallopRunner, LOOP_PAD, RaceSamples, loadAudio } from './RaceSamples';
 import { analyzeRacePerformance } from './AnalysisEngine';
 
 /** Overall loudness of the race sounds at full volume. */
 const SFX_LEVEL = 0.8;
+/** Length of the piano loop written by tools/audio/build.py. */
+const CALM_SEC = 32;
 
 let sharedAudioContext: AudioContext | null = null;
 let sharedSilentUnlocked = false;
@@ -76,7 +79,7 @@ export class CrowdAtmosphere {
   }
 
   public triggerRoarWave(intensity: number, crowdVolume: number, duckLevel: number) {
-    this.samples?.playSurge((0.1 + intensity * 0.26) * crowdVolume * duckLevel);
+    this.samples?.playSurge((0.04 + intensity * 0.11) * crowdVolume * duckLevel);
   }
 
   public update(params: {
@@ -121,14 +124,12 @@ export class CrowdAtmosphere {
           : Math.max(0.68, 0.96 - chaseFactor * 0.25));
 
     const lowTarget =
-      (0.1 * params.crowdDensity + stretchFactor * 0.16 * params.crowdDensity) *
+      (0.045 + stretchFactor * 0.05) * params.crowdDensity *
       roleLowMult *
       params.crowdVolume *
       params.duckLevel;
     const cheerTarget =
-      (stretchFactor * 0.42 * params.crowdDensity +
-        (params.isSprinting ? 0.04 : 0) +
-        battleFactor * (0.04 + stretchFactor * 0.16)) *
+      (stretchFactor ** 1.4 * 0.17 * params.crowdDensity + battleFactor * stretchFactor * 0.06) *
       roleCheerMult *
       params.crowdVolume *
       params.duckLevel;
@@ -158,7 +159,7 @@ export class CrowdAtmosphere {
         (params.gapToClosestSec < 0.45 ? 0.24 : 0)
     );
     if (inFinal400 || excitement > 0.36) {
-      const swellInterval = Math.max(4.2, 7 - excitement * 2.6);
+      const swellInterval = Math.max(7, 11 - excitement * 4);
       if (now - this.lastCheerBurstTime >= swellInterval) {
         this.lastCheerBurstTime = now;
         this.triggerRoarWave(excitement, params.crowdVolume, params.duckLevel);
@@ -2333,52 +2334,32 @@ export class MenuMusicEngine {
     },
   ];
 
-  // Celebratory triumphant Bb-Major / Eb-Major post-race podium theme (distinct from menu theme!)
-  private readonly resultsProgression: {
-    bass: number;
-    fifth: number;
-    brass: number[];
-    pad: number[];
-    arp: number[];
-    timpaniBeat: boolean;
-  }[] = [
-    {
-      // Bar 1: Bbmaj7 — Warm triumphant fanfare
-      bass: 58.27, // Bb1
-      fifth: 87.31, // F2
-      brass: [116.54, 174.61, 293.66, 349.23], // Bb2, F3, D4, F4
-      pad: [233.08, 293.66, 349.23, 440.0], // Bb3, D4, F4, A4
-      arp: [349.23, 466.16, 587.33, 698.46, 587.33, 466.16, 440.0, 587.33],
-      timpaniBeat: true,
-    },
-    {
-      // Bar 2: Ebmaj9 — Radiant stadium celebration lift
-      bass: 77.78, // Eb2
-      fifth: 116.54, // Bb2
-      brass: [155.56, 233.08, 311.13, 392.0], // Eb3, Bb3, Eb4, G4
-      pad: [311.13, 349.23, 392.0, 466.16], // Eb4, F4, G4, Bb4
-      arp: [392.0, 466.16, 622.25, 783.99, 698.46, 622.25, 466.16, 587.33],
-      timpaniBeat: false,
-    },
-    {
-      // Bar 3: Cm9 — Noble silver glow
-      bass: 65.41, // C2
-      fifth: 98.0, // G2
-      brass: [130.81, 196.0, 293.66, 392.0], // C3, G3, D4, G4
-      pad: [261.63, 311.13, 392.0, 466.16], // C4, Eb4, G4, Bb4
-      arp: [311.13, 392.0, 523.25, 587.33, 523.25, 466.16, 392.0, 523.25],
-      timpaniBeat: true,
-    },
-    {
-      // Bar 4: F7sus4 -> F9 — Uplifting cadence back to Bbmaj7
-      bass: 87.31, // F2
-      fifth: 130.81, // C3
-      brass: [174.61, 261.63, 349.23, 440.0], // F3, C4, F4, A4
-      pad: [261.63, 349.23, 392.0, 466.16], // C4, F4, G4, Bb4
-      arp: [349.23, 440.0, 523.25, 698.46, 587.33, 523.25, 440.0, 523.25],
-      timpaniBeat: false,
-    },
-  ];
+  private calmGain: GainNode | null = null;
+
+  /** After the race the orchestra rests and a slow piano loop plays instead. */
+  private updateCalm() {
+    if (!this.ctx || !this.masterGain) return;
+    const on = this.active && this.mood === 'results';
+    if (!this.calmGain) {
+      if (!on) return;
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0;
+      gain.connect(this.masterGain);
+      this.calmGain = gain;
+      const ctx = this.ctx;
+      void loadAudio(ctx, calmUrl).then((buffer) => {
+        if (!buffer) return;
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        src.loopStart = LOOP_PAD / 2;
+        src.loopEnd = LOOP_PAD / 2 + CALM_SEC;
+        src.connect(gain);
+        src.start(0, LOOP_PAD / 2);
+      });
+    }
+    this.calmGain.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, on ? 1.2 : 0.3);
+  }
 
   private ensureContext(): AudioContext | null {
     const sharedCtx = acquireSharedAudioContext();
@@ -2485,6 +2466,7 @@ export class MenuMusicEngine {
       }
     }
     this.mood = mood;
+    this.updateCalm();
     if (this.ctx && this.filterNode && this.masterGain && this.active && this.ctx.state === 'running') {
       const targetCutoff =
         mood === 'stable' ? 2250 : mood === 'training' ? 4000 : mood === 'map' ? 3600 : 3400;
@@ -2605,6 +2587,7 @@ export class MenuMusicEngine {
       }
       this.mood = mood;
     }
+    this.updateCalm();
 
     if (!inMenu) {
       if (this.ctx && this.masterGain) {
@@ -2619,6 +2602,7 @@ export class MenuMusicEngine {
 
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) return;
+    this.updateCalm();
     this.masterGain.gain.setTargetAtTime(this.getTargetGain(), ctx.currentTime, 0.45);
     if (ctx.state === 'running') {
       this.startLoop();
@@ -2685,24 +2669,21 @@ export class MenuMusicEngine {
   }
 
   private triggerCinematicBar() {
-    if (!this.ctx || !this.filterNode || !this.active) return;
+    if (!this.ctx || !this.filterNode || !this.active || this.mood === 'results') return;
     if (this.ctx.state !== 'running') return;
 
     const activeProg =
-      this.mood === 'results'
-        ? this.resultsProgression
-        : this.mood === 'map'
-          ? this.mapProgression
-          : this.mood === 'stable'
-            ? this.stableProgression
-            : this.mood === 'training'
-              ? this.trainingProgression
-              : this.progression;
+      this.mood === 'map'
+        ? this.mapProgression
+        : this.mood === 'stable'
+          ? this.stableProgression
+          : this.mood === 'training'
+            ? this.trainingProgression
+            : this.progression;
     const bar = activeProg[this.chordIndex % activeProg.length];
     const barNum = this.chordIndex;
     this.chordIndex += 1;
 
-    const isResultsMood = this.mood === 'results';
     const isStableMood = this.mood === 'stable';
     const isTrainingMood = this.mood === 'training';
     const now = this.ctx.currentTime + 0.04;
@@ -2720,26 +2701,24 @@ export class MenuMusicEngine {
       subOsc.type = 'sine';
       subOsc.frequency.setValueAtTime(freq, now);
 
-      celloOsc.type = isResultsMood || isStableMood ? 'triangle' : 'sawtooth';
+      celloOsc.type = isStableMood ? 'triangle' : 'sawtooth';
       celloOsc.frequency.setValueAtTime(freq * 2, now);
       celloOsc.detune.setValueAtTime(idx === 0 ? -4 : 4, now);
 
       celloFilter.type = 'lowpass';
       celloFilter.frequency.setValueAtTime(isStableMood ? 190 : 220, now);
       celloFilter.frequency.linearRampToValueAtTime(
-        isResultsMood ? 880 : isStableMood ? 520 : 740,
+        isStableMood ? 520 : 740,
         now + 0.95
       );
       celloFilter.frequency.linearRampToValueAtTime(280, now + tailDur);
 
       const peak =
         idx === 0
-          ? isResultsMood
-            ? 0.22
-            : isStableMood
+          ? isStableMood
               ? 0.20
               : 0.28
-          : isResultsMood || isStableMood
+          : isStableMood
             ? 0.13
             : 0.16;
       g.gain.setValueAtTime(0.0001, now);
@@ -2767,8 +2746,8 @@ export class MenuMusicEngine {
       const hornFilter = this.ctx.createBiquadFilter();
       const g = this.ctx.createGain();
 
-      oscA.type = isStableMood || (isResultsMood && idx >= 2) ? 'triangle' : 'sawtooth';
-      oscB.type = isStableMood || (isResultsMood && idx >= 2) ? 'triangle' : 'sawtooth';
+      oscA.type = isStableMood ? 'triangle' : 'sawtooth';
+      oscB.type = isStableMood ? 'triangle' : 'sawtooth';
       oscA.frequency.setValueAtTime(freq, now);
       oscB.frequency.setValueAtTime(freq, now);
       oscA.detune.setValueAtTime(-5.5, now);
@@ -2776,14 +2755,14 @@ export class MenuMusicEngine {
 
       hornFilter.type = 'lowpass';
       hornFilter.Q.value = 1.05;
-      hornFilter.frequency.setValueAtTime(isResultsMood ? 340 : 250, now);
+      hornFilter.frequency.setValueAtTime(250, now);
       hornFilter.frequency.exponentialRampToValueAtTime(
-        isResultsMood ? 1750 : isStableMood ? 920 : 1480,
+        isStableMood ? 920 : 1480,
         now + 1.05
       );
       hornFilter.frequency.exponentialRampToValueAtTime(520, now + tailDur);
 
-      const peak = ((isResultsMood ? 0.056 : 0.064) - idx * 0.007) * brassScale;
+      const peak = (0.064 - idx * 0.007) * brassScale;
       g.gain.setValueAtTime(0.0001, now);
       g.gain.linearRampToValueAtTime(Math.max(0.016, peak), now + 0.52);
       g.gain.exponentialRampToValueAtTime(0.0001, now + tailDur);
@@ -2817,7 +2796,7 @@ export class MenuMusicEngine {
       const delay = idx * 0.06;
       g.gain.setValueAtTime(0.0001, now + delay);
       g.gain.linearRampToValueAtTime(
-        isResultsMood ? 0.078 : isStableMood ? 0.082 : 0.068,
+        isStableMood ? 0.082 : 0.068,
         now + delay + 0.65
       );
       g.gain.exponentialRampToValueAtTime(0.0001, now + tailDur);
@@ -2835,16 +2814,16 @@ export class MenuMusicEngine {
       const stepTime = now + stepIdx * stepDur;
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
-      osc.type = isResultsMood || isStableMood ? 'sine' : 'triangle';
+      osc.type = isStableMood ? 'sine' : 'triangle';
       osc.frequency.setValueAtTime(freq, stepTime);
 
       const accent = stepIdx % 2 === 0 ? 1.0 : 0.72;
-      const ostinatoLevel = isResultsMood ? 0.076 : isTrainingMood ? 0.084 : isStableMood ? 0.066 : 0.068;
+      const ostinatoLevel = isTrainingMood ? 0.084 : isStableMood ? 0.066 : 0.068;
       g.gain.setValueAtTime(0.0001, stepTime);
       g.gain.linearRampToValueAtTime(ostinatoLevel * accent, stepTime + 0.018);
       g.gain.exponentialRampToValueAtTime(
         0.0001,
-        stepTime + stepDur * (isResultsMood || isStableMood ? 1.5 : 1.15)
+        stepTime + stepDur * (isStableMood ? 1.5 : 1.15)
       );
 
       osc.connect(g);
@@ -2855,11 +2834,11 @@ export class MenuMusicEngine {
 
     // 5. Cinematic Timpani Pulse (steady training cadence, lighter celebration in results)
     if (bar.timpaniBeat) {
-      this.triggerTimpani(now, isResultsMood ? 0.62 : isStableMood ? 0.42 : 0.95);
+      this.triggerTimpani(now, isStableMood ? 0.42 : 0.95);
     }
     if (isTrainingMood) {
       this.triggerTimpani(now + barDur * 0.5, 0.68);
-    } else if (!isResultsMood && !isStableMood && barNum % 4 === 3) {
+    } else if (!isStableMood && barNum % 4 === 3) {
       this.triggerTimpani(now + barDur * 0.5, 0.65);
       this.triggerTimpani(now + barDur * 0.75, 0.85);
     }
