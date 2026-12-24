@@ -187,7 +187,7 @@ export class RaceSamples {
         if (wait > LOOKAHEAD_SEC || next < s.played[k] + 0.5) continue;
         s.played[k] = next;
         const slow = Math.min(1, s.rate / 1.9);
-        this.strike(bank, k < 2, now + wait, level * FOOT_WEIGHT[k], pan, (surface === 'synthetic' ? 1.12 : 1) * (0.72 + 0.28 * slow), d);
+        this.strike(bank, k < 2, now + Math.max(0, wait + (Math.random() - 0.5) * 0.009), level * FOOT_WEIGHT[k], pan, (surface === 'synthetic' ? 1.12 : 1) * (0.72 + 0.28 * slow), d);
       }
     }
   }

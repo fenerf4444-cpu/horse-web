@@ -619,6 +619,8 @@ export interface HorseSimState {
   jockeyLean: number; // 0 (upright) to 1 (sprint tuck)
   jockeyLookYaw: number; // -1 left, 0 forward, 1 right
   jockeyCelebrate: number;
+  /** After the post: hand held out to the rider alongside, sign = side (+ right). */
+  jockeyGreet?: number;
   isCheckingRein: boolean; // holding reins / easing pace
   lastFootStepQuarter: number;
   whipSide?: 'left' | 'right';

@@ -329,6 +329,7 @@ export class SpatialAudioEngine {
   private nextSnortAtSec = 0;
 
   private windGain: GainNode | null = null;
+  private windFilter: BiquadFilterNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private clapBuffer: AudioBuffer | null = null;
   private samples: RaceSamples | null = null;
@@ -504,6 +505,7 @@ export class SpatialAudioEngine {
       const windFilter = this.ctx.createBiquadFilter();
       windFilter.type = 'lowpass';
       windFilter.frequency.value = 260;
+      this.windFilter = windFilter;
       this.windGain = this.ctx.createGain();
       this.windGain.gain.value = 0.008;
       windSrc.connect(windFilter);
@@ -618,6 +620,8 @@ export class SpatialAudioEngine {
     isRacing?: boolean;
     stamina?: number;
     cameraMode?: CameraMode;
+    /** 0..1, how fast it should feel. */
+    thrill?: number;
   }) {
     if (!this.ctx || !this.windGain) return;
     if (this.ctx.state !== 'running') return;
@@ -686,10 +690,12 @@ export class SpatialAudioEngine {
           ? 0.65
           : 1.0;
     const windLevel =
-      (0.008 + speedFactor * 0.03 + (params.isSprinting ? 0.015 : 0)) *
+      (0.008 + speedFactor * 0.03 + (params.thrill ?? 0) * 0.085) *
       camWindScale *
       this.duckLevel;
     this.windGain.gain.setTargetAtTime(windLevel, now, 0.14);
+    // The air turns from a murmur into a rush as the horse picks up speed
+    this.windFilter?.frequency.setTargetAtTime(240 + speedFactor * 160 + (params.thrill ?? 0) * 900, now, 0.18);
 
     // Jockey sub-bus balance by camera proximity
     if (this.jockeyBus) {

@@ -23,15 +23,18 @@ export type CinematicShot =
   | { kind: 'wire'; focus: THREE.Vector3; headingRad: number; halfWidth: number; subject: HorseSimState };
 
 const HELD_ANGLES: ReadonlySet<CameraMode> = new Set(['heli', 'front', 'rail', 'low', 'crane']);
-type DirectorAngle = 'chase' | 'crane' | 'rail' | 'front' | 'heli' | 'low';
+type DirectorAngle = 'chase' | 'crane' | 'rail' | 'front' | 'heli' | 'low' | 'jockey' | 'drone' | 'tv';
+/** Angles that are cameras of their own; the rest are framed by the director. */
+const FULL_CAMERAS: Partial<Record<DirectorAngle, CameraMode>> = { chase: 'follow', jockey: 'jockey', drone: 'drone', tv: 'tv' };
 
 /** Running order of the broadcast. Views from behind get the most air time because the player is riding in them. */
 const BROADCAST: [DirectorAngle, number][] = [
-  ['chase', 7], ['heli', 4.2], ['chase', 6], ['rail', 4], ['crane', 6], ['chase', 6], ['front', 3.2], ['low', 5],
+  ['chase', 6], ['jockey', 6], ['heli', 4.5], ['chase', 5], ['rail', 4], ['crane', 5], ['jockey', 6],
+  ['drone', 5], ['front', 3.2], ['chase', 5], ['low', 5], ['tv', 3.6],
 ];
-const BROADCAST_FINAL: [DirectorAngle, number][] = [['crane', 4], ['low', 6], ['rail', 3], ['chase', 8]];
+const BROADCAST_FINAL: [DirectorAngle, number][] = [['chase', 4], ['jockey', 5], ['low', 5], ['rail', 3], ['chase', 5], ['crane', 4], ['jockey', 4], ['chase', 8]];
 /** Views in which left on the screen is not left for the rider. */
-const SIDE_ON: ReadonlySet<DirectorAngle> = new Set(['rail', 'front', 'heli']);
+const SIDE_ON: ReadonlySet<DirectorAngle> = new Set(['rail', 'front', 'heli', 'tv']);
 
 /** Seconds between the start of a wipe and the moment it covers the whole picture. */
 const WIPE_LEAD = 0.2;
@@ -110,6 +113,41 @@ export class CameraDirector {
 
   /** 0-1: opens the lens when the race gets under the rider's skin. */
   public rush = 0;
+
+  /** 0-1: how fast it feels right now; drives the wind, the streaks and the lens. */
+  public thrill = 0;
+  /** 0-1: the horse is picking up speed at this moment. */
+  public push = 0;
+  private kicked = 0;
+  private speedBefore = 0;
+  private gaining = 0;
+
+  /** The horse answers: a stroke, a crack of the whip, the gates. */
+  public kick(size: number) {
+    this.kicked = Math.max(this.kicked, size);
+  }
+
+  /** Looking through the rider's eyes, chosen by hand or by the director. */
+  public get pov(): boolean {
+    return !this.shot && this.lastActiveMode === 'jockey' && (this.mode === 'jockey' || (this.mode === 'director' && this.angle === 'jockey'));
+  }
+
+  /** The camera that is really on air, whoever chose it. */
+  public get onAir(): CameraMode {
+    return this.lastActiveMode ?? this.mode;
+  }
+
+  private feel(player: HorseSimState, dt: number) {
+    const rate = THREE.MathUtils.clamp((player.speedKmh - this.speedBefore) / Math.max(dt, 0.004), -20, 20);
+    this.speedBefore = player.speedKmh;
+    this.gaining += (rate - this.gaining) * Math.min(1, dt * 5);
+    this.kicked = Math.max(0, this.kicked - dt * 0.9);
+    const want = player.finished ? 0 : Math.max(this.kicked, THREE.MathUtils.clamp((this.gaining - 0.35) / 2.4, 0, 1));
+    this.push += (want - this.push) * Math.min(1, dt * (want > this.push ? 7 : 1.7));
+    const quick = THREE.MathUtils.smoothstep(player.speedKmh, 50, 70);
+    const all = player.finished ? 0 : quick * 0.3 + this.push * 0.6 + (player.sprint.activeBoostRemaining > 0 ? 0.35 : 0) + this.rush * 0.15;
+    this.thrill += (Math.min(1, all) - this.thrill) * Math.min(1, dt * 5);
+  }
 
   /** 0..1 progress of the running shot. */
   public get shotProgress(): number {
@@ -406,6 +444,7 @@ export class CameraDirector {
       this.reset(_resetOffset, player.headingRad);
     }
 
+    this.feel(player, dt);
     if (this.updateShot(camera, dt, params.track.config.trackWidth * 0.5)) return;
 
     // The horse yaws when it drifts; the camera follows the course line more calmly.
@@ -420,6 +459,8 @@ export class CameraDirector {
     const remaining = raceDistance - player.distance;
     const camAspect = Math.max(0.42, camera.aspect || 1.6);
     const portraitFovBoost = camAspect < 0.85 ? Math.min(10, (0.85 - camAspect) * 24) : 0;
+    // Picking up speed the horse draws away for a moment and the lens opens; then the camera catches it again.
+    const boost = this.reducedMotion || isReplay ? 0 : this.push;
     let targetFov = 54 + portraitFovBoost;
     let posDamp = 7.5;
     let lookDamp = 9.5;
@@ -432,11 +473,11 @@ export class CameraDirector {
       if (this.angle !== activeMode) this.cutPending = true;
       this.angle = activeMode as DirectorAngle;
       activeMode = 'director';
-    } else     if (activeMode === 'director') {
+    } else if (activeMode === 'director') {
       if (!isReplay && (player.finished || isPostFinish)) activeMode = 'tv';
       else {
         this.direct(dt, player, player.pace.stretch, params.field ?? []);
-        if (this.angle === 'chase') activeMode = 'follow';
+        activeMode = FULL_CAMERAS[this.angle] ?? 'director';
       }
     }
 
@@ -454,8 +495,8 @@ export class CameraDirector {
       }
       this.lift += (shadowed - this.lift) * Math.min(1, dt * 1.8);
       const inGate = isPostFinish ? 0 : THREE.MathUtils.clamp(1 - player.distance / 9, 0, 1);
-      const distBack = (portrait ? 4.9 : 4.6) + speedFrac * 0.35 - sprintBlend * 0.5 - inGate * 1.9 - this.lift * 0.5;
-      const height = (portrait ? 2.42 : 2.1) - sprintBlend * 0.3 - inGate * 0.55 + this.lift * 1.9;
+      const distBack = (portrait ? 4.9 : 4.6) + speedFrac * 0.35 + boost * 1.05 - sprintBlend * 0.5 - inGate * 1.9 - this.lift * 0.5;
+      const height = (portrait ? 2.42 : 2.1) - sprintBlend * 0.3 - speedFrac * 0.18 - boost * 0.22 - inGate * 0.55 + this.lift * 1.9;
       const side = Math.max(-halfW + 0.35 - lat, portrait ? -0.95 : -1.5) * (1 - inGate * 0.7);
 
       _desiredPos
@@ -470,7 +511,7 @@ export class CameraDirector {
       targetRoll = this.reducedMotion
         ? 0
         : THREE.MathUtils.clamp(-player.curvature * 7.5 + player.lateralVelocity * 0.018, -0.06, 0.06);
-      targetFov = (portrait ? 60 : 50) + speedFrac * 5 + sprintBlend * 7;
+      targetFov = Math.min(portrait ? 82 : 74, (portrait ? 60 : 50) + speedFrac * 6 + sprintBlend * 6 + boost * 11);
       posDamp = sprintBlend ? 11 : 9.5;
     } else if (activeMode === 'director') {
       const portrait = camAspect < 0.85;
@@ -490,7 +531,7 @@ export class CameraDirector {
         _desiredPos.y += 0.95;
         _desiredLook.addScaledVector(_forward, 5);
         _desiredLook.y += 0.35;
-        targetFov = portrait ? 62 : 52;
+        targetFov = (portrait ? 62 : 52) + boost * 9;
       } else if (this.angle === 'rail') {
         // Camera car on the inside rail, level with the player, the stands behind.
         _desiredPos.addScaledVector(_forward, 2.2).addScaledVector(_right, -(halfW + 2.6) - lat);
@@ -612,7 +653,7 @@ export class CameraDirector {
       targetRoll = this.reducedMotion
         ? 0
         : THREE.MathUtils.clamp(-player.curvature * 16.0 - player.lateralVelocity * 0.032, -0.14, 0.14);
-      targetFov = 62 + portraitFovBoost * 0.8 + speedFrac * 5.0 + (isSprinting ? 6.0 : 0);
+      targetFov = 62 + portraitFovBoost * 0.8 + speedFrac * 5.0 + (isSprinting ? 6.0 : 0) + boost * 9;
       posDamp = 32;
       lookDamp = 26;
     } else if (activeMode === 'tv') {
@@ -802,7 +843,7 @@ export class CameraDirector {
       (activeMode === 'follow' || activeMode === 'sprint') &&
       player.speedKmh > 52
     ) {
-      const speedShake = Math.min(1, (player.speedKmh - 52) / 14) * (isSprinting ? 0.022 : 0.011);
+      const speedShake = Math.min(1, (player.speedKmh - 52) / 14) * (isSprinting ? 0.024 : 0.013) + boost * 0.02;
       const gallopWave = Math.sin(player.stridePhase * Math.PI * 2);
       camera.position.y += gallopWave * speedShake;
       camera.position.x += Math.cos(player.stridePhase * Math.PI * 4) * speedShake * 0.45;

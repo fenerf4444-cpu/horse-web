@@ -98,7 +98,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.6 });
   patch(
     mat,
-    'hrs-coat-2',
+    'hrs-coat-3',
     {
       ...u,
       uBase: { value: base },
@@ -212,12 +212,15 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         float veinArea = smoothstep(1.3, 1.42, b.x) * .6 + exp(-pow((b.x - .5) * 3.6, 2.)) * smoothstep(.85, 1.05, b.y) * .8 + exp(-pow((b.y - .93) * 9., 2.)) * .5;
         hgt += vein * .0006 * clamp(veinArea, 0., 1.);
         float vd = length(vViewPosition);
+        // Where the flank folds in full stretch the skinned normal can turn inwards: bend it back towards the eye
+        float away = dot(normal, normalize(vViewPosition));
+        if (away < 0.) normal = normalize(normal - 2. * away * normalize(vViewPosition));
         normal = hrsBump(normal, -vViewPosition, hgt, 1.0 - smoothstep(9.0, 26.0, vd));`,
       emissive: /* glsl */ `
         // velvet rim of short hair catching the sky
         vec3 eye = normalize(vViewPosition);
         float rim = pow(1.0 - clamp(dot(normalize(normal), eye), 0.0, 1.0), 3.5);
-        outgoingLight += diffuseColor.rgb * rim * .5 * (1.0 - hoof);
+        outgoingLight += diffuseColor.rgb * rim * .5 * (1.0 - hoof) * step(0., away);
         #if NUM_DIR_LIGHTS > 0
           // Silky streak of light across the lie of the hair, only where the sun really reaches
           vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition);
@@ -265,7 +268,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0, envMapIntensity: 0.6 });
   patch(
     mat,
-    'hrs-silk-1',
+    'hrs-silk-2',
     {
       ...u,
       uPal: { value: pal },
@@ -303,7 +306,12 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
         }
         float w1 = hrsNoise(vec3(b.x * 24., b.y * 24., b.z * 30.) + vec3(0., 0., uTime * uSpeed * 3.));
         float w2 = hrsNoise(b * 70.);
-        if (part == 4) c *= .92 + .16 * w2;
+        if (part == 4) {
+          // Baked face: brightness and redness of real skin, tinted per rider; stubble around the jaw
+          float tone = vData.z / 127.5, red = vData.w / 127.5;
+          c *= tone * (.95 + .1 * w2);
+          c.gb *= mix(1.0, 2.0 - red, .55);
+        }
         c *= mix(.42, 1.0, smoothstep(.08, .9, ao));
         float splat = uDirt * smoothstep(.62, .78, hrsNoise(b * 55.)) * (part == 7 ? .2 : 1.) * smoothstep(-.2, .5, b.x);
         c = mix(c, vec3(.23, .165, .10), splat * .7);

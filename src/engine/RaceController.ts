@@ -267,7 +267,7 @@ export class RaceController {
     }
     const gapSec = closestGapMeters / Math.max(12, player.speedMs);
 
-    const camMode = camDirector?.mode ?? 'follow';
+    const camMode = camDirector?.onAir ?? 'follow';
     if (cameraPos) {
       this.listenerPos.x = cameraPos.x;
       this.listenerPos.y = cameraPos.y;
@@ -306,6 +306,7 @@ export class RaceController {
       isRacing: this.sim.phase === 'racing',
       stamina: player.stamina,
       cameraMode: camMode,
+      thrill: camDirector?.thrill ?? 0,
     });
 
     if (this.sim.phase === 'racing' || this.sim.phase === 'cooldown') {

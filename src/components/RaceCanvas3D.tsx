@@ -5,6 +5,7 @@ import { signatureOf } from '../data/signatures';
 import { courseFor } from '../data/tracks';
 import { SpatialAudioEngine, unlockSharedAudioContext } from '../engine/AudioEngine';
 import { CameraDirector } from '../engine/CameraDirector';
+import { WindStreaks } from '../engine/environment/windStreaks';
 import { RideEvent } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
 import { whipWorthIt } from '../engine/pacing';
@@ -90,6 +91,10 @@ export interface HudSnapshot {
   curvature: number;
   laneAdvice?: 'inside_open' | 'outside_open' | null;
   cameraMode: CameraMode;
+  /** The camera the director has on air. */
+  onAir?: CameraMode;
+  /** The horse is picking up speed right now. */
+  surging?: boolean;
   minimapOutline: { x: number; z: number }[];
   runners: {
     id: string;
@@ -204,6 +209,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const bubbleLayerRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef<HTMLDivElement>(null);
+  const markRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const introRef = useRef(false);
   const steerPointerRef = useRef<number | null>(null);
@@ -437,6 +443,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     camDirector.reducedMotion = settingsRef.current.reducedCameraMotion;
     camDirector.mode = readCamera();
     cameraDirectorRef.current = camDirector;
+    const streaks = new WindStreaks();
+    sceneBundle.scene.add(streaks.mesh);
 
     const audio = new SpatialAudioEngine();
     audioEngineRef.current = audio;
@@ -819,6 +827,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     };
     let winnerWireSnapshotUrl: string | undefined = undefined;
     let victorySnapshotUrl: string | undefined = undefined;
+    let marked = false;
+    let leftGate = false; // the gates give one kick; the flag itself stays up all race
+    const _markPos = new THREE.Vector3();
     let postFinishCamStarted = false;
     let postFinishOrbitSwitched = false;
     let prevGpRhythm = false;
@@ -867,6 +878,27 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
+
+    /** From any camera further off than the chase view a flag over the rider says "this is you". */
+    function markOwnHorse() {
+      const el = markRef.current;
+      if (!el) return;
+      const own = view.of(sim.getPlayerHorse());
+      const away = Math.hypot(own.worldX - camera.position.x, own.worldY + 1.4 - camera.position.y, own.worldZ - camera.position.z);
+      const wanted = sim.phase === 'racing' && !own.finished && !replayRef.current && !introRef.current && !camDirector.activeShot && !camDirector.pov && away > 7;
+      if (wanted) {
+        rigMap.get(own.id)?.jockeyAnchor.getWorldPosition(_markPos).project(camera);
+        const x = Math.max(-0.86, Math.min(0.86, _markPos.x));
+        const y = Math.max(-0.5, Math.min(0.72, _markPos.y));
+        el.style.transform = `translate(${((x + 1) / 2) * container!.clientWidth}px, ${((1 - y) / 2) * container!.clientHeight}px)`;
+        const text = `Sen, ${own.rank}.`;
+        if (el.firstElementChild && el.firstElementChild.textContent !== text) el.firstElementChild.textContent = text;
+      }
+      if (wanted !== marked) {
+        marked = wanted;
+        el.classList.toggle('on', wanted);
+      }
+    }
 
     function afterDraw(cb: () => void) {
       if (disposed || isContextLost) return;
@@ -1000,6 +1032,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             );
             for (const kind of sim.events.rideEvents) {
               rideEvent = { seq: (rideEvent?.seq ?? 0) + 1, kind };
+              if (kind === 'whip_perfect') camDirector.kick(1);
+              else if (kind === 'whip_off') camDirector.kick(0.55);
+              else if (kind === 'perfect' || kind === 'threaded') camDirector.kick(0.35);
               if (settingsRef.current.banterEnabled && (kind === 'balk' || kind === 'burnout')) banter.protest(view.of(sim.getPlayerHorse()), kind === 'balk' ? 'sulk' : 'spent');
             }
             for (const ev of sim.events.signatureEvents) announceSignature(view.of(ev.horse), view.of(sim.getPlayerHorse()));
@@ -1019,7 +1054,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           const field = view.horses;
           const player = view.of(sim.getPlayerHorse());
           const leader = view.of(sim.getLeader());
-          const isJockeyPov = camDirector.mode === 'jockey' && !camDirector.activeShot;
+          const isJockeyPov = camDirector.pov;
           const wantNear = isJockeyPov ? 0.08 : 0.14;
           if (Math.abs(camera.near - wantNear) > 0.01) {
             camera.near = wantNear;
@@ -1169,7 +1204,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             raceConfig.stage?.trophyName &&
             winnerHorse.finished &&
             winnerHorse.isPlayer &&
-            winnerHorse.jockeyCelebrate >= 0.72
+            winnerHorse.jockeyCelebrate >= 0.72 &&
+            sim.raceTimeSec - (winnerHorse.finishTimeSec ?? sim.raceTimeSec) > 2.3
           ) {
             victorySnapshotUrl = captureVictoryHeroFrame(winnerHorse);
           }
@@ -1182,14 +1218,15 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               raceController.notifyFinish();
               camDirector.mode = 'tv';
               if (settingsRef.current.banterEnabled) banter.finish(player);
-            } else if (!postFinishOrbitSwitched && sim.cooldownTimer <= 2.6) {
+            } else if (!postFinishOrbitSwitched && sim.cooldownTimer <= 6.8) {
               postFinishOrbitSwitched = true;
               if (camDirector.mode === 'tv' || camDirector.mode === 'follow' || camDirector.mode === 'sprint') {
                 camDirector.mode = 'orbit360';
-                camDirector.orbitAzimuth = 0.85;
-                camDirector.orbitElevation = 0.22;
-                camDirector.orbitDistance = 4.3;
-                camDirector.autoOrbitSpeed = 0.36;
+                // In front of the rider, coming slowly round: the salute, the handshake, the pat on the neck
+                camDirector.orbitAzimuth = 2.45;
+                camDirector.orbitElevation = 0.17;
+                camDirector.orbitDistance = 4.7;
+                camDirector.autoOrbitSpeed = 0.13;
                 camDirector.pauseAutoOrbit = false;
               }
             }
@@ -1212,6 +1249,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             field,
           });
 
+          if (sim.events.gateOpened && !leftGate) {
+            leftGate = true;
+            camDirector.kick(1);
+          }
+          const airborne = settingsRef.current.reducedCameraMotion || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.thrill;
+          streaks.update(dt * timeScale, airborne, player.speedMs, camera.aspect);
           raceController.updateFrameAtmosphereAndCommentary(camDirector, camera.position);
 
           camera.updateMatrixWorld();
@@ -1257,6 +1300,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       }
       rigs.draw(camera);
       renderer.render(sceneBundle.scene, camera);
+      markOwnHorse();
 
       // Emit HUD snapshot at ~22 Hz
       if (now - lastHudEmit > 45) {
@@ -1362,6 +1406,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           curvature: player.curvature,
           laneAdvice,
           cameraMode: camDirector.mode,
+          onAir: camDirector.pov ? 'jockey' : camDirector.onAir,
+          surging: sim.phase === 'racing' && camDirector.push > 0.4,
           minimapOutline,
           runners: sim.horses.map((h) => ({
             id: h.id,
@@ -1489,6 +1535,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       bubbles?.clear();
       rigs.dispose();
       replayRef.current = null;
+      streaks.dispose();
       sceneBundle.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
@@ -1712,6 +1759,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     >
       <div ref={containerRef} className="absolute inset-0" />
       <div ref={bubbleLayerRef} className="absolute inset-0 z-[22] pointer-events-none overflow-hidden" />
+      <div ref={markRef} className="own-mark" aria-hidden="true"><span /></div>
       <div ref={stickRef} className="steer-stick"><i /></div>
       {loading && (
         <div className="race-loading" role="status">

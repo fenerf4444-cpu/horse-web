@@ -167,6 +167,9 @@ export function applyUpgradesToStats(
   };
 }
 
+/** How long the horses are shown pulling up before the result. */
+const RUN_OUT_SEC = 9;
+
 export class RaceSimulationEngine {
   public readonly config: RaceConfig;
   public readonly track: TrackGeometryEngine;
@@ -178,6 +181,8 @@ export class RaceSimulationEngine {
   public phase: 'countdown' | 'racing' | 'cooldown' | 'finished' = 'countdown';
   public countdownTimer = 2.8; // gate wait countdown
   public cooldownTimer = 0;
+  private friendId: string | null = null;
+  private shakeTimer = 0;
   public postFinishReady = false;
   public raceTimeSec = 0;
   public replayFrames: ReplayFrame[] = [];
@@ -969,7 +974,7 @@ export class RaceSimulationEngine {
       }
 
       this.updateRankings();
-      if (this.cooldownTimer > 2.2) {
+      if (this.cooldownTimer > RUN_OUT_SEC - 2.4) {
         this.recordTelemetryAndReplay(false);
       }
 
@@ -1027,7 +1032,7 @@ export class RaceSimulationEngine {
     if (player.finished) {
       if (this.config.waitForVisualCooldown) {
         this.phase = 'cooldown';
-        this.cooldownTimer = 4.6;
+        this.cooldownTimer = RUN_OUT_SEC;
       } else {
         this.finalizeRemainingRunners();
         this.postFinishReady = true;
@@ -1063,35 +1068,67 @@ export class RaceSimulationEngine {
     this.phase = 'finished';
   }
 
+  /**
+   * The run-out. Horses are eased, not braked: they gallop on through the post, come back to a canter over several
+   * seconds, the winner salutes and pats the horse, and a beaten rider comes alongside to shake hands.
+   */
   private stepCooldownHorse(h: HorseSimState, dt: number) {
-    const sinceFinish = Math.max(0, this.raceTimeSec - (h.finishTimeSec ?? this.raceTimeSec));
-    const decelRate = sinceFinish < 1.1 ? 5.2 : sinceFinish < 3.4 ? 9.4 : 4.6;
-    const cruiseFloor = h.rank === 1 ? 17.5 : h.rank <= 3 ? 15.2 : 13.4;
+    const since = Math.max(0, this.raceTimeSec - (h.finishTimeSec ?? this.raceTimeSec));
+    const winner = this.horses.find((o) => o.finished && o.rank === 1);
+    const friend = this.wellWisher(winner);
+    const shaking = this.shakeTimer > 0.2 && this.shakeTimer < 2.4;
+    const ease = since < 0.8 ? 2.4 : since < 3 ? 6.2 : h.speedKmh > 28 ? 5.4 : 2.6;
+    const floor = 14.5;
 
     h.sprint.activeBoostRemaining = 0;
-    h.speedKmh = Math.max(cruiseFloor, h.speedKmh - dt * decelRate);
-    h.speedMs = h.speedKmh / 3.6;
-    h.accelerationMs2 = h.speedKmh > cruiseFloor + 0.2 ? -decelRate / 3.6 : 0;
-    h.isCheckingRein = h.speedKmh < 46;
-    h.animState = h.speedKmh > 26 ? 'cruise' : 'cooldown';
-    h.jockeyLean += (0.14 - h.jockeyLean) * Math.min(1, dt * 3.5);
-
-    // Winner smoothly parades toward inner grandstand rail & sustains victory gesture
-    if (h.rank === 1) {
-      h.lateralVelocity = Math.max(-0.6, Math.min(0.6, (0.8 - h.lane) * 0.9));
-      h.lane += h.lateralVelocity * dt;
-      h.jockeyCelebrate = Math.max(0.88, h.jockeyCelebrate);
-    } else if (h.rank <= 3) {
-      h.lateralVelocity *= Math.max(0, 1 - dt * 3);
-      h.jockeyCelebrate = Math.max(0.45, Math.min(0.62, h.jockeyCelebrate));
-    } else {
-      h.lateralVelocity *= Math.max(0, 1 - dt * 3);
-      h.jockeyCelebrate = 0;
+    h.jockeyGreet = 0;
+    h.jockeyCelebrate = 0;
+    h.jockeyLookYaw = 0;
+    let target = Math.max(floor, h.speedKmh - dt * ease);
+    let drift = 0;
+    if (winner && h === winner) {
+      // A short salute as soon as the race is safe, then back to looking after the horse
+      const second = this.horses.find((o) => o.rank === 2);
+      const close = !!second && winner.distance - second.distance < 0.6;
+      const from = close ? 1.5 : 0.7;
+      if (friend && shaking) h.jockeyGreet = friend.lane > h.lane ? 1 : -1;
+      else if (since > from && since < from + 3.1) h.jockeyCelebrate = 1;
+      if (close && second && since < 1.4) h.jockeyLookYaw = second.lane > h.lane ? 0.7 : -0.7;
+    } else if (winner) {
+      // The beaten riders look across at who has won
+      if (Math.abs(winner.distance - h.distance) < 14 && since > 0.6 && since < 2.2) h.jockeyLookYaw = winner.lane > h.lane ? 0.55 : -0.55;
+      if (h === friend && since > 1.2) {
+        const side = h.lane >= winner.lane ? 1 : -1;
+        const gap = winner.distance - h.distance;
+        const beside = winner.lane + side * 1.25 - h.lane;
+        target = Math.max(floor, Math.min(h.speedKmh + dt * 7, winner.speedKmh + Math.max(-7, Math.min(11, gap * 3.2))));
+        drift = Math.max(-0.8, Math.min(0.8, beside * 1.2));
+        if (Math.abs(gap) < 1.0 && Math.abs(beside) < 0.35) this.shakeTimer += dt;
+        if (shaking) h.jockeyGreet = -side;
+      }
     }
+    h.accelerationMs2 = (target - h.speedKmh) / 3.6 / Math.max(dt, 1e-4);
+    h.speedKmh = target;
+    h.speedMs = target / 3.6;
+    h.isCheckingRein = since > 1.0 && h.speedKmh > floor + 1;
+    h.animState = h.speedKmh > 26 ? 'cruise' : 'cooldown';
+    h.jockeyLean += (0.14 - h.jockeyLean) * Math.min(1, dt * 2.2);
+    h.lateralVelocity += (drift - h.lateralVelocity) * Math.min(1, dt * 3);
+    h.lane += h.lateralVelocity * dt;
 
     const curvatureRatio = this.track.getCurvatureProgressRatio(h.distance, h.lane);
     h.distance += h.speedMs * curvatureRatio * dt;
     this.updateSpatialTransform(h, dt);
+  }
+
+  /** Who rides up to the winner: the player if beaten and near enough, otherwise the best placed rider in reach. */
+  private wellWisher(winner: HorseSimState | undefined): HorseSimState | undefined {
+    if (!winner || this.friendId) return this.horses.find((h) => h.id === this.friendId);
+    if (this.raceTimeSec - (winner.finishTimeSec ?? this.raceTimeSec) < 1.6) return undefined;
+    const reach = this.horses.filter((h) => h !== winner && h.finished && h.rank <= 5 && Math.abs(h.distance - winner.distance) < 18);
+    const pick = reach.find((h) => h.isPlayer) ?? reach.sort((a, b) => a.rank - b.rank)[0];
+    this.friendId = pick?.id ?? null;
+    return pick;
   }
 
   private applyGateBreak() {
@@ -2062,7 +2099,7 @@ export class RaceSimulationEngine {
       h.finished = true;
       h.noseCrossTimeSec = exactTime;
       h.finishTimeSec = exactTime;
-      h.jockeyCelebrate = h.rank === 1 ? 1 : h.rank <= 3 ? 0.5 : -0.6;
+      h.jockeyCelebrate = 0;
     }
   }
 

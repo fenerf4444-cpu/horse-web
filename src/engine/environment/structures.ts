@@ -320,8 +320,18 @@ export function createBoards(track: TrackGeometryEngine) {
     const v1 = 1 - (i % 8) / 8 - 0.004;
     const [l, r] = facing < 0 ? [q, p] : [p, q];
     b.quad(at(l, 0.08), at(r, 0.08), at(r, 1.0), at(l, 1.0), '#ffffff', 1, [0, v0, 1, v1]);
-    // Plain grey back, sampled from a blank corner of a light board.
-    b.quad(at(r, 0.08), at(l, 0.08), at(l, 1.0), at(r, 1.0), '#6d7680', 1, [0.01, 0.76, 0.02, 0.77]);
+    // Painted ply on timber battens, sampled from a blank corner of a light board.
+    const blank: [number, number, number, number] = [0.01, 0.76, 0.02, 0.77];
+    const behind = (t: number, y: number, off: number): [number, number, number] => {
+      const x = (n: 'x' | 'z') => r[n] + (l[n] - r[n]) * t + (facing < 0 ? 1 : -1) * off * (n === 'x' ? p.normalX : p.normalZ);
+      return [x('x') + p.normalX * lat, y, x('z') + p.normalZ * lat];
+    };
+    const panel = (t0: number, t1: number, y0: number, y1: number, off: number, color: string) =>
+      b.quad(behind(t0, y0, off), behind(t1, y0, off), behind(t1, y1, off), behind(t0, y1, off), color, 1, blank);
+    panel(0, 1, 0.08, 1, 0, '#24483a');
+    for (let k = 0; k < 5; k++) panel(k * 0.2425, k * 0.2425 + 0.03, 0, 1.04, 0.05, '#8a7355');
+    panel(0, 1, 0.78, 0.88, 0.04, '#6f5b42');
+    panel(0, 1, 0.2, 0.3, 0.04, '#6f5b42');
   };
   let i = 0;
   for (let s = 6; s < L - 8; s += 7) place(s, halfW + 1.5, -1, i++);

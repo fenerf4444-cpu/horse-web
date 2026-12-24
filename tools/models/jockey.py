@@ -1,119 +1,430 @@
-from paths import REPO, WORK
-import numpy as np,sys
-from horse_sdf import Grid,smin,smax
-from jskel import *
+"""Jockey: a real body (see rider_pose.py) dressed in silks, breeches, boots, gloves and a helmet.
+
+The clothes are cut from the signed distance field of the posed body, so they sit on real anatomy.
+Part ids: 0 silk torso, 1 sleeve, 2 breeches, 3 boot, 4 skin, 5 helmet, 6 peak / straps / soles, 7 goggle lens, 8 glove, 10 white collar and cuffs
+"""
+import os
+import cv2
 import fast_simplification as fs
-from scipy.ndimage import map_coordinates,gaussian_filter
-from weights import ss
-# part ids: 0 silk torso,1 sleeve,2 breeches,3 boot,4 skin,5 helmet cap,6 helmet peak/black,7 goggle lens,8 glove,9 whip,10 collar/white
-class G2(Grid):
-    parts=[];ks=[];cur=0
-    def add(s,f,lo,hi,k,op='u'):
-        s.ks.append(k);s.parts.append((s.cur,f,np.array(lo)-.1,np.array(hi)+.1,op));super().add(f,lo,hi,k,op)
-g=G2([-.25,1.05,-.42],[1.05,2.30,.42],.0045)
-P=lambda n:JH[JI[n]]
-def side(a): return (a[0],a[1],abs(a[2]))
-# torso (silk): pelvis->chest loft with back roundness
-g.cur=0
-g.loft([.05,1.80],[.50,1.965],[[-.02,.0,.085,.115],[.2,.012,.098,.125],[.45,.022,.112,.148],[.7,.018,.118,.168],[.9,.008,.098,.165],[1.05,.0,.062,.09]],.05,e=2.2)
-g.ell([.43,1.95,.135],[.075,.07,.075],20,.05)
-g.cur=2
-g.ell([-.01,1.80,.055],[.115,.108,.10],-20,.05)       # glutes in white breeches
-g.ell([.04,1.79,0],[.10,.09,.12],20,.05,sides=(1,))
-g.cone(side(P('jthR')),side(P('jshR')),.096,.062,.04)
-g.ell([.20,1.655,.15],[.15,.075,.07],-40,.03)
-g.ell([.365,1.505,.205],[.055,.055,.052],0,.02)
-g.cone(side(P('jshR')),(.29,1.42,.216),.056,.055,.02)
-g.cur=3
-g.cone((.315,1.445,.212),side(P('jftR')),.0605,.040,.012)
-g.ell([.215,1.35,.232],[.052,.10,.05],-40,.02)
-g.cone(side(P('jftR')),(.235,1.158,.275),.040,.034,.02)
-g.ell([.075,1.185,.253],[.036,.034,.032],0,.02)
-g.cur=1
-g.cone(side(P('juaR')),side(P('jfaR')),.066,.050,.04)
-g.ell([.45,1.89,.19],[.058,.09,.055],10,.03)
-g.cone(side(P('jfaR')),(.635,1.622,.093),.050,.036,.02)
-g.ell([.63,1.624,.096],[.03,.033,.033],0,.012)   # cuff
-g.cur=8
-g.ell([.685,1.602,.060],[.050,.038,.032],-20,.012)
-g.ell([.705,1.622,.040],[.028,.018,.016],-10,.01)
-g.cur=4
-g.cone((.48,1.985,0),(.575,2.03,0),.056,.052,.03,sides=(1,))
-g.ell([.640,2.060,0],[.088,.092,.070],-25,.02,sides=(1,))
-g.ell([.690,2.010,0],[.052,.044,.047],-25,.025,sides=(1,))   # jaw
-g.ell([.737,2.050,0],[.017,.024,.012],-30,.012,sides=(1,))  # nose
-g.ell([.700,2.034,.036],[.028,.026,.022],-30,.02)
-g.cur=5
-g.ell([.618,2.105,0],[.122,.098,.094],-14,.006,sides=(1,))
-g.cur=6
-def peak(X,Y,Z):
-    a=np.radians(-22);x=(X-.72)*np.cos(a)+(Y-2.105)*np.sin(a);y=-(X-.72)*np.sin(a)+(Y-2.105)*np.cos(a)
-    q=np.sqrt((x/.075)**2+(Z/.082)**2);return np.maximum((q-1)*.07,np.abs(y+.012*(Z/.08)**2*4)-.006).astype(np.float32)
-g.add(peak,[.62,2.03,-.1],[.82,2.16,.1],.006)
-g.cone((.60,2.03,.074),(.665,1.975,.05),.008,.007,.006)   # chin strap
-g.cur=7
-g.ell([.722,2.066,.026],[.020,.024,.034],-28,.008)
-g.cur=10
-g.cone((.482,1.98,0),(.505,1.99,0),.064,.062,.01,sides=(1,))
-U=g
-def evalpart(p):
-    q=Grid([-.25,1.05,-.42],[1.05,2.30,.42],.005)
-    for (pp,f,lo,hi,op),k in zip(g.parts,g.ks):
-        if pp==p: Grid.add(q,f,lo+.1,hi-.1,k,op)
-    q.D=gaussian_filter(q.D,.8);return q
-def samp(D,P,sc=1): return map_coordinates(D.D,((P-D.lo)/D.h).T,order=1,mode='nearest')
-def grad(q,P,e=.004):
-    o=[]
-    for i in range(3):
-        d=np.zeros(3);d[i]=e;o.append(samp(q,P+d)-samp(q,P-d))
-    n=np.stack(o,1);return n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
-def ao(P,n):
-    s=0;w=0
-    for d,k in((.015,1.),(.035,.8),(.07,.6)): s=s+k*np.clip(samp(U,P+n*d)/d,0,1);w+=k
-    return s/w
-def seg(v,a,b):
-    ab=b-a;t=np.clip((v-a)@ab/(ab@ab),0,1);return np.linalg.norm(v-a-t[:,None]*ab,axis=1)
-def weights(v,pid):
-    W=np.zeros((len(v),len(JN)))
-    H=lambda n:JH[JI[n]]
-    # spine by x
-    b=[(.09,.07,'jpel','jsp'),(.235,.08,'jsp','jch'),(.50,.035,'jch','jnk'),(.575,.03,'jnk','jhd')]
-    rem=np.ones(len(v))
-    for x,r,a,_ in b:
-        t=ss(-r,r,v[:,0]-x+(v[:,1]-1.9)*.35);W[:,JI[a]]=rem*(1-t);rem*=t
-    W[:,JI['jhd']]+=rem
-    hd=np.isin(pid,(4,5,6,7))&(v[:,1]>1.985)&(v[:,0]>.56);W[hd]=0;W[hd,JI['jhd']]=1
-    for s,sd in(('L',-1),('R',1)):
-        z=v[:,2]*sd
-        def two(a,b,c,r1,r2,L,endp):
-            pa,pb,pc=H(a),H(b),H(c);d1=(pb-pa)/np.linalg.norm(pb-pa);d2=(pc-pb)/np.linalg.norm(pc-pb);m=d1+d2;m/=np.linalg.norm(m)
-            t=ss(-r1,r1,(v-pb)@m);d3=endp-pc;d3=d3/np.linalg.norm(d3)+d2;d3/=np.linalg.norm(d3);u=ss(-r2,r2,(v-pc)@d3)
-            u=u*t
-            W[:]*=(1-L)[:,None];W[:,JI[a]]+=L*(1-t);W[:,JI[b]]+=L*(t-u);W[:,JI[c]]+=L*u
-        arm=(np.isin(pid,(1,8,9))&(z>0));da=seg(v,H('jua'+s),H('jfa'+s));
-        L=np.where(arm,1-ss(-.05,.06,(v[:,1]-1.93)-(z-.16)*.6),0.);L=np.where(arm&(v[:,1]<1.86),1.,L)
-        two('jua'+s,'jfa'+s,'jha'+s,.05,.025,L,np.array([.73,1.6,.05*sd]))
-        leg=np.isin(pid,(2,3))&(z>0)
-        a=H('jth'+s);d=(H('jsh'+s)-a);d/=np.linalg.norm(d);L=np.where(leg|((pid==0)&(z>0)&(v[:,1]<1.76)),ss(-.03,.11,(v-a)@d+0.02)*ss(-.01,.05,z),0.);L=np.where((pid==3)&(z>0),1.,L)
-        two('jth'+s,'jsh'+s,'jft'+s,.05,.03,L,np.array([.25,1.15,.275*sd]))
-    return W/np.maximum(W.sum(1,keepdims=True),1e-9)
-out={};BUD={0:1500,1:1300,2:1500,3:1100,4:900,5:800,6:260,7:200,8:560,10:160}
-Q={p:evalpart(p) for p in BUD};M={p:q.mesh(False) for p,q in Q.items()}
-for k,sc in enumerate((1,.3,.11)):
-    R=[[],[],[],[],[],[],[]];n0=0
-    for p in BUD:
-        if k==2 and p in(6,7,10):continue
-        if k==1 and p==10: continue
-        v,f=M[p];v,f=fs.simplify(v.astype(np.float32),f.astype(np.int32),target_count=max(40,int(BUD[p]*sc)),agg=6);v=v.astype(float);M[p]=(v,f)
-        n=grad(Q[p],v);A=ao(v,n)
-        # cull fully buried faces
-        ins=samp(U,v)<-.034;f=f[~ins[f].all(1)];us=np.unique(f);mp=np.full(len(v),-1);mp[us]=np.arange(len(us));v,n,A=v[us],n[us],A[us];f=mp[f]
-        pid=np.full(len(v),p);W=weights(v,pid)
-        for L,x in zip(R,(v,f+n0,n,A,pid,W)): L.append(x)
-        n0+=len(v)
-    v,f,n,A,pid,W=[np.concatenate(x) for x in R[:6]]
-    o=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,o,1);w/=w.sum(1,keepdims=True)
-    out.update({f'V{k}':v,f'F{k}':f,f'N{k}':n,f'A{k}':A,f'P{k}':pid,f'J{k}':o,f'W{k}':w});print(v.shape,f.shape)
-C=np.array([[.75,.05,.08],[.95,.8,.1],[.85,.85,.85],[.03,.03,.03],[.6,.35,.25],[.75,.05,.08],[.02,.02,.02],[.05,.08,.12],[.05,.05,.05],[.1,.1,.1],[.9,.9,.9]])
-out['V']=out['V0'];out['F']=out['F0'];out['C']=C[out['P0']]
-np.savez(WORK+'/jockey_rig.npz',**out)
+import numpy as np
+from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.spatial import cKDTree
+from skimage.measure import marching_cubes
+
+from horse_sdf import Grid, smax, smin
+from human import DATA
+from jskel import JH, JI, JN
+from paths import WORK
+from rider_pose import pose, spin
+
+ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+h, rest, posed, moves, ok = pose()
+Q, QUV = h.body_quads()
+used = np.unique(Q)
+
+# ------------------------------------------------------------------ skin weights for the 17 jockey bones
+def bone_groups():
+    W = np.zeros((len(h.W), len(JN)))
+    for i, b in enumerate(h.bones):
+        w = (h.W * (h.J == i)).sum(1)
+        S = b[-1] if b[-2:-1] == '.' else ''
+        n = b.split('.')[0]
+        if n in ('root', 'pelvis', 'spine05', 'spine04', 'spine03', 'spine02', 'spine01', 'breast'):
+            k = 'torso'
+        elif n.startswith('neck'):
+            k = 'jnk'
+        elif n in ('clavicle', 'shoulder01'):
+            k = 'jch'
+        elif n.startswith('upperarm'):
+            k = 'jua' + S
+        elif n.startswith('lowerarm'):
+            k = 'jfa' + S
+        elif n.startswith(('wrist', 'metacarpal', 'finger')):
+            k = 'jha' + S
+        elif n.startswith('upperleg'):
+            k = 'jth' + S
+        elif n.startswith('lowerleg'):
+            k = 'jsh' + S
+        elif n.startswith(('foot', 'toe')):
+            k = 'jft' + S
+        else:
+            k = 'jhd'
+        if k == 'torso':
+            x = posed[: len(w), 0] + (posed[: len(w), 1] - 1.9) * 0.35
+            a, b2 = ss(0.02, 0.16, x), ss(0.155, 0.315, x)
+            W[:, JI['jpel']] += w * (1 - a)
+            W[:, JI['jsp']] += w * a * (1 - b2)
+            W[:, JI['jch']] += w * a * b2
+        else:
+            W[:, JI[k]] += w
+    return W
+
+
+W0 = bone_groups()
+for _ in range(3):  # cloth bridges the joints a little more softly than skin
+    acc, cnt = np.zeros_like(W0), np.zeros(len(W0))
+    for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+        for i, j in ((Q[:, a], Q[:, b]), (Q[:, b], Q[:, a])):
+            np.add.at(acc, i, W0[j])
+            np.add.at(cnt, i, 1)
+    W0[used] = 0.5 * W0[used] + 0.5 * acc[used] / cnt[used, None]
+
+
+# ------------------------------------------------------------------ dense surface samples
+def subdivide(V, F, *attrs):
+    e = {}
+    E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]), 1)
+    E, inv = np.unique(E, axis=0, return_inverse=True)
+    inv = inv.ravel().reshape(4, -1) + len(V)
+    c = np.arange(len(F)) + len(V) + len(E)
+    grow = lambda A: np.concatenate([A, A[E].mean(1), A[F].mean(1)])
+    F2 = np.concatenate([np.stack([F[:, k], inv[k], c, inv[(k + 3) % 4]], 1) for k in range(4)])
+    return (grow(V), F2) + tuple(grow(a) for a in attrs)
+
+
+def normals(V, F):
+    n = np.zeros_like(V)
+    fn = np.cross(V[F[:, 2]] - V[F[:, 0]], V[F[:, 3]] - V[F[:, 1]])
+    for k in range(4):
+        np.add.at(n, F[:, k], fn)
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+
+
+mp = np.full(len(posed), -1)
+mp[used] = np.arange(len(used))
+BV, BF, BW = posed[used], mp[Q], W0[used]
+label = np.argmax(BW, 1)
+
+
+def along(a, b):
+    a, b = JH[JI[a]], JH[JI[b]]
+    return lambda p: (p - a) @ (b - a) / ((b - a) @ (b - a))
+
+
+# How far past a hem each point is, in metres (negative = covered)
+def hem(kind):
+    c = np.full(len(BV), 0.2)
+    name = np.array(JN)[label]
+    for S in 'LR':
+        fa, sh = along('jfa' + S, 'jha' + S)(BV), along('jsh' + S, 'jft' + S)(BV)
+        LA, LS = np.linalg.norm(JH[JI['jha' + S]] - JH[JI['jfa' + S]]), np.linalg.norm(JH[JI['jft' + S]] - JH[JI['jsh' + S]])
+        if kind == 'silk':
+            c[name == 'jua' + S] = -0.2
+            m = name == 'jfa' + S
+            c[m] = ((fa - 0.93) * LA)[m]
+        if kind == 'glove':
+            m = name == 'jfa' + S
+            c[m] = ((0.84 - fa) * LA)[m]
+            c[name == 'jha' + S] = -0.2
+        if kind == 'breeches':
+            c[name == 'jth' + S] = -0.2
+            m = name == 'jsh' + S
+            c[m] = ((sh - 0.36) * LS)[m]
+        if kind == 'boot':
+            m = name == 'jsh' + S
+            c[m] = ((0.27 - sh) * LS)[m]
+            c[name == 'jft' + S] = -0.2
+    tor = np.isin(name, ('jpel', 'jsp', 'jch'))
+    d = JH[JI['jch']] - JH[JI['jpel']]
+    s = (BV - JH[JI['jpel']]) @ d / np.linalg.norm(d)
+    if kind == 'silk':
+        c[tor] = (0.020 - s)[tor]
+        neck = np.linalg.norm(BV - (JH[JI['jnk']] + [0.05, 0.03, 0]), axis=1)
+        c[tor] = np.maximum(c, 0.050 - neck)[tor]
+        m = name == 'jnk'
+        c[m] = np.maximum(0.004, 0.050 - neck)[m]
+        for S in 'LR':
+            m = name == 'jth' + S
+            c[m] = np.maximum(0.020 - s, along('jth' + S, 'jsh' + S)(BV) * 0.43 - 0.055)[m]
+    if kind == 'breeches':
+        c[tor] = (s - 0.068)[tor]
+    return c
+
+
+KIND = ('silk', 'glove', 'breeches', 'boot', 'arm', 'stock')
+arm = BW[:, [JI[b + S] for b in ('jua', 'jfa', 'jha') for S in 'LR']].sum(1)
+nk = along('jnk', 'jhd')(BV) * np.linalg.norm(JH[JI['jhd']] - JH[JI['jnk']])
+stock = np.where(np.isin(np.array(JN)[label], ('jnk', 'jhd', 'jch')) & (np.abs(BV[:, 2]) < 0.10), np.abs(nk - 0.018) - 0.020, 0.2)
+V, F, HE, WW = BV, BF, np.stack([hem(k) for k in KIND[:4]] + [(0.5 - arm) * 0.12, stock], 1), BW
+for _ in range(2):
+    V, F, HE, WW = subdivide(V, F, HE, WW)
+VN = normals(V, F)
+tree = cKDTree(V)
+LO, HI = [-0.22, 1.06, -0.42], [0.92, 2.25, 0.42]
+
+
+def field(kind, lo, hi, step, blur):
+    """Signed distance to the skin and to the hem of one garment."""
+    g = Grid(lo, hi, step)
+    P = np.stack(np.meshgrid(*g.ax, indexing='ij'), -1).reshape(-1, 3)
+    d, i = tree.query(P, k=3, distance_upper_bound=0.07, workers=4)
+    near = np.isfinite(d[:, 0])
+    i = np.where(np.isfinite(d), i, i[:, :1])
+    sd = np.full(len(P), 0.07, np.float32)
+    he = np.full(len(P), 0.2, np.float32)
+    q = i[near]
+    s = np.einsum('nkj,nkj->nk', P[near][:, None] - V[q], VN[q]).mean(1)
+    sd[near] = np.where(np.abs(s) < 0.004, s, np.sign(s) * d[near, 0])
+    he[near] = HE[q[:, 0], KIND.index(kind)]
+    g.D = gaussian_filter(sd.reshape(g.n), blur / step)
+    return g, gaussian_filter(he.reshape(g.n), 2.2 if kind == 'silk' else 0.7)
+
+
+def side(S):
+    return -1 if S == 'L' else 1
+
+
+parts = {}
+P_ = lambda n: JH[JI[n]]
+# ---- silks: loose over the vest, a little air at the back
+g, he = field('silk', LO, HI, 0.0055, 0.008)
+X, Y, Z = np.meshgrid(*g.ax, indexing='ij')
+chest = ss(0.05, 0.2, X) * (1 - ss(0.10, 0.17, np.abs(Z)))
+armw = gaussian_filter((np.abs(Z) > 0.17).astype(np.float32), 3)
+tuck = ss(0.0, 0.055, -he)
+rng = np.random.default_rng(4)
+
+
+def folds(sig):
+    n = gaussian_filter(rng.normal(size=g.n).astype(np.float32), sig)
+    n = n / n.std()
+    return np.abs(n) - 0.8  # sharp valleys, soft ridges like creased satin
+
+
+crease = (1 - armw) * folds((7, 3.4, 2.6)) + armw * folds((2.4, 2.4, 5))
+loose = 0.0035 + 0.003 * armw + tuck * (0.006 + 0.010 * chest + 0.0021 * crease)
+body = Grid(LO, HI, 0.0055)
+body.D = g.D - loose
+body.ell([0.13, 1.905, 0], [0.13, 0.058, 0.105], 24, 0.05, sides=(1,))
+silk = smax(body.D, he, 0.006)
+_, seam = field('arm', LO, HI, 0.0055, 0.008)
+for pid, cut in ((0, -seam - 0.004), (1, seam)):
+    q = Grid(LO, HI, 0.0055)
+    q.D = np.maximum(silk + (0.0015 if pid else 0), cut)
+    parts[pid] = q
+# elastic cuffs and the white stock
+g, he = field('silk', [0.4, 1.5, -0.2], [0.85, 1.8, 0.2], 0.004, 0.004)
+q = Grid([0.4, 1.5, -0.2], [0.85, 1.8, 0.2], 0.004)
+q.D = np.maximum(g.D - 0.0065, np.abs(he - 0.006) - 0.008)
+cuffs = q
+g, he = field('stock', [0.4, 1.88, -0.12], [0.70, 2.12, 0.12], 0.004, 0.006)
+q = Grid([0.4, 1.88, -0.12], [0.70, 2.12, 0.12], 0.004)
+q.D = smax(g.D - 0.0065, he, 0.004)
+collar = q
+# ---- breeches, boots, gloves
+g, he = field('breeches', LO, [0.6, 2.1, 0.42], 0.0055, 0.006)
+q = Grid(LO, [0.6, 2.1, 0.42], 0.0055)
+q.D = smax(g.D - 0.006, he, 0.005)
+parts[2] = q
+BLO, BHI = [-0.05, 1.05, -0.40], [0.50, 1.62, 0.40]
+g, he = field('boot', BLO, BHI, 0.0045, 0.010)
+q = Grid(BLO, BHI, 0.0045)
+q.D = smax(g.D - 0.0085, he, 0.004)
+sole = Grid(BLO, BHI, 0.0045)
+sole.D[:] = 9
+for S in 'LR':
+    m = moves['foot.' + S]
+    foot = lambda p: m(np.array(p, float) * [1, 1, 1])
+    a = np.array(m.a)
+    f0, f1 = P_('jft' + S), m.M[:, 0]
+    down = -m.M[:, 1]
+    heel, ball, toe = f0 + down * 0.050 - f1 * 0.030, f0 + down * 0.058 + f1 * 0.095, f0 + down * 0.050 + f1 * 0.150
+    q.cone(f0 + down * 0.012 - f1 * 0.012, heel + f1 * 0.012, 0.040, 0.031, 0.02, sides=(1,))
+    q.cone(f0 + down * 0.020 + f1 * 0.04, ball - down * 0.012, 0.036, 0.034, 0.02, sides=(1,))
+    q.cone(ball - down * 0.012, toe - down * 0.008, 0.034, 0.026, 0.02, sides=(1,))
+    sole.cone(heel + down * 0.022, heel + down * 0.030, 0.027, 0.027, 0.004, sides=(1,))
+    sole.cone(heel + down * 0.017 + f1 * 0.05, ball + down * 0.012, 0.020, 0.027, 0.01, sides=(1,))
+    sole.cone(ball + down * 0.012, toe + down * 0.010, 0.029, 0.021, 0.01, sides=(1,))
+parts[3] = q
+GLO, GHI = [0.55, 1.50, -0.16], [0.84, 1.72, 0.16]
+g, he = field('glove', GLO, GHI, 0.003, 0.0028)
+q = Grid(GLO, GHI, 0.003)
+q.D = smax(g.D - 0.0022, he, 0.003)
+q.D = np.maximum(q.D, 0.0025 - np.abs(q.ax[2])[None, None])  # two separate hands
+parts[8] = q
+
+# ------------------------------------------------------------------ head: original topology, painted from the skin texture
+top = posed[used][np.array(JN)[label] == 'jhd']
+hl = JH[JI['jhd']] + [0.012, 0.012, 0]
+R = spin([0, 0, 1], -7)
+loc = (top - hl) @ R  # head space: x forward, y up
+skull = loc[loc[:, 1] > 0.075]
+c = np.array([(skull[:, 0].max() + skull[:, 0].min()) / 2, 0.078, 0])
+r = np.array([np.ptp(skull[:, 0]) / 2, loc[:, 1].max() - 0.078, np.ptp(skull[:, 2]) / 2])
+print('skull', c, r, 'chin', loc[:, 1].min(), 'nose', loc[:, 0].max())
+nose = loc[np.argmax(loc[:, 0])]
+at = lambda p: hl + np.asarray(p, float) @ R.T
+HLO, HHI = [0.44, 1.95, -0.14], [0.84, 2.27, 0.14]
+q = Grid(HLO, HHI, 0.004)
+xyz = np.stack(np.meshgrid(*q.ax, indexing='ij'), -1)
+L = (xyz - hl) @ R
+u = (L - c) / (r + [0.021, 0.022, 0.017])
+rad = np.sqrt((u ** 2).sum(-1))
+shell = (rad - 1) * (r.min() + 0.02)
+# the rim runs level above the eyes and dips behind the ears
+rim = 0.078 - 0.045 * ss(0.03, -0.06, L[..., 0]) - L[..., 1]
+q.D = smax(shell, rim, 0.006).astype(np.float32)
+parts[5] = q
+helmet = q
+q = Grid(HLO, HHI, 0.0035)
+xyz = np.stack(np.meshgrid(*q.ax, indexing='ij'), -1)
+L = (xyz - hl) @ R
+front = c[0] + r[0] + 0.012
+px, pz = L[..., 0] - (front - 0.028), L[..., 2]
+sheet = 0.0845 - 0.22 * np.clip(px, 0, 1) - 3.2 * pz ** 2
+q.D = np.maximum((np.sqrt((px / 0.078) ** 2 + (pz / 0.079) ** 2) - 1) * 0.07, np.abs(L[..., 1] - sheet) - 0.0035)
+q.D = np.maximum(q.D, -(px + 0.02)).astype(np.float32)
+ear = loc[np.argmax(np.abs(loc[:, 2]))]
+for sd in (-1, 1):
+    j0, j1 = [c[0] - 0.012, 0.062, 0.079 * sd], [nose[0] - 0.050, loc[:, 1].min() + 0.012, 0.030 * sd]
+    jm = [c[0] + 0.012, 0.004, 0.066 * sd]
+    q.cone(at(j0), at(jm), 0.0045, 0.0045, 0.004, sides=(1,))
+    q.cone(at(jm), at(j1), 0.0045, 0.0045, 0.004, sides=(1,))
+q.cone(at([nose[0] - 0.050, loc[:, 1].min() + 0.010, -0.032]), at([nose[0] - 0.050, loc[:, 1].min() + 0.010, 0.032]), 0.0055, 0.0055, 0.004, sides=(1,))
+parts[6] = q
+# goggles: a wrapped lens in a soft frame, strap round the helmet
+eye = nose + [-0.020, 0.040, 0]
+q = Grid(HLO, HHI, 0.0035)
+xyz = np.stack(np.meshgrid(*q.ax, indexing='ij'), -1)
+L = (xyz - hl) @ R
+bow = np.sqrt((L[..., 0] - (eye[0] - 0.080)) ** 2 + (L[..., 2] * 1.02) ** 2)  # cylinder round the face
+high = L[..., 1] - eye[1] - 0.004
+nosegap = 0.017 * np.exp(-(L[..., 2] / 0.012) ** 2) * (high < 0)
+span = np.abs(np.arctan2(L[..., 2], L[..., 0] - (eye[0] - 0.080)))
+edge = np.maximum(np.abs(high) + nosegap - 0.0205, (span - 0.92) * 0.08)
+q.D = smax(np.abs(bow - 0.086) - 0.004, edge, 0.004).astype(np.float32)
+q.D[L[..., 0] < 0.02] = 9
+parts[7] = q
+s = parts[6]
+xyz = np.stack(np.meshgrid(*s.ax, indexing='ij'), -1)
+L = (xyz - hl) @ R
+bow = np.sqrt((L[..., 0] - (eye[0] - 0.080)) ** 2 + (L[..., 2] * 1.02) ** 2)
+high = L[..., 1] - eye[1] - 0.004
+nosegap = 0.017 * np.exp(-(L[..., 2] / 0.012) ** 2) * (high < 0)
+span = np.abs(np.arctan2(L[..., 2], L[..., 0] - (eye[0] - 0.080)))
+edge = np.maximum(np.abs(high) + nosegap - 0.0205, (span - 0.92) * 0.08)
+frame_ = np.sqrt((bow - 0.0855) ** 2 + edge ** 2) - 0.0048
+frame_[L[..., 0] < 0.02] = 9
+s.D = np.minimum(s.D, frame_)
+U = (L - c) / (r + [0.022, 0.023, 0.018])
+strap = np.maximum(np.abs((np.sqrt((U ** 2).sum(-1)) - 1) * 0.09) - 0.0022, np.abs(L[..., 1] - (eye[1] + 0.004 + 0.30 * np.clip(eye[0] - 0.055 - L[..., 0], 0, 0.12))) - 0.011)
+strap[L[..., 0] > eye[0] - 0.045] = 9
+s.D = np.minimum(s.D, strap).astype(np.float32)
+
+SKIN = cv2.cvtColor(cv2.imread(os.path.join(DATA, 'skins/young_caucasian_male/textures/young_lightskinned_male_diffuse.png')), cv2.COLOR_BGR2RGB).astype(float) / 255
+
+
+def head_mesh():
+    keep = np.isin(np.array(JN)[label], ('jhd', 'jnk'))
+    f = BF[keep[BF].any(1)]
+    uvf = QUV[keep[BF].any(1)]
+    uv = np.zeros((len(BV), 2))
+    uv[f.ravel()] = h.UV[uvf.ravel()]
+    us = np.unique(f)
+    m = np.full(len(BV), -1)
+    m[us] = np.arange(len(us))
+    v, f, uv, w = BV[us], m[f], uv[us], BW[us]
+    hgt, wid = SKIN.shape[:2]
+    rgb = np.stack([map_coordinates(SKIN[..., k], [(1 - uv[:, 1]) * hgt - 0.5, uv[:, 0] * wid - 0.5], order=1, mode='nearest') for k in range(3)], 1)
+    n = normals(v, f)
+    # what the helmet covers is never seen
+    hid = map_coordinates(helmet.D, ((v - helmet.lo) / helmet.h).T, order=1, cval=1.0) < -0.012
+    f = f[~hid[f].all(1)]
+    t = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]])
+    return v, t, n, rgb, w
+
+
+# ------------------------------------------------------------------ meshing
+def surface(q):
+    v, f, _, _ = marching_cubes(np.pad(q.D, 1, constant_values=1.0), 0.0)
+    return (v - 1) * q.h + q.lo, f[:, ::-1]
+
+
+samp = lambda q, P: map_coordinates(q.D, ((P - q.lo) / q.h).T, order=1, mode='constant', cval=0.05)
+
+
+def grad(q, P, e):
+    n = np.stack([samp(q, P + d) - samp(q, P - d) for d in np.eye(3) * e], 1)
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+
+
+solid = list(parts.values()) + [cuffs, collar]
+
+
+def shade(P, n):
+    s = w = 0
+    for d, k in ((0.012, 1.0), (0.03, 0.8), (0.06, 0.6)):
+        near = np.min([samp(q, P + n * d) for q in solid] + [tree.query(P + n * d, workers=4)[0]], 0)
+        s = s + k * np.clip(near / d, 0, 1)
+        w += k
+    return s / w
+
+
+half, half_w = [], []
+for S, O in ('LR', 'RL'):
+    w = WW.copy()
+    w[:, [JI[b + O] for b in ('jua', 'jfa', 'jha', 'jth', 'jsh', 'jft')]] = 0
+    keep = w.sum(1) > 0.5
+    half.append(cKDTree(V[keep]))
+    half_w.append(w[keep] / w[keep].sum(1, keepdims=True))
+
+
+def nearest(t, W, P):
+    d, i = t.query(P, k=6)
+    w = 1 / (d + 0.004)
+    return np.einsum('nk,nkj->nj', w / w.sum(1, keepdims=True), W[i])
+
+
+def skin_to(P, pid, name=''):
+    W = nearest(tree, WW, P)
+    if pid in (1, 2, 8) or name == 'cuffs':  # the hands touch each other: never bind a glove to the other arm
+        for S, t, w in zip('LR', half, half_w):
+            m = P[:, 2] * side(S) > 0
+            W[m] = nearest(t, w, P[m])
+    if pid in (5, 6, 7) and name != 'sole':
+        W[:] = 0
+        W[:, JI['jhd']] = 1
+    if pid == 3 or name == 'sole':
+        for S in 'LR':
+            m = (P[:, 2] * side(S) > 0) & ((P[:, 1] < P_('jft' + S)[1] - 0.02) | (name == 'sole'))
+            W[m] = 0
+            W[m, JI['jft' + S]] = 1
+    return W
+
+
+jobs = [(0, parts[0], 2600), (1, parts[1], 2200), (2, parts[2], 2000), (3, parts[3], 1500), (6, sole, 420), (5, parts[5], 900), (6, parts[6], 1000), (7, parts[7], 420), (8, parts[8], 1500), (10, cuffs, 300), (10, collar, 160)]
+raw = [surface(q) for _, q, _ in jobs]
+out = {}
+for k, sc in enumerate((1, 0.2, 0.075)):
+    R_ = [[] for _ in range(6)]
+    n0 = 0
+    v, f, n, rgb, w = head_mesh()
+    v2, f2 = fs.simplify(v.astype(np.float32), f.astype(np.int32), target_count=(3400, 800, 180)[k], agg=4)
+    i = cKDTree(v).query(v2)[1]
+    v, f, n, rgb, w = v2.astype(float), f2, n[i], rgb[i], w[i]
+    mean = np.array([0.72, 0.53, 0.44])
+    tone = np.clip(rgb.mean(1) / mean.mean() * 0.5, 0, 1)
+    red = np.clip((rgb[:, 0] - rgb[:, 1]) / (mean[0] - mean[1]) * 0.5, 0, 1)
+    rows = [(v, f, n, shade(v, n), 4, w, tone, red)]
+    for (pid, q, budget), (V0, F0) in zip(jobs, raw):
+        if k == 2 and (pid in (7, 10) or q is sole):
+            continue
+        v, f = fs.simplify(V0.astype(np.float32), F0.astype(np.int32), target_count=max(40, int(budget * sc)), agg=5)
+        v = v.astype(float)
+        n = grad(q, v, q.h * (1.6 if pid in (0, 1, 2, 3) else 1.0))
+        rows.append((v, f, n, shade(v, n), pid, skin_to(v, pid, 'sole' if q is sole else 'cuffs' if q is cuffs else ''), np.full(len(v), 0.5), np.full(len(v), 0.5)))
+    A = [np.concatenate(x) for x in zip(*[(v, n, a, np.full(len(v), pid), w, t, rd) for v, f, n, a, pid, w, t, rd in rows])]
+    fs_, n0 = [], 0
+    for v, f, *_ in rows:
+        fs_.append(np.asarray(f) + n0)
+        n0 += len(v)
+    f = np.concatenate(fs_)
+    v, n, a, pid, w, tone, red = A
+    o = np.argsort(-w, 1)[:, :4]
+    w4 = np.take_along_axis(w, o, 1)
+    w4 /= w4.sum(1, keepdims=True)
+    out.update({f'V{k}': v, f'F{k}': f, f'N{k}': n, f'A{k}': a, f'P{k}': pid, f'J{k}': o, f'W{k}': w4, f'T{k}': np.stack([tone, red], 1)})
+    print(k, v.shape, f.shape)
+C = np.array([[0.75, 0.05, 0.08], [0.95, 0.8, 0.1], [0.85, 0.85, 0.85], [0.03, 0.03, 0.03], [0.6, 0.35, 0.25], [0.75, 0.05, 0.08], [0.02, 0.02, 0.02], [0.05, 0.08, 0.12], [0.05, 0.05, 0.05], [0.1, 0.1, 0.1], [0.9, 0.9, 0.9]])
+out['V'], out['F'], out['C'] = out['V0'], out['F0'], C[out['P0']]
+np.savez(WORK + '/jockey_rig.npz', **out)
