@@ -142,7 +142,7 @@ export class CameraDirector {
     this.speedBefore = player.speedKmh;
     this.gaining += (rate - this.gaining) * Math.min(1, dt * 5);
     this.kicked = Math.max(0, this.kicked - dt * 0.9);
-    const want = player.finished ? 0 : Math.max(this.kicked, THREE.MathUtils.clamp((this.gaining - 0.8) / 5, 0, 1));
+    const want = player.finished ? 0 : Math.max(this.kicked, THREE.MathUtils.clamp((this.gaining - 0.35) / 2.4, 0, 1));
     this.push += (want - this.push) * Math.min(1, dt * (want > this.push ? 7 : 1.7));
     const quick = THREE.MathUtils.smoothstep(player.speedKmh, 50, 70);
     const all = player.finished ? 0 : quick * 0.3 + this.push * 0.6 + (player.sprint.activeBoostRemaining > 0 ? 0.35 : 0) + this.rush * 0.15;

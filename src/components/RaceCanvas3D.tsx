@@ -828,6 +828,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let winnerWireSnapshotUrl: string | undefined = undefined;
     let victorySnapshotUrl: string | undefined = undefined;
     let marked = false;
+    let leftGate = false; // the gates give one kick; the flag itself stays up all race
     const _markPos = new THREE.Vector3();
     let postFinishCamStarted = false;
     let postFinishOrbitSwitched = false;
@@ -1032,7 +1033,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             for (const kind of sim.events.rideEvents) {
               rideEvent = { seq: (rideEvent?.seq ?? 0) + 1, kind };
               if (kind === 'whip_perfect') camDirector.kick(1);
-              else if (kind === 'perfect' || kind === 'threaded') camDirector.kick(0.2);
+              else if (kind === 'whip_off') camDirector.kick(0.55);
+              else if (kind === 'perfect' || kind === 'threaded') camDirector.kick(0.35);
               if (settingsRef.current.banterEnabled && (kind === 'balk' || kind === 'burnout')) banter.protest(view.of(sim.getPlayerHorse()), kind === 'balk' ? 'sulk' : 'spent');
             }
             for (const ev of sim.events.signatureEvents) announceSignature(view.of(ev.horse), view.of(sim.getPlayerHorse()));
@@ -1247,7 +1249,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             field,
           });
 
-          if (sim.events.gateOpened) camDirector.kick(1);
+          if (sim.events.gateOpened && !leftGate) {
+            leftGate = true;
+            camDirector.kick(1);
+          }
           const airborne = settingsRef.current.reducedCameraMotion || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.thrill;
           streaks.update(dt * timeScale, airborne, player.speedMs, camera.aspect);
           raceController.updateFrameAtmosphereAndCommentary(camDirector, camera.position);
@@ -1402,7 +1407,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           laneAdvice,
           cameraMode: camDirector.mode,
           onAir: camDirector.pov ? 'jockey' : camDirector.onAir,
-          surging: sim.phase === 'racing' && camDirector.push > 0.5,
+          surging: sim.phase === 'racing' && camDirector.push > 0.4,
           minimapOutline,
           runners: sim.horses.map((h) => ({
             id: h.id,
