@@ -53,16 +53,16 @@ export function prepRace(story: StorySave, horse: HorseProfile) {
 
 /** How strong the field is, on the scale of the career stages. Rivals train between seasons too. */
 export const rivalStrength = (story: StorySave, kind: 'main' | 'prep') =>
-  Math.max(1, 1 + (chapterNo(story) - 1) * 0.8 + (story.season - 1) * 1.5 - (kind === 'prep' ? 1.5 : 0));
+  Math.max(1, 1 + (chapterNo(story) - 1) * 0.95 + (story.season - 1) * 1.5 - (kind === 'prep' ? 1.5 : 0));
 
 export const rightsLeft = (story: StorySave) => Math.floor(story.wins / WINS_PER_RIGHT) - story.rightsUsed;
 export const winsToNextRight = (story: StorySave) => WINS_PER_RIGHT - (story.wins % WINS_PER_RIGHT);
 
-export function recordStoryRace(story: StorySave, race: { chapter: number; kind: 'main' | 'prep' }, rank: number): { story: StorySave; outcome: StoryOutcome } {
+export function recordStoryRace(story: StorySave, race: { chapter: number; kind: 'main' | 'prep' }, rank: number, share = 1): { story: StorySave; outcome: StoryOutcome } {
   const chapter = CHAPTERS[race.chapter - 1];
   const current = race.kind === 'main' && race.chapter === story.chapter;
   const advanced = current && rank <= chapter.goal;
-  const prize = Math.round((chapter.purse * (current ? 1 : PREP_SHARE) * (SHARES[rank - 1] ?? 0)) / 1000) * 1000;
+  const prize = Math.round((chapter.purse * (current ? 1 : PREP_SHARE) * (SHARES[rank - 1] ?? 0) * share) / 1000) * 1000;
   const wins = story.wins + (rank === 1 ? 1 : 0);
   const best = story.results[race.chapter];
   return {

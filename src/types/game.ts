@@ -535,6 +535,29 @@ export interface PaceState {
   stretch: boolean;
 }
 
+export interface RideState {
+  /** 0-1 through a pair of strides; the ring closes at 0. */
+  beat: number;
+  beatSec: number;
+  /** Perfect strokes in a row. */
+  combo: number;
+  /** Seconds left of the last well-timed stroke. */
+  lift: number;
+  /** 0-1: how annoyed the horse is; at 1 it sulks. */
+  temper: number;
+  /** Seconds left of the sulk. */
+  balk: number;
+  /** Out of breath: the stride shortens until it gets some back. */
+  burnout: boolean;
+  emptySec: number;
+  /** 0-1: how hard the reins are held. */
+  rein: number;
+  /** 0-1: shelter behind the horse in front. */
+  cover: number;
+  /** Ridden against its nature: above 0 it wants to go on, below 0 it wants to wait. */
+  tactic: number;
+}
+
 export interface HorseSimState {
   id: string;
   index: number;
@@ -571,6 +594,7 @@ export interface HorseSimState {
   harmonySamples: number;
   rhythm: RhythmState;
   pace: PaceState;
+  ride: RideState;
   /** Saving ground against the rail on a bend. */
   onRail: boolean;
   sprint: SprintState;
@@ -733,6 +757,10 @@ export interface RaceResultSummary {
     whipLeftCount: number;
     whipRightCount: number;
     sameSidePenaltyCount: number;
+    /** Strikes over the limit that the stewards punished. */
+    whipFouls?: number;
+    /** Strokes given exactly in time with the stride. */
+    beatRate?: number;
     laneChanges: number;
     boxedSec: number;
     ratingBefore: number;
@@ -779,6 +807,8 @@ export interface PlayerInputState {
   /** Drive held down: keeps asking for more tempo. */
   pushHeld?: boolean;
   easePaceHeld: boolean; // small pace check control
+  /** 0-1 when the reins are held with a finger or a stick instead of a button. */
+  rein?: number;
   lookYaw: number; // -1 left, 0 center, +1 right (for jockey POV)
 }
 

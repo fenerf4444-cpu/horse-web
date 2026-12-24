@@ -24,6 +24,18 @@ const tempo: Rider = (i, p, _rem, t) => {
   else if (p.pace.effort < p.pace.center - p.pace.half * 0.4) i.rhythmJustPressed = t % 24 === 0;
   else if (p.pace.effort > p.pace.center + p.pace.half * 0.8) i.easePaceHeld = true;
 };
+/** Drives in time with the stride, a little unevenly. */
+const onBeat = (share: number): Rider => (i, p, _rem, t) => {
+  if (p.pace.effort > p.pace.center + p.pace.half * 0.8 && !p.pace.stretch) i.easePaceHeld = true;
+  i.pushHeld = false;
+  const beat = Math.floor(t / 51);
+  i.rhythmJustPressed = p.ride.beat < 0.02 && ((beat * 37) % 100) / 100 < share;
+};
+/** Takes a pull in the middle of the race to have more for the straight. */
+const breather: Rider = (i, p) => {
+  if (p.distance > 600 && p.distance < 700) { i.easePaceHeld = true; i.rhythmJustPressed = false; }
+};
+const mash: Rider = (i, _p, _rem, t) => { i.rhythmJustPressed = t % 12 === 0; i.sprintJustPressed = t % 40 === 0; };
 const whip = (when: (p: HorseSimState, rem: number) => boolean): Rider => (i, p, rem) => {
   if (p.sprint.charges >= 1 && p.sprint.activeBoostRemaining <= 0 && !p.blockedAhead && when(p, rem)) i.sprintJustPressed = true;
 };
@@ -32,6 +44,10 @@ const riders: Record<string, Rider[]> = {
   flatOut: [(i, p) => { i.pushHeld = p.pace.effort < 92; }, steer, whip(() => true)],
   whipEarly: [tempo, steer, whip(() => true)],
   whipLate: [patient, steer, whip((_p, rem) => rem < 110)],
+  rhythm70: [onBeat(0.7), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem) && p.ride.beat < 0.05)],
+  rhythm100: [onBeat(1), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem) && p.ride.beat < 0.05)],
+  breather: [onBeat(0.7), breather, steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem) && p.ride.beat < 0.05)],
+  mash: [mash, steer],
   noSteer: [tempo, whip((p) => p.pace.stretch)],
   casual: [tempo, steer, whip((p) => p.pace.stretch)],
   good: [patient, steer, whip((p, rem) => p.pace.stretch && driveReserve(p.stamina, rem) > 1)],
@@ -44,7 +60,7 @@ for (const [name, parts] of Object.entries(riders)) {
   if (process.argv[3] && !process.argv[3].split(',').includes(name)) continue;
   const byStage = new Map<number, number[]>();
   const byStyle = new Map<string, number[]>();
-  let stretch = 0, end = 0, n = 0, zone = 0, passes = 0;
+  let stretch = 0, end = 0, n = 0, zone = 0, passes = 0, whips = 0, balks = 0, burn = 0, tactic = 0;
   const solo = process.argv[4];
   const trained = Number(process.argv[5] ?? 0);
   for (const lvl of solo ? CAREER_STAGES.map((s) => s.level) : [1, 3, 5, 8, 12]) {
@@ -66,10 +82,13 @@ for (const [name, parts] of Object.entries(riders)) {
           const i = blank();
           for (const part of parts) part(i, p, stage.distanceMeters - p.distance, t, sim);
           sim.step(FIXED_DT, i);
+          for (const e of sim.events.rideEvents) { if (e === 'balk') balks++; if (e === 'burnout') burn++; }
+          tactic += Math.abs(p.ride.tactic) * FIXED_DT;
           if (p.pace.stretch && !seen) { seen = true; stretch += p.stamina; rank = p.rank; }
           t++;
         }
         const p = sim.getPlayerHorse();
+        whips += p.sprint.totalUsed;
         passes += rank - p.rank; end += p.stamina; zone += p.rhythm.perfectCount / Math.max(1, p.rhythm.totalAttempts); n++;
         (byStage.get(lvl) ?? byStage.set(lvl, []).get(lvl)!).push(p.rank);
         (byStyle.get(horse.style) ?? byStyle.set(horse.style, []).get(horse.style)!).push(p.rank);
@@ -77,5 +96,5 @@ for (const [name, parts] of Object.entries(riders)) {
     }
   }
   const show = (m: Map<unknown, number[]>) => [...m].map(([k, v]) => `${k}:${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1)}/${Math.round((v.filter((x) => x === 1).length / v.length) * 100)}%`).join(' ');
-  console.log(name.padEnd(10), `zone ${(zone / n * 100).toFixed(0)}% stretch ${(stretch / n).toFixed(0)} end ${(end / n).toFixed(0)} gained ${(passes / n).toFixed(1)} |`, show(byStage), '|', show(byStyle));
+  console.log(name.padEnd(10), `zone ${(zone / n * 100).toFixed(0)}% stretch ${(stretch / n).toFixed(0)} end ${(end / n).toFixed(0)} gained ${(passes / n).toFixed(1)} whips ${(whips / n).toFixed(1)} balks ${(balks / n).toFixed(1)} burnt ${(burn / n).toFixed(1)} wrong ${(tactic / n).toFixed(0)}s |`, show(byStage), '|', show(byStyle));
 }

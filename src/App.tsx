@@ -66,6 +66,7 @@ import { chapterNo, chapterOf, prepRace, recordStoryRace, rivalOf, rivalStrength
 import { CascadeRaceFlow, SelectedRaceSelection } from './components/CascadeRaceFlow';
 import { menuMusicEngine, playUiSound, unlockSharedAudioContext } from './engine/AudioEngine';
 import { RaceConfig } from './engine/RaceSimulationEngine';
+import { prizeShare } from './engine/riding';
 import {
   attachReplayToHistoryEntry,
   canClaimDailyBonus,
@@ -747,11 +748,11 @@ export default function App() {
       } else if (snap.pace && !snap.pace.stretch) {
         setTutorialHint(
           snap.blockedAhead
-            ? '3/4 Geçiş: Önün kapalı! Boş tarafa sürükle, Sür’e basılı tut ve rakibini geç.'
-            : '2/4 Tempo: Alttaki işaretçiyi yeşilde tut. Sür hızlandırır, Dizgin yavaşlatır. Yeşilde kalan at gücünü saklar. (Klavye: Boşluk ve S)'
+            ? '3/4 Geçiş: Önün kapalı! Boş tarafa sürükle, ritimle sürerek rakibini geç.'
+            : '2/4 Ritim: Halka düğmeye kapandığı anda Sür’e dokun, at hızlanır. Nefes azalırsa Dizgini çek, geri dolar. (Klavye: Boşluk ve S)'
         );
       } else {
-        setTutorialHint('4/4 Son düzlük: Sür’e basılı tut, Kamçı parlayınca vur! (Klavye: Shift)');
+        setTutorialHint('4/4 Son düzlük: Ritimle sür, Kamçı parlayınca halkada vur. Üst üste vurursan at küser! (Klavye: Shift)');
       }
     },
     [isTutorialRace]
@@ -782,7 +783,7 @@ export default function App() {
         scenarioId: activeScenarioId,
       });
       if (cfg.story && updated.story) {
-        const told = recordStoryRace(updated.story, cfg.story, summary.playerRank);
+        const told = recordStoryRace(updated.story, cfg.story, summary.playerRank, prizeShare(summary.drivingReport?.whipFouls ?? 0));
         updated.story = told.story;
         if (told.outcome.skillPoint) updated.skillPoints += 1;
         saveCareerData(updated);
@@ -1020,11 +1021,11 @@ export default function App() {
             <div className="anim-title-controls short:py-1 inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 rounded-2xl clay-card-dark text-[11px] font-semibold text-sky-100 max-w-fit pointer-events-auto">
               <span>Sürükle / A-D: Yönlendir</span>
               <span aria-hidden="true">·</span>
-              <span>Dizgin: Tempo</span>
+              <span>Dizgin: Nefes topla</span>
               <span aria-hidden="true">·</span>
-              <span>Sür: Hız</span>
+              <span>Sür: Ritimle hızlan</span>
               <span aria-hidden="true">·</span>
-              <span>Kamçı: Sprint</span>
+              <span>Kamçı: Son düzlük</span>
               <span className="basis-full text-sky-100/75 font-medium">
                 Bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur.
               </span>

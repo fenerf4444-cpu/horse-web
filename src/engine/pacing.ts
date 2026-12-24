@@ -40,7 +40,6 @@ export function distanceMisfit([min, max]: readonly [number, number], meters: nu
   return meters < min ? meters - min : meters > max ? meters - max : 0;
 }
 
-const TAP_EFFORT = 7;
 const PUSH_PER_SEC = 20;
 const CHECK_PER_SEC = 30;
 const FLOW_FILL_SEC = 6;
@@ -62,9 +61,9 @@ export function placeZone(h: HorseSimState, leg: LegType, progress: number, stre
   p.half = (11.5 + (h.profile.traits.rhythmSkill / 100) * 3.5) * (misfit < 0 ? 0.72 : 1);
 }
 
-export function rideEffort(p: PaceState, dt: number, tapped: boolean, pushing: boolean, checking: boolean) {
-  if (tapped) p.effort += TAP_EFFORT;
-  if (checking) p.effort -= CHECK_PER_SEC * dt;
+/** `rein` is 0 with a loose rein and 1 with both hands pulling. */
+export function rideEffort(p: PaceState, dt: number, pushing: boolean, rein: number) {
+  if (rein > 0) p.effort -= CHECK_PER_SEC * rein * dt;
   else if (pushing) p.effort += PUSH_PER_SEC * dt;
   else {
     // Left alone the horse slowly drops the bridle, just below its best tempo.

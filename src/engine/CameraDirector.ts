@@ -108,6 +108,9 @@ export class CameraDirector {
     return this.shot?.kind ?? null;
   }
 
+  /** 0-1: opens the lens when the race gets under the rider's skin. */
+  public rush = 0;
+
   /** 0..1 progress of the running shot. */
   public get shotProgress(): number {
     return this.shot ? Math.min(1, this.shotTime / this.shotLength) : 0;
@@ -779,7 +782,7 @@ export class CameraDirector {
 
       this.currentRoll = THREE.MathUtils.damp(this.currentRoll, targetRoll, activeMode === 'jockey' ? 9.0 : 12.0, dt);
 
-      this.currentFov = THREE.MathUtils.damp(this.currentFov, targetFov, 6.0, dt);
+      this.currentFov = THREE.MathUtils.damp(this.currentFov, targetFov + this.rush * 7, 6.0, dt);
       if (Math.abs(camera.fov - this.currentFov) > 0.05) {
         camera.fov = this.currentFov;
         camera.updateProjectionMatrix();

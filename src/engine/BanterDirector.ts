@@ -46,6 +46,16 @@ const JOCKEY_PASSING = [
   'Acele etme, ödül törenine yetişirsin!',
   'Atına söyle, bu koşu yürüyüş değil!',
   'Üzülme, ikincilik de çok havalı!',
+  'Çekil aslanım, büyükler koşuyor!',
+  'Bu at mı, bahçe süsü mü?',
+  'Gaza bas gaza! Ha, sende gaz yokmuş!',
+  'Sana bakınca frenim tutuyor, bakmıyorum!',
+  'Kaplumbağa liginden mi geldin?',
+  'Hava atma, nefesin yetmez!',
+  'Dur, sana yürüteç getireyim!',
+  'Kupayı görürsen bana ait, dokunma!',
+  'O kırbaçla sinek mi kovalıyorsun?',
+  'Seninle yarışmak dinlenmek gibi!',
 ];
 
 const JOCKEY_REPLY = [
@@ -59,6 +69,11 @@ const JOCKEY_REPLY = [
   'Kask saçımı bozdu, moralim yok!',
   'Bu lafı finişte de söyle bakalım!',
   'Tamam ama selfie çekmeden geçme!',
+  'Çok konuşanın nefesi çabuk biter!',
+  'Lafla at yürümez, görürsün!',
+  'Dilin atından hızlı maşallah!',
+  'Gül gül, son gülen fotoğrafa çıkar!',
+  'Şov bitti mi? Ben başlıyorum!',
 ];
 
 const RIVAL_PASSING = [
@@ -70,6 +85,10 @@ const RIVAL_PASSING = [
   'Kenara çekil, paket servis geçiyor!',
   'Seni aynada bile göremiyorum artık!',
   'Bir çay içimi önden gidiyorum!',
+  'Yarış mı? Ben ısınma sanıyordum!',
+  'Sen acele etme, sonuncuya da alkış var!',
+  'Pes edersen söyle, el sallarım!',
+  'O at yem mi yiyor, uyku ilacı mı?',
 ];
 
 const PLAYER_REPLY = [
@@ -77,6 +96,10 @@ const PLAYER_REPLY = [
   'Seni öne aldım, rüzgârı sen kes!',
   'Planın bir parçası bu, planın!',
   'Yer tut, yanına geleceğim!',
+  'Bol bol konuş, nefesin bitsin!',
+  'Sırtını iyi tanıyayım diye bıraktım!',
+  'Havan sönünce haber ver, pompam var!',
+  'Az sonra bu lafı sana yedireceğim!',
 ];
 
 const HORSE_CHAT: [string, string][] = [
@@ -108,6 +131,8 @@ const HORSE_GATE = [
 const SOLO = {
   flow: ['İşte bu tempo! Böyle akşama kadar koşarım.', 'Ritmi bulduk, müziği sen aç!', 'Nallarım kendi kendine koşuyor sanki.', 'Rüzgâr yeleme fön çekiyor, bozma!', 'Böyle gidersek terlemeden kazanırım.', 'Sen otur, manzarayı izle, bende bu iş.', 'Kalbim saat gibi, tık tık tık.'],
   lead: ['Önümde kimse yok. Manzara çok güzelmiş!', 'Liderlik bana yakıştı, değil mi?', 'Arkadan nal sesi geliyor, bakma ama.', 'Onlara el salla, ayıp olmasın.', 'Önde olmanın kötü yanı yok, düşündüm.', 'Tozu onlar yutsun, ben değil!'],
+  spent: ['Pilim bitti patron. Dizgini çek, nefes alayım!', 'Yıldızlar görüyorum, hem de gündüz!'],
+  sulk: ['Yeter ama! Davul muyum ben?', 'Küstüm, koşmuyorum. Üç saniye!', 'O kırbacı bir de sen tatsana!'],
   boxed: ['Önüm duvar gibi! Beni dışarı çıkar.', 'Burada kaldık patron, bir boşluk bul!', 'Kuyruk seyretmeye gelmedim ben!', 'Trafik var, kornam da yok!', 'Şu öndeki sinyal vermeden durdu!'],
   tired: ['Baldırlarım yanıyor, biraz dizgin lütfen.', 'Bana bir kova su, acil!', 'Ben iyiyim. Yalan söyledim, değilim.', 'Bitiş direğini biri yaklaştırsa olmaz mı?', 'Dört ayağım var, dördü de yoruldu.'],
   back: ['Acele etme, onları son düzlükte yerim.', 'Arkadan hepsinin saçı görünüyor, komik!', 'Bırak kaçsınlar, planım var benim.', 'Son gülen iyi kişner.', 'Sabret, onların pili bitecek.'],
@@ -287,6 +312,14 @@ export class BanterDirector {
     this.nextSoloAt = this.clock + 9;
   }
 
+  /** The horse complains at once about a heavy hand or an empty tank. */
+  protest(h: HorseSimState, about: 'sulk' | 'spent') {
+    if (this.queue.some((q) => q.target)) return;
+    this.queue.length = 0;
+    this.say(0.1, 'horse', h, null, this.decks.solo[about].draw());
+    this.nextSoloAt = this.clock + 9;
+  }
+
   gateChat(player: HorseSimState) {
     if (this.gateChatDone) return;
     this.gateChatDone = true;
@@ -335,6 +368,7 @@ export class BanterDirector {
   }
 
   private mood(h: HorseSimState, remaining: number, fieldSize: number): keyof typeof SOLO {
+    if (h.ride.burnout) return 'spent';
     if (h.blockedAhead) return 'boxed';
     if (h.stamina < 22) return 'tired';
     if (h.pace.stretch || remaining < 420) return 'final';

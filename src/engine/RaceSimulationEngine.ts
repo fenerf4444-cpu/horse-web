@@ -34,6 +34,9 @@ import { REPLAY_HZ } from './ReplayPlayer';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 import { calculateTjkReward, DEFAULT_TJK_SAVE } from './TjkAlgoEngine';
 import { createPace, distanceMisfit, driveReserve, EFFORT_KMH, effortCost, legTypeOf, placeZone, rideEffort, updateFlow } from './pacing';
+import {
+  RideEvent, WHIP_LIMIT, againstNature, breathBack, createRide, driveStroke, foulsOf, judgeBeat, liftKmh, prizeShare, rideDrag, slipstream, strike, strikePower, updateRide,
+} from './riding';
 import { TjkComputedRunner, TjkRaceEntry, TjkSaveState } from '../types/tjk';
 
 export interface RaceConfig {
@@ -213,6 +216,9 @@ export class RaceSimulationEngine {
   private playerWhipLeftCount = 0;
   private playerWhipRightCount = 0;
   private playerSameSidePenaltyCount = 0;
+  private playerStrokes = 0;
+  private playerPerfectStrokes = 0;
+  private playerStrikePower = 1;
   private playerIdealTempoSec = 0;
   private playerBoxedSec = 0;
   private playerLaneChanges = 0;
@@ -305,6 +311,8 @@ export class RaceSimulationEngine {
       involvesPlayer: boolean;
     }[];
     signatureEvents: { horse: HorseSimState }[];
+    /** What the player's hands just did to the horse. */
+    rideEvents: RideEvent[];
     hoofEvents: {
       horseId: string;
       surface: SurfaceType;
@@ -340,6 +348,7 @@ export class RaceSimulationEngine {
     sprintIntensityEvents: [],
     duelShiftEvents: [],
     signatureEvents: [],
+    rideEvents: [],
     hoofEvents: [],
   };
 
@@ -552,6 +561,7 @@ export class RaceSimulationEngine {
           harmonySum: 58,
           harmonySamples: 1,
           pace: createPace(),
+          ride: createRide(),
           onRail: false,
           rhythm: {
             progress: this.rng.range(0, 22),
@@ -753,6 +763,7 @@ export class RaceSimulationEngine {
         harmonySum: 55,
         harmonySamples: 1,
         pace: createPace(),
+        ride: createRide(),
         onRail: false,
         rhythm: {
           progress:
@@ -868,6 +879,7 @@ export class RaceSimulationEngine {
   public step(dt: number, playerInput: PlayerInputState) {
     this.events.hoofEvents.length = 0;
     this.events.signatureEvents.length = 0;
+    this.events.rideEvents.length = 0;
     this.events.rankChanges.length = 0;
     this.events.aiSprintEvents.length = 0;
     this.events.sprintIntensityEvents.length = 0;
@@ -1112,6 +1124,7 @@ export class RaceSimulationEngine {
       this.launchKick.set(h.id, Math.max(0.7, Math.min(1.45, breakSpeed / 28)));
       placeZone(h, legTypeOf(h), 0, 1, 0);
       h.pace.effort = h.pace.center;
+      h.ride.beat = h.stridePhase / 2;
       h.speedKmh = 6;
       h.speedMs = h.speedKmh / 3.6;
       h.animState = 'gate_break';
@@ -1150,25 +1163,40 @@ export class RaceSimulationEngine {
     if (h.curvature > 0 && h.speedMs > 10) {
       const load = (h.speedMs * h.speedMs * h.curvature) / 1.5;
       const grip = 1.3 - Math.min(1.1, steerSensitivity);
-      driftPush += load * grip * (h.sprint.activeBoostRemaining > 0 ? 0.34 : 0.16) * (h.isCheckingRein ? 0.3 : 1);
+      driftPush += load * grip * (0.16 + this.overpace(h) * 0.4) * (1 - h.ride.rein * 0.7);
     }
+    // A sulking horse hangs away from the whip hand.
+    if (h.ride.balk > 0) driftPush += (h.lastWhipSide === 'left' ? 0.5 : -0.5) * Math.min(1, h.ride.balk);
 
     h.lane = Math.max(0, Math.min(this.track.config.laneCount - 1, h.lane + (h.lateralVelocity + driftPush) * dt));
 
     h.jockeyLookYaw += (input.lookYaw - h.jockeyLookYaw) * Math.min(1, dt * 10);
 
     if (input.reinJustPressed) this.events.playerReinSeq += 1;
-    rideEffort(h.pace, dt, input.rhythmJustPressed, input.pushHeld ?? false, input.easePaceHeld);
-    if (input.rhythmJustPressed) h.rhythm.lastTriggerTime = this.raceTimeSec;
+    h.ride.rein += (Math.max(input.easePaceHeld ? 1 : 0, input.rein ?? 0) - h.ride.rein) * Math.min(1, dt * 8);
+    if (h.ride.rein < 0.01) h.ride.rein = 0;
+    rideEffort(h.pace, dt, input.pushHeld ?? false, h.ride.rein);
+    if (input.rhythmJustPressed) {
+      h.rhythm.lastTriggerTime = this.raceTimeSec;
+      const q = driveStroke(h);
+      this.playerStrokes += 1;
+      if (q === 'perfect') this.playerPerfectStrokes += 1;
+      this.events.rideEvents.push(q);
+    }
 
     // Sprint trigger (edge-triggered, auto-alternating single-button whip)
     if (input.sprintJustPressed) {
-      if (this.triggerSprint(h, input.sprintSide)) {
+      if (h.ride.balk > 0) {
+        // It has stopped listening.
+      } else if (this.triggerSprint(h, input.sprintSide)) {
         this.events.playerSprintSeq += 1;
+      } else {
+        h.ride.temper += 0.34;
+        this.events.rideEvents.push('whip_empty');
       }
     }
 
-    h.isCheckingRein = input.easePaceHeld;
+    h.isCheckingRein = h.ride.rein > 0.25;
 
     if (this.phase === 'racing') {
       if (h.pace.inZone) {
@@ -1202,6 +1230,12 @@ export class RaceSimulationEngine {
     if (h.isPlayer) {
       if (chosenSide === 'left') this.playerWhipLeftCount += 1;
       else this.playerWhipRightCount += 1;
+      const q = judgeBeat(h.ride);
+      strike(h.ride, q, h.sprint.activeBoostRemaining > 0.25, !h.pace.stretch);
+      this.playerStrikePower = strikePower(q);
+      if (q === 'perfect') h.ride.combo += 1;
+      const strikes = this.playerStrikes;
+      this.events.rideEvents.push(foulsOf(strikes) > foulsOf(strikes - 1) ? 'foul' : q === 'miss' ? 'whip_off' : 'whip_perfect');
 
       if (h.stamina < 16) {
         h.tiredDriftDir = chosenSide === 'left' ? 0.55 : -0.55;
@@ -1313,8 +1347,27 @@ export class RaceSimulationEngine {
     return true;
   }
 
+  public get playerStrikes(): number {
+    return this.playerWhipLeftCount + this.playerWhipRightCount;
+  }
+
+  /** 0-1: how far a horse is ridden beyond its comfortable tempo. */
+  public overpace(h: HorseSimState): number {
+    if (h.sprint.activeBoostRemaining > 0) return 0.6;
+    return h.pace.stretch ? 0 : Math.max(0, Math.min(1, (h.pace.effort - h.pace.center - h.pace.half) / 22));
+  }
+
   private updateRhythmAndSprint(h: HorseSimState, dt: number) {
     this.updatePace(h, dt);
+    const told = updateRide(h, dt);
+    if (told && h.isPlayer) this.events.rideEvents.push(told);
+    if (h.isPlayer) {
+      // Give the field time to settle; in the straight every style is allowed to fly.
+      const settled = this.raceTimeSec > 12 && h.distance < this.config.distanceMeters * 0.66 && !h.pace.stretch;
+      const wish = settled ? againstNature(h, this.currentLeaderDist, this.horses.length) : 0;
+      h.ride.tactic += (wish - h.ride.tactic) * Math.min(1, dt * 0.9);
+      this.watchGap(h, dt);
+    }
 
     const slipRem = this.slingshotTimers.get(h.id) ?? 0;
     if (slipRem > 0) {
@@ -1348,6 +1401,35 @@ export class RaceSimulationEngine {
     const remaining = this.config.distanceMeters - h.distance;
     h.sprint.specialFinalAvailable =
       remaining <= 250 && h.harmony >= 66 && !h.sprint.specialFinalUsed && h.sprint.charges >= 1;
+  }
+
+  private squeeze = { left: '', right: '', seconds: 0 };
+
+  /** Rewards a rider who drives through between two rivals. */
+  private watchGap(h: HorseSimState, dt: number) {
+    const q = this.squeeze;
+    let left = '';
+    let right = '';
+    for (const o of this.horses) {
+      if (o === h || o.finished || Math.abs(o.distance - h.distance) > 2) continue;
+      const side = o.lane - h.lane;
+      if (side < -0.5 && side > -1.7) left = o.id;
+      else if (side > 0.5 && side < 1.7) right = o.id;
+    }
+    if (left && right) {
+      this.squeeze = { left, right, seconds: 2.5 };
+      return;
+    }
+    if (q.seconds <= 0) return;
+    q.seconds -= dt;
+    const behind = (id: string) => (this.horses.find((o) => o.id === id)?.distance ?? Infinity) < h.distance - 2;
+    if (behind(q.left) && behind(q.right)) {
+      q.seconds = 0;
+      h.harmony = Math.min(100, h.harmony + 6);
+      h.stamina = Math.min(100, h.stamina + 2);
+      h.ride.lift = 1.6;
+      this.events.rideEvents.push('threaded');
+    }
   }
 
   private readonly signatureContext: SignatureContext = { remaining: 0, progress: 0, company: 0 };
@@ -1467,6 +1549,12 @@ export class RaceSimulationEngine {
     h.lane = Math.max(0, Math.min(this.track.config.laneCount - 1, h.lane + h.lateralVelocity * dt));
   }
 
+  /** Eyeball to eyeball with a rival. */
+  public isFighting(h: HorseSimState): boolean {
+    if (!h.isPlayer) return false;
+    return this.horses.some((o) => o !== h && !o.finished && Math.abs(o.distance - h.distance) < 1.6 && Math.abs(o.lane - h.lane) < 2.1);
+  }
+
   private isLaneOpen(self: HorseSimState, testLane: number): boolean {
     for (const other of this.horses) {
       if (other.id === self.id || other.finished) continue;
@@ -1493,7 +1581,7 @@ export class RaceSimulationEngine {
 
     for (const h of this.horses) {
       if (h.finished) continue;
-      let drafting = false;
+      let cover = 0;
       let blocked = false;
 
       for (const other of this.horses) {
@@ -1501,14 +1589,14 @@ export class RaceSimulationEngine {
         const dAhead = other.distance - h.distance;
         const laneDiff = Math.abs(other.lane - h.lane);
 
-        if (dAhead > 1.2 && dAhead < 8.0 && laneDiff < 1.05) {
-          drafting = true;
-        }
+        cover = Math.max(cover, slipstream(dAhead, laneDiff));
         if (dAhead > 0.3 && dAhead < 3.0 && laneDiff < 0.68 && other.speedKmh <= h.speedKmh + 0.5) {
           blocked = true;
         }
       }
 
+      const drafting = cover > 0.12;
+      h.ride.cover = cover;
       const prevDraft = this.wasDraftingMap.get(h.id) ?? false;
       if (prevDraft && !drafting && !blocked) {
         // Pulled out of slipstream into clean air -> trigger 1.5s slingshot burst!
@@ -1556,7 +1644,7 @@ export class RaceSimulationEngine {
     }
 
     // 2. Tempo asked by the rider, plus the reward for a held rhythm
-    const rhythmBonus = (h.pace.effort - 50) * EFFORT_KMH + (h.pace.revolution && !h.pace.stretch ? 0.9 : 0);
+    const rhythmBonus = (h.pace.effort - 50) * EFFORT_KMH + (h.pace.revolution && !h.pace.stretch ? (h.isPlayer ? 0.55 : 0.9) : 0) + liftKmh(h.ride, this.isFighting(h));
 
     // 3. Sprint Bonus + Slipstream Slingshot + Rhythm-Sprint Timing Synergy (scaled by horse sprint ability)
     let sprintBonus = 0;
@@ -1567,7 +1655,7 @@ export class RaceSimulationEngine {
       const blockedFactor = h.blockedAhead ? 0.42 : 1.0;
       const rhythmComboMult = !h.blockedAhead && h.pace.revolution ? 1.1 : 1.0;
       const baseSprintGain = (3.4 + sprintStatNorm * 2) * jockey.sprintEfficiency * rhythmComboMult * legTypeOf(h).kick * (h.pace.stretch ? 1 : 0.6);
-      sprintBonus = baseSprintGain * surgeProfile * diminishing * blockedFactor;
+      sprintBonus = baseSprintGain * surgeProfile * diminishing * blockedFactor * (h.isPlayer ? this.playerStrikePower : 1) * (h.ride.burnout ? 0.15 : 1);
 
       if (h.sprint.specialFinalActive) {
         sprintBonus += (1.0 + (traits.finalStretch / 100) * 0.45) * jockey.finalAttack;
@@ -1611,7 +1699,7 @@ export class RaceSimulationEngine {
     if (sample.curvature > 0) {
       const cornerNorm = (stats.cornering / 100) * jockey.cornerControl;
       const tightTurnScale = this.config.hippodrome.turnRadius <= 178 ? 1.35 : 1.0;
-      turnPenalty = Math.max(0.1, (1.18 - cornerNorm) * 2.2 * tightTurnScale);
+      turnPenalty = Math.max(0.1, (1.18 - cornerNorm) * 2.2 * tightTurnScale) + this.overpace(h) * 0.9;
     }
 
     // Harmony subtle efficiency effect (never cripples, rewards mastery)
@@ -1659,18 +1747,19 @@ export class RaceSimulationEngine {
         fatiguePenalty -
         surfacePenalty -
         contactPenalty -
+        rideDrag(h.ride) -
         turnPenalty) *
       harmonyFactor;
 
     h.targetSpeedKmh = Math.max(36, Math.min(TOP_KMH, rawTarget));
 
-    // Smooth PS5-grade velocity convergence (clean-air rhythm+sprint kicks sharply)
+    // Half a ton of horse gathers speed over several strides, and loses it the same way.
     const accelNorm = stats.acceleration / 100;
     const comboAccelBoost = h.sprint.activeBoostRemaining > 0 && h.rhythm.bonusRemaining > 0.4 ? 1.15 : 1.0;
     const accelRate =
       h.targetSpeedKmh > h.speedKmh
-        ? (h.sprint.activeBoostRemaining > 0 ? 4.8 : 2.65) * (0.80 + accelNorm * 0.42) * comboAccelBoost
-        : 2.75; // gradual deceleration when exiting sprint!
+        ? (h.sprint.activeBoostRemaining > 0 ? 3.4 : 1.5) * (0.80 + accelNorm * 0.42) * comboAccelBoost
+        : 1.7;
 
     const prevSpeedMs = h.speedMs;
     // Muscle power is finite: thrust fades with speed, so nobody teleports to racing pace.
@@ -1718,10 +1807,11 @@ export class RaceSimulationEngine {
       Math.max(0.6, 1.42 - (stats.stamina / 100) * 0.48) *
       jockey.energyManagement *
       (1.07 - (h.harmony / 100) * 0.12) *
-      (h.draftingActive ? 0.82 : 1) *
+      (1 - h.ride.cover * 0.3) *
+      (1 + Math.abs(h.ride.tactic) * 0.32) *
       (h.onRail ? 0.84 : 1);
 
-    h.stamina = Math.max(0, h.stamina - energyDrain * dt);
+    h.stamina = Math.max(0, Math.min(100, h.stamina + (breathBack(h.ride, h.pace.stretch) - energyDrain * (1 - h.ride.rein * 0.4)) * dt));
 
     // 7. Advance Distance along Centerline (accounting for shorter inner lane radius on turns!)
     const curvatureRatio = this.track.getCurvatureProgressRatio(h.distance, h.lane);
@@ -1870,6 +1960,8 @@ export class RaceSimulationEngine {
     const prevPhase = h.stridePhase;
     const nextPhase = (prevPhase + freq * dt) % 1;
     h.stridePhase = nextPhase;
+    h.ride.beat = (h.ride.beat + (freq * dt) / 2) % 1;
+    h.ride.beatSec = 2 / freq;
 
     // Asymmetric 4-beat gallop footfalls (ta-ka-ta-TAK ... suspension gap)
     if (h.speedKmh > 12) {
@@ -1934,7 +2026,7 @@ export class RaceSimulationEngine {
     } else if (h.sprint.activeBoostRemaining > 0) {
       state = remaining < 180 ? 'finish_drive' : 'sprint';
       targetLean = 0.96;
-    } else if (h.stamina < 16) {
+    } else if (h.stamina < 16 || h.ride.burnout) {
       state = 'fatigued';
       targetLean = 0.42;
     } else if (Math.abs(h.lateralVelocity) > 0.75) {
@@ -2519,8 +2611,15 @@ export class RaceSimulationEngine {
     const skillPointsEarned =
       (player.rank === 1 ? 3 + stageBonus : player.rank === 2 ? 1 + (stageBonus > 0 ? 1 : 0) : totalXp >= 60 ? 1 : 0);
 
+    const totalWhipCount = this.playerStrikes;
+    const whipFouls = foulsOf(totalWhipCount);
+    const beatRate = Math.round((this.playerPerfectStrokes / Math.max(1, this.playerStrokes)) * 100);
+
     // Personalized Coach Feedback
     const coachParts: string[] = [];
+    if (whipFouls > 0) {
+      coachParts.push(`Hakemler ${totalWhipCount} kamçı saydı, sınır ${WHIP_LIMIT}. Ödülün %${Math.round((1 - prizeShare(whipFouls)) * 100)} kesildi.`);
+    }
     if (player.stamina < 8) {
       coachParts.push(
         `Son metrelerde dayanıklılığın %${Math.round(player.stamina)} seviyesine düştü; sprint haklarını daha geç veya draft arkasında kullanmak son düzlük hızını korur.`
@@ -2562,7 +2661,7 @@ export class RaceSimulationEngine {
         : (player.rank === 1 ? 65 : player.rank === 2 ? 40 : player.rank === 3 ? 25 : 12) +
           stageBonus * 12 +
           (trophyWon ? 55 : 0);
-    const tokensEarned = Math.round(rawTokens * rewardMult);
+    const tokensEarned = Math.round(rawTokens * rewardMult * prizeShare(whipFouls));
     const regionalUnlockMet = reg
       ? reg.tier <= 5
         ? player.rank <= 3
@@ -2629,7 +2728,6 @@ export class RaceSimulationEngine {
           })()
         : undefined;
 
-    const totalWhipCount = Math.max(0, this.playerWhipLeftCount + this.playerWhipRightCount);
     const whipEfficiency =
       totalWhipCount > 0
         ? Math.max(25, Math.min(100, Math.round(((totalWhipCount - this.playerSameSidePenaltyCount * 0.6) / totalWhipCount) * 100)))
@@ -2642,7 +2740,8 @@ export class RaceSimulationEngine {
       (idealTempoRate >= 65 ? 5 : idealTempoRate < 35 ? -4 : 0) +
       (perfectRhythmRate >= 55 ? 4 : 0) +
       (player.contactCount === 0 ? 4 : -Math.min(12, player.contactCount * 2)) -
-      Math.min(8, this.playerSameSidePenaltyCount * 3);
+      Math.min(8, this.playerSameSidePenaltyCount * 3) -
+      whipFouls * 6;
     const ratingDelta = Math.max(-28, Math.min(36, Math.round(rankScore + skillScore)));
     const ratingAfter = Math.max(0, Math.min(1000, ratingBefore + ratingDelta));
     const leagueTitle =
@@ -2694,6 +2793,8 @@ export class RaceSimulationEngine {
         whipLeftCount: this.playerWhipLeftCount,
         whipRightCount: this.playerWhipRightCount,
         sameSidePenaltyCount: this.playerSameSidePenaltyCount,
+        whipFouls,
+        beatRate,
         laneChanges: this.playerLaneChanges,
         boxedSec: Math.round(this.playerBoxedSec * 10) / 10,
         ratingBefore,

@@ -94,8 +94,9 @@ export class FieldRigs {
         headToHeadStretch: this.duelStretch(h, horses, p.remaining),
         carriage: CARRIAGE[h.profile.style],
         lateralVelocity: h.lateralVelocity,
-        horseLookYaw: talk?.horseLookYaw,
-        horseTalk: talk?.horseTalk,
+        // A sulking horse throws its head about.
+        horseLookYaw: h.ride.balk > 0 && !h.finished ? Math.sin(p.clock * 13) * 0.6 : talk?.horseLookYaw,
+        horseTalk: h.ride.balk > 0 && !h.finished ? 1 : talk?.horseTalk,
         jockeyTaunt: talk?.jockeyTaunt,
         tauntSide: talk?.tauntSide,
         finished: h.finished,

@@ -95,6 +95,18 @@ export class RaceController {
       }
     }
 
+    for (const e of this.sim.events.rideEvents) {
+      if (e === 'perfect' || e === 'good' || e === 'miss') this.audio.playStroke(e, this.sim.getPlayerHorse().ride.combo);
+      else if (e === 'balk') {
+        this.audio.playHorseSnort(1);
+        camDirector.triggerShake(0.2, 0.4);
+      } else if (e === 'burnout') this.audio.playHorseBreath(1);
+      else if (e === 'threaded') this.audio.playSprintWhoosh();
+      if (!vibrationEnabled || !navigator.vibrate) continue;
+      if (e === 'perfect') navigator.vibrate(9);
+      else if (e === 'balk' || e === 'burnout' || e === 'foul') navigator.vibrate([45, 40, 45]);
+    }
+
     // 2b. Interactive Rein ("Dizgin") crisp cue
     if (this.sim.events.playerReinSeq !== this.lastReinSeq) {
       this.lastReinSeq = this.sim.events.playerReinSeq;
