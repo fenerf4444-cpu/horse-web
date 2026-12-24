@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadSilk, SilkImage, silkNow } from './silkImage';
 import { HorseProfile, JockeyProfile } from '../types/game';
 
 /** Shared across every rig: cheap value noise used for coat, silk and leather detail */
@@ -34,6 +35,8 @@ export interface RigUniforms {
   uSweat: { value: number };
   uWet: { value: number };
   uDirt: { value: number };
+  /** How far the rider's face is into each expression: smile, open mouth, effort, blink, surprise. */
+  uFace: { value: number[] };
 }
 
 export function createRigUniforms(): RigUniforms {
@@ -44,6 +47,7 @@ export function createRigUniforms(): RigUniforms {
     uSweat: { value: 0 },
     uWet: { value: 0 },
     uDirt: { value: 0 },
+    uFace: { value: [0, 0, 0, 0, 0] },
   };
 }
 
@@ -98,7 +102,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.6 });
   patch(
     mat,
-    'hrs-coat-3',
+    'hrs-coat-4',
     {
       ...u,
       uBase: { value: base },
@@ -194,14 +198,25 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         // kicked-up dirt on legs/belly
         float dirt = uDirt * smoothstep(1.15, .3, b.y) * smoothstep(.42, .75, hrsNoise(b * 34.) * .6 + n2 * .4);
         c = mix(c, vec3(.23, .165, .10), dirt * .75);
-        float sweatM = uSweat * (smoothstep(.45, .9, n1 + .35 * smoothstep(.55, .9, b.x) * (1. - smoothstep(1.1, 1.2, b.x))));
+        // inside of the mouth, tongue, teeth
+        float mouthPart = floor(vData.y + .5);
+        if (mouthPart > .5) {
+          c = mouthPart < 1.5 ? vec3(.07, .014, .017) : mouthPart < 2.5 ? mix(vec3(.60, .17, .19), vec3(.42, .09, .11), smoothstep(.004, .0, abs(b.z)) * .8) * (.86 + .28 * n2) : vec3(.66, .58, .40) * (.8 + .3 * n2);
+          hoof = 0.; fold = 0.; ribs = 0.; fur = .5;
+        }
+        float sweatM = (mouthPart > .5 ? 0. : 1.) * uSweat * (smoothstep(.45, .9, n1 + .35 * smoothstep(.55, .9, b.x) * (1. - smoothstep(1.1, 1.2, b.x))));
         c *= 1.0 - .28 * max(sweatM, uWet * .8);
+        // White lather where the reins rub the neck and along the edge of the cloth
+        float rub = exp(-pow((b.x - .86 - .5 * (b.y - 1.42)) * 7., 2.)) * smoothstep(1.18, 1.3, b.y) * (1. - smoothstep(1.5, 1.6, b.y)) + exp(-pow((b.x - .40) * 11., 2.)) * smoothstep(1.0, 1.1, b.y) * (1. - smoothstep(1.3, 1.42, b.y)) * .8;
+        float foam = smoothstep(.55, .85, uSweat) * sideOn * rub * smoothstep(.42, .66, hrsNoise(b * vec3(46., 60., 46.)) * .6 + hrsNoise(b * 130.) * .4) * (1. - uWet) * (mouthPart > .5 ? 0. : 1.);
+        c = mix(c, vec3(.74, .73, .69), foam * .8);
         diffuseColor.rgb = c;`,
       rough: /* glsl */ `
         roughnessFactor = mix(.56, .47, n1) + (fur - .5) * .08;
         roughnessFactor = mix(roughnessFactor, .34, max(sweatM * .7, uWet * .8));
         roughnessFactor = mix(roughnessFactor, .8, dirt);
-        roughnessFactor = mix(roughnessFactor, .55, hoof);`,
+        roughnessFactor = mix(roughnessFactor, .55, hoof);
+        if (mouthPart > .5) roughnessFactor = .24;`,
       normal: /* glsl */ `
         float hgt = (fur * .0007 + n2 * .0008) * (1. - smoothstep(3., 9., length(vViewPosition)));
         hgt -= fold * .0085 + ribs * .0013;
@@ -266,22 +281,39 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
     c('#e6e6e2'),
   ];
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0, envMapIntensity: 0.6 });
+  const uSilk = { value: null as THREE.Texture | null };
+  const uHasSilk = { value: 0 };
+  if (jockey.silkImage) {
+    const wear = (silk: SilkImage | null) => {
+      if (!silk) return;
+      uSilk.value = silk.texture;
+      uHasSilk.value = 1;
+    };
+    const now = silkNow(jockey.silkImage);
+    if (now) wear(now);
+    else void loadSilk(jockey.silkImage).then(wear);
+  }
   patch(
     mat,
-    'hrs-silk-2',
+    'hrs-silk-4',
     {
       ...u,
+      uSilk,
+      uHasSilk,
       uPal: { value: pal },
       uAlt: { value: c(jockey.silkSecondary) },
       uSleeveAlt: { value: c(jockey.sleeveSecondary ?? jockey.silkPrimary) },
       uPattern: { value: PATTERN_ID[jockey.extraSilkPattern ?? jockey.silkPattern] ?? 0 },
     },
     {
+      vertexDecl: 'attribute vec3 face0, face1, face2, face3, face4; uniform float uFace[5];',
       vertex: /* glsl */ `
+        transformed += face0 * uFace[0] + face1 * uFace[1] + face2 * uFace[2] + face3 * uFace[3] + face4 * uFace[4];
         float cloth_ = 1.0 - step(1.5, aData.y);
         float flut = sin(position.x * 26. - uTime * 34.) * sin(position.z * 19. + uTime * 21.) + .6 * sin(position.y * 31. + uTime * 27.);
         transformed += normal * cloth_ * uSpeed * (.0045 * flut + .003);`,
       fragDecl: /* glsl */ `
+        uniform sampler2D uSilk; uniform float uHasSilk;
         uniform vec3 uPal[11]; uniform vec3 uAlt, uSleeveAlt; uniform int uPattern;
         float star5(vec2 p, float r){ float a = atan(p.x, p.y) + 3.14159; float s = 6.28318 / 5.; float m = cos(floor(.5 + a / s) * s - a) * length(p); return smoothstep(.006, -.006, m - r * .62) * step(length(p), r * 1.25); }`,
       color: /* glsl */ `
@@ -304,6 +336,17 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
         } else if (part == 5) {
           c = mix(c, uAlt, (1. - smoothstep(.015, .019, abs(z))) * .9);
         }
+        if (uHasSilk > .5) {
+          // The official drawing: chest and back read the jacket, both arms its left sleeve, the helmet the cap
+          vec2 at = vec2(-1.);
+          if (part == 0) at = vec2(.60 + (z < 0. ? .31 : .19) * clamp(z / .19, -1., 1.), mix(.17, .93, clamp((1.17 - s) / .46, 0., 1.)));
+          else if (part == 1) {
+            float upper = clamp((1.955 - b.y) / .25, 0., 1.), fore = clamp((b.x - .49) / .15, 0., 1.);
+            vec2 mid = mix(mix(vec2(.175, .25), vec2(.105, .56), upper), vec2(.25, .765), fore * step(b.y, 1.76));
+            at = mid + vec2(clamp((abs(z) - .20) / .07, -1., 1.) * -.045, 0.);
+          } else if (part == 5) at = vec2(.5 + clamp(z / .10, -1., 1.) * .42, mix(.98, .06, clamp((b.y - 2.09) / .125, 0., 1.)));
+          if (at.x > -.5) c = texture2D(uSilk, part == 5 ? vec2(at.x, .75 + at.y * .25) : vec2(at.x, at.y * .75)).rgb;
+        }
         float w1 = hrsNoise(vec3(b.x * 24., b.y * 24., b.z * 30.) + vec3(0., 0., uTime * uSpeed * 3.));
         float w2 = hrsNoise(b * 70.);
         if (part == 4) {
@@ -312,6 +355,14 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
           c *= tone * (.95 + .1 * w2);
           c.gb *= mix(1.0, 2.0 - red, .55);
         }
+        if (part == 7) {
+          // mirrored lens in the colours of the stable, brighter towards the top
+          c = mix(vec3(.012, .016, .022), mix(uPal[5], uAlt, .35) * .5 + .02, smoothstep(2.075, 2.135, b.y + .10 * abs(z)) * .75);
+        }
+        if (part == 9) {
+          float out_ = vData.z / 255. * 180.;
+          c = out_ < 10. ? vec3(.008) : out_ < 26. ? mix(vec3(.16, .085, .035), vec3(.05, .025, .012), smoothstep(19., 26., out_)) : vec3(.66, .62, .58);
+        } else if (part == 11) c = vec3(.70, .66, .56) * (.62 + .38 * smoothstep(.0, .22, abs(fract(z * 128.) - .5)));
         c *= mix(.42, 1.0, smoothstep(.08, .9, ao));
         float splat = uDirt * smoothstep(.62, .78, hrsNoise(b * 55.)) * (part == 7 ? .2 : 1.) * smoothstep(-.2, .5, b.x);
         c = mix(c, vec3(.23, .165, .10), splat * .7);
@@ -319,7 +370,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
         diffuseColor.rgb = c;`,
       rough: /* glsl */ `
         if (part <= 1) roughnessFactor = .52; else if (part == 2) roughnessFactor = .72; else if (part == 3) roughnessFactor = .30;
-        else if (part == 4) roughnessFactor = .55; else if (part == 5) roughnessFactor = .34; else if (part == 7) roughnessFactor = .06; else roughnessFactor = .5;`,
+        else if (part == 4) roughnessFactor = .55; else if (part == 5) roughnessFactor = .34; else if (part == 7) roughnessFactor = .06; else if (part == 9) roughnessFactor = .05; else if (part == 11) roughnessFactor = .25; else roughnessFactor = .5;`,
       normal: /* glsl */ `
         float vd = length(vViewPosition);
         float hg = (part <= 1 ? w1 * .0055 : part == 2 ? w1 * .0028 : part == 3 ? w1 * .0015 : 0.);

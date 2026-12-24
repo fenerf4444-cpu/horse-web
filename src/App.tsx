@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { inOwnColours } from './engine/silkImage';
+import { OnBack, useRootBack } from './utils/backStack';
 import {
   Award,
   BarChart3,
@@ -191,6 +193,7 @@ export default function App() {
   const [screen, setScreen] = useState<ScreenId>('title');
   const [pickingHorse, setPickingHorse] = useState(false);
   const [introDone, setIntroDone] = useState(false);
+  const [lastExitHint, setLastExitHint] = useState(false);
   const [titleRevealKey, setTitleRevealKey] = useState(1);
   const [musicRunning, setMusicRunning] = useState(() => menuMusicEngine.isRunning());
   const [confirmNewCareer, setConfirmNewCareer] = useState(false);
@@ -710,14 +713,14 @@ export default function App() {
         weather: race.weather,
         trackCondition: race.trackCondition,
         playerHorse: runner.gameHorse,
-        playerJockey: runner.gameJockey,
+        playerJockey: inOwnColours(runner.gameJockey),
         playerEquippedGear: runner.gameHorse.defaultGear,
         opponentCount: Math.max(0, race.runners.length - 1),
         aiDifficulty: 0.78,
         existingRecordSec: existingRec,
         customField: race.runners.map((r) => ({
           horse: r.gameHorse,
-          jockey: r.gameJockey,
+          jockey: inOwnColours(r.gameJockey),
           gate: gateByNo.get(r.horse.no) ?? Math.max(0, r.horse.no - 1),
           saddleNumber: r.horse.no,
           algoPower: r.power,
@@ -869,6 +872,23 @@ export default function App() {
     [save]
   );
 
+  const leaveRace = useCallback(() => {
+    controllerRef.current?.silenceCommentaryAndSfx();
+    setRaceResult(null);
+    setResultsModalOpen(false);
+    setInReplay(false);
+    setPaused(false);
+    setScreen(activeRaceConfig?.mode === 'tjk_live' ? 'tjk_live' : activeRaceConfig?.story ? 'career' : 'hub');
+  }, [activeRaceConfig]);
+
+  const leaveReplay = useCallback(() => {
+    controllerRef.current?.stopReplay();
+    setInReplay(false);
+    setReplayState(null);
+    setResultsModalOpen(true);
+    menuMusicEngine.unlock();
+  }, []);
+
   const togglePause = useCallback(() => {
     if (resultsModalOpen || inReplay || hud.phase === 'cooldown') return;
     setPaused((p) => {
@@ -877,6 +897,48 @@ export default function App() {
       return next;
     });
   }, [resultsModalOpen, inReplay, hud.phase]);
+
+  // ------------------ BACK BUTTON OF THE PHONE OR THE BROWSER ------------------
+  useRootBack(
+    () => {
+      if (screen === 'title') {
+        if (introDone) return false;
+        setIntroDone(true);
+        setTitleRevealKey((k) => k + 1);
+        return true;
+      }
+      if (screen === 'racing') {
+        if (transitionBanner) return true;
+        if (inReplay) leaveReplay();
+        else if (resultsModalOpen || paused) leaveRace();
+        else if (hud.phase !== 'cooldown') togglePause();
+        else if (raceResult) setResultsModalOpen(true);
+        return true;
+      }
+      if (screen === 'saved_replay') {
+        setActiveSavedReplay(null);
+        navigateScreen('history', 'back');
+      } else if (screen === 'stable') {
+        navigateScreen(stableBack, 'back');
+        setStableBack('hub');
+      } else {
+        navigateScreen(screen === 'hub' || screen === 'career' || screen === 'tjk_live' ? 'title' : 'hub', 'back');
+      }
+      return true;
+    },
+    () => {
+      setLastExitHint(true);
+      window.setTimeout(() => setLastExitHint(false), 2600);
+    }
+  );
+  useEffect(() => {
+    // On a phone in full screen the back button only leaves full screen, so the race waits there.
+    const onChange = () => {
+      if (!document.fullscreenElement && screen === 'racing' && !paused && !resultsModalOpen && !inReplay) togglePause();
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, [screen, paused, resultsModalOpen, inReplay, togglePause]);
 
   // ------------------ TITLE SCREEN & OPENING CINEMATIC ------------------
   if (screen === 'title') {
@@ -911,6 +973,7 @@ export default function App() {
           />
         )}
 
+        {lastExitHint && <p className="exit-hint" role="status">Çıkmak için bir kez daha geri bas</p>}
         {introDone && (
           <div
             key={titleRevealKey}
@@ -1204,6 +1267,8 @@ export default function App() {
         </header>
 
         {/* Main Interactive Stage: Cascading Şehir -> Koşu -> At Menu + Live 3D Showcase */}
+        {hubDrawerOpen && <OnBack run={() => setHubDrawerOpen(false)} />}
+        {confirmNewCareer && <OnBack run={() => setConfirmNewCareer(false)} />}
         <main className={`anim-screen-enter relative z-10 flex-1 min-h-0 flex flex-col px-3 sm:px-6 pb-3 sm:pb-5 pt-1 gap-2 pointer-events-none overflow-hidden ${pickingHorse ? 'invisible' : ''}`}>
           {/* Compact Mobile Quick-Access Bar (keeps all modes 1 tap away without any bottom KOŞ! dock) */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto shrink-0 lg:hidden short:hidden pb-0.5">
@@ -1896,6 +1961,7 @@ export default function App() {
           </div>
         )}
 
+        {dailyBonusOpen && <OnBack run={() => setDailyBonusOpen(false)} />}
         {dailyBonusOpen && (
           <DailyBonusModal
             save={save}
@@ -2063,6 +2129,7 @@ export default function App() {
           onOpenDailyBonus={() => setDailyBonusOpen(true)}
           onBack={() => navigateScreen('hub', 'back')}
         />
+        {dailyBonusOpen && <OnBack run={() => setDailyBonusOpen(false)} />}
         {dailyBonusOpen && (
           <DailyBonusModal
             save={save}
@@ -2186,13 +2253,7 @@ export default function App() {
             title={activeRaceConfig?.raceName ?? ''}
             controls={() => controllerRef.current?.replay ?? null}
             canChooseScope
-            onExit={() => {
-              controllerRef.current?.stopReplay();
-              setInReplay(false);
-              setReplayState(null);
-              setResultsModalOpen(true);
-              menuMusicEngine.unlock();
-            }}
+            onExit={leaveReplay}
           />
         )
       ) : (
@@ -2257,14 +2318,7 @@ export default function App() {
               <RotateCcw className="w-4 h-4" /> Yarışı Yeniden Başlat
             </button>
             <button
-              onClick={() => {
-                controllerRef.current?.silenceCommentaryAndSfx();
-                const wasTjk = activeRaceConfig?.mode === 'tjk_live';
-                setRaceResult(null);
-                setResultsModalOpen(false);
-                setInReplay(false);
-                setScreen(wasTjk ? 'tjk_live' : activeRaceConfig?.story ? 'career' : 'hub');
-              }}
+              onClick={leaveRace}
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <Home className="w-4 h-4" />{' '}

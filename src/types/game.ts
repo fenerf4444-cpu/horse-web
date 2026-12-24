@@ -139,6 +139,8 @@ export interface JockeyProfile {
   extraSilkPattern?: 'solid' | 'checks' | 'dots' | 'halves' | 'stripes' | 'sash' | 'diamond' | 'stars';
   sleeveColor?: string;
   sleeveSecondary?: string;
+  /** Number of the official drawing of the owner's colours, worn as it is. */
+  silkImage?: string;
   helmetColor: string;
   specialtyLabel: string;
   description: string;
@@ -746,6 +748,8 @@ export interface RaceResultSummary {
   skillPointsEarned: number;
   tokensEarned?: number;
   trophyWon: string | null;
+  /** Outcome of the rival's challenge. */
+  dare?: { text: string; from: string; reward: number; won: boolean } | null;
   isNewRecord: boolean;
   unlockedNextStage: boolean;
   coachFeedback: string;

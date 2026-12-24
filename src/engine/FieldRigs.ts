@@ -99,6 +99,9 @@ export class FieldRigs {
         horseTalk: h.ride.balk > 0 && !h.finished ? 1 : talk?.horseTalk,
         jockeyTaunt: talk?.jockeyTaunt,
         tauntSide: talk?.tauntSide,
+        jockeyTalk: talk?.jockeyTalk,
+        jockeySurprise: talk?.jockeySurprise,
+        horseTongue: h.ride.burnout && !h.finished ? 1 : talk?.horseTongue,
         finished: h.finished,
         jockeyGreet: h.jockeyGreet,
       });

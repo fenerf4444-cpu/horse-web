@@ -1,5 +1,6 @@
 import { courseFor } from '../data/tracks';
 import React, { useEffect, useState } from 'react';
+import { OnBack } from '../utils/backStack';
 import {
   ArrowLeft,
   Award,
@@ -1526,6 +1527,7 @@ export const PhotoFinishArchiveScreen: React.FC<{
         )}
       </div>
 
+      {selectedUrl && <OnBack run={() => setSelectedUrl(null)} />}
       {selectedUrl && (
         <div
           className="fixed inset-0 z-50 bg-[#0d1c38]/85 flex items-center justify-center p-4"

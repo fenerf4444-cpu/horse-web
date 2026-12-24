@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { OnBack } from '../utils/backStack';
 import {
   ArrowLeft,
   Check,
@@ -186,6 +187,7 @@ export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
       )}
 
       {/* Optional Compact Details Popover */}
+      {detailsOpen && <OnBack run={() => setDetailsOpen(false)} />}
       {detailsOpen && mode !== 'stable' && (
         <div
           onPointerDown={(e) => e.stopPropagation()}

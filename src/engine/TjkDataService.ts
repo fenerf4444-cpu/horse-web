@@ -47,9 +47,11 @@ const FALLBACK_PALETTE = [
 ];
 
 function extractColorFromClause(clause: string): string | null {
-  const low = clause.toLocaleLowerCase('tr-TR');
+  const words = clause.toLocaleLowerCase('tr-TR').split(/[^a-zçğıöşü]+/);
+  const long = words.join(' ');
   for (const entry of SILK_COLOR_DICT) {
-    if (entry.tokens.some((tok) => low.includes(tok))) {
+    // Short names such as "al" must be a word of their own, or "altın" would turn red
+    if (entry.tokens.some((tok) => (tok.length < 4 ? words.includes(tok) : long.includes(tok)))) {
       return entry.hex;
     }
   }
@@ -59,7 +61,7 @@ function extractColorFromClause(clause: string): string | null {
 export function parseSilk(formaStr: string, horseNo: number): TjkSilkSpec {
   const raw = (formaStr || '').trim();
   const [fbPrimary, fbSecondary] = FALLBACK_PALETTE[(Math.max(1, horseNo) - 1) % FALLBACK_PALETTE.length];
-  if (!raw) {
+  if (!raw || /^https?:/i.test(raw)) {
     return {
       bodyColor: fbPrimary,
       sleeveColor: fbPrimary,

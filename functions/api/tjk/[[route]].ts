@@ -6,6 +6,7 @@ interface CfPagesContext {
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const SILK_RE = /^\d{1,8}$/;
 const KEY_RE = /^[A-Za-z0-9_-]{1,32}$/;
 
 function toYmdCompact(dateStr: string): string | null {
@@ -56,10 +57,29 @@ async function fetchTjkUpstream(pathFragment: string): Promise<Response> {
   }
 }
 
+/** The Jockey Club's drawing of an owner's colours, passed on from our own address so the game may read its pixels. */
+async function fetchSilk(id: string): Promise<Response> {
+  try {
+    const upstream = await fetch(`https://medya-cdn.tjk.org/formaftp/${id}.jpg`, {
+      signal: AbortSignal.timeout(5500),
+      headers: { Accept: 'image/*', 'User-Agent': 'Mozilla/5.0 (compatible; horsetjk/1.0)', Referer: 'https://www.tjk.org/' },
+    });
+    if (!upstream.ok || !(upstream.headers.get('Content-Type') ?? '').startsWith('image/jpeg')) return new Response(null, { status: 404 });
+    return new Response(upstream.body, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff' } });
+  } catch {
+    return new Response(null, { status: 502 });
+  }
+}
+
 export async function onRequestGet(context: CfPagesContext): Promise<Response> {
   const url = new URL(context.request.url);
   const routeParam = context.params.route;
   const endpoint = Array.isArray(routeParam) ? routeParam[0] : routeParam;
+
+  if (endpoint === 'silk') {
+    const id = (url.searchParams.get('id') ?? '').trim();
+    return SILK_RE.test(id) ? fetchSilk(id) : new Response(null, { status: 400 });
+  }
 
   const dateStr = (url.searchParams.get('date') ?? '').trim();
   const ymd = toYmdCompact(dateStr);

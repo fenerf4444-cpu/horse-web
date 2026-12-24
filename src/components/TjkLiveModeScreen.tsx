@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { OnBack } from '../utils/backStack';
 import { ArrowLeft, ChevronLeft, ChevronRight, Dice5 } from 'lucide-react';
 import { CareerSaveData } from '../types/game';
 import { TjkComputedRunner, TjkHippodromeProgram, TjkHippodromeSummary, TjkRaceEntry, TjkSilkSpec } from '../types/tjk';
 import { fetchDailyHippodromes, fetchHippodromeProgram } from '../engine/TjkDataService';
 import { playUiSound } from '../engine/AudioEngine';
 import { Showcase3DCanvas } from './Showcase3DCanvas';
+import { inOwnColours, loadSilk, silkIdOf, silkUrl } from '../engine/silkImage';
 import './tjkScreen.css';
 
 type Step = 'hippos' | 'races' | 'mount';
@@ -49,7 +51,16 @@ const COATS: Record<TjkComputedRunner['horse']['coat'], string> = { DORU: 'doru'
 const dayName = (iso: string) =>
   iso === getTodayIsoDate() ? 'Bugün' : new Date(`${iso}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
 
-const Silk: React.FC<{ silk: TjkSilkSpec; number: number}> = ({ silk, number }) => {
+const Silk: React.FC<{ silk: TjkSilkSpec; image: string | null; number: number }> = ({ silk, image, number }) => {
+  const [missing, setMissing] = useState(false);
+  if (image && !missing) {
+    return (
+      <div className="tj-silk">
+        <img src={silkUrl(image)} alt="" onError={() => setMissing(true)} />
+        <b>{number}</b>
+      </div>
+    );
+  }
   const uid = `silk_${number}_${silk.bodyColor.replace('#', '')}_${silk.pattern}`;
   return (
     <div className="tj-silk">
@@ -156,6 +167,16 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
   }, []);
 
   const race = program?.races.find((r) => r.no === raceNo) ?? program?.races[0] ?? null;
+  const [, setSilksIn] = useState(0);
+  useEffect(() => {
+    // Ready before the horses line up, so the riders walk out in their real colours
+    let gone = false;
+    const ids = (race?.runners ?? []).map((r) => silkIdOf(r.horse.silkText)).filter((id) => id !== null);
+    void Promise.all(ids.map(loadSilk)).then(() => !gone && setSilksIn((k) => k + 1));
+    return () => {
+      gone = true;
+    };
+  }, [race]);
   const favourite = useMemo(() => race && [...race.runners].sort((a, b) => b.pFinal - a.pFinal)[0], [race]);
   const shown = race?.runners.find((r) => r.horse.no === shownNo) ?? favourite;
 
@@ -187,6 +208,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
 
   return (
     <div className="tj clay-screen-bg">
+      {step !== 'hippos' && <OnBack run={back} />}
       <header className="tj-top">
         <button type="button" className="clay-btn-cream clay-press" onClick={back} aria-label="Geri"><ArrowLeft size={22} /></button>
         <h1>{title}</h1>
@@ -239,7 +261,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
       {step === 'mount' && race && shown && (
         <main className="tj-mount">
           <section className="tj-stage" aria-label={`${shown.horse.name} yakından`}>
-            <Showcase3DCanvas mode="window" horse={shown.gameHorse} jockey={shown.gameJockey} equippedGear={shown.gameHorse.defaultGear} autoRotate />
+            <Showcase3DCanvas mode="window" horse={shown.gameHorse} jockey={inOwnColours(shown.gameJockey)} number={shown.horse.no} equippedGear={shown.gameHorse.defaultGear} autoRotate />
             <button type="button" className="prev clay-btn-cream" onClick={() => browse(-1)} aria-label="Önceki at"><ChevronLeft size={26} /></button>
             <button type="button" className="next clay-btn-cream" onClick={() => browse(1)} aria-label="Sonraki at"><ChevronRight size={26} /></button>
             <div className="tj-plate">
@@ -267,7 +289,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
           <div className="tj-runners">
             {race.runners.map((r) => (
               <button key={r.horse.no} type="button" className={`tj-runner clay-press ${r === shown ? 'on' : ''}`} onClick={() => ride(r)}>
-                <Silk silk={r.horse.silk} number={r.horse.no} />
+                <Silk silk={r.horse.silk} image={silkIdOf(r.horse.silkText)} number={r.horse.no} />
                 <span>
                   <strong>{r.horse.name}</strong>
                   <small>{r.horse.jockeyName}, {r.horse.weightKg.toFixed(0)} kg, {STYLES[r.style].toLocaleLowerCase('tr')}</small>

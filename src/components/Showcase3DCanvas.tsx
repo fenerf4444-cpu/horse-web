@@ -15,6 +15,8 @@ interface Showcase3DCanvasProps {
   jockey: JockeyProfile;
   autoRotate?: boolean;
   equippedGear?: EquippedHorseGear;
+  /** On the saddle cloth */
+  number?: number;
   onHorseTap?: () => void;
 }
 
@@ -30,11 +32,12 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
   jockey,
   autoRotate = true,
   equippedGear,
+  number = 1,
   onHorseTap,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const propsRef = useRef({ mode, horse, jockey, autoRotate, equippedGear, onHorseTap });
-  propsRef.current = { mode, horse, jockey, autoRotate, equippedGear, onHorseTap };
+  const propsRef = useRef({ mode, horse, jockey, autoRotate, equippedGear, number, onHorseTap });
+  propsRef.current = { mode, horse, jockey, autoRotate, equippedGear, number, onHorseTap };
   const [contextLost, setContextLost] = useState(false);
   const [dressed, setDressed] = useState(false);
 
@@ -50,7 +53,7 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
   const gearKey = JSON.stringify(equippedGear ?? {});
   useEffect(() => {
     rebuildRigRef.current?.();
-  }, [horse.id, jockey.id, gearKey]);
+  }, [horse.id, jockey.id, jockey.silkPrimary, jockey.silkSecondary, number, gearKey]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -123,7 +126,7 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
         rig.dispose();
       }
       const cur = propsRef.current;
-      rig = buildHorseRig(cur.horse, cur.jockey, 1, renderer.capabilities.getMaxAnisotropy(), cur.equippedGear, {
+      rig = buildHorseRig(cur.horse, cur.jockey, cur.number, renderer.capabilities.getMaxAnisotropy(), cur.equippedGear, {
         isPlayer: true,
         showNameplate: false,
       });
@@ -192,7 +195,9 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
           jockeyLean: 0.2,
           jockeyLookYaw: isBouncing ? 0 : Math.sin(elapsed * 0.4) * 0.35,
           jockeyCelebrate: isBouncing ? Math.sin(bounce * Math.PI) : 0,
-          horseTalk: isBouncing ? 1 : 0,
+          horseTalk: 0,
+          horseTongue: isBouncing || elapsed % 11 > 9.2 ? 1 : 0,
+          gogglesUp: true,
           isWet: false,
           legLength: cur.horse.morphology.legLength,
           bodyLength: cur.horse.morphology.bodyLength,

@@ -1,6 +1,7 @@
 // Dev-only turntable for the runner rig: /tools/qa/rig.html
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { inOwnColours, loadSilk } from '../../src/engine/silkImage';
 import { HORSES, JOCKEYS } from '../../src/data/roster';
 import { buildHorseRig, updateHorseRigAnimation, preloadHorseGlbModel, HorseAnimParams } from '../../src/engine/HorseMeshBuilder';
 
@@ -25,7 +26,7 @@ floor.receiveShadow = true;
 scene.add(floor);
 const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
 
-type Shot = { horse?: number; jockey?: number; cam: [number, number, number]; look: [number, number, number]; fov?: number; settle?: number; seq?: number; mask?: boolean; hide?: string; portrait?: boolean; p?: Partial<HorseAnimParams> };
+type Shot = { horse?: number; jockey?: number; silk?: string; cam: [number, number, number]; look: [number, number, number]; fov?: number; settle?: number; seq?: number; mask?: boolean; hide?: string; portrait?: boolean; p?: Partial<HorseAnimParams> };
 (window as unknown as { shot: (s: Shot[]) => Promise<string> }).shot = async (shots) => {
   await preloadHorseGlbModel();
   const cv = document.createElement('canvas');
@@ -33,8 +34,9 @@ type Shot = { horse?: number; jockey?: number; cam: [number, number, number]; lo
   cv.width = innerWidth * cols;
   cv.height = innerHeight * Math.ceil(shots.length / cols);
   const g = cv.getContext('2d')!;
+  await Promise.all(shots.map((s) => s.silk && loadSilk(s.silk)));
   shots.forEach((s, i) => {
-    const rig = buildHorseRig(HORSES[s.horse ?? 0], JOCKEYS[s.jockey ?? 0], (s.horse ?? 0) + 1);
+    const rig = buildHorseRig(HORSES[s.horse ?? 0], inOwnColours({ ...JOCKEYS[s.jockey ?? 0], silkImage: s.silk }), (s.horse ?? 0) + 1);
     scene.add(rig.root);
     const base: HorseAnimParams = { animState: 'cruise', stridePhase: 0, speedKmh: 60, curvature: 0, jockeyLean: 0.6, jockeyLookYaw: 0, jockeyCelebrate: 0, isWet: false, elapsedSec: 0, stamina: 70 };
     const T = s.settle ?? 1.5;
