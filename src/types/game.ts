@@ -139,6 +139,8 @@ export interface JockeyProfile {
   extraSilkPattern?: 'solid' | 'checks' | 'dots' | 'halves' | 'stripes' | 'sash' | 'diamond' | 'stars';
   sleeveColor?: string;
   sleeveSecondary?: string;
+  /** Number of the official drawing of the owner's colours, worn as it is. */
+  silkImage?: string;
   helmetColor: string;
   specialtyLabel: string;
   description: string;

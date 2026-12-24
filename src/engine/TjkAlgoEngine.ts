@@ -1,3 +1,4 @@
+import { silkIdOf } from './silkImage';
 import {
   JockeyLicenseTier,
   TjkComputedRunner,
@@ -466,7 +467,10 @@ function buildGameJockeyProfile(horse: TjkHorseEntry, jockRating: number): Jocke
     stars: 'stars',
   };
 
+  const silkImage = silkIdOf(horse.silkText) ?? undefined;
+
   return {
+    silkImage,
     id: `tjk_j_${stableHash(horse.jockeyName + horse.silk.rawText + horse.no)}`,
     name: horse.jockeyName,
     nickname: `Forma #${horse.no}`,
@@ -477,7 +481,7 @@ function buildGameJockeyProfile(horse: TjkHorseEntry, jockRating: number): Jocke
     sleeveColor: horse.silk.sleeveColor,
     sleeveSecondary: horse.silk.accentColor,
     helmetColor: horse.silk.capColor,
-    specialtyLabel: horse.silk.rawText || 'Resmi Eküri Forması',
+    specialtyLabel: (silkImage ? '' : horse.silk.rawText) || 'Resmi Eküri Forması',
     description: `${horse.jockeyName} · ${horse.trainerName} ekürisi resmi yarış forması`,
     experience: Math.round(jockRating),
     specialty: {

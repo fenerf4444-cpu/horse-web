@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { inOwnColours } from './engine/silkImage';
 import { OnBack, useRootBack } from './utils/backStack';
 import {
   Award,
@@ -712,14 +713,14 @@ export default function App() {
         weather: race.weather,
         trackCondition: race.trackCondition,
         playerHorse: runner.gameHorse,
-        playerJockey: runner.gameJockey,
+        playerJockey: inOwnColours(runner.gameJockey),
         playerEquippedGear: runner.gameHorse.defaultGear,
         opponentCount: Math.max(0, race.runners.length - 1),
         aiDifficulty: 0.78,
         existingRecordSec: existingRec,
         customField: race.runners.map((r) => ({
           horse: r.gameHorse,
-          jockey: r.gameJockey,
+          jockey: inOwnColours(r.gameJockey),
           gate: gateByNo.get(r.horse.no) ?? Math.max(0, r.horse.no - 1),
           saddleNumber: r.horse.no,
           algoPower: r.power,

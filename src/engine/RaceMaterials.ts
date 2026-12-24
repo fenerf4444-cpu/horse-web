@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadSilk, SilkImage, silkNow } from './silkImage';
 import { HorseProfile, JockeyProfile } from '../types/game';
 
 /** Shared across every rig: cheap value noise used for coat, silk and leather detail */
@@ -280,11 +281,25 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
     c('#e6e6e2'),
   ];
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0, envMapIntensity: 0.6 });
+  const uSilk = { value: null as THREE.Texture | null };
+  const uHasSilk = { value: 0 };
+  if (jockey.silkImage) {
+    const wear = (silk: SilkImage | null) => {
+      if (!silk) return;
+      uSilk.value = silk.texture;
+      uHasSilk.value = 1;
+    };
+    const now = silkNow(jockey.silkImage);
+    if (now) wear(now);
+    else void loadSilk(jockey.silkImage).then(wear);
+  }
   patch(
     mat,
-    'hrs-silk-3',
+    'hrs-silk-4',
     {
       ...u,
+      uSilk,
+      uHasSilk,
       uPal: { value: pal },
       uAlt: { value: c(jockey.silkSecondary) },
       uSleeveAlt: { value: c(jockey.sleeveSecondary ?? jockey.silkPrimary) },
@@ -298,6 +313,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
         float flut = sin(position.x * 26. - uTime * 34.) * sin(position.z * 19. + uTime * 21.) + .6 * sin(position.y * 31. + uTime * 27.);
         transformed += normal * cloth_ * uSpeed * (.0045 * flut + .003);`,
       fragDecl: /* glsl */ `
+        uniform sampler2D uSilk; uniform float uHasSilk;
         uniform vec3 uPal[11]; uniform vec3 uAlt, uSleeveAlt; uniform int uPattern;
         float star5(vec2 p, float r){ float a = atan(p.x, p.y) + 3.14159; float s = 6.28318 / 5.; float m = cos(floor(.5 + a / s) * s - a) * length(p); return smoothstep(.006, -.006, m - r * .62) * step(length(p), r * 1.25); }`,
       color: /* glsl */ `
@@ -319,6 +335,17 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
           c = mix(c, uSleeveAlt, smoothstep(.48, .52, abs(fract(t * 1.6 + .1) * 2. - 1.)) * step(.5, float(uPattern == 1 || uPattern == 4 || uPattern == 2)));
         } else if (part == 5) {
           c = mix(c, uAlt, (1. - smoothstep(.015, .019, abs(z))) * .9);
+        }
+        if (uHasSilk > .5) {
+          // The official drawing: chest and back read the jacket, both arms its left sleeve, the helmet the cap
+          vec2 at = vec2(-1.);
+          if (part == 0) at = vec2(.60 + (z < 0. ? .31 : .19) * clamp(z / .19, -1., 1.), mix(.17, .93, clamp((1.17 - s) / .46, 0., 1.)));
+          else if (part == 1) {
+            float upper = clamp((1.955 - b.y) / .25, 0., 1.), fore = clamp((b.x - .49) / .15, 0., 1.);
+            vec2 mid = mix(mix(vec2(.175, .25), vec2(.105, .56), upper), vec2(.25, .765), fore * step(b.y, 1.76));
+            at = mid + vec2(clamp((abs(z) - .20) / .07, -1., 1.) * -.045, 0.);
+          } else if (part == 5) at = vec2(.5 + clamp(z / .10, -1., 1.) * .42, mix(.98, .06, clamp((b.y - 2.09) / .125, 0., 1.)));
+          if (at.x > -.5) c = texture2D(uSilk, part == 5 ? vec2(at.x, .75 + at.y * .25) : vec2(at.x, at.y * .75)).rgb;
         }
         float w1 = hrsNoise(vec3(b.x * 24., b.y * 24., b.z * 30.) + vec3(0., 0., uTime * uSpeed * 3.));
         float w2 = hrsNoise(b * 70.);
