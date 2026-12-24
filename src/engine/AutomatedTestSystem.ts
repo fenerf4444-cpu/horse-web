@@ -187,12 +187,13 @@ export function runAutomatedTestSuite(): FullTestSuiteReport {
     for (let s = 0; s < p.sprint.maxCharges; s++) {
       sim.step(FIXED_DT, { ...idleInput, sprintJustPressed: true });
     }
-    const depletedToZero = startCharges === p.sprint.maxCharges && p.sprint.charges === 0;
+    const sulked = startCharges === p.sprint.maxCharges && p.ride.balk > 0;
+    const chargesLeft = p.sprint.charges;
 
     for (let i = 0; i < 340; i++) {
       sim.step(FIXED_DT, idleInput);
     }
-    const regeneratedOne = p.sprint.charges >= 1;
+    const regeneratedOne = p.sprint.charges > chargesLeft;
 
     let foundFlow = false;
     for (let i = 0; i < 900 && !foundFlow; i++) {
@@ -267,9 +268,9 @@ export function runAutomatedTestSuite(): FullTestSuiteReport {
       detail: numericalOk ? 'Tüm kinematik ve dünya koordinatları sonlu' : 'NaN veya Infinity tespit edildi',
     });
     physicsChecks.push({
-      name: '5-Hak Stratejik Sprint Tüketimi & 5sn Yenilenme',
-      passed: depletedToZero && regeneratedOne,
-      detail: `Başlangıç: ${startCharges}, Tüketim sonrası: 0, 5.6sn sonrası: ${p.sprint.charges} hak`,
+      name: 'Üst Üste Kamçıda Huysuzlanma & Kamçı Hakkı Yenilenmesi',
+      passed: sulked && regeneratedOne,
+      detail: `Başlangıç: ${startCharges} hak, Huysuzlandı: ${sulked}, Kalan: ${chargesLeft}, 5.6 sn sonra: ${p.sprint.charges} hak`,
     });
     physicsChecks.push({
       name: 'Tempo Tutturma, Erken Kamçı Cezası & Gerçekçi Hız Sınırı',

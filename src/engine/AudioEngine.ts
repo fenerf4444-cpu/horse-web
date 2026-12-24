@@ -1113,6 +1113,41 @@ export class SpatialAudioEngine {
     });
   }
 
+  /** Wooden tick of a stroke in time, a step higher for every one in a row; a dull one when it is not. */
+  public playStroke(quality: 'perfect' | 'good' | 'miss', combo: number) {
+    if (!this.ctx || !this.sfxMasterGain || this.muted || this.pausedSilenced || this.ctx.state !== 'running') return;
+    const base = quality === 'perfect' ? 392 * Math.pow(2, [0, 2, 4, 7, 9][Math.min(4, combo - 1)] / 12) : quality === 'good' ? 330 : 130;
+    this.thump(base, base * 0.98, quality === 'miss' ? 0.05 : 0.045, quality === 'perfect' ? 0.14 : 0.08, 0.008, 'triangle');
+  }
+
+  /** The rider's own pulse, for the moments when it counts. */
+  public playHeartbeat(strength = 1) {
+    if (!this.ctx || !this.sfxMasterGain || this.muted || this.pausedSilenced || this.ctx.state !== 'running') return;
+    this.thump(74, 42, 0.2 * strength, 0.13, 0.01, 'sine');
+    this.thump(62, 38, 0.13 * strength, 0.15, 0.19, 'sine');
+  }
+
+  private thump(from: number, to: number, gain: number, seconds: number, delay: number, type: OscillatorType) {
+    const ctx = this.ctx!;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(to, t + seconds);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+    osc.connect(g);
+    g.connect(this.sfxMasterGain!);
+    osc.onended = () => {
+      osc.disconnect();
+      g.disconnect();
+    };
+    osc.start(t);
+    osc.stop(t + seconds + 0.02);
+  }
+
   public playSprintWhoosh() {
     this.runWithRunningCtx(() => {
       if (!this.ctx || !this.sfxMasterGain || !this.noiseBuffer) return;

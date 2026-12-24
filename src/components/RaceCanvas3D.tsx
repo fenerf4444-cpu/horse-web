@@ -5,6 +5,7 @@ import { signatureOf } from '../data/signatures';
 import { courseFor } from '../data/tracks';
 import { SpatialAudioEngine, unlockSharedAudioContext } from '../engine/AudioEngine';
 import { CameraDirector } from '../engine/CameraDirector';
+import { RideEvent } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
 import { whipWorthIt } from '../engine/pacing';
 import { RaceController } from '../engine/RaceController';
@@ -113,6 +114,19 @@ export interface HudSnapshot {
   /** Enough left in the tank for an all-out drive to the post. */
   driveReady?: boolean;
   onRail?: boolean;
+  /** What the horse makes of its rider. */
+  ride?: {
+    rein: number; cover: number; tactic: number; temper: number; combo: number;
+    balking: boolean; burnout: boolean; fighting: boolean;
+    /** Carried wide on the bend by too much speed. */
+    swinging: boolean;
+    strikes: number;
+  };
+  rideEvent?: { seq: number; kind: RideEvent } | null;
+  /** Heart in the mouth: right after a duel, and in a tight finish. */
+  adrenaline?: boolean;
+  /** Shouted at the rider as the close-up hands the race back. */
+  rushCall?: { seq: number; text: string } | null;
   scenarioCue?: { label: string; tone: 'gold' | 'emerald' | 'sky' | 'rose' } | null;
 }
 
@@ -126,6 +140,8 @@ export interface RaceControllerHandle {
   triggerSprint: (side?: 'left' | 'right') => void;
   setEasePace: (held: boolean) => void;
   setPush: (held: boolean) => void;
+  /** 0-1 through the beat of the gallop, 0 being the moment to drive. */
+  beat: () => number;
   setLookYaw: (yaw: number) => void;
   setPaused: (paused: boolean) => void;
   skipPostFinishCooldown: () => void;
@@ -232,6 +248,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   const lookYawTouchRef = useRef(0);
 
   // Orbit drag, pinch state & double-tap camera switch tracking
+  /** Finger pulled back on the track takes up the reins, pushed forward gives them. */
+  const touchReinRef = useRef(0);
+  const touchPushRef = useRef(false);
+  const touchAnchorYRef = useRef(0);
   const pointerDraggingRef = useRef(false);
   const lastPointerRef = useRef({ x: 0, y: 0 });
   const pinchDistRef = useRef<number | null>(null);
@@ -324,6 +344,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         triggerRein: nothing,
         triggerStartGate: nothing,
         triggerSprint: nothing,
+        beat: () => 0,
         setEasePace: nothing,
         setPush: nothing,
         setLookYaw: nothing,
@@ -585,6 +606,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       setPush: (held) => {
         pushTouchRef.current = held;
       },
+      beat: () => view.of(sim.getPlayerHorse()).ride.beat,
       setLookYaw: (yaw) => {
         lookYawTouchRef.current = yaw;
       },
@@ -670,6 +692,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let signatureUntil = 0;
     let introRemaining = settingsRef.current.reducedCameraMotion ? 0 : INTRO_SECONDS;
     let introShot = 0;
+    let rideEvent: HudSnapshot['rideEvent'] = null;
+    let rushUntil = 0;
+    let rushCall: HudSnapshot['rushCall'] = null;
+    let nextPulse = 0;
+    let shotBefore: string | null = null;
+    let duelRival: HorseSimState | null = null;
     const banter = new BanterDirector(raceConfig.weather);
     const bubbles = bubbleLayerRef.current ? new BanterBubbles(bubbleLayerRef.current) : null;
     banter.onLine = (line) => {
@@ -731,6 +759,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         const seconds = banter.duel(player, rival, pass ? pass.byPlayer : player.distance >= rival.distance);
         if (seconds > 0) {
           bubbles?.clear();
+          duelRival = rival;
           duelTitle = pass?.byPlayer ? (player.rank === 1 ? 'Liderliği aldın!' : `${player.rank}. sıraya yükseldin!`) : 'Omuz omuza!';
         }
         if (seconds > 0 && cfg.cinematicOvertakes && !cfg.reducedCameraMotion && camDirector.mode !== 'orbit360') {
@@ -764,6 +793,20 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         );
       }
       const shot = camDirector.activeShot;
+      // Back from the close-up the heart is still racing, and so is the rival.
+      if (shotBefore === 'overtake' && shot !== 'overtake' && racing) {
+        rushUntil = elapsedTotal + 5;
+        nextPulse = elapsedTotal;
+        rushCall = { seq: (rushCall?.seq ?? 0) + 1, text: duelRival && duelRival.distance > player.distance ? 'Şimdi geç onu!' : 'Bırakma, önde kal!' };
+      }
+      shotBefore = shot;
+      if (racing && remaining < 260 && view.horses.some((h) => h !== player && Math.abs(h.distance - player.distance) < 4)) rushUntil = Math.max(rushUntil, elapsedTotal + 0.4);
+      const rush = racing && !shot && elapsedTotal < rushUntil;
+      camDirector.rush += ((rush && !cfg.reducedCameraMotion ? 1 : 0) - camDirector.rush) * Math.min(1, wallDt * 3);
+      if (rush && elapsedTotal >= nextPulse) {
+        nextPulse = elapsedTotal + 0.62;
+        audio.playHeartbeat();
+      }
       const p = camDirector.shotProgress;
       const target =
         shot === 'overtake' ? (p < 0.86 ? 0.2 : 0.2 + ((p - 0.86) / 0.14) * 0.8)
@@ -932,13 +975,14 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               reinJustPressed: pendingReinRef.current,
               sprintJustPressed: pendingSprintRef.current,
               sprintSide: pendingSprintSideRef.current,
-              pushHeld: pushTouchRef.current || keys.has('Space') || keys.has(kb?.rhythm ?? 'Space'),
+              pushHeld: pushTouchRef.current || touchPushRef.current || keys.has('Space') || keys.has(kb?.rhythm ?? 'Space'),
               easePaceHeld:
                 easePaceTouchRef.current ||
                 keys.has(easeCode) ||
                 keys.has('KeyS') ||
                 keys.has('ArrowDown') ||
                 keys.has('KeyF'),
+              rein: touchReinRef.current,
               lookYaw,
             };
             readGamepad(input);
@@ -954,6 +998,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               camDirector,
               settingsRef.current.vibrationEnabled
             );
+            for (const kind of sim.events.rideEvents) {
+              rideEvent = { seq: (rideEvent?.seq ?? 0) + 1, kind };
+              if (settingsRef.current.banterEnabled && (kind === 'balk' || kind === 'burnout')) banter.protest(view.of(sim.getPlayerHorse()), kind === 'balk' ? 'sulk' : 'spent');
+            }
             for (const ev of sim.events.signatureEvents) announceSignature(view.of(ev.horse), view.of(sim.getPlayerHorse()));
 
             if (!prevGateLocked && sim.startGate.locked && sim.phase === 'countdown') {
@@ -1344,6 +1392,15 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           },
           driveReady: player.pace.stretch && whipWorthIt(player.stamina, raceConfig.distanceMeters - player.distance),
           onRail: player.onRail,
+          ride: {
+            rein: player.ride.rein, cover: player.ride.cover, tactic: player.ride.tactic, temper: player.ride.temper, combo: player.ride.combo,
+            balking: player.ride.balk > 0, burnout: player.ride.burnout, fighting: sim.isFighting(player),
+            swinging: player.curvature > 0 && player.lane > 0.6 && sim.overpace(player) > 0.35,
+            strikes: sim.playerStrikes,
+          },
+          rideEvent,
+          rushCall,
+          adrenaline: sim.phase === 'racing' && !shotKind && elapsedTotal < rushUntil,
           scenarioCue,
         };
         callbacksRef.current.onHudUpdate(snap);
@@ -1449,13 +1506,14 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   // 360 Orbit Drag, Portrait Touch-Slide Lane Steering & Pinch Zoom handlers
   const canSteer = () =>
     simPhaseRef.current === 'racing' && !replayRef.current && cameraDirectorRef.current?.mode !== 'orbit360';
-  const moveStick = (x: number, y: number, steer: number, visible: boolean) => {
+  const moveStick = (x: number, y: number, steer: number, visible: boolean, pull = 0) => {
     const el = stickRef.current;
     if (!el) return;
     el.style.opacity = visible ? '1' : '0';
     if (!visible) return;
     el.style.transform = `translate(${x}px, ${y}px)`;
-    (el.firstElementChild as HTMLElement).style.transform = `translateX(${steer * 40}px)`;
+    el.dataset.hand = pull > 0.15 ? 'rein' : pull < -0.15 ? 'push' : '';
+    (el.firstElementChild as HTMLElement).style.transform = `translate(${steer * 38}px, ${pull * 38}px)`;
   };
   /** Any finger on the track steers, even while another one is already on a button. */
   const steerDown = (e: React.PointerEvent) => {
@@ -1463,6 +1521,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     if (!canSteer() || steerPointerRef.current !== null) return;
     steerPointerRef.current = e.pointerId;
     touchAnchorXRef.current = e.clientX;
+    touchAnchorYRef.current = e.clientY;
     e.currentTarget.setPointerCapture?.(e.pointerId);
     moveStick(e.clientX, e.clientY, 0, true);
   };
@@ -1482,12 +1541,24 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     const dead = 5;
     const eff = Math.abs(offset) <= dead ? 0 : (offset - Math.sign(offset) * dead) / (span - dead);
     touchSlideSteerRef.current = Math.max(-1, Math.min(1, eff * settingsRef.current.joystickSensitivity));
-    moveStick(touchAnchorXRef.current, e.clientY, touchSlideSteerRef.current, true);
+    // Up and down is the bridle. A wide dead band keeps steering from touching it by accident.
+    let pull = e.clientY - touchAnchorYRef.current;
+    if (Math.abs(pull) > 84) {
+      touchAnchorYRef.current = e.clientY - Math.sign(pull) * 84;
+      pull = Math.sign(pull) * 84;
+    }
+    const hand = Math.abs(pull) <= 26 ? 0 : (pull - Math.sign(pull) * 26) / 58;
+    if (hand > 0 && touchReinRef.current === 0) controllerRef.current?.triggerRein();
+    touchReinRef.current = Math.max(0, hand);
+    touchPushRef.current = hand < -0.15;
+    moveStick(touchAnchorXRef.current, touchAnchorYRef.current, touchSlideSteerRef.current, true, hand);
   };
   const steerUp = (e: React.PointerEvent) => {
     if (steerPointerRef.current !== e.pointerId) return;
     steerPointerRef.current = null;
     touchSlideSteerRef.current = 0;
+    touchReinRef.current = 0;
+    touchPushRef.current = false;
     moveStick(0, 0, 0, false);
   };
 
