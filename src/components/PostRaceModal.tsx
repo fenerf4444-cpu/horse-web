@@ -33,6 +33,8 @@ interface PostRaceModalProps {
   /** Set after a career race: the story goes on from here. */
   onBackToStory?: () => void;
   canRetry?: boolean;
+  /** Set when a video can be watched to earn the race's tokens a second time. */
+  onDoublePrize?: (tokens: number) => Promise<boolean>;
 }
 
 const TABS = [
@@ -74,12 +76,13 @@ const Fact: React.FC<{ label: string; value: React.ReactNode }> = ({ label, valu
 
 export const PostRaceModal: React.FC<PostRaceModalProps> = ({
   summary, photoEntry, hasNextStage, replaySaved = false, film, onSaveReplay10s, onNextStage, onRetry, onWatchReplay, onUpgradeHorse, onMainMenu,
-  onBackToTjkProgram, onBackToStory, canRetry = true,
+  onBackToTjkProgram, onBackToStory, canRetry = true, onDoublePrize,
 }) => {
   const [tab, setTab] = useState<TabId>('result');
   const [official, setOfficial] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
+  const [doubled, setDoubled] = useState(false);
   const [filming, setFilming] = useState(false);
   const [saving, setSaving] = useState(false);
   const covered = photoOpen || filming;
@@ -214,7 +217,12 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                   <h2>Kazandıkların</h2>
                   {summary.trophyWon && <p><Trophy /> {summary.trophyWon}</p>}
                   {summary.isNewRecord && <p><Sparkles /> Yeni kişisel rekor</p>}
-                  {Boolean(summary.tokensEarned) && <p><Sparkles /> {summary.tokensEarned} jeton</p>}
+                  {Boolean(summary.tokensEarned) && <p><Sparkles /> {(summary.tokensEarned ?? 0) * (doubled ? 2 : 1)} jeton{doubled && ', ikiye katlandı'}</p>}
+                  {Boolean(summary.tokensEarned) && !doubled && onDoublePrize && (
+                    <button type="button" className="prz-big sky" onClick={() => void onDoublePrize(summary.tokensEarned ?? 0).then((paid) => paid && setDoubled(true))}>
+                      <Clapperboard /> Reklam izle, +{summary.tokensEarned} jeton
+                    </button>
+                  )}
                   {summary.unlockedAchievements.map((a) => <p key={a}><Check /> {ACHIEVEMENTS.find((x) => x.id === a)?.title ?? a}</p>)}
                   {summary.dare && <p className={summary.dare.won ? '' : 'off'}>{summary.dare.won ? <Check /> : <X />} {summary.dare.won ? 'Meydan okumayı kazandın' : 'Meydan okuma bu sefer olmadı'}: {summary.dare.text}</p>}
                 </section>

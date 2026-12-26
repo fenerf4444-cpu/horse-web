@@ -60,15 +60,41 @@ Bir kez kurulur. Sonra `main` dalına giren her oyun değişikliği imzalanıp k
 > - Çim, kum ve ıslak pist, kızıl gökyüzünden yıldızlı geceye.
 > - Jokey gözü, takip ve yayın kameraları.
 >
-> Oyunda gerçek para, bahis ve reklam yoktur.
+> Oyunda gerçek para ve bahis yoktur. İsteğe bağlı ödüllü videolar ve yarış aralarında seyrek reklam vardır.
 
 ### Formlar
 
 - Gizlilik politikası: `https://playhorsefun.pages.dev/gizlilik.html` (site güncellendikten sonra açılır)
-- Veri güvenliği: veri toplanmıyor, paylaşılmıyor. Bağlantılar HTTPS ile şifreli.
-- Reklam: yok. Uygulama içi satın alma: yok.
+- Veri güvenliği: veri toplanıyor ve üçüncü tarafla (Google AdMob) paylaşılıyor. Türler: yaklaşık konum (IP adresinden), uygulama etkileşimleri, kilitlenme günlükleri ve teşhis, cihaz ya da diğer kimlikler. Amaçlar: reklam, analiz, sahtekârlığı önleme. Aktarım sırasında şifreli. Formdan önce Google'ın güncel listesi okunur: https://developers.google.com/admob/android/privacy/play-data-disclosure
+- Reklam: var. Uygulama içi satın alma: yok.
+- Reklam kimliği beyanı: kullanılıyor, amaç reklam.
 - İçerik derecelendirmesi: at yarışı sporu; gerçek para ile kumar yok, oyunda bahis oynanmıyor. Canlı program ekranı resmî yüzdeleri (AGF) bilgi olarak gösterir; form sorarsa böyle yaz.
 - Hedef kitle: 13 yaş ve üstü seçilmesi önerilir.
+
+## 3. Reklamlar
+
+Reklamlar yalnızca Android uygulamasında çıkar, sitede çıkmaz. Yarış sırasında, açılışta ve bir yarışa girerken reklam yoktur.
+
+- **Ödüllü video (isteğe bağlı):** yarış sonucunda "Reklam izle" düğmesi o yarışın jetonunu ikiye katlar, mağazadaki düğme 40 jeton verir. Günde en çok 6 video.
+- **Geçiş reklamı:** yalnızca sonuç ekranından menüye dönerken. İlk 3 yarışta hiç çıkmaz, sonra en az 3 yarış ve 4 dakika arayla çıkar. Ödüllü video izleyen oyuncu için sayaç baştan başlar.
+
+Bu sayılar `src/utils/ads.ts` dosyasının başındadır.
+
+Kimlikler `ads.json` içindedir ve gizli değildir:
+
+- `appId`: horsefun'ın AdMob uygulama kimliği.
+- `rewardedInterstitial`: **Ödüllü geçiş** türündeki birim. Başka türde bir birimin kimliği buraya yazılmaz, reklam yüklenmez.
+- `interstitial`: **Geçiş** türündeki birim.
+
+İçinde `3940256099942544` geçen kimlik Google'ın deneme reklamıdır ve para kazandırmaz. Birimler "iş ortağı teklif verme" kutusu işaretlenmeden açılmalıdır. İşaretli birim yalnızca başka bir reklam platformu üzerinden çalışır ve ayar sonradan değiştirilemez.
+
+Herkese açık yayından önce:
+
+1. AdMob'da **Gizlilik ve mesajlaşma** altında Avrupa (GDPR) mesajı horsefun için yayınlanır. Mesaj yoksa izin penceresi çıkmaz.
+2. `public/app-ads.txt` hazırdır. AdMob'daki satırla aynı olduğu kontrol edilir. Mağaza sayfasındaki geliştirici sitesi `https://playhorsefun.pages.dev` olmalıdır.
+3. Oyun yayına girince AdMob'da uygulama mağaza sayfasına bağlanır. Google incelemeyi bitirene kadar reklam gösterimi sınırlı kalır.
+
+`app-debug.apk` her zaman deneme reklamı gösterir. Play'den kurulan sürüm gerçek kimlikleri kullanır, bu yüzden deneyen telefonlar AdMob'da **Ayarlar > Test cihazları** altına eklenmelidir. Kendi gerçek reklamına tıklamak hesabı kapattırabilir.
 
 ## Yayından önce çözülmesi gerekenler
 

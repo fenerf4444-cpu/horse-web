@@ -1,4 +1,5 @@
 import { setHaptics } from './utils/haptics';
+import { breakBetweenRaces, countRace, startAds, useAds, watchForReward } from './utils/ads';
 import { connectPhone, IS_APP, leaveApp } from './utils/platform';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { inOwnColours } from './engine/silkImage';
@@ -60,6 +61,7 @@ import {
   computePreferenceRewardMultiplier,
 } from './components/TurkeyCareerMapScreen';
 import {
+  AD_TOKENS,
   CosmeticShopScreen,
   DailyBonusModal,
   TrophyGalleryScreen,
@@ -197,6 +199,7 @@ export default function App() {
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [screen, setScreen] = useState<ScreenId>('title');
   const [pickingHorse, setPickingHorse] = useState(false);
+  const ads = useAds();
   const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes);
   const [lastExitHint, setLastExitHint] = useState(false);
   const [titleRevealKey, setTitleRevealKey] = useState(1);
@@ -257,7 +260,7 @@ export default function App() {
 
   useEffect(() => {
     const playResultsMusic = screen === 'racing' && resultsModalOpen && !inReplay && !filming;
-    const musicActive = (screen !== 'racing' && screen !== 'saved_replay') || playResultsMusic;
+    const musicActive = !ads.playing && ((screen !== 'racing' && screen !== 'saved_replay') || playResultsMusic);
     const mood = playResultsMusic
       ? 'results'
       : !introDone
@@ -293,7 +296,7 @@ export default function App() {
       window.removeEventListener('click', unlock, { capture: true });
       window.removeEventListener('keydown', unlock, { capture: true });
     };
-  }, [screen, introDone, resultsModalOpen, inReplay, filming, settings.masterVolume]);
+  }, [screen, introDone, resultsModalOpen, inReplay, filming, ads.playing, settings.masterVolume]);
 
   useEffect(() => {
     if (hud.phase === 'cooldown' || hud.phase === 'replay' || resultsModalOpen) {
@@ -357,6 +360,20 @@ export default function App() {
   const updateSave = useCallback((next: CareerSaveData) => {
     setSave(next);
     saveCareerData(next);
+  }, []);
+
+  useEffect(() => {
+    if (introDone) void startAds();
+  }, [introDone]);
+  /** A video the player chose to watch; pays only when it ran to the reward. */
+  const earnTokens = useCallback(async (amount: number) => {
+    if (!(await watchForReward())) return false;
+    setSave((prev) => {
+      const next = { ...prev, tokens: (prev.tokens ?? 0) + amount };
+      saveCareerData(next);
+      return next;
+    });
+    return true;
   }, []);
 
   const updateSettings = useCallback((next: GameSettings) => {
@@ -775,6 +792,7 @@ export default function App() {
         return;
       }
 
+      countRace();
       const cfg = activeRaceConfig;
       const updated = recordRaceOutcome(save, {
         mode: cfg.mode,
@@ -942,9 +960,9 @@ export default function App() {
   useEffect(
     () =>
       connectPhone(() => {
-        if (screen === 'racing' && !paused) togglePause();
+        if (screen === 'racing' && !paused && !resultsModalOpen) togglePause();
       }),
-    [screen, paused, togglePause]
+    [screen, paused, resultsModalOpen, togglePause]
   );
   useEffect(() => {
     // On a phone in full screen the back button only leaves full screen, so the race waits there.
@@ -1238,7 +1256,7 @@ export default function App() {
               className={`min-h-[44px] px-3 py-2 clay-press text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 dailyReady ? 'clay-btn-amber anim-clay-pulse' : 'clay-btn-cream'
               }`}
-              title="Günlük Bahis Jetonu Bonusu"
+              title="Günlük jeton ödülü"
             >
               <Gift className="w-4 h-4 text-amber-700" />
               <span className="hidden sm:inline">
@@ -1250,7 +1268,7 @@ export default function App() {
               type="button"
               onClick={() => navigateScreen('gear_shop', 'nav')}
               className="min-h-[44px] px-3 py-2 clay-btn-cream clay-press text-xs font-mono font-extrabold text-amber-700 flex items-center gap-1.5 tabular-nums whitespace-nowrap shrink-0"
-              title="Bahis Jetonu & Teçhizat Mağazası"
+              title="Jetonlar ve teçhizat mağazası"
             >
               <Coins className="w-4 h-4 text-amber-500" />
               <span>{save.tokens ?? 0}</span>
@@ -2130,6 +2148,7 @@ export default function App() {
           onEquipGear={handleEquipGear}
           onOpenDailyBonus={() => setDailyBonusOpen(true)}
           onBack={() => navigateScreen('hub', 'back')}
+          onWatchAd={ads.rewardReady ? () => void earnTokens(AD_TOKENS) : undefined}
         />
         {dailyBonusOpen && <OnBack run={() => setDailyBonusOpen(false)} />}
         {dailyBonusOpen && (
@@ -2387,9 +2406,11 @@ export default function App() {
             cancel: () => controllerRef.current?.cancelFilm(),
           }}
           onUpgradeHorse={() => setScreen('stable')}
+          onDoublePrize={ads.rewardReady && !isTutorialRace ? earnTokens : undefined}
           onBackToTjkProgram={
             activeRaceConfig?.mode === 'tjk_live'
-              ? () => {
+              ? async () => {
+                  await breakBetweenRaces();
                   controllerRef.current?.silenceCommentaryAndSfx();
                   setRaceResult(null);
                   setResultsModalOpen(false);
@@ -2400,7 +2421,8 @@ export default function App() {
           canRetry={!(activeRaceConfig?.story && storyOutcome?.advanced)}
           onBackToStory={
             activeRaceConfig?.story
-              ? () => {
+              ? async () => {
+                  await breakBetweenRaces();
                   controllerRef.current?.silenceCommentaryAndSfx();
                   setRaceResult(null);
                   setResultsModalOpen(false);
@@ -2408,7 +2430,8 @@ export default function App() {
                 }
               : undefined
           }
-          onMainMenu={() => {
+          onMainMenu={async () => {
+            await breakBetweenRaces();
             controllerRef.current?.silenceCommentaryAndSfx();
             setRaceResult(null);
             setResultsModalOpen(false);

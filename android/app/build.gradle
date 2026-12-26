@@ -1,5 +1,7 @@
 apply plugin: 'com.android.application'
 
+def ads = new groovy.json.JsonSlurper().parse(file('../../ads.json'))
+
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
@@ -9,6 +11,7 @@ android {
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.horsefun.game"
+        manifestPlaceholders = [admobAppId: ads.appId]
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode((System.getenv("VERSION_CODE") ?: "1") as Integer)
         versionName(System.getenv("VERSION_NAME") ?: "1.0.0")

@@ -10,9 +10,9 @@ on:
         default: 1.0.0
   push:
     branches: [main]
-    paths: ['android/**', 'src/**', 'public/**', 'capacitor.config.json', 'package.json']
+    paths: ['android/**', 'src/**', 'public/**', 'ads.json', 'capacitor.config.json', 'package.json']
   pull_request:
-    paths: ['android/**', 'src/**', 'public/**', 'capacitor.config.json', 'package.json', '.github/workflows/android.yml']
+    paths: ['android/**', 'src/**', 'public/**', 'ads.json', 'capacitor.config.json', 'package.json', '.github/workflows/android.yml']
 permissions:
   contents: read
 concurrency:
@@ -44,6 +44,9 @@ jobs:
         run: |
           echo "$KEY" | base64 -d > "$RUNNER_TEMP/upload.jks"
           echo "UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+      - name: Check the ad ids
+        run: |
+          if grep -q 3940256099942544 ads.json; then echo "::warning file=ads.json::Google's test ads are in this build. Put the AdMob ids in ads.json before the public release."; fi
       - name: Build
         working-directory: android
         env:
