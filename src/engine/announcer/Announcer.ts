@@ -76,6 +76,7 @@ export class Announcer {
   private round = 0;
   private lastLevel = -99;
   private lastClear = -99;
+  private lastMover = -99;
 
   constructor(private readonly voice: Voice) {}
 
@@ -335,9 +336,12 @@ export class Announcer {
   /** A horse that has passed at least two others within the last seconds. */
   private mover(now: RaceMoment): HorseSimState | null {
     const then = this.trail[0];
-    if (!then || now.raceTimeSec < 9) return null;
+    if (!then || now.raceTimeSec < 12 || now.raceTimeSec - this.lastMover < 9) return null;
     const h = now.horses.find((x) => (then.ranks.get(x.id) ?? x.rank) - x.rank >= 2 && x.rank <= 5 && now.raceTimeSec - (this.lastMove.get(x.id) ?? -99) > 14);
-    if (h) this.lastMove.set(h.id, now.raceTimeSec);
+    if (h) {
+      this.lastMove.set(h.id, now.raceTimeSec);
+      this.lastMover = now.raceTimeSec;
+    }
     return h ?? null;
   }
 }

@@ -33,7 +33,7 @@ NUMBERS = {
 
 def letters(text, lang):
     """Only what was said, with digits read out."""
-    text = text.lower().replace('i̇', 'i')
+    text = re.sub(r'(?<=\d)[.,](?=\d{3})', '', text.lower().replace('i̇', 'i'))
     if lang in NUMBERS:
         ones, whole = NUMBERS[lang], {}
         if lang == 'tr':
@@ -116,7 +116,9 @@ def speak(lang, jobs, out):
             if score >= ENOUGH[job['kind']]:
                 break
         score, wav, heard, seconds, seed = best
-        sf.write(out / file_of(job['key']), wav, sr)
+        # A name nobody would recognise is worse than none: that horse goes by its number
+        if job['kind'] != 'name' or score >= 0.35:
+            sf.write(out / file_of(job['key']), wav, sr)
         line = f"{job['key']}\t{score:.2f}\t{seconds:.2f}s\tseed {seed}\t{job['text']}\t{heard.strip()}"
         print(line, file=log, flush=True)
         print(f'{time.time() - began:.0f}s {line}', flush=True)

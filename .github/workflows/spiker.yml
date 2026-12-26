@@ -39,7 +39,7 @@ jobs:
         # A pull request only tries out whether it still works
         shard: ${{ fromJSON(github.event_name == 'pull_request' && '[0]' || '[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]') }}
     env:
-      BUDGET: ${{ github.event_name == 'pull_request' && 60 || 1800 }}
+      BUDGET: ${{ github.event_name == 'pull_request' && 60 || 4800 }}
       TRIES: '3'
       WHISPER: small
     steps:
