@@ -9,6 +9,7 @@ import { CameraDirector } from '../engine/CameraDirector';
 import { WindStreaks } from '../engine/environment/windStreaks';
 import { RideEvent } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
+import { CLIP_HEIGHT, CLIP_WIDTH, ClipCaption, FinishClip } from '../engine/FinishClip';
 import { RacePicture } from '../engine/RacePicture';
 import { whipWorthIt } from '../engine/pacing';
 import { RaceController } from '../engine/RaceController';
@@ -165,6 +166,9 @@ export interface RaceControllerHandle {
   skipPostFinishCooldown: () => void;
   startReplay: (scope?: ReplayScope) => void;
   stopReplay: () => void;
+  /** Films the last 400 metres into `canvas`; null when it was called off. */
+  filmFinish: (canvas: HTMLCanvasElement, caption: ClipCaption, onProgress: (done: number) => void) => Promise<Blob | null>;
+  cancelFilm: () => void;
   replay: ReplayControls | null;
   toggleMute: () => boolean;
   silenceCommentaryAndSfx: () => void;
@@ -379,6 +383,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         toggleMute: () => (mutedRef.current = !mutedRef.current),
         silenceCommentaryAndSfx: nothing,
         buildLast10SecReplay: () => savedReplay,
+        filmFinish: async () => null,
+        cancelFilm: nothing,
         skipIntro: nothing,
         skipPhoto: nothing,
       };
@@ -575,6 +581,40 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     window.addEventListener('touchend', unlockAudio, { capture: true, passive: true });
     window.addEventListener('click', unlockAudio, { capture: true, passive: true });
 
+    /** The film being made of the finish, fed with every picture drawn. */
+    let filmCalledOff = false;
+    let film: { clip: FinishClip; onProgress: (done: number) => void } | null = null;
+    const startReplay = (scope: ReplayScope = 'finish') => {
+      if (sim.replayFrames.length < 2) return;
+      stage ??= new ReplayStage({
+        frames: sim.replayFrames, horses: sim.horses, view, rigs, scene: sceneBundle, director: camDirector, camera, track: sim.track,
+        distanceMeters: raceConfig.distanceMeters, wetness: sim.dynamicWeather.trackWetness,
+        onFrame: (field) => raceController.updateReplayGallop(field, camera),
+      });
+      stage.start(scope);
+      replayRef.current = stage;
+      pausedRef.current = false;
+      photo = null;
+      audio.ensureStarted();
+    };
+    const stopReplay = () => {
+      replayRef.current?.leave();
+      replayRef.current = null;
+      audio.stopAll();
+      camDirector.mode = 'orbit360';
+      camDirector.autoOrbitSpeed = 0.3;
+      camDirector.pauseAutoOrbit = false;
+    };
+    const fitScreen = () => {
+      if (film) return;
+      const nw = container.clientWidth || window.innerWidth;
+      const nh = container.clientHeight || window.innerHeight;
+      isLandscapeRef.current = nw > nh;
+      camera.aspect = nw / Math.max(1, nh);
+      camera.updateProjectionMatrix();
+      renderer.setSize(nw, nh);
+    };
+
     // Expose controller handle to HUD
     controllerRef.current = {
       setCameraMode: (m) => {
@@ -647,26 +687,42 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       skipPostFinishCooldown: () => {
         sim.completeCooldownNow();
       },
-      startReplay: (scope = 'finish') => {
-        if (sim.replayFrames.length < 2) return;
-        stage ??= new ReplayStage({
-          frames: sim.replayFrames, horses: sim.horses, view, rigs, scene: sceneBundle, director: camDirector, camera, track: sim.track,
-          distanceMeters: raceConfig.distanceMeters, wetness: sim.dynamicWeather.trackWetness,
-          onFrame: (field) => raceController.updateReplayGallop(field, camera),
-        });
-        stage.start(scope);
-        replayRef.current = stage;
-        pausedRef.current = false;
-        photo = null;
-        audio.ensureStarted();
+      startReplay,
+      stopReplay,
+      filmFinish: async (canvas, caption, onProgress) => {
+        if (film || sim.replayFrames.length < 2) return null;
+        filmCalledOff = false;
+        const sound = audio.openTap();
+        const density = renderer.getPixelRatio();
+        try {
+          const clip = await FinishClip.create(canvas, caption, sound?.stream ?? null);
+          if (disposed || filmCalledOff) {
+            clip.cancel();
+            return null;
+          }
+          // The film has its own shape, whatever the phone's screen looks like
+          renderer.setPixelRatio(1);
+          renderer.setSize(CLIP_WIDTH, CLIP_HEIGHT, false);
+          camera.aspect = CLIP_WIDTH / CLIP_HEIGHT;
+          camera.updateProjectionMatrix();
+          startReplay('clip');
+          film = { clip, onProgress };
+          return await clip.done;
+        } finally {
+          sound?.close();
+          if (film) {
+            film = null;
+            if (!disposed) {
+              stopReplay();
+              renderer.setPixelRatio(density);
+              fitScreen();
+            }
+          }
+        }
       },
-      stopReplay: () => {
-        replayRef.current?.leave();
-        replayRef.current = null;
-        audio.stopAll();
-        camDirector.mode = 'orbit360';
-        camDirector.autoOrbitSpeed = 0.3;
-        camDirector.pauseAutoOrbit = false;
+      cancelFilm: () => {
+        filmCalledOff = true;
+        film?.clip.cancel();
       },
       get replay() {
         return replayRef.current?.controls ?? null;
@@ -1368,6 +1424,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         time: elapsedTotal,
       });
       markOwnHorse();
+      // Copied in the same turn as it was drawn: a moment later the picture is gone from the canvas
+      if (film && replayRef.current) film.onProgress(film.clip.frame(renderer.domElement, replayRef.current.hud(), dt));
 
       // Emit HUD snapshot at ~22 Hz
       if (now - lastHudEmit > 45) {
@@ -1526,7 +1584,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       }
 
       // Dynamic adaptive resolution scaling: keeps frame budget steady on heavy mobile GPUs
-      if (!isSoftwareGl && !camDirector.activeShot && settingsRef.current.adaptiveResolution && rawDt > 0 && rawDt < 0.25) {
+      if (!isSoftwareGl && !film && !camDirector.activeShot && settingsRef.current.adaptiveResolution && rawDt > 0 && rawDt < 0.25) {
         frameTimeEmaMs = frameTimeEmaMs * 0.92 + rawDt * 1000 * 0.08;
         if (frameTick % 90 === 0 && frameTick > 0) {
           const maxTargetDpr = Math.min(
@@ -1554,28 +1612,19 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
 
     let orientationTimerA = 0;
     let orientationTimerB = 0;
-    const onResize = () => {
-      if (!container) return;
-      const nw = container.clientWidth || window.innerWidth;
-      const nh = container.clientHeight || window.innerHeight;
-      isLandscapeRef.current = nw > nh;
-      camera.aspect = nw / Math.max(1, nh);
-      camera.updateProjectionMatrix();
-      renderer.setSize(nw, nh);
-    };
     const onOrientationChange = () => {
-      onResize();
+      fitScreen();
       window.clearTimeout(orientationTimerA);
       window.clearTimeout(orientationTimerB);
-      orientationTimerA = window.setTimeout(onResize, 120);
-      orientationTimerB = window.setTimeout(onResize, 300);
+      orientationTimerA = window.setTimeout(fitScreen, 120);
+      orientationTimerB = window.setTimeout(fitScreen, 300);
     };
     const screenOrient = typeof screen !== 'undefined' ? screen.orientation : undefined;
     const landscapeMql =
       typeof window.matchMedia === 'function'
         ? window.matchMedia('(orientation: landscape)')
         : null;
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', fitScreen);
     window.addEventListener('orientationchange', onOrientationChange);
     screenOrient?.addEventListener?.('change', onOrientationChange);
     window.visualViewport?.addEventListener('resize', onOrientationChange);
@@ -1583,11 +1632,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
 
     return () => {
       disposed = true;
+      film?.clip.cancel();
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       window.clearTimeout(orientationTimerA);
       window.clearTimeout(orientationTimerB);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', fitScreen);
       window.removeEventListener('orientationchange', onOrientationChange);
       screenOrient?.removeEventListener?.('change', onOrientationChange);
       window.visualViewport?.removeEventListener('resize', onOrientationChange);

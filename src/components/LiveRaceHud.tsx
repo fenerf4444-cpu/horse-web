@@ -288,7 +288,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
       {commentary && !camLabel && settings.commentaryEnabled && !done && !cinematic && (
         <p className="lrh-comment" key={commentary.text}>{commentary.text}</p>
       )}
-      {tutorialStep && !cinematic && <p className="lrh-tip">{tutorialStep}</p>}
+      {tutorialStep && !cinematic && !countdown && <p className="lrh-tip">{tutorialStep}</p>}
       {hud.cinematic === 'overtake' && <div className="lrh-pass">{hud.duelTitle}</div>}
       {pop && !cinematic && !hud.signature?.byPlayer && <div key={`p${pop.id}`} className={`lrh-pop lrh-${pop.tone}`}>{pop.text}</div>}
       {racing && !cinematic && !pop && !hud.signature?.byPlayer && hud.driveReady && !hud.isSprinting && hud.sprintCharges > 0 && <div className="lrh-pop lrh-final">Şimdi! Kamçıla!</div>}

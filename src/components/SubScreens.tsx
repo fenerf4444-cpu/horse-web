@@ -206,7 +206,7 @@ export const CalendarScreen: React.FC<{
   const routePoints = stagePinPositions.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-4 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-4 overflow-x-clip lg:overflow-hidden flex flex-col">
       <div className="max-w-7xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
         <header className="shrink-0 clay-card px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -673,7 +673,7 @@ export const TrophiesAndScenariosScreen: React.FC<{
   const safePage = Math.min(page, totalPages - 1);
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-clip lg:overflow-hidden flex flex-col">
       <div className="max-w-6xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
         <header className="shrink-0 clay-card px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -989,7 +989,7 @@ export const HistoryAndRecordsScreen: React.FC<{
   );
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-clip lg:overflow-hidden flex flex-col">
       <div className="max-w-6xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
         <header className="shrink-0 clay-card px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -1397,7 +1397,7 @@ export const PhotoFinishArchiveScreen: React.FC<{
   }, [selectedUrl, totalPages, onBack]);
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-clip lg:overflow-hidden flex flex-col">
       <div className="max-w-6xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
         <header className="shrink-0 clay-card px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -1645,7 +1645,7 @@ export const FreeRaceScreen: React.FC<{
         : 'text-rose-800 bg-rose-100 border-rose-300';
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-clip lg:overflow-hidden flex flex-col">
       <div className="max-w-6xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
         <header className="shrink-0 clay-card px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -2132,7 +2132,7 @@ export const SettingsAndQAScreen: React.FC<{
   }, [rebindingKey, settings.masterVolume, onBack]);
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-clip lg:overflow-hidden flex flex-col">
       <div className="max-w-5xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
         <header className="shrink-0 clay-card px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">

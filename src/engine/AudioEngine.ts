@@ -321,6 +321,7 @@ export class SpatialAudioEngine {
   private ctx: AudioContext | null = null;
   private sfxMasterGain: GainNode | null = null;
   private sfxLimiter: DynamicsCompressorNode | null = null;
+  private sfxOut: GainNode | null = null;
   private voiceMasterGain: GainNode | null = null;
   private voiceBus: GainNode | null = null;
 
@@ -401,6 +402,7 @@ export class SpatialAudioEngine {
       this.sfxLimiter.connect(ceiling);
       ceiling.connect(trim);
       trim.connect(this.ctx.destination);
+      this.sfxOut = trim;
 
       // 1b. Dedicated Sub-Buses
       this.hoofBus = this.ctx.createGain();
@@ -539,6 +541,16 @@ export class SpatialAudioEngine {
       );
     }
     return this.ctx;
+  }
+
+  /** The sound of the race as a stream, for a film of it. */
+  public openTap(): { stream: MediaStream; close: () => void } | null {
+    const ctx = this.ensureStarted();
+    const out = this.sfxOut;
+    if (!ctx || !out) return null;
+    const tap = ctx.createMediaStreamDestination();
+    out.connect(tap);
+    return { stream: tap.stream, close: () => out.disconnect(tap) };
   }
 
   public getVoiceOutput(): { ctx: AudioContext; destination: AudioNode } | null {

@@ -2822,15 +2822,15 @@ export class RaceSimulationEngine {
     }
     if (player.stamina < 8) {
       coachParts.push(
-        `Son metrelerde dayanıklılığın %${Math.round(player.stamina)} seviyesine düştü; sprint haklarını daha geç veya draft arkasında kullanmak son düzlük hızını korur.`
+        `Son metrelerde atının nefesi bitti. Kamçıya biraz daha geç başla, son düzlüğe kadar da öndeki atın arkasında, rüzgârdan saklanarak koş.`
       );
     } else if (player.stamina > 35 && player.rank > 1) {
       coachParts.push(
-        `Yarışı %${Math.round(player.stamina)} stamina fazlasıyla tamamladın; son 400 metrede elindeki sprint haklarını daha agresif değerlendirebilirsin.`
+        `Finişe %${Math.round(player.stamina)} nefesle geldin, bu kadarı fazla. Son 400 metrede atını daha erken serbest bırakabilirsin.`
       );
     } else {
       coachParts.push(
-        `Yarışı %${Math.round(player.stamina)} stamina ile dengeli bir enerji dağılımıyla bitirdin.`
+        `Finişe %${Math.round(player.stamina)} nefesle geldin, gücünü dengeli dağıttın.`
       );
     }
     if (perfectRhythmRate >= 60) {
@@ -2839,7 +2839,7 @@ export class RaceSimulationEngine {
       coachParts.push(`Doğru tempoda geçen süre %${perfectRhythmRate}. İşaretçiyi yeşilde daha uzun tutarsan son düzlüğe daha çok güç kalır.`);
     }
     if (player.contactCount > 3) {
-      coachParts.push(`Kalabalık içinde ${player.contactCount} kez temas yaşandı; boş kulvar arayışı sprint verimini artıracaktır.`);
+      coachParts.push(`Kalabalık içinde ${player.contactCount} kez omuz omuza geldin. Boş kulvar ararsan atın daha rahat hızlanır.`);
     }
 
     const trophyWon =

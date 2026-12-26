@@ -565,8 +565,48 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
     safeCareerPage * CAREER_PER_PAGE + CAREER_PER_PAGE
   );
 
+  const launchButton = (
+    <button
+      type="button"
+      disabled={launchBlocked}
+      onClick={() => {
+        playUiSound('confirm', 0.45, false);
+        handleLaunchFromMap();
+      }}
+      className={`shrink-0 min-h-[50px] w-full px-5 py-2.5 font-display-turf text-xl sm:text-2xl font-black tracking-wide flex items-center justify-center gap-2 whitespace-nowrap ${
+        !launchBlocked
+          ? 'clay-cushion-amber'
+          : 'clay-inset text-slate-500 cursor-not-allowed'
+      }`}
+    >
+      {launchMode === 'regional' && !regionalUnlocked ? (
+        <>
+          <Lock className="w-5 h-5" />
+          <span>SEVİYE {activeRegionalRace.tier} KİLİTLİ</span>
+        </>
+      ) : launchMode === 'career' && !stageUnlocked ? (
+        <>
+          <Lock className="w-5 h-5" />
+          <span>ETAP {activeStage.level} KİLİTLİ</span>
+        </>
+      ) : (
+        <>
+          <Play className="w-5 h-5 fill-current" />
+          <span>
+            {launchMode === 'regional'
+              ? `SEVİYE ${activeRegionalRace.tier} KOŞUSUNA ÇIK`
+              : launchMode === 'career'
+                ? `ETAP ${activeStage.level} YARIŞINA GİR`
+                : 'ÖZEL PİST KOŞUSUNA ÇIK'}
+          </span>
+        </>
+      )}
+    </button>
+  );
+
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-4 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full h-[100dvh] clay-screen-bg text-slate-800 flex flex-col">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain lg:overflow-hidden p-2.5 sm:p-4">
       <div className="max-w-[1440px] w-full flex-1 lg:h-full mx-auto flex flex-col gap-3 min-h-0 lg:overflow-hidden">
         {/* Top Clay Console Header */}
         <header className="shrink-0 clay-card px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -1343,45 +1383,17 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
               )}
             </div>
 
-            {/* Pinned Launch Race CTA */}
-            <button
-              type="button"
-              disabled={launchBlocked}
-              onClick={() => {
-                playUiSound('confirm', 0.45, false);
-                handleLaunchFromMap();
-              }}
-              className={`shrink-0 min-h-[50px] w-full px-5 py-2.5 font-display-turf text-xl sm:text-2xl font-black tracking-wide flex items-center justify-center gap-2 whitespace-nowrap ${
-                !launchBlocked
-                  ? 'clay-cushion-amber'
-                  : 'clay-inset text-slate-500 cursor-not-allowed'
-              }`}
-            >
-              {launchMode === 'regional' && !regionalUnlocked ? (
-                <>
-                  <Lock className="w-5 h-5" />
-                  <span>SEVİYE {activeRegionalRace.tier} KİLİTLİ</span>
-                </>
-              ) : launchMode === 'career' && !stageUnlocked ? (
-                <>
-                  <Lock className="w-5 h-5" />
-                  <span>ETAP {activeStage.level} KİLİTLİ</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-5 h-5 fill-current" />
-                  <span>
-                    {launchMode === 'regional'
-                      ? `SEVİYE ${activeRegionalRace.tier} KOŞUSUNA ÇIK`
-                      : launchMode === 'career'
-                        ? `ETAP ${activeStage.level} YARIŞINA GİR`
-                        : 'ÖZEL PİST KOŞUSUNA ÇIK'}
-                  </span>
-                </>
-              )}
-            </button>
+            <div className="hidden lg:block shrink-0">{launchButton}</div>
           </aside>
         </div>
+      </div>
+      </div>
+      {/* On a phone the way into the race stays in reach of the thumb */}
+      <div className="lg:hidden shrink-0 short:flex short:items-center short:gap-4 px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] bg-white/90 border-t border-sky-200">
+        <p className="mb-1.5 short:mb-0 short:flex-1 text-[14px] font-extrabold text-slate-700 truncate">
+          {launchMode === 'regional' ? activeRegionalRace.raceName : launchMode === 'career' ? activeStage.raceName : `${selectedHippo.city} Özel Kupası`}, {effectiveDistance} m {SURFACE_TR[effectiveSurface].toLocaleLowerCase('tr')}
+        </p>
+        <div className="short:w-[55%]">{launchButton}</div>
       </div>
     </div>
   );

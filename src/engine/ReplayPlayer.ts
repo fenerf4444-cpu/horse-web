@@ -1,7 +1,9 @@
 import { ReplayFrame } from '../types/game';
 import { RaceView } from './RaceView';
 
-export type ReplayScope = 'finish' | 'full';
+/** `clip` is the last 400 metres, the part that is worth sharing. */
+export type ReplayScope = 'finish' | 'full' | 'clip';
+const CLIP_METERS = 400;
 
 /** Recorded frames per second; the view fills in the rest. */
 export const REPLAY_HZ = 30;
@@ -34,7 +36,7 @@ export class ReplayPlayer {
   start(scope: ReplayScope) {
     this.scope = scope;
     const f = this.frames;
-    const bend = f.findIndex((x) => x.leaderRemainingMeters <= this.lastBend);
+    const bend = f.findIndex((x) => x.leaderRemainingMeters <= (scope === 'clip' ? CLIP_METERS : this.lastBend));
     this.from = scope === 'full' ? 0 : Math.max(0, bend);
     const last = f.length - 1;
     let home = f.findIndex((x) => x.leaderRemainingMeters <= 0);

@@ -232,6 +232,8 @@ export default function App() {
   const [resultsModalOpen, setResultsModalOpen] = useState(false);
   const [dailyBonusOpen, setDailyBonusOpen] = useState(false);
   const [inReplay, setInReplay] = useState(false);
+  /** The last 400 metres are being filmed for sharing, so no menu music over them. */
+  const [filming, setFilming] = useState(false);
   const [replayState, setReplayState] = useState<ReplayState | null>(null);
   const [transitionBanner, setTransitionBanner] = useState<string | null>(null);
   const [tjkResumeContext, setTjkResumeContext] = useState<{
@@ -254,7 +256,7 @@ export default function App() {
   );
 
   useEffect(() => {
-    const playResultsMusic = screen === 'racing' && resultsModalOpen && !inReplay;
+    const playResultsMusic = screen === 'racing' && resultsModalOpen && !inReplay && !filming;
     const musicActive = (screen !== 'racing' && screen !== 'saved_replay') || playResultsMusic;
     const mood = playResultsMusic
       ? 'results'
@@ -291,7 +293,7 @@ export default function App() {
       window.removeEventListener('click', unlock, { capture: true });
       window.removeEventListener('keydown', unlock, { capture: true });
     };
-  }, [screen, introDone, resultsModalOpen, inReplay, settings.masterVolume]);
+  }, [screen, introDone, resultsModalOpen, inReplay, filming, settings.masterVolume]);
 
   useEffect(() => {
     if (hud.phase === 'cooldown' || hud.phase === 'replay' || resultsModalOpen) {
@@ -1018,7 +1020,7 @@ export default function App() {
 
               <h1 className="mt-3 anim-title-primary">
                 <img
-                  src="./brand/horsefun.svg"
+                  src="./brand/horsefun.webp"
                   alt="horsefun"
                   className="w-[min(70vw,460px)] short:w-[170px] drop-shadow-[0_6px_18px_rgba(12,26,56,0.55)]"
                 />
@@ -1210,7 +1212,7 @@ export default function App() {
             className="min-h-[44px] px-3.5 py-2 clay-btn-cream clay-press font-display-turf font-black italic text-base sm:text-xl tracking-wide text-slate-900 whitespace-nowrap shrink-0 flex items-center gap-1.5"
           >
             <img src="./brand/icon-192.png" alt="" className="w-7 h-7 -ml-1 shrink-0" />
-            <span>horse<span className="text-amber-600">tjk</span></span>
+            <span>horse<span className="text-amber-600">fun</span></span>
           </button>
 
           {/* Desktop Quick Nav Pill Rail */}
@@ -1979,7 +1981,7 @@ export default function App() {
 
   if (screen === 'career') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <CareerScreen
           save={save}
           masterVolume={settings.masterVolume}
@@ -2023,7 +2025,7 @@ export default function App() {
   if (screen === 'select_jockey' || screen === 'stable') {
     const mode = screen === 'select_jockey' ? 'jockey' : 'stable';
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <SelectionStudioScreen
           mode={mode}
           save={save}
@@ -2043,7 +2045,7 @@ export default function App() {
 
   if (screen === 'calendar') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <TurkeyCareerMapScreen
           save={save}
           onStartCareerStage={startCareerStage}
@@ -2064,7 +2066,7 @@ export default function App() {
 
   if (screen === 'trophies' || screen === 'scenarios') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <TrophiesAndScenariosScreen
           save={save}
           initialTab={screen === 'trophies' ? 'trophies' : 'scenarios'}
@@ -2077,7 +2079,7 @@ export default function App() {
 
   if (screen === 'history' || screen === 'records' || screen === 'stats') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <HistoryAndRecordsScreen
           save={save}
           initialTab={screen}
@@ -2101,7 +2103,7 @@ export default function App() {
 
   if (screen === 'photofinish') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <PhotoFinishArchiveScreen save={save} onBack={() => navigateScreen('hub', 'back')} />
       </div>
     );
@@ -2109,7 +2111,7 @@ export default function App() {
 
   if (screen === 'gallery') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <TrophyGalleryScreen
           save={save}
           onGoToCalendar={() => navigateScreen('calendar', 'nav')}
@@ -2121,7 +2123,7 @@ export default function App() {
 
   if (screen === 'gear_shop') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <CosmeticShopScreen
           save={save}
           onPurchaseGear={handlePurchaseGear}
@@ -2144,7 +2146,7 @@ export default function App() {
 
   if (screen === 'free_race') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <FreeRaceScreen
           save={save}
           defaultHorseId={save.selectedHorseId}
@@ -2158,7 +2160,7 @@ export default function App() {
 
   if (screen === 'tjk_live') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <TjkLiveModeScreen
           save={save}
           initialContext={tjkResumeContext}
@@ -2171,7 +2173,7 @@ export default function App() {
 
   if (screen === 'settings') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <SettingsAndQAScreen
           settings={settings}
           onUpdateSettings={updateSettings}
@@ -2372,6 +2374,17 @@ export default function App() {
           onWatchReplay={(scope) => {
             setInReplay(true);
             controllerRef.current?.startReplay(scope);
+          }}
+          film={{
+            make: async (canvas, caption, onProgress) => {
+              setFilming(true);
+              try {
+                return (await controllerRef.current?.filmFinish(canvas, caption, onProgress)) ?? null;
+              } finally {
+                setFilming(false);
+              }
+            },
+            cancel: () => controllerRef.current?.cancelFilm(),
           }}
           onUpgradeHorse={() => setScreen('stable')}
           onBackToTjkProgram={

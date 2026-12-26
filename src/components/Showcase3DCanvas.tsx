@@ -19,6 +19,8 @@ interface Showcase3DCanvasProps {
   /** On the saddle cloth */
   number?: number;
   onHorseTap?: () => void;
+  /** Part of a page that scrolls: up and down moves the page, sideways turns the horse. */
+  inPage?: boolean;
 }
 
 const _look = new THREE.Vector3();
@@ -33,6 +35,7 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
   jockey,
   autoRotate = true,
   equippedGear,
+  inPage = false,
   number = 1,
   onHorseTap,
 }) => {
@@ -334,7 +337,7 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerLeave}
       onWheel={handleWheel}
-      className="relative w-full h-full cursor-grab active:cursor-grabbing touch-none bg-[#8fb4d6]"
+      className={`relative w-full h-full cursor-grab active:cursor-grabbing bg-[#8fb4d6] ${inPage ? 'touch-pan-y' : 'touch-none'}`}
     >
       <div className={`pointer-events-none absolute inset-0 bg-[#8fb4d6] transition-opacity duration-500 ${dressed ? 'opacity-0' : 'opacity-100'}`} />
       {contextLost && (
