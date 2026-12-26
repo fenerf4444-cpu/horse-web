@@ -1,3 +1,4 @@
+import { IS_APP, shareFromApp } from '../utils/platform';
 import React, { useCallback, useEffect, useState } from 'react';
 import { NewspaperTab } from './NewspaperTab';
 import { OnBack } from '../utils/backStack';
@@ -179,6 +180,12 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
       setShareFeedback('İndirildi ✓');
       window.setTimeout(() => setShareFeedback(null), 2200);
     };
+
+    if (IS_APP) {
+      // Closing the share sheet without choosing anything also lands here, and needs no message.
+      await shareFromApp(dataUrl, fileName, summary.raceName, text).catch(() => {});
+      return;
+    }
 
     try {
       const res = await fetch(dataUrl);

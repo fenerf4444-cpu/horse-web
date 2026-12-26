@@ -65,7 +65,7 @@ async function fetchSilk(id: string): Promise<Response> {
       headers: { Accept: 'image/*', 'User-Agent': 'Mozilla/5.0 (compatible; horsetjk/1.0)', Referer: 'https://www.tjk.org/' },
     });
     if (!upstream.ok || !(upstream.headers.get('Content-Type') ?? '').startsWith('image/jpeg')) return new Response(null, { status: 404 });
-    return new Response(upstream.body, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff' } });
+    return new Response(upstream.body, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*' } });
   } catch {
     return new Response(null, { status: 502 });
   }

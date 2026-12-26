@@ -22,8 +22,9 @@ const CAMERA_NAMES: Record<string, string> = {
 const LIVE_CAMERAS = ['director', 'follow', 'jockey', 'tv', 'drone'] as const;
 
 /** What the tempo gauge is telling the rider, in a few words. */
-function tempoText(p: NonNullable<HudSnapshot['pace']>, driveReady: boolean): { text: string; tone: string } {
-  if (p.stretch) return driveReady ? { text: 'Son düzlük! Ritimle sür, kamçıla!', tone: 'go' } : { text: 'Ritimle sür! Kamçıyı beklet', tone: 'warn' };
+function tempoText(p: NonNullable<HudSnapshot['pace']>, driveReady: boolean, short: number): { text: string; tone: string } {
+  if (p.stretch && short > 25) return { text: `Bu hızla nefes ${Math.round(short / 10) * 10} m kala biter`, tone: 'warn' };
+  if (p.stretch) return driveReady ? { text: 'Nefesin bitişe yeter, kamçıla!', tone: 'go' } : { text: 'Ritimle sür! Kamçıyı beklet', tone: 'warn' };
   if (p.revolution) return { text: 'Akıştasın! Nefes korunuyor', tone: 'go' };
   if (p.inZone) return { text: 'Tempo güzel, böyle tut', tone: 'ok' };
   return p.effort > p.high ? { text: 'Çok hızlı! Dizgini çek', tone: 'warn' } : { text: 'Yavaş! Halka kapanınca Sür’e dokun', tone: 'low' };
@@ -41,6 +42,8 @@ const RIDE_TEXT: Partial<Record<RideEvent, { text: string; tone: string }>> = {
   burnout: { text: 'Nefesi bitti! Dizgini çek', tone: 'bad' },
   recovered: { text: 'Nefesi açıldı, devam!', tone: 'good' },
   foul: { text: 'Kamçı sınırı aşıldı! Ödülden kesinti', tone: 'bad' },
+  barged: { text: 'Yer açtın! Biraz hız gitti', tone: 'good' },
+  crowded: { text: 'Seni itiyorlar, diren!', tone: 'bad' },
   threaded: { text: 'Aradan süzüldün!', tone: 'good' },
 };
 /** Small verdict over the buttons for each stroke. */
@@ -213,7 +216,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   const tired = hud.stamina < 25;
   const pace = hud.pace;
   const pulling = (hud.ride?.rein ?? 0) > 0.3;
-  const tempo = !pace || !racing ? null : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false);
+  const tempo = !pace || !racing ? null : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false, hud.breathShort ?? 0);
   const note = racing ? rideNote(hud) : null;
   const ride = hud.ride;
   // Which way the breath is going, and how fast.

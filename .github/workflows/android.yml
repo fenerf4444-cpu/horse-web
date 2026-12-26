@@ -1,0 +1,56 @@
+# Builds the Android game: an APK to try on a phone and the bundle (AAB) that Google Play takes.
+# The bundle is signed only when the upload key has been stored in the repository's secrets, see docs/play-store.md.
+name: Android
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version shown to players
+        default: 1.0.0
+  pull_request:
+    paths: ['android/**', 'src/**', 'public/**', 'capacitor.config.json', 'package.json', '.github/workflows/android.yml']
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: ${{ inputs.version || '1.0.0' }}
+      APP_BUILD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: node_modules/.bin/cap sync android
+      - name: Unpack the upload key
+        env:
+          KEY: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+        if: ${{ env.KEY != '' }}
+        run: |
+          echo "$KEY" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+      - name: Build
+        working-directory: android
+        env:
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: ./gradlew assembleDebug bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horsetjk-android
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error

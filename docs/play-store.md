@@ -1,0 +1,68 @@
+# Play Store'a yükleme
+
+Oyunun Android paketi `android/` klasöründedir. Paketi her seferinde GitHub Actions üretir (`.github/workflows/android.yml`):
+
+- `app-debug.apk`: telefona doğrudan kurup denemek için.
+- `app-release.aab`: Google Play'e yüklenen dosya. İmza anahtarı tanımlı değilse imzasız çıkar ve Play onu kabul etmez.
+
+Uygulama kimliği `com.horsetjk.game`. İlk yüklemeden sonra değiştirilemez. Değiştirmek istersen önce `capacitor.config.json`, `android/app/build.gradle` ve `MainActivity.java` içindeki adı değiştir.
+
+## 1. İmza anahtarı (bir kez)
+
+Bilgisayarda Java kuruluysa:
+
+```
+keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 upload.jks > upload.txt
+```
+
+`upload.jks` dosyasını ve şifresini güvenli bir yerde sakla, depoya koyma. GitHub'da **Settings > Secrets and variables > Actions** altına şunları ekle:
+
+| Ad | Değer |
+| --- | --- |
+| `UPLOAD_KEYSTORE_BASE64` | `upload.txt` dosyasının içeriği |
+| `UPLOAD_KEYSTORE_PASSWORD` | anahtar deposunun şifresi |
+| `UPLOAD_KEY_ALIAS` | `upload` |
+| `UPLOAD_KEY_PASSWORD` | anahtarın şifresi |
+
+Sonra **Actions > Android > Run workflow** ile imzalı `.aab` dosyasını al. Sürüm numarası (`versionCode`) her çalıştırmada kendiliğinden artar.
+
+## 2. Play Console
+
+1. Geliştirici hesabını aç ve kimliğini doğrula.
+2. Yeni uygulama oluştur: dil Türkçe, tür oyun, ücretsiz.
+3. **Testing > Closed testing** altında `.aab` dosyasını yükle. Yeni açılan kişisel hesaplarda yayından önce en az 12 kişinin 14 gün boyunca kesintisiz test etmesi gerekir.
+4. Mağaza sayfasını, içerik derecelendirmesini ve veri güvenliği formunu aşağıdaki bilgilerle doldur.
+5. Test süresi bitince üretim erişimini iste.
+
+### Mağaza metni
+
+- Ad: `horsetjk: 3D At Yarışı`
+- Kısa açıklama: `Atını seç, nefesini sakla, son düzlükte sür. Hikâyeli 3D at yarışı.`
+- Uzun açıklama:
+
+> Dedenden kalan küçük ahırı ayağa kaldır. Atını seç, tempoyu yakala, nefesini son düzlüğe sakla ve fotofinişte kazan.
+>
+> - 12 bölümlük kariyer: dostlar, rakipler ve Kara Eküri'nin oyunları. Verdiğin kararlar pisti değiştirir.
+> - Omuz omuza mücadele: atlar yer bulmak için birbirini iter, iten de hız kaybeder.
+> - Akıllı nefes: erken yüklenirsen son metrelerde kalırsın.
+> - Çim, kum ve ıslak pist, kızıl gökyüzünden yıldızlı geceye.
+> - Jokey gözü, takip ve yayın kameraları. Sinematik geçişler istenirse kapatılır.
+>
+> Oyunda gerçek para, bahis ve reklam yoktur.
+
+### Formlar
+
+- Gizlilik politikası: `https://horsetjk.pages.dev/gizlilik.html` (site güncellendikten sonra açılır)
+- Veri güvenliği: veri toplanmıyor, paylaşılmıyor. Bağlantılar HTTPS ile şifreli.
+- Reklam: yok. Uygulama içi satın alma: yok.
+- İçerik derecelendirmesi: at yarışı sporu; gerçek para ile kumar yok, bahis benzetimi yok.
+- Hedef kitle: 13 yaş ve üstü seçilmesi önerilir.
+
+## Yayından önce çözülmesi gerekenler
+
+Bunlar mağaza incelemesinde reddedilme ya da şikâyet sebebi olabilir ve kodla çözülemez:
+
+- **TJK adı, resmî formalar ve canlı program.** Türkiye Jokey Kulübü'nden izin gerekir. "TJK" uygulamanın adında da geçiyor.
+- **Gerçek jokey ve at adları.** Ticari üründe ad kullanımı için izin gerekebilir.
+- **Ses kayıtları.** Dörtnal ve kişneme kayıtlarının lisansını sakla; Mixkit ve Pixabay kayıtları oyunda kullanılabilir, dörtnal kaydının kaynağını kontrol et.

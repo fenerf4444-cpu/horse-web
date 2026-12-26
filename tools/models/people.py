@@ -1,4 +1,4 @@
-"""Renders the story people (Cemal, Elif, Nevzat) as transparent portraits.
+"""Renders the story people (Cemal, Elif, Nevzat, and the two villains Rıza and Defne) as transparent portraits.
 
 Bodies, skins, hair and clothes: MakeHuman core assets, CC0 (see human.py). Needs bpy, numpy and opencv.
 Usage: python3 people.py [name ...] [--draft]
@@ -291,29 +291,38 @@ def tint(path, rgb, gain=1.0):
 PEOPLE = {
     'cemal': dict(side=1, look=(9, -5, -3), morph={
         **macro('male', 'old', 'caucasian', 'average', 'average'), 'head/head-age-more': 0.25, 'nose/nose-hump-morehump': 0.6, 'nose/nose-scale-vert-incr': 0.3,
-        'cheek/l-cheek-bones-out': 0.4, 'armslegs/l-upperarm-skinny': 0.7, 'measure/measure-shoulder-decrease': 0.5, FACE + 'mouth-corner-puller': 0.85, FACE + 'eye-left-slit': 0.3, FACE + 'eye-right-slit': 0.3, FACE + 'eyebrows-left-inner-up': 0.35, FACE + 'eyebrows-right-inner-up': 0.35}),
+        'cheek/l-cheek-bones-out': 0.4, 'armslegs/l-upperarm-skinny': 0.7, 'measure/measure-shoulder-decrease': 0.5, FACE + 'mouth-corner-puller': 1.35, FACE + 'mouth-retraction': 0.3, FACE + 'eye-left-slit': 0.35, FACE + 'eye-right-slit': 0.3, FACE + 'eyebrows-left-inner-up': 0.35, FACE + 'eyebrows-right-inner-up': 0.35}),
     'elif': dict(side=1, look=(10, 1, 5), bare=1.6, morph={
-        **macro('female', 'young', 'caucasian', 'average', 'average'), 'head/head-oval': 0.5, 'armslegs/l-upperarm-skinny': 1.0, 'measure/measure-shoulder-decrease': 1.0, FACE + 'mouth-corner-puller': 1.0, FACE + 'eyebrows-left-up': 0.2, FACE + 'eyebrows-right-up': 0.2,
-        FACE + 'eye-left-slit': 0.12, FACE + 'eye-right-slit': 0.12}),
+        **macro('female', 'young', 'caucasian', 'average', 'average'), 'head/head-oval': 0.5, 'armslegs/l-upperarm-skinny': 1.0, 'measure/measure-shoulder-decrease': 1.0, FACE + 'mouth-corner-puller': 1.4, FACE + 'mouth-retraction': 0.35, FACE + 'eyebrows-left-up': 0.3, FACE + 'eyebrows-right-up': 0.3,
+        FACE + 'eye-left-slit': 0.25, FACE + 'eye-right-slit': 0.25}),
     'nevzat': dict(side=-1, look=(-11, -5, 2), morph={
         **macro('male', 'young', 'caucasian', 'average', 'max'), 'armslegs/l-upperarm-skinny': 0.5, 'measure/measure-shoulder-decrease': 0.5, 'chin/chin-prominent-more': 0.3, 'cheek/l-cheek-bones-out': 0.3, 'nose/nose-hump-morehump': 0.4,
-        FACE + 'mouth-corner-puller': 0.25, 'asym/asym-mouth-1-l': 0.5, FACE + 'eyebrows-left-up': 0.5}),
+        FACE + 'mouth-corner-puller': 0.95, 'asym/asym-mouth-1-l': 0.6, FACE + 'eyebrows-left-up': 0.6, FACE + 'eye-right-slit': 0.25}),
+    # The villains: both smile too, just not with the eyes.
+    'riza': dict(side=-1, look=(-10, -7, -4), morph={
+        **macro('male', 'old', 'caucasian', 'max', 'max'), 'head/head-square': 0.6, 'nose/nose-hump-morehump': 0.7, 'nose/nose-scale-horiz-incr': 0.4, 'chin/chin-prominent-more': 0.4, 'armslegs/l-upperarm-skinny': 0.4,
+        'measure/measure-shoulder-decrease': 0.4, FACE + 'mouth-corner-puller': 0.7, 'asym/asym-mouth-1-l': 0.9, FACE + 'eyebrows-left-down': 0.8, FACE + 'eyebrows-right-down': 0.8, FACE + 'nose-compression': 0.4,
+        FACE + 'eye-left-slit': 0.55, FACE + 'eye-right-slit': 0.55}),
+    'defne': dict(side=-1, look=(-12, 4, -4), morph={
+        **macro('female', 'young', 'caucasian', 'average', 'average'), 'head/head-oval': 0.3, 'cheek/l-cheek-bones-out': 0.6, 'chin/chin-prominent-more': 0.2, 'armslegs/l-upperarm-skinny': 1.0, 'measure/measure-shoulder-decrease': 0.8,
+        FACE + 'mouth-corner-puller': 0.75, 'asym/asym-mouth-1-l': 0.7, FACE + 'eyebrows-left-down': 0.45, FACE + 'eyebrows-right-extern-up': 0.8, FACE + 'eye-left-slit': 0.35, FACE + 'eye-right-slit': 0.35}),
 }
 SKIN = {'cemal': 'old_caucasian_male/textures/old_lightskinned_male_diffuse.png', 'elif': 'young_caucasian_female/textures/young_lightskinned_female_diffuse.png',
-        'nevzat': 'middleage_caucasian_male/textures/middleage_lightskinned_male_diffuse.png'}
+        'nevzat': 'middleage_caucasian_male/textures/middleage_lightskinned_male_diffuse.png',
+        'riza': 'middleage_caucasian_male/textures/middleage_lightskinned_male_diffuse.png', 'defne': 'middleage_caucasian_female/textures/middleage_lightskinned_female_diffuse.png'}
 
 
 def person(name, draft):
     s = Stage(dict(PEOPLE[name], name=name))
     skin = big(read('skins/' + SKIN[name]))
-    tone = {'cemal': (0.86, 0.94, 1.0), 'elif': (0.84, 0.90, 1.0), 'nevzat': (0.86, 0.93, 1.0)}[name]
+    tone = {'cemal': (0.86, 0.94, 1.0), 'elif': (0.84, 0.90, 1.0), 'nevzat': (0.86, 0.93, 1.0), 'riza': (0.78, 0.88, 0.98), 'defne': (0.92, 0.95, 1.0)}[name]
     skin[..., :3] = skin[..., :3] ** 1.12 * tone
-    pores = [(26, 0.005), (9, 0.005)] if name == 'elif' else [(26, 0.010), (7, 0.016)]
+    pores = [(26, 0.005), (9, 0.005)] if name in ('elif', 'defne') else [(26, 0.010), (7, 0.016)]
     s.body(s.material('skin', skin, rough=0.47, sss=0.5, bump=pores, spec=0.42))
     s.wear('eyes/HighPolyEyes', s.material('eyes', big(read('proxies/eyes/HighPolyEyes/textures/brown_eye.png'), 2), rough=0.06, alpha=True, spec=0.7, coat=0.6), 1)
     s.wear('eyelashes/Eyelashes01', s.material('lash', tint('eyelashes/Eyelashes01/textures/eyelashes01.png', (0.05, 0.04, 0.035)), alpha=True), 0)
-    hair = {'cemal': (0.62, 0.61, 0.58), 'elif': (0.17, 0.085, 0.05), 'nevzat': (0.035, 0.032, 0.035)}[name]
-    brow = {'cemal': 'eyebrow002', 'elif': 'eyebrow010', 'nevzat': 'eyebrow009'}[name]
+    hair = {'cemal': (0.62, 0.61, 0.58), 'elif': (0.17, 0.085, 0.05), 'nevzat': (0.035, 0.032, 0.035), 'riza': (0.05, 0.045, 0.045), 'defne': (0.02, 0.016, 0.018)}[name]
+    brow = {'cemal': 'eyebrow002', 'elif': 'eyebrow010', 'nevzat': 'eyebrow009', 'riza': 'eyebrow002', 'defne': 'eyebrow010'}[name]
     s.wear('eyebrows/' + brow, s.material('brow', tint(f'eyebrows/{brow}/textures/{brow}.png', [c * 0.8 for c in hair]), alpha=True), 1)
     strands = dict(rough=0.62, alpha=True, spec=0.18)
     if name == 'elif':
@@ -322,6 +331,13 @@ def person(name, draft):
         s.wear('hair/long01', mt, 1, move=lambda p: rest.setdefault('p', p))
         hairband(s, rest['p'], s.material('band', color=(0.55, 0.02, 0.025), rough=0.8, sheen=0.3))
         s.wear('clothes/male_worksuit01', s.material('cloth', overalls(), rough=0.85, bump=[(60, 0.02)], sheen=0.2), 1)
+    elif name == 'defne':
+        s.wear('hair/bob01', s.material('hair', tint('hair/bob01/textures/bob01_diffuse.png', hair, 1.3), **strands), 1)
+        s.wear(SUIT, s.material('cloth', suit((0.15, 0.008, 0.028), (0.03, 0.03, 0.035), 0.02), rough=0.55, sheen=0.4), 1)
+    elif name == 'riza':
+        s.wear('hair/Full_beard', s.material('beard', tint('hair/Full_beard/textures/Full_beard_black_diff.png', hair, 0.8), **strands), 1)
+        s.wear(SUIT, s.material('cloth', suit((0.022, 0.02, 0.024), (0.30, 0.22, 0.05), 0.02), rough=0.6, sheen=0.3), 1)
+        s.wear('clothes/fedora_cocked', s.material('hat', color=(0.012, 0.011, 0.013), rough=0.9, bump=[(45, 0.03)], sheen=0.4), 1)
     else:
         under = s.eye[1] + 0.62 if name == 'cemal' else 99  # the cap presses the hair flat
         s.wear('hair/short04', s.material('hair', tint('hair/short04/textures/short04_diffuse.png', hair, 1.2), **strands), 1, move=lambda p: np.stack([p[:, 0], np.minimum(p[:, 1], under), p[:, 2]], 1))

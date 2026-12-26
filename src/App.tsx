@@ -1,3 +1,4 @@
+import { connectPhone, IS_APP, leaveApp } from './utils/platform';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { inOwnColours } from './engine/silkImage';
 import { OnBack, useRootBack } from './utils/backStack';
@@ -6,6 +7,7 @@ import {
   BarChart3,
   Camera,
   Check,
+  Clapperboard,
   ChevronLeft,
   ChevronRight,
   Coins,
@@ -64,7 +66,7 @@ import {
 import { TjkLaunchPayload, TjkLiveModeScreen } from './components/TjkLiveModeScreen';
 import { HorsePicker } from './components/HorsePicker';
 import { CareerScreen } from './components/CareerScreen';
-import { chapterNo, chapterOf, prepRace, recordStoryRace, rivalOf, rivalStrength, stageOf, StoryOutcome } from './engine/careerStory';
+import { chapterNo, chapterOf, prepRace, recordStoryRace, rivalOf, rivalStrength, stageOf, StoryOutcome, twistOf } from './engine/careerStory';
 import { CascadeRaceFlow, SelectedRaceSelection } from './components/CascadeRaceFlow';
 import { menuMusicEngine, playUiSound, unlockSharedAudioContext } from './engine/AudioEngine';
 import { RaceConfig } from './engine/RaceSimulationEngine';
@@ -104,6 +106,7 @@ import {
   SurfaceType,
   TrackConditionType,
   WeatherType,
+  StorySave,
 } from './types/game';
 import { deleteRaceReplay10s, loadRaceReplay10s, saveRaceReplay10s } from './utils/replayStorage';
 
@@ -192,7 +195,7 @@ export default function App() {
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [screen, setScreen] = useState<ScreenId>('title');
   const [pickingHorse, setPickingHorse] = useState(false);
-  const [introDone, setIntroDone] = useState(false);
+  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes);
   const [lastExitHint, setLastExitHint] = useState(false);
   const [titleRevealKey, setTitleRevealKey] = useState(1);
   const [musicRunning, setMusicRunning] = useState(() => menuMusicEngine.isRunning());
@@ -449,9 +452,7 @@ export default function App() {
   );
 
   const startStoryRace = useCallback(
-    (kind: 'main' | 'prep') => {
-      const story = save.story;
-      if (!story) return;
+    (kind: 'main' | 'prep', story: StorySave) => {
       const stage = stageOf(story);
       const hippo = HIPPODROMES.find((h) => h.id === stage.hippodromeId) ?? HIPPODROMES[0];
       const prep = prepRace(story, currentHorse);
@@ -475,7 +476,7 @@ export default function App() {
         alreadyWonTrophy: Boolean(save.clearedStages[stage.level]?.trophyWon),
         preferredGateZone: 'auto',
         invitedHorseIds: main ? [chapterOf(story).rival, rivalOf(story).id] : undefined,
-        story: { chapter: chapterNo(story), kind, rivals: rivalStrength(story, kind) },
+        story: { chapter: chapterNo(story), kind, rivals: rivalStrength(story, kind), twist: main ? twistOf(story) : undefined },
       });
     },
     [save, currentHorse, currentJockey, launchRace]
@@ -786,7 +787,7 @@ export default function App() {
         scenarioId: activeScenarioId,
       });
       if (cfg.story && updated.story) {
-        const told = recordStoryRace(updated.story, cfg.story, summary.playerRank, prizeShare(summary.drivingReport?.whipFouls ?? 0));
+        const told = recordStoryRace(updated.story, cfg.story, summary.playerRank, prizeShare(summary.drivingReport?.whipFouls ?? 0), summary);
         updated.story = told.story;
         if (told.outcome.skillPoint) updated.skillPoints += 1;
         saveCareerData(updated);
@@ -927,9 +928,17 @@ export default function App() {
       return true;
     },
     () => {
+      if (IS_APP && lastExitHint) return leaveApp();
       setLastExitHint(true);
       window.setTimeout(() => setLastExitHint(false), 2600);
     }
+  );
+  useEffect(
+    () =>
+      connectPhone(() => {
+        if (screen === 'racing' && !paused) togglePause();
+      }),
+    [screen, paused, togglePause]
   );
   useEffect(() => {
     // On a phone in full screen the back button only leaves full screen, so the race waits there.
@@ -2316,6 +2325,15 @@ export default function App() {
               className="min-h-[46px] w-full py-2.5 clay-btn-sky clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <RotateCcw className="w-4 h-4" /> Yarışı Yeniden Başlat
+            </button>
+            <button
+              role="switch"
+              aria-checked={settings.cinematicOvertakes}
+              onClick={() => updateSettings({ ...settings, cinematicOvertakes: !settings.cinematicOvertakes })}
+              className="min-h-[46px] w-full py-2.5 px-4 clay-card-soft clay-press font-extrabold text-xs text-slate-800 flex items-center justify-between gap-2 whitespace-nowrap"
+            >
+              <span className="flex items-center gap-2"><Clapperboard className="w-4 h-4" /> Sinematik geçişler</span>
+              <span>{settings.cinematicOvertakes ? 'Açık' : 'Gizli'}</span>
             </button>
             <button
               onClick={leaveRace}

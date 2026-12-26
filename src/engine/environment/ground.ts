@@ -187,8 +187,11 @@ export function createGround(params: {
           vec2 tn = textureGrad(tTurfN, p * 0.42, dx * 0.42, dy * 0.42).xy * 2.0 - 1.0;
 
           // ---- harrowed sand --------------------------------------------------------------------------
-          float ran = (1.0 - smoothstep(uPack.x - 1.5, uPack.x + 1.5, mod(uPack.y - s, uLap)))
-            * exp(-pow((lat - uPack.z) / max(1.5, uPack.w), 2.0));
+          // Behind the leader the trodden look grows over a whole field's length, in patches, so no edge ever crosses the track
+          float since = mod(uPack.y - s, uLap);
+          float patchy = (gNoise(p * 0.23) * 0.6 + gNoise(p * 0.71) * 0.4 - 0.5);
+          float ran = smoothstep(0.0, 26.0, since + patchy * 22.0) * (1.0 - smoothstep(uPack.x - 34.0, uPack.x, since + patchy * 16.0))
+            * exp(-pow((lat + patchy * 3.0 - uPack.z) / max(1.5, uPack.w), 2.0));
           vec3 da = textureGrad(tDirt, p * 0.36, dx * 0.36, dy * 0.36).rgb;
           vec3 db = textureGrad(tDirt, p.yx * 0.071, dx.yx * 0.071, dy.yx * 0.071).rgb;
           vec3 dirt = da * mix(vec3(1.0), db * 3.6, 0.5) * mix(vec3(1.05, 0.98, 0.88), vec3(0.86, 0.84, 0.82), step(1.5, uSurface));
@@ -196,6 +199,9 @@ export function createGround(params: {
           float wob = (gNoise(vec2(s * 0.09, floor(lat / 2.6))) - 0.5) * 0.9;
           float hx = (lat + wob + (gNoise(vec2(lat * 3.0, s * 0.35)) - 0.5) * 0.09) * 28.0;
           float ridgeFade = clamp(1.0 - px * 6.5, 0.0, 1.0) * (1.0 - ran * 0.85) * (uSurface > 1.5 ? 0.25 : 1.0);
+          // The harrow never bites evenly: its rows fade out and come back, and loose sand lies over them.
+          float bite = smoothstep(0.32, 0.68, gNoise(vec2(lat * 0.55, s * 0.16)) * 0.6 + gNoise(p * 1.7) * 0.4);
+          ridgeFade *= 0.12 + 0.88 * bite;
           float ridge = sin(hx) * (0.6 + 0.8 * gNoise(vec2(lat * 5.0, s * 1.3)));
           float passBand = smoothstep(0.75, 1.0, abs(sin(lat * 1.208)));
           dirt *= 1.0 + 0.075 * ridge * ridgeFade - 0.12 * passBand * (1.0 - ran);
@@ -206,6 +212,12 @@ export function createGround(params: {
           float crumb = gNoise(p * 46.0) * 0.6 + gNoise(p * 97.0) * 0.4;
           dirt *= 1.0 + (crumb - 0.5) * 0.42 * near;
           dirt = mix(dirt, dirt * 1.75 + 0.02, step(0.985, gHash(floor(p * 34.0))) * near * 0.7);
+          // Clods the size of a fist, lighter on their dry tops, with shade in the hollows between them.
+          float mid = clamp(1.0 - px * 14.0, 0.0, 1.0);
+          float clod = gNoise(p * 8.5 + n2 * 2.0) * 0.5 + gNoise(mat2(0.8, 0.6, -0.6, 0.8) * p * 14.0) * 0.5;
+          dirt *= 1.0 + (clod - 0.5) * (0.34 + 0.5 * ran) * mid;
+          float dry = smoothstep(0.42, 0.74, gNoise(p * 0.37 + 4.0) * 0.55 + gNoise(p * 2.9) * 0.45);
+          dirt = mix(dirt, vec3(dot(dirt, vec3(0.4, 0.5, 0.1))) * vec3(1.42, 1.12, 0.80), dry * (0.38 + 0.2 * smoothstep(0.5, 0.7, clod) * mid) * (1.0 - uWet));
           // Damp patches left by the water cart.
           dirt *= 1.0 - 0.16 * smoothstep(0.45, 0.75, gNoise(vec2(s * 0.05, lat * 0.45)) * 0.7 + n2 * 0.3);
           float trod = clamp(ran * 0.75 + (uSurface > 1.5 ? 0.0 : 0.10), 0.0, 1.0) * max(course, courseSoft);
@@ -214,6 +226,7 @@ export function createGround(params: {
           vec2 dn = textureGrad(tDirtN, p * 0.36, dx * 0.36, dy * 0.36).xy * 2.0 - 1.0;
           dn *= 1.5 + ran * 1.6;
           dn += vec2(gNoise(p * 46.0 + vec2(0.35, 0.0)) - gNoise(p * 46.0), gNoise(p * 46.0) - gNoise(p * 46.0 + vec2(0.0, 0.35))) * 0.9 * near;
+          dn += vec2(gNoise(p * 8.5 + n2 * 2.0 + vec2(0.3, 0.0)) - gNoise(p * 8.5 + n2 * 2.0), gNoise(p * 8.5 + n2 * 2.0) - gNoise(p * 8.5 + n2 * 2.0 + vec2(0.0, 0.3))) * (0.9 + 1.4 * ran) * mid;
           vec2 pit = vec2(hoof.x, -hoof.y) * 0.85;
 
           // ---- paving ---------------------------------------------------------------------------------
@@ -250,7 +263,7 @@ export function createGround(params: {
           vec2 across = vec2(0.0);
           { vec2 g1 = vec2(dFdx(lat), dFdy(lat)); float det = dx.x * dy.y - dx.y * dy.x;
             if (abs(det) > 1e-12) across = vec2(g1.x * dy.y - g1.y * dx.y, g1.y * dx.x - g1.x * dy.x) / det; }
-          nn += across * cos(hx) * -0.15 * ridgeFade * isDirt * (1.0 - apron) * (1.0 - puddle);
+          nn += across * cos(hx) * -0.11 * ridgeFade * isDirt * (1.0 - apron) * (1.0 - puddle);
           gN = normalize(vec3(nn.x, 1.0, nn.y));
           diffuseColor.rgb = col;
         }`

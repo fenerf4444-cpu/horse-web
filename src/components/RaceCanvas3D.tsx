@@ -126,6 +126,8 @@ export interface HudSnapshot {
   pace?: { effort: number; low: number; high: number; inZone: boolean; flow: number; revolution: boolean; stretch: boolean };
   /** Enough left in the tank for an all-out drive to the post. */
   driveReady?: boolean;
+  /** In the stretch: metres before the post at which the breath runs out at the present rate, 0 when it lasts. */
+  breathShort?: number;
   onRail?: boolean;
   /** What the horse makes of its rider. */
   ride?: {
@@ -718,7 +720,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let photoUntil = 0;
     let signature: HudSnapshot['signature'] = null;
     let signatureUntil = 0;
-    let introRemaining = settingsRef.current.reducedCameraMotion ? 0 : INTRO_SECONDS;
+    /** Breath spent per metre, smoothed over roughly a hundred metres. */
+    let breathBurn = 0;
+    let breathMark: { at: number; breath: number } | null = null;
+    let introRemaining = settingsRef.current.reducedCameraMotion || !settingsRef.current.cinematicOvertakes ? 0 : INTRO_SECONDS;
     let introShot = 0;
     let rideEvent: HudSnapshot['rideEvent'] = null;
     let rushUntil = 0;
@@ -768,7 +773,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         return;
       }
       if (photoShown || !player.finished || player.rank > 4 || !winnerWireSnapshotUrl) return;
-      if (playerHomeAt === 0) playerHomeAt = elapsedTotal;
+      if (playerHomeAt === 0) {
+        playerHomeAt = elapsedTotal;
+        if (player.rank === 1) audio.playHorseCall('whinny');
+      }
       const home = sim.horses.filter((h) => h.finished).sort((a, b) => a.rank - b.rank);
       const waited = elapsedTotal - playerHomeAt;
       if (waited < 1 || (home.length < 3 && waited < 1.9)) return;
@@ -809,6 +817,14 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           audio.playSprintWhoosh();
         }
       }
+      if (racing && player.pace.stretch) {
+        breathMark ??= { at: player.distance, breath: player.stamina };
+        if (player.distance - breathMark.at >= 10) {
+          const burn = Math.max(0, breathMark.breath - player.stamina) / (player.distance - breathMark.at);
+          breathBurn = breathBurn ? breathBurn + (burn - breathBurn) * 0.3 : burn;
+          breathMark = { at: player.distance, breath: player.stamina };
+        }
+      }
       const directed = cfg.cinematicOvertakes && !cfg.reducedCameraMotion && camDirector.mode !== 'orbit360';
       if (!breakShotPlayed && sim.phase === 'racing') {
         breakShotPlayed = true;
@@ -821,7 +837,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         }
       }
       // Fixed camera on the winning post for the last strides.
-      if (!wireShotPlayed && sim.phase === 'racing' && remaining < 24 && player.rank <= 4 && !cfg.reducedCameraMotion) {
+      if (!wireShotPlayed && sim.phase === 'racing' && remaining < 24 && player.rank <= 4 && cfg.cinematicOvertakes && !cfg.reducedCameraMotion) {
         wireShotPlayed = true;
         camDirector.playShot(
           {
@@ -996,6 +1012,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             const wantShot = introRemaining > INTRO_SECONDS * 0.52 ? 1 : 2;
             if (wantShot !== introShot && introRemaining > 0) {
               introShot = wantShot;
+              if (wantShot === 2) audio.playHorseCall('whinny', 0.8);
               if (wantShot === 1) {
                 camDirector.playShot(
                   { kind: 'grandstand', focus: sceneBundle.finishLinePos, headingRad: sceneBundle.finishLineHeading },
@@ -1486,6 +1503,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             stretch: player.pace.stretch,
           },
           driveReady: player.pace.stretch && whipWorthIt(player.stamina, raceConfig.distanceMeters - player.distance),
+          breathShort: player.pace.stretch && breathBurn > 0.001 ? Math.max(0, raceConfig.distanceMeters - player.distance - player.stamina / breathBurn) : 0,
           onRail: player.onRail,
           ride: {
             rein: player.ride.rein, cover: player.ride.cover, tactic: player.ride.tactic, temper: player.ride.temper, combo: player.ride.combo,

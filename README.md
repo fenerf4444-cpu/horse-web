@@ -48,6 +48,8 @@ Ayrıca oyun içinde **Ayarlar & Simülasyon Doğrulama** ekranından aynı 11 f
   - Kamera yönetmeni (`CameraDirector.ts`): takip, jokey, TV, dron ve 360° kameralar; sollama, start ve finiş için sinematik çekimler.
   - Laf atma (`BanterDirector.ts`, `BanterBubbles.ts`): yalnızca sunumdur, simülasyona yazmaz; tohumlu determinizm korunur.
   - Adaptif çözünürlük ölçekleme ve tekrar modu. Geliştirici görüntüleyicileri: `npm run dev` ile `/tools/qa/race.html`, `track.html`, `rig.html`.
+- **Android uygulaması (`android/`, `src/utils/platform.ts`)**: Capacitor paketi. Google Play adımları [docs/play-store.md](docs/play-store.md) dosyasındadır.
+- **Kariyer hikâyesi (`src/data/story.ts`, `src/engine/careerStory.ts`)**: 12 bölüm, seçimler, itibar ve Kara Eküri. Portreler `tools/models/people.py`, yarış sesleri `tools/audio/recorded.py` ile üretilir.
 - **Ses Motoru & Sunucu (`src/engine/AudioEngine.ts`, `server.ts`)**:
   - Prosedürel Web Audio 4-nal koşu sesi, yarış konumuna duyarlı 3 kanallı çevresel ses mikseri (nal, son düzlük tribün coşkusu, rüzgâr/jokey uyarısı) ve menü sinematik müziği.
   - Express `/api/tts/commentary` uç noktası (IP başına hız sınırı ve 8.5 sn zaman aşımı koruması ile).

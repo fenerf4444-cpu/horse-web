@@ -98,10 +98,14 @@ export class RaceController {
     for (const e of this.sim.events.rideEvents) {
       if (e === 'perfect' || e === 'good' || e === 'miss') this.audio.playStroke(e, this.sim.getPlayerHorse().ride.combo);
       else if (e === 'balk') {
-        this.audio.playHorseSnort(1);
+        this.audio.playHorseCall('neigh');
         camDirector.triggerShake(0.2, 0.4);
-      } else if (e === 'burnout') this.audio.playHorseBreath(1);
-      else if (e === 'threaded') this.audio.playSprintWhoosh();
+      } else if (e === 'burnout') this.audio.playHorseSnort(1);
+      else if (e === 'barged' || e === 'crowded') {
+        this.audio.playHorseSnort(0.8, e === 'crowded' ? 0.3 : 0);
+        this.audio.playSaddleCreak(0.9);
+        camDirector.triggerShake(0.14, 0.3);
+      } else if (e === 'threaded') this.audio.playSprintWhoosh();
       if (!vibrationEnabled || !navigator.vibrate) continue;
       if (e === 'perfect') navigator.vibrate(9);
       else if (e === 'balk' || e === 'burnout' || e === 'foul') navigator.vibrate([45, 40, 45]);
@@ -242,8 +246,10 @@ export class RaceController {
       for (const hf of this.sim.events.hoofEvents) {
         if ((hf.beatIdx ?? 0) === 3 && hf.gain >= 0.85 && Math.abs(hf.pan) < 0.16) {
           this.playerBreathCounter = (this.playerBreathCounter + 1) % 2;
-          if (this.playerBreathCounter === 0 && (hf.isSprinting || hf.speedKmh >= 52 || hf.inFinalStretch)) {
-            const effort = hf.isSprinting ? 0.92 : hf.inFinalStretch ? 0.72 : 0.46;
+          // A gallop breathes with the stride. A fresh horse is heard every other one, a spent one on every one and hard
+          const spent = Math.max(0, Math.min(1, (55 - this.sim.getPlayerHorse().stamina) / 50));
+          if ((this.playerBreathCounter === 0 || spent > 0.45) && (hf.isSprinting || hf.speedKmh >= 52 || hf.inFinalStretch)) {
+            const effort = Math.min(1, (hf.isSprinting ? 0.5 : hf.inFinalStretch ? 0.36 : 0.22) + spent * 0.6);
             this.audio.playHorseBreath(effort, hf.pan);
           }
         }

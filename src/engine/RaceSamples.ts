@@ -5,6 +5,11 @@ import dirtUrl from '../assets/audio/hoof_dirt.mp3?url';
 import turfUrl from '../assets/audio/hoof_turf.mp3?url';
 import wetUrl from '../assets/audio/hoof_wet.mp3?url';
 import packUrl from '../assets/audio/pack.mp3?url';
+import blowUrl from '../assets/audio/blow.mp3?url';
+import neighUrl from '../assets/audio/neigh.mp3?url';
+import snortUrl from '../assets/audio/snort.mp3?url';
+import whinnyUrl from '../assets/audio/whinny.mp3?url';
+import whipUrl from '../assets/audio/whip.mp3?url';
 import { SurfaceType } from '../types/game';
 
 /** Layout written by tools/audio/build.py. */
@@ -14,6 +19,16 @@ const VARIANTS = 12;
 const LOOP_SEC = 8;
 /** Audio wrapped round both ends of every loop, so the encoder's silence never sounds. */
 export const LOOP_PAD = 0.25;
+
+/** Single sounds; those with a slot length hold four takes in a row. Cut by tools/audio/recorded.py. */
+const SHOTS = {
+  blow: { url: blowUrl, slot: 0.5 },
+  whip: { url: whipUrl, slot: 0.4 },
+  snort: { url: snortUrl, slot: 0 },
+  neigh: { url: neighUrl, slot: 0 },
+  whinny: { url: whinnyUrl, slot: 0 },
+};
+export type ShotName = keyof typeof SHOTS;
 
 /** Footfalls of a transverse gallop within one stride; the gap after the last is the moment of suspension. */
 export const FOOTFALLS = [0.02, 0.16, 0.34, 0.5] as const;
@@ -68,6 +83,7 @@ function findShift(buffer: AudioBuffer): number {
 export class RaceSamples {
   private hoof = new Map<string, { buffer: AudioBuffer; shift: number }>();
   private surge: AudioBuffer | null = null;
+  private readonly shots = new Map<ShotName, AudioBuffer>();
   private packGain: GainNode;
   private packSource: AudioBufferSourceNode | null = null;
   private murmurGain: GainNode;
@@ -96,6 +112,7 @@ export class RaceSamples {
     void loadAudio(ctx, packUrl).then((b) => (this.packSource = this.loop(b, this.packGain)));
     void loadAudio(ctx, murmurUrl).then((b) => this.loop(b, this.murmurGain));
     void loadAudio(ctx, roarUrl).then((b) => this.loop(b, this.roarGain));
+    for (const name of Object.keys(SHOTS) as ShotName[]) void loadAudio(ctx, SHOTS[name].url).then((b) => b && this.shots.set(name, b));
     void loadAudio(ctx, surgeUrl).then((b) => (this.surge = b));
   }
 
@@ -129,6 +146,29 @@ export class RaceSamples {
     src.start();
   }
 
+  /** Plays one take of a recorded sound. Returns false while it is still loading, so the caller can make do. */
+  playShot(name: ShotName, to: AudioNode, gain: number, pan = 0, rate = 1): boolean {
+    const buffer = this.shots.get(name);
+    if (!buffer || this.ctx.state !== 'running') return false;
+    const { slot } = SHOTS[name];
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.playbackRate.value = rate * (0.96 + Math.random() * 0.08);
+    const g = this.ctx.createGain();
+    g.gain.value = gain;
+    let tail: AudioNode = src.connect(g);
+    if (typeof this.ctx.createStereoPanner === 'function') {
+      const p = this.ctx.createStereoPanner();
+      p.pan.value = Math.max(-0.7, Math.min(0.7, pan));
+      tail = g.connect(p);
+    }
+    tail.connect(to);
+    src.onended = () => tail.disconnect();
+    if (slot) src.start(this.ctx.currentTime, Math.floor(Math.random() * 4) * slot, slot);
+    else src.start();
+    return true;
+  }
+
   silenceGallop() {
     this.packGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
     this.strides.clear();
@@ -156,7 +196,7 @@ export class RaceSamples {
       if (d < AUDIBLE_METERS) this.near.push({ r, d });
       else this.strides.delete(r.id);
     }
-    this.packGain.gain.setTargetAtTime(Math.min(0.26, rumble * 0.11), now, 0.25);
+    this.packGain.gain.setTargetAtTime(Math.min(0.14, rumble * 0.06), now, 0.25);
     this.packSource?.playbackRate.setTargetAtTime(0.8 + Math.min(1, speed / 65) * 0.22, now, 0.4);
 
     const bank = this.hoof.get(wet ? 'wet' : surface === 'dirt' ? 'dirt' : 'turf');
@@ -181,7 +221,7 @@ export class RaceSamples {
       if (!bank || n >= MAX_CLOSE_HORSES || r.speedKmh < 8 || s.rate < 0.15) continue;
       // The faster the horse underneath goes, the harder every landing comes up through the saddle
       const effort = r.isPlayer ? Math.max(0, Math.min(1, (r.speedKmh - 48) / 18)) : 0;
-      const level = (r.isPlayer ? 0.95 + effort * 0.3 : 0.5) / (1 + (d / 8) ** 1.6);
+      const level = (r.isPlayer ? 1.2 + effort * 0.35 : 0.62) / (1 + (d / 8) ** 1.6);
       const pan = Math.max(-0.85, Math.min(0.85, ((r.worldX - listener.x) * rx + (r.worldZ - listener.z) * rz) / (d + 2.5)));
       for (let k = 0; k < 4; k++) {
         const next = Math.floor(s.unwrapped - FOOTFALLS[k]) + 1 + FOOTFALLS[k];

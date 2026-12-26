@@ -22,7 +22,9 @@ const RECOVERED = 12;
 
 export type BeatQuality = 'perfect' | 'good' | 'miss';
 export type RideEvent =
-  | BeatQuality | 'whip_perfect' | 'whip_off' | 'whip_empty' | 'balk' | 'burnout' | 'recovered' | 'foul' | 'threaded';
+  | BeatQuality | 'whip_perfect' | 'whip_off' | 'whip_empty' | 'balk' | 'burnout' | 'recovered' | 'foul' | 'threaded'
+  /** Leaned a rival out of the way, or is being leaned on. */
+  | 'barged' | 'crowded';
 
 export function createRide(): RideState {
   return { beat: 0, beatSec: 0.85, combo: 0, lift: 0, temper: 0, balk: 0, burnout: false, emptySec: 0, rein: 0, cover: 0, tactic: 0 };

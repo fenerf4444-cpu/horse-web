@@ -72,7 +72,7 @@ async function startServer() {
     try {
       const upstream = await fetch(`https://medya-cdn.tjk.org/formaftp/${id}.jpg`, { signal: AbortSignal.timeout(5500), headers: { Referer: 'https://www.tjk.org/' } });
       if (!upstream.ok || !(upstream.headers.get('content-type') ?? '').startsWith('image/jpeg')) return void res.status(404).end();
-      res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800' }).send(Buffer.from(await upstream.arrayBuffer()));
+      res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800', 'Access-Control-Allow-Origin': '*' }).send(Buffer.from(await upstream.arrayBuffer()));
     } catch {
       res.status(502).end();
     }

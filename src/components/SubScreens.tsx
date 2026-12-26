@@ -2357,7 +2357,7 @@ export const SettingsAndQAScreen: React.FC<{
                 {[
                   ['commentaryEnabled', 'Canlı Yarış Anlatım Altyazısı'],
                   ['banterEnabled', 'Atların ve Jokeylerin Laf Atması'],
-                  ['cinematicOvertakes', 'Geçişlerde Sinematik Ağır Çekim'],
+                  ['cinematicOvertakes', 'Sinematik geçişler (açılış, laf atma, bitiş)'],
                   ['leftHandedMobile', 'Mobil Solak Kontrol Düzeni'],
                   ['vibrationEnabled', 'Mobil Dokunsal Titreşim'],
                   ['autoAdvanceCareer', 'Kariyer Sonraki Yarış Hızlı Geçişi'],

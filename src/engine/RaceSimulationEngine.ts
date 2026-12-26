@@ -33,6 +33,7 @@ import { courseFor } from '../data/tracks';
 import { REPLAY_HZ } from './ReplayPlayer';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 import { calculateTjkReward, DEFAULT_TJK_SAVE } from './TjkAlgoEngine';
+import type { RaceTwist } from '../data/story';
 import { createPace, distanceMisfit, driveReserve, EFFORT_KMH, effortCost, legTypeOf, placeZone, rideEffort, updateFlow } from './pacing';
 import {
   RideEvent, WHIP_LIMIT, againstNature, breathBack, createRide, driveStroke, foulsOf, judgeBeat, liftKmh, prizeShare, rideDrag, slipstream, strike, strikePower, updateRide,
@@ -62,7 +63,7 @@ export interface RaceConfig {
   /** Rivals that must be in the field. */
   invitedHorseIds?: string[];
   /** Set when the race belongs to the career story. */
-  story?: { chapter: number; kind: 'main' | 'prep'; /** Strength of the rivals on the 1 to 12 scale of the career stages. */ rivals: number };
+  story?: { chapter: number; kind: 'main' | 'prep'; /** Strength of the rivals on the 1 to 12 scale of the career stages. */ rivals: number; twist?: RaceTwist };
   existingRecordSec?: number | null;
   alreadyWonTrophy?: boolean;
   waitForVisualCooldown?: boolean;
@@ -169,6 +170,10 @@ export function applyUpgradesToStats(
 
 /** How long the horses are shown pulling up before the result. */
 const RUN_OUT_SEC = 9;
+
+/** Speed a horse gives up to lean another one over, and what the other one loses, km/h. */
+const SHOVE_KMH = 2.2;
+const SHOVED_KMH = 1.7;
 
 /** Most a rival speeds up or waits to stay with the player before the straight, km/h. */
 const PACK_PULL = 1.7;
@@ -670,7 +675,7 @@ export class RaceSimulationEngine {
 
     // Pure chance gate draw ("Şans Kurası"), except badStartHandicap scenario
     let playerGate = gates[0];
-    if (this.config.badStartHandicap) {
+    if (this.lateStart) {
       playerGate = totalRunners - 1;
     }
 
@@ -749,7 +754,7 @@ export class RaceSimulationEngine {
               const leg_wraps = idx % 3 === 1 ? wrapPresets[idx % wrapPresets.length] : undefined;
               return headgear || leg_wraps ? { headgear, leg_wraps } : undefined;
             })(),
-        distance: r.isPlayer && this.config.badStartHandicap ? -3.5 : 0,
+        distance: r.isPlayer && this.lateStart ? (this.config.badStartHandicap ? -3.5 : -0.5) : 0,
         lane: r.gate,
         targetLane: r.gate,
         lateralVelocity: 0,
@@ -763,8 +768,8 @@ export class RaceSimulationEngine {
         targetSpeedKmh: 0,
         accelerationMs2: 0,
         maxSpeedReachedKmh: 0,
-        stamina: 100,
-        harmony:
+        stamina: r.isPlayer && this.config.story?.twist === 'tired' ? 88 : 100,
+        harmony: r.isPlayer && this.config.story?.twist === 'fresh' ? 78 :
           r.isPlayer && this.config.tacticalBriefing === 'front_push'
             ? 62
             : r.isPlayer && this.config.tacticalBriefing === 'draft_stalk'
@@ -1143,8 +1148,8 @@ export class RaceSimulationEngine {
       const startTrait = h.profile.traits.startReaction / 100;
       const jockeyStart = h.jockey.specialty.startTiming;
       let breakSpeed = 24 + startTrait * 6.5 * jockeyStart;
-      if (h.isPlayer && this.config.badStartHandicap) {
-        breakSpeed = 16;
+      if (h.isPlayer && this.lateStart) {
+        breakSpeed = this.config.badStartHandicap ? 16 : 23;
       } else if (h.isPlayer) {
         if (this.config.tacticalBriefing === 'front_push') {
           breakSpeed += 1.8;
@@ -1185,6 +1190,7 @@ export class RaceSimulationEngine {
     const maxLatRate =
       1.6 * (0.88 + steerSensitivity * 0.24) * pocketAssist * Math.min(1, h.speedMs / 9); // lanes per second
     const desiredLatVel = curvedSteer * maxLatRate;
+    this.leaning.set(h.id, steerMag > 0.3 ? curvedSteer : 0);
     const latSnap = h.blockedAhead && steerMag > 0.14 ? 7.5 : 5.6;
     h.lateralVelocity += (desiredLatVel - h.lateralVelocity) * Math.min(1, dt * latSnap);
 
@@ -1479,6 +1485,66 @@ export class RaceSimulationEngine {
   /** Seconds left of a rival's answer to the horse beside it, and when it may answer again. */
   private readonly answers = new Map<string, { left: number; ready: number }>();
 
+  /** When each of the riders paid to lean on the player tries it again. */
+  private readonly hired = new Map<string, number>();
+
+  /** Three riders of the field work for the other side: beside the player they lean in, then need a while to try again. */
+  private leansOnPlayer(h: HorseSimState): number {
+    if (this.config.story?.twist !== 'rough' || h.index % 3 !== 1 || this.raceTimeSec < 12) return 0;
+    const me = this.getPlayerHorse();
+    const side = me.lane - h.lane;
+    if (me.finished || Math.abs(me.distance - h.distance) > 2.2 || Math.abs(side) > 2.4) return 0;
+    const ready = this.hired.get(h.id) ?? 0;
+    if (this.raceTimeSec > ready + 1.8) this.hired.set(h.id, this.raceTimeSec + 9);
+    else if (this.raceTimeSec < ready) return ready - this.raceTimeSec > 7.2 ? Math.sign(side) : 0;
+    return Math.sign(side);
+  }
+
+  private get lateStart() {
+    return this.config.badStartHandicap || this.config.story?.twist === 'late';
+  }
+
+  /** How hard each horse is being asked to go sideways, -1 to 1. */
+  private readonly leaning = new Map<string, number>();
+  /** Horses in a shoving match: seconds it still costs speed, km/h lost, and how long the lean has held. */
+  private readonly shoves = new Map<string, { left: number; kmh: number; held: number; quiet: number }>();
+
+  private shoveOf(h: HorseSimState) {
+    let s = this.shoves.get(h.id);
+    if (!s) this.shoves.set(h.id, (s = { left: 0, kmh: 0, held: 0, quiet: 0 }));
+    return s;
+  }
+
+  /** Half a tonne leaning on half a tonne: the one who pushes wins ground sideways and both lose speed forwards. */
+  private shove(by: HorseSimState, on: HorseSimState, force: number, dt: number) {
+    const a = this.shoveOf(by);
+    const b = this.shoveOf(on);
+    a.held += dt;
+    a.left = b.left = 0.3;
+    a.kmh = Math.max(a.kmh, SHOVE_KMH * force);
+    b.kmh = Math.max(b.kmh, SHOVED_KMH * force);
+    by.stamina = Math.max(0, by.stamina - dt * 0.7 * force);
+    on.stamina = Math.max(0, on.stamina - dt * 0.3 * force);
+    if (a.held > 0.4 && a.quiet <= 0 && (by.isPlayer || on.isPlayer)) {
+      a.quiet = 3;
+      this.events.rideEvents.push(by.isPlayer ? 'barged' : 'crowded');
+    }
+  }
+
+  /** Km/h lost to a shoving match, fading once the two come apart. */
+  private shoveDrag(h: HorseSimState, dt: number): number {
+    const s = this.shoves.get(h.id);
+    if (!s) return 0;
+    s.quiet -= dt;
+    if (s.left <= 0) {
+      s.held = 0;
+      s.kmh = 0;
+      return 0;
+    }
+    s.left -= dt;
+    return s.kmh * Math.min(1, Math.max(0, s.left) / 0.2);
+  }
+
   /**
    * Rivals race the player, not the clock. Before the straight the field draws together around the player's horse;
    * in the straight only a rival that is being passed fights back, so the better ride still decides the race.
@@ -1588,6 +1654,9 @@ export class RaceSimulationEngine {
           desiredLane = Math.min(this.track.config.laneCount - 1.2, h.lane + 1.35);
         } else if (insideClear) {
           desiredLane = Math.max(0.2, h.lane - 1.25);
+        } else if (h.aiPlan.aggression > 0.6 && remaining < 900 && h.stamina > 20) {
+          // Boxed in with the race getting serious: a bold rider makes a gap where there is none
+          desiredLane = h.lane + (h.lane < this.track.config.laneCount - 2 ? 1 : -1);
         }
       } else if (sample.curvature > 0 && skill > 0.6) {
         // Smart AI gravitates closer to inner rail on turns if unobstructed
@@ -1616,7 +1685,9 @@ export class RaceSimulationEngine {
     }
 
     // Smooth lateral steering toward targetLane
-    const laneDiff = h.targetLane - h.lane;
+    const lean = this.leansOnPlayer(h);
+    const laneDiff = lean ? lean * 1.2 : h.targetLane - h.lane;
+    this.leaning.set(h.id, (lean || h.blockedAhead) && Math.abs(laneDiff) > 0.4 ? Math.sign(laneDiff) * Math.min(0.9, h.aiPlan.aggression) : 0);
     const maxLatRate = 1.35 * (0.85 + (h.effectiveStats.cornering / 100) * 0.25) * Math.min(1, h.speedMs / 9);
     const desiredVel = Math.max(-maxLatRate, Math.min(maxLatRate, laneDiff * 1.7));
     h.lateralVelocity += (desiredVel - h.lateralVelocity) * Math.min(1, dt * 4);
@@ -1765,6 +1836,7 @@ export class RaceSimulationEngine {
       h.contactPenaltyTimer = Math.max(0, h.contactPenaltyTimer - dt);
       contactPenalty = 1.2 * (h.contactPenaltyTimer / 0.65);
     }
+    contactPenalty += this.shoveDrag(h, dt);
 
     // Turn penalty (sharp cornering slows on tight-turn hippodromes if cornering stat is low)
     const sample = this.track.sampleHorsePosition(h.distance, h.lane);
@@ -1921,28 +1993,36 @@ export class RaceSimulationEngine {
               // Lateral separation (shoulder-to-shoulder / lane-change guard)
               const overlapLane = minDistLane - absLane;
               const pushDir = dLane >= 0 ? 1 : -1;
+              // Whoever leans in gives less ground than the horse that is leaned on
+              const aLeans = Math.max(0, -(this.leaning.get(a.id) ?? 0) * pushDir);
+              const bLeans = Math.max(0, (this.leaning.get(b.id) ?? 0) * pushDir);
+              const edge = Math.max(-1, Math.min(1, bLeans - aLeans));
+              if (pass === 0 && Math.abs(edge) > 0.25 && this.phase === 'racing') {
+                if (edge < 0) this.shove(a, b, -edge, dt);
+                else this.shove(b, a, edge, dt);
+              }
               const halfPush = overlapLane * 0.54;
 
               const prevA = a.lane;
               const prevB = b.lane;
-              a.lane = Math.max(0, Math.min(maxLane, a.lane + pushDir * halfPush));
-              b.lane = Math.max(0, Math.min(maxLane, b.lane - pushDir * halfPush));
+              a.lane = Math.max(0, Math.min(maxLane, a.lane + pushDir * halfPush * (1 + edge * 0.9)));
+              b.lane = Math.max(0, Math.min(maxLane, b.lane - pushDir * halfPush * (1 - edge * 0.9)));
 
               // If one horse is pinned against rail, transfer remainder to free horse
               const movedA = Math.abs(a.lane - prevA);
               const movedB = Math.abs(b.lane - prevB);
               const remainingSep = overlapLane - (movedA + movedB);
               if (remainingSep > 0.001) {
-                if (movedA < halfPush * 0.5) {
+                if (movedA < halfPush * 0.5 * (1 + edge * 0.9)) {
                   b.lane = Math.max(0, Math.min(maxLane, b.lane - pushDir * remainingSep));
-                } else if (movedB < halfPush * 0.5) {
+                } else if (movedB < halfPush * 0.5 * (1 - edge * 0.9)) {
                   a.lane = Math.max(0, Math.min(maxLane, a.lane + pushDir * remainingSep));
                 }
               }
 
               // Damp converging lateral velocity so neither horse slices across
-              if (a.lateralVelocity * pushDir < 0) a.lateralVelocity *= 0.22;
-              if (b.lateralVelocity * pushDir > 0) b.lateralVelocity *= 0.22;
+              if (a.lateralVelocity * pushDir < 0) a.lateralVelocity *= edge < -0.25 ? 0.93 : 0.22;
+              if (b.lateralVelocity * pushDir > 0) b.lateralVelocity *= edge > 0.25 ? 0.93 : 0.22;
             } else {
               // Longitudinal separation (trailing horse blocked by horse directly ahead)
               const overlapLong = minDistLong - absLong;
@@ -2005,7 +2085,6 @@ export class RaceSimulationEngine {
         }
       }
     }
-    void dt;
   }
 
   public getPlayerContactEdge(): { side: 'left' | 'right' | 'both' | null; intensity: number } {

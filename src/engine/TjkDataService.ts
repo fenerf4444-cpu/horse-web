@@ -1,3 +1,4 @@
+import { apiUrl } from '../utils/platform';
 import { HIPPODROMES } from '../data/roster';
 import { SurfaceType, TrackConditionType, WeatherType } from '../types/game';
 import {
@@ -280,7 +281,7 @@ async function fetchJsonWithProxyFallback(
   try {
     const ctrl = new AbortController();
     const tid = window.setTimeout(() => ctrl.abort(), 5500);
-    const res = await fetch(proxyUrl, { signal: ctrl.signal });
+    const res = await fetch(apiUrl(proxyUrl), { signal: ctrl.signal });
     window.clearTimeout(tid);
     if (res.ok) {
       const json = (await res.json()) as { ok?: boolean; data?: unknown };

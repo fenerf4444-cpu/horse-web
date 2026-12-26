@@ -405,6 +405,12 @@ export interface StorySave {
   results: Record<number, number>;
   /** Last chapter whose opening scene has been watched. */
   heard: number;
+  /** 0 to 100: what the racing world thinks of the stable. */
+  honour: number;
+  /** Which answer was given in each chapter this season. */
+  choices: Record<number, number>;
+  /** Races finished ahead of and behind the chapter's rival. */
+  duels: [number, number];
 }
 
 export interface CareerSaveData {

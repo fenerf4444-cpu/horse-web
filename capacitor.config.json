@@ -1,0 +1,8 @@
+{
+  "appId": "com.horsetjk.game",
+  "appName": "horsetjk",
+  "webDir": "dist",
+  "backgroundColor": "#0b1b2d",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}
