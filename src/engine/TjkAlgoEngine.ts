@@ -125,25 +125,11 @@ export function getNextLicenseProgress(state?: Partial<TjkSaveState> | null): {
   };
 }
 
-// 14-Factor Prior Weights (exact Z-score linear combination prior to Softmax)
-const PRIOR_W = {
-  hp: 0.30,
-  form: 0.45,
-  win6: 0.20,
-  top3_6: 0.15,
-  trend: 0.10,
-  kilo: -0.10,
-  kgs: -0.15,
-  gate: -0.05,
-  age: -0.05,
-  s20: 0.10,
-  surf: 0.10,
-  rating: 0.40,
-  jock: 0.15,
-  trn: 0.10,
-} as const;
-
-type FeatureKey = keyof typeof PRIOR_W;
+/**
+ * Weights of the form model, used only while the pool has no numbers yet. Fitted on 475 official results (13-26 December 2026);
+ * weight, draw, days off and the last 20 runs told nothing beyond these.
+ */
+const FORM_W = { form: 0.05, last: 0.25, hp: 0.39 } as const;
 
 const TOP_JOCKEY_RATING: Record<string, number> = {
   'HALİS KARATAŞ': 98,
@@ -197,66 +183,23 @@ function stableHash(str: string): number {
   return Math.abs(h);
 }
 
-function parseLast6Metrics(last6: string): {
-  form: number;
-  win6: number;
-  top3_6: number;
-  trend: number;
-} {
-  const cleaned = last6
-    .replace(/[^0-9]/g, '')
-    .slice(-6)
-    .split('')
-    .map((ch) => {
-      const n = Number(ch);
-      return n === 0 ? 10 : n;
-    });
+/** Finishing places of the last runs, newest first. TJK writes them oldest first as surface letter and place, 0 for tenth or worse. */
+function lastRuns(last6: string): { place: number; surface: SurfaceType | null }[] {
+  const runs = [...last6.toUpperCase().matchAll(/([ÇCKS])?\s*-?(\d)/g)].slice(-6).map((m) => ({
+    place: m[2] === '0' ? 10 : Number(m[2]),
+    surface: m[1] === 'K' ? ('dirt' as const) : m[1] === 'S' ? ('synthetic' as const) : m[1] ? ('turf' as const) : null,
+  }));
+  return runs.reverse();
+}
 
-  if (cleaned.length === 0) {
-    return { form: 0.35, win6: 0.08, top3_6: 0.25, trend: 0 };
-  }
+const placeScore = (place: number) => [1, 0.74, 0.54, 0.38, 0.24, 0.14][place - 1] ?? 0.06;
 
-  // Last character in TJK SON6 is the MOST RECENT run
-  const recentFirst = [...cleaned].reverse();
-  const weights = [1.6, 1.35, 1.15, 1.0, 0.85, 0.7];
-  const scoreMap = (pos: number): number => {
-    if (pos <= 1) return 1.0;
-    if (pos === 2) return 0.74;
-    if (pos === 3) return 0.54;
-    if (pos === 4) return 0.38;
-    if (pos === 5) return 0.24;
-    if (pos === 6) return 0.14;
-    return 0.06;
-  };
-
-  let wSum = 0;
-  let totalW = 0;
-  let wins = 0;
-  let top3 = 0;
-  for (let i = 0; i < recentFirst.length; i++) {
-    const pos = recentFirst[i];
-    const w = weights[i] ?? 0.6;
-    wSum += scoreMap(pos) * w;
-    totalW += w;
-    if (pos === 1) wins++;
-    if (pos <= 3) top3++;
-  }
-
-  const recentAvg =
-    recentFirst.slice(0, Math.min(3, recentFirst.length)).reduce((s, p) => s + scoreMap(p), 0) /
-    Math.min(3, recentFirst.length);
-  const olderSlice = recentFirst.slice(3);
-  const olderAvg =
-    olderSlice.length > 0
-      ? olderSlice.reduce((s, p) => s + scoreMap(p), 0) / olderSlice.length
-      : recentAvg;
-
-  return {
-    form: wSum / Math.max(0.1, totalW),
-    win6: wins / cleaned.length,
-    top3_6: top3 / cleaned.length,
-    trend: recentAvg - olderAvg,
-  };
+function formOf(last6: string): { form: number; last: number } | null {
+  const runs = lastRuns(last6);
+  if (runs.length === 0) return null;
+  const weights = [1.6, 1.35, 1.15, 1, 0.85, 0.7];
+  const total = runs.reduce((s, _, i) => s + weights[i], 0);
+  return { form: runs.reduce((s, r, i) => s + placeScore(r.place) * weights[i], 0) / total, last: placeScore(runs[0].place) };
 }
 
 function estimateJockeyRating(jockeyName: string): number {
@@ -265,24 +208,15 @@ function estimateJockeyRating(jockeyName: string): number {
   for (const [k, v] of Object.entries(TOP_JOCKEY_RATING)) {
     if (upper.includes(k) || k.includes(upper)) return v;
   }
-  const h = stableHash(upper);
-  return 74 + (h % 14);
+  return 80;
 }
 
-function estimateTrainerRating(trainerName: string): number {
-  const upper = trainerName.toUpperCase().trim();
-  const h = stableHash(upper);
-  return 73 + (h % 18);
-}
-
-function getPreferredSurfacesForRunner(
-  horse: TjkHorseEntry,
-  raceSurface: SurfaceType
-): SurfaceType[] {
-  const h = stableHash(horse.name + horse.pedigree);
-  if (h % 3 === 0) return [raceSurface, raceSurface === 'turf' ? 'synthetic' : 'turf'];
-  if (h % 3 === 1) return ['dirt', 'synthetic'];
-  return ['turf', 'dirt'];
+/** Going a horse has shown it can run on. With nothing in the book it gets the benefit of the doubt. */
+function getPreferredSurfacesForRunner(horse: TjkHorseEntry, raceSurface: SurfaceType): SurfaceType[] {
+  const runs = lastRuns(horse.last6).filter((r) => r.surface);
+  const liked = [...new Set(runs.filter((r) => r.place <= 4).map((r) => r.surface as SurfaceType))];
+  const triedHere = runs.some((r) => r.surface === raceSurface);
+  return liked.includes(raceSurface) || triedHere && liked.length > 0 ? liked : [raceSurface, ...liked];
 }
 
 function deriveRunningStyle(horse: TjkHorseEntry): TjkRunningStyle {
@@ -506,79 +440,30 @@ export function computeTjkRaceField(
   const active = entries.filter((e) => !e.isScratched);
   if (active.length === 0) return [];
 
-  // 1. Extract 14 raw features per runner
-  const rawList = active.map((h) => {
-    const l6 = parseLast6Metrics(h.last6);
-    const jock = estimateJockeyRating(h.jockeyName);
-    const trn = estimateTrainerRating(h.trainerName);
-    const kgsVal = h.kgs > 0 ? Math.min(180, h.kgs) : 21;
-    const hpVal = h.handicap > 0 ? h.handicap : 45 + l6.form * 25;
-    const s20Val = h.last20 > 0 ? h.last20 : 12 + l6.form * 14;
-    const surfCompat = getPreferredSurfacesForRunner(h, raceSurface).includes(raceSurface) ? 1 : 0;
-    const ratingVal = h.ratingRaw > 0 ? h.ratingRaw : hpVal * 0.65 + l6.form * 40 + jock * 0.35;
+  const rawList = active.map((h) => ({ horse: h, jock: estimateJockeyRating(h.jockeyName), form: formOf(h.last6) }));
 
-    const feats: Record<FeatureKey, number> = {
-      hp: hpVal,
-      form: l6.form,
-      win6: l6.win6,
-      top3_6: l6.top3_6,
-      trend: l6.trend,
-      kilo: h.weightKg || 56,
-      kgs: kgsVal,
-      gate: h.startBox || h.no,
-      age: h.age || 4,
-      s20: s20Val,
-      surf: surfCompat,
-      rating: ratingVal,
-      jock,
-      trn,
-    };
-    return { horse: h, feats, jock };
-  });
+  // 1. What the form book says, each figure measured against this field; an unknown figure counts as average
+  const against = (values: (number | null)[]) => {
+    const known = values.filter((v): v is number => v !== null);
+    const mean = known.reduce((a, b) => a + b, 0) / Math.max(1, known.length);
+    const spread = Math.sqrt(known.reduce((a, v) => a + (v - mean) ** 2, 0) / Math.max(1, known.length)) || 1;
+    return values.map((v) => (v === null ? 0 : (v - mean) / spread));
+  };
+  const form = against(rawList.map((r) => r.form?.form ?? null));
+  const last = against(rawList.map((r) => r.form?.last ?? null));
+  const hp = against(rawList.map((r) => (r.horse.missingFactors?.includes('HP') ? null : r.horse.handicap)));
+  const odds = rawList.map((_, i) => Math.exp(form[i] * FORM_W.form + last[i] * FORM_W.last + hp[i] * FORM_W.hp));
+  const sumOdds = odds.reduce((a, b) => a + b, 0);
+  const pModels = odds.map((o) => o / sumOdds);
 
-  // 2. Z-score standardization across the race field
-  const keys = Object.keys(PRIOR_W) as FeatureKey[];
-  const mean: Record<FeatureKey, number> = {} as Record<FeatureKey, number>;
-  const std: Record<FeatureKey, number> = {} as Record<FeatureKey, number>;
-
-  for (const k of keys) {
-    const vals = rawList.map((r) => r.feats[k]);
-    const m = vals.reduce((a, b) => a + b, 0) / vals.length;
-    const variance = vals.reduce((a, v) => a + (v - m) * (v - m), 0) / Math.max(1, vals.length);
-    mean[k] = m;
-    std[k] = Math.max(0.0001, Math.sqrt(variance));
-  }
-
-  const rawScores = rawList.map((r) => {
-    let score = 0;
-    for (const k of keys) {
-      const z = (r.feats[k] - mean[k]) / std[k];
-      score += z * PRIOR_W[k];
-    }
-    return score;
-  });
-
-  // 3. Softmax pModel
-  const maxS = Math.max(...rawScores);
-  const expModel = rawScores.map((s) => Math.exp((s - maxS) * 1.12));
-  const sumExpModel = expModel.reduce((a, b) => a + b, 0) || 1;
-  const pModels = expModel.map((e) => Math.max(0.005, e / sumExpModel));
-
-  // 4. Market probability from AGF1 or 1/Ganyan
-  const rawMarket = rawList.map((r) => {
-    if (r.horse.agf1 > 0) return r.horse.agf1;
-    if (r.horse.ganyan > 1.0) return 100 / r.horse.ganyan;
-    return 100 / rawList.length;
-  });
-  const sumMarket = rawMarket.reduce((a, b) => a + b, 0) || 1;
-  const pMarkets = rawMarket.map((m) => Math.max(0.005, m / sumMarket));
-
-  // 5. Log-pool Blend: 0.70 * ln(pModel) + 0.30 * ln(pMarket) -> Softmax
-  const logBlended = rawList.map((_, i) => 0.7 * Math.log(pModels[i]) + 0.3 * Math.log(pMarkets[i]));
-  const maxL = Math.max(...logBlended);
-  const expBlend = logBlended.map((l) => Math.exp(l - maxL));
-  const sumBlend = expBlend.reduce((a, b) => a + b, 0) || 1;
-  const pFinals = expBlend.map((e) => e / sumBlend);
+  // 2. What the pool says: AGF, else the win odds. On 468 official results the AGF favourite won 29% of the races and
+  // adding form to it made the call worse, so where the pool has spoken its order is the order.
+  const byAgf = rawList.some((r) => r.horse.agf1 > 0);
+  const byOdds = !byAgf && rawList.some((r) => r.horse.ganyan > 1);
+  const pool = rawList.map((r, i) => (byAgf ? Math.max(0.2, r.horse.agf1) : byOdds ? (r.horse.ganyan > 1 ? 100 / r.horse.ganyan : 0.5) : pModels[i] * 100));
+  const sumPool = pool.reduce((a, b) => a + b, 0);
+  const pMarkets = pool.map((p) => p / sumPool);
+  const pFinals = pMarkets;
 
   // Compute sorted rank percentiles (100 = strongest, 0 = weakest)
   const indexed = pFinals.map((p, i) => ({ p, i })).sort((a, b) => a.p - b.p);
@@ -602,7 +487,7 @@ export function computeTjkRaceField(
     const volatility =
       rankPct >= 75 ? 0.035 : rankPct >= 40 ? 0.055 : 0.08;
     const riskBadge: TjkComputedRunner['riskBadge'] =
-      rankPct >= 70 ? 'FAVORİ' : rankPct >= 35 ? 'DENGELİ' : 'SÜRPRİZ';
+      pFinal === maxP ? 'FAVORİ' : rankPct >= 35 ? 'DENGELİ' : 'SÜRPRİZ';
     const tacticalTip =
       style === 'KACAK'
         ? 'Startla öne fırlayıp iç kulvarda tempoyu dikte et.'

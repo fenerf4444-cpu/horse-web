@@ -15,7 +15,7 @@ export const WHIP_LIMIT = 8;
 /** Share of the prize lost for every strike over the limit. */
 const FOUL_SHARE = 0.25;
 const MAX_FOULS = 2;
-const BALK_SEC = 1.8;
+const BALK_SEC = 1.3;
 const BURNOUT_AFTER_SEC = 1.2;
 /** Breath a spent horse must find again before it gallops on. */
 const RECOVERED = 12;
@@ -45,7 +45,8 @@ export function driveStroke(h: HorseSimState): BeatQuality {
   if (q === 'miss') {
     r.combo = 0;
     p.effort = Math.min(100, p.effort + 7);
-    r.temper += 0.09;
+    // Clumsy hands annoy a horse, but only the whip makes it sulk
+    if (r.temper < 0.55) r.temper += 0.03;
     return q;
   }
   const top = p.stretch ? 100 : p.center + p.half * 0.45;
@@ -66,7 +67,7 @@ export function liftKmh(r: RideState, fighting: boolean): number {
 
 /** Annoyance of one strike: more when it breaks the stride or follows the last one too closely. */
 export function strike(r: RideState, q: BeatQuality, rushed: boolean, tooSoon: boolean) {
-  r.temper += (q === 'perfect' ? 0.12 : q === 'good' ? 0.18 : 0.26) + (rushed ? 0.18 : 0) + (tooSoon ? 0.15 : 0);
+  r.temper += (q === 'perfect' ? 0.1 : q === 'good' ? 0.14 : 0.18) + (rushed ? 0.12 : 0) + (tooSoon ? 0.08 : 0);
 }
 export const strikePower = (q: BeatQuality) => (q === 'perfect' ? 1.12 : q === 'good' ? 1 : 0.72);
 
@@ -101,12 +102,12 @@ export function updateRide(h: HorseSimState, dt: number): RideEvent | null {
 
 /** Km/h lost to a horse that is spent, sulking or being held. */
 export function rideDrag(r: RideState): number {
-  return (r.burnout ? 3 : 0) + (r.balk > 0 ? 6 * Math.min(1, r.balk / 0.5) : 0) + r.rein * 2.8;
+  return (r.burnout ? 1.6 : 0) + (r.balk > 0 ? 6 * Math.min(1, r.balk / 0.5) : 0) + r.rein * 2.8;
 }
 
 /** Breath won back per second under a tight rein; a horse in full drive hardly gets any. */
 export function breathBack(r: RideState, stretch: boolean): number {
-  return r.rein * (r.burnout ? 3 : stretch ? 0.8 : 2.2);
+  return r.rein * (r.burnout ? 4 : stretch ? 0.8 : 2.2);
 }
 
 /** 0-1: how deep a horse sits in the slipstream of the one in front. */

@@ -359,7 +359,7 @@ function parseHipsPayload(raw: unknown): TjkHippodromeSummary[] {
   return result;
 }
 
-function parseProgramPayload(
+export function parseProgramPayload(
   dateStr: string,
   summary: TjkHippodromeSummary,
   rawRaceData: unknown,
@@ -371,20 +371,23 @@ function parseProgramPayload(
   const kosular = getArr(root, 'kosular', 'KOSULAR', 'races', 'RACES');
   if (kosular.length === 0) return null;
 
-  // Optional AGF lookup map: raceNo -> horseNo -> agf1
+  // AGF feed: one block per six-fold bet, each with its races; a horse in two bets gets the average
   const agfMap = new Map<number, Map<number, number>>();
-  if (rawAgfData && typeof rawAgfData === 'object') {
-    const agfKosular = getArr(rawAgfData as Record<string, unknown>, 'kosular', 'KOSULAR', 'agf', 'AGF');
-    for (const ak of agfKosular) {
-      const rNo = Math.round(numVal(ak.NO ?? ak.no ?? ak.KOSU, 0));
-      const m = new Map<number, number>();
-      for (const ah of getArr(ak, 'atlar', 'ATLAR', 'sonuclar', 'SONUCLAR')) {
-        const hNo = Math.round(numVal(ah.NO ?? ah.no ?? ah.ATNO, 0));
-        const agf = numVal(ah.AGF1 ?? ah.agf1 ?? ah.ORAN ?? ah.oran, 0);
-        if (hNo > 0 && agf > 0) m.set(hNo, agf);
+  const bets = Array.isArray(rawAgfData) ? (rawAgfData as Record<string, unknown>[]) : rawAgfData ? [rawAgfData as Record<string, unknown>] : [];
+  const seen = new Map<string, number[]>();
+  for (const bet of bets) {
+    for (const ak of getArr(bet, 'kosular', 'KOSULAR')) {
+      for (const ah of getArr(ak, 'atlar', 'ATLAR')) {
+        const share = numVal(ah.AGFORAN ?? ah.AGF1, 0);
+        const id = `${Math.round(numVal(ak.NO, 0))}:${Math.round(numVal(ah.NO, 0))}`;
+        if (share > 0) seen.set(id, [...(seen.get(id) ?? []), share]);
       }
-      if (rNo > 0) agfMap.set(rNo, m);
     }
+  }
+  for (const [id, shares] of seen) {
+    const [race, horse] = id.split(':').map(Number);
+    if (!agfMap.has(race)) agfMap.set(race, new Map());
+    agfMap.get(race)!.set(horse, shares.reduce((a, b) => a + b, 0) / shares.length);
   }
 
   // Optional Official TJK Results map: raceNo -> rows[]
@@ -422,11 +425,11 @@ function parseProgramPayload(
     const distanceMeters = Math.max(800, Math.min(3200, Math.round(numVal(k.MESAFE ?? k.mesafe ?? k.distance, 1400))));
     const surfaceRaw = strVal(k, 'PIST', 'pist', 'PISTADI', 'surface') || 'Çim';
     const surface = mapTjkSurface(surfaceRaw);
-    const cinsStr = strVal(k, 'CINS', 'cins', 'IRK', 'irk', 'GROUPACIKLAMA', 'GRUP') || '';
+    const cinsStr = strVal(k, 'CINS', 'cins', 'IRK', 'irk', 'GROUPACIKLAMA', 'GRUP_TR', 'GRUP', 'BILGI_TR') || '';
     const breed: TjkBreed = cinsStr.toLocaleLowerCase('tr-TR').includes('arap') ? 'ARAP' : 'INGILIZ';
-    const groupLabel = strVal(k, 'GRUP', 'grup', 'KATEGORI', 'ONEMLI', 'BASLIK') || 'Şartlı 4';
-    const name = strVal(k, 'ADI', 'adi', 'KOSUADI', 'BASLIK') || `${no}. Koşu (${groupLabel})`;
-    const prizeLabel = strVal(k, 'IKRAMIYE', 'ikramiye', 'ODUL') || '';
+    const groupLabel = strVal(k, 'CINSDETAY_TR', 'GRUP', 'grup', 'KATEGORI', 'ONEMLI', 'BASLIK') || 'Şartlı 4';
+    const name = strVal(k, 'ONEMLIKOSUADI_TR', 'ADI', 'adi', 'KOSUADI', 'BASLIK') || `${no}. Koşu (${groupLabel})`;
+    const prizeLabel = strVal(k, 'IKRAMIYE', 'ikramiye', 'ODUL') || (Array.isArray(k.ikramiyeler) ? `${String(k.ikramiyeler[0]).replace(/,00$/, '')} TL` : '');
 
     const raceAgf = agfMap.get(no);
     const rawHorses = getArr(k, 'atlar', 'ATLAR', 'horses', 'HORSES');
@@ -440,8 +443,9 @@ function parseProgramPayload(
       const takiRaw = strVal(ha, 'TAKI', 'taki', 'AKSESUAR', 'aksesuar', 'TAKILAR', 'takilar', 'EQUIPMENT', 'equipment');
       const { tack, tackLabel } = parseHorseTack(takiRaw);
       const silkText = strVal(ha, 'FORMA', 'forma', 'EKURIFORMA');
-      const agf1 = raceAgf?.get(hNo) ?? numVal(ha.AGF1 ?? ha.agf1 ?? ha.AGF, 0);
-      const ganyan = numVal(ha.GANYAN ?? ha.ganyan ?? ha.ORAN, agf1 > 0 ? Math.max(1.15, 85 / agf1) : 6.5);
+      const shares = [numVal(ha.AGF1, 0), numVal(ha.AGF2, 0)].filter((x) => x > 0);
+      const agf1 = shares.length > 0 ? shares.reduce((a, b) => a + b, 0) / shares.length : raceAgf?.get(hNo) ?? 0;
+      const ganyan = numVal(ha.GANYAN ?? ha.ganyan ?? ha.ORAN, agf1 > 0 ? Math.max(1.15, 85 / agf1) : 0);
 
       const weightKgVal = numVal(ha.KILO ?? ha.kilo ?? ha.SIKLET, 0);
       const hpVal = Math.round(numVal(ha.HP ?? ha.hp ?? ha.HANDIKAP, 0));

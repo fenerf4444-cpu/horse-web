@@ -226,7 +226,7 @@ export function buildRaceEnvironment(params: {
       hemi.color.copy(mood.sprite.value);
       hemi.intensity = mood.skyFill;
     } else hemi.color.copy(mood.fog);
-    ground.uniforms.uMotion.value.set(effects.travel.x, effects.travel.z).multiplyScalar(0.0045);
+    ground.uniforms.uMotion.value.set(effects.travel.x, effects.travel.z).multiplyScalar(0.006);
 
     // Shadow frustum follows the field in whole texels so edges never shimmer.
     const a = Math.round(focus.dot(lightRight) / texel) * texel;

@@ -2375,6 +2375,9 @@ export const SettingsAndQAScreen: React.FC<{
                     />
                   </label>
                 ))}
+                <p className="text-[13px] font-medium text-slate-600 leading-snug">
+                  horsetjk bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur. Program ve AGF bilgileri TJK’nin herkese açık bülteninden, harita Natural Earth’ten alınır.
+                </p>
               </div>
 
               <div className="flex-1 min-h-0 clay-card p-4 flex flex-col justify-between gap-2.5 text-xs lg:overflow-hidden">

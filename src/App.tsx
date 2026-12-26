@@ -168,6 +168,7 @@ const INITIAL_HUD: HudSnapshot = {
   laneAdvice: null,
   cameraMode: 'follow',
   minimapOutline: [],
+  minimapFinish: 0,
   runners: [],
   weatherEventType: null,
   weatherEventLabel: null,
@@ -364,7 +365,7 @@ export default function App() {
     (cfg: RaceConfig, opts?: { scenarioId?: string; tutorial?: boolean }) => {
       unlockSharedAudioContext();
       try {
-        if (window.innerWidth < 900 && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        if (window.matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen && !document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch(() => {});
         }
       } catch {
@@ -1088,19 +1089,6 @@ export default function App() {
                   </button>
                 </div>
               </div>
-            </div>
-
-            <div className="anim-title-controls short:py-1 inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 rounded-2xl clay-card-dark text-[11px] font-semibold text-sky-100 max-w-fit pointer-events-auto">
-              <span>Sürükle / A-D: Yönlendir</span>
-              <span aria-hidden="true">·</span>
-              <span>Dizgin: Nefes topla</span>
-              <span aria-hidden="true">·</span>
-              <span>Sür: Ritimle hızlan</span>
-              <span aria-hidden="true">·</span>
-              <span>Kamçı: Son düzlük</span>
-              <span className="basis-full text-sky-100/75 font-medium">
-                Bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur.
-              </span>
             </div>
           </div>
         )}

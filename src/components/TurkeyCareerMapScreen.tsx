@@ -1,4 +1,5 @@
-import { courseFor } from '../data/tracks';
+import { courseFor, lapsOf } from '../data/tracks';
+import { TurkeyMap } from './TurkeyMap';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -14,7 +15,6 @@ import {
   Flag,
   Gauge,
   Lock,
-  MapPin,
   Moon,
   Play,
   RefreshCw,
@@ -32,7 +32,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { playUiSound } from '../engine/AudioEngine';
-import { formatRaceTime } from '../utils/timeFormat';
 import {
   CAREER_STAGES,
   HIPPODROMES,
@@ -100,176 +99,6 @@ interface TurkeyCareerMapScreenProps {
   onSelectTeam: (horseId: string, jockeyId: string) => void;
   onBack: () => void;
 }
-
-function projectTR(lat: number, lon: number): { x: number; y: number } {
-  const x = 40 + ((lon - 25.55) / 19.4) * 840;
-  const y = 384 - ((lat - 35.75) / 6.5) * 336;
-  return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
-}
-
-function coordsToSvgPoints(coords: [number, number][]): string {
-  return coords
-    .map(([lat, lon]) => {
-      const { x, y } = projectTR(lat, lon);
-      return `${x},${y}`;
-    })
-    .join(' ');
-}
-
-const THRACE_COAST: [number, number][] = [
-  [41.72, 26.35],
-  [41.98, 28.02],
-  [41.52, 28.38],
-  [41.24, 29.1],
-  [41.02, 28.98],
-  [40.98, 28.58],
-  [41.05, 28.22],
-  [40.96, 27.52],
-  [40.62, 27.1],
-  [40.05, 26.2],
-  [40.6, 26.45],
-  [40.72, 26.05],
-  [41.25, 26.38],
-];
-
-const ANATOLIA_COAST: [number, number][] = [
-  [40.0, 26.22],
-  [40.35, 26.68],
-  [40.36, 27.95],
-  [40.38, 28.88],
-  [40.72, 29.85],
-  [40.88, 29.25],
-  [41.18, 29.13],
-  [41.18, 29.62],
-  [41.1, 30.7],
-  [41.45, 31.78],
-  [41.75, 32.38],
-  [41.98, 33.76],
-  [42.06, 35.15],
-  [41.68, 35.55],
-  [41.3, 36.34],
-  [41.13, 37.29],
-  [40.92, 38.39],
-  [41.01, 39.72],
-  [41.03, 40.52],
-  [41.41, 41.42],
-  [41.52, 42.72],
-  [40.62, 43.75],
-  [39.78, 44.78],
-  [39.42, 44.38],
-  [38.3, 44.35],
-  [37.28, 44.52],
-  [37.18, 42.38],
-  [37.06, 41.2],
-  [36.72, 38.95],
-  [36.7, 37.1],
-  [36.02, 35.95],
-  [35.85, 36.15],
-  [36.75, 36.18],
-  [36.76, 35.78],
-  [36.56, 35.38],
-  [36.78, 34.62],
-  [36.3, 33.94],
-  [36.02, 32.8],
-  [36.54, 32.0],
-  [36.88, 30.72],
-  [36.28, 30.18],
-  [36.2, 29.63],
-  [36.65, 29.1],
-  [36.82, 28.25],
-  [36.68, 27.38],
-  [37.02, 27.4],
-  [37.36, 27.25],
-  [37.86, 27.25],
-  [38.32, 26.28],
-  [38.45, 27.1],
-  [39.06, 26.86],
-  [39.56, 26.9],
-  [39.48, 26.06],
-];
-
-const LAKE_VAN: [number, number][] = [
-  [38.94, 43.35],
-  [38.75, 43.68],
-  [38.42, 43.28],
-  [38.38, 42.45],
-  [38.68, 42.35],
-  [38.86, 42.75],
-];
-
-const LAKE_TUZ: [number, number][] = [
-  [39.02, 33.32],
-  [38.82, 33.68],
-  [38.48, 33.58],
-  [38.58, 33.18],
-];
-
-const LAKE_BEYSEHIR: [number, number][] = [
-  [37.9, 31.42],
-  [37.82, 31.68],
-  [37.62, 31.62],
-  [37.7, 31.36],
-];
-
-const RIVER_KIZILIRMAK: [number, number][] = [
-  [39.8, 37.8],
-  [39.35, 36.2],
-  [38.75, 34.8],
-  [39.4, 33.65],
-  [40.45, 34.4],
-  [41.2, 35.15],
-  [41.68, 35.9],
-];
-
-const RIVER_SAKARYA: [number, number][] = [
-  [39.15, 31.2],
-  [39.72, 31.65],
-  [40.1, 30.8],
-  [40.42, 30.28],
-  [41.1, 30.65],
-];
-
-const RIVER_FIRAT: [number, number][] = [
-  [39.75, 39.8],
-  [39.05, 38.7],
-  [38.65, 38.9],
-  [37.8, 38.4],
-  [36.9, 38.0],
-];
-
-const RIVER_DICLE: [number, number][] = [
-  [38.4, 39.65],
-  [37.92, 40.22],
-  [37.72, 41.15],
-  [37.28, 42.15],
-];
-
-const TAURUS_CONTOUR: [number, number][] = [
-  [37.2, 29.4],
-  [37.1, 31.2],
-  [37.2, 33.2],
-  [37.4, 35.1],
-  [37.8, 36.9],
-  [38.1, 38.8],
-];
-
-const PONTIC_CONTOUR: [number, number][] = [
-  [40.9, 31.4],
-  [41.1, 33.8],
-  [40.8, 36.4],
-  [40.6, 39.2],
-  [40.8, 41.4],
-];
-
-const REGION_LABELS: { name: string; lat: number; lon: number }[] = [
-  { name: 'MARMARA', lat: 40.42, lon: 28.05 },
-  { name: 'EGE', lat: 38.35, lon: 28.5 },
-  { name: 'AKDENİZ', lat: 37.08, lon: 32.8 },
-  { name: 'İÇ ANADOLU', lat: 39.12, lon: 34.4 },
-  { name: 'KARADENİZ', lat: 40.92, lon: 36.6 },
-  { name: 'DOĞU ANADOLU', lat: 39.38, lon: 41.55 },
-  { name: 'GÜNEYDOĞU', lat: 37.42, lon: 39.85 },
-];
 
 function getCategoryMeta(stage: CareerStage): {
   label: string;
@@ -472,37 +301,6 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
       const stages = CAREER_STAGES.filter((s) => s.hippodromeId === hippo.id);
       const regProg = getRegionalProgress(save, hippo.id);
       const regWins = Object.values(regProg.races).filter((r) => r.wins > 0).length;
-      const lat = hippo.coords?.lat ?? 39.9;
-      const lon = hippo.coords?.lon ?? 32.8;
-      const base = projectTR(lat, lon);
-      let dx = 0;
-      let dy = 0;
-      let labelPos: 'top' | 'bottom' | 'left' | 'right' = 'bottom';
-
-      if (hippo.id === 'veliefendi') {
-        dx = -17;
-        dy = 9;
-        labelPos = 'left';
-      } else if (hippo.id === 'final_arena') {
-        dx = 17;
-        dy = -14;
-        labelPos = 'top';
-      } else if (hippo.id === 'kartepe') {
-        dx = 14;
-        dy = 4;
-        labelPos = 'right';
-      } else if (hippo.id === 'osmangazi') {
-        dx = -4;
-        dy = 13;
-        labelPos = 'bottom';
-      } else if (hippo.id === 'elazig') {
-        labelPos = 'top';
-      } else if (hippo.id === 'diyarbakir') {
-        dx = 10;
-        dy = 4;
-        labelPos = 'right';
-      }
-
       const unlocked = stages.some((s) => s.level <= save.highestUnlockedStage);
       const allTrophiesWon =
         stages.length > 0 && stages.every((s) => Boolean(save.clearedStages[s.level]?.trophyWon));
@@ -518,9 +316,6 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
         primaryStage,
         regProg,
         regWins,
-        x: base.x + dx,
-        y: base.y + dy,
-        labelPos,
         unlocked,
         allTrophiesWon,
         anyCleared,
@@ -532,15 +327,6 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
     () => hippodromeNodes.reduce((sum, n) => sum + n.regWins, 0),
     [hippodromeNodes]
   );
-
-  const tourRoutePoints = useMemo(() => {
-    return CAREER_STAGES.map((stage) => {
-      const node = hippodromeNodes.find((n) => n.hippo.id === stage.hippodromeId);
-      return node ? `${node.x},${node.y}` : '';
-    })
-      .filter(Boolean)
-      .join(' ');
-  }, [hippodromeNodes]);
 
   const selectedNode =
     hippodromeNodes.find((n) => n.hippo.id === selectedHippoId) ?? hippodromeNodes[0];
@@ -798,10 +584,10 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
             </button>
             <div className="min-w-0 flex-1">
               <h1 className="font-display-turf font-black italic text-base sm:text-2xl text-slate-900 leading-tight">
-                TÜRKİYE HİPODROM HARİTASI & BÖLGE LİGİ
+                Türkiye hipodromları
               </h1>
               <p className="text-[11px] font-semibold text-slate-500 mt-0.5 hidden sm:block">
-                Şehir pinine tıkla, kolaydan zorluya 10 bölge yarışını fethet · [Q / E] Konsol Sekmesi
+                Bir şehre dokun, on bölge yarışını kazan
               </p>
             </div>
           </div>
@@ -826,289 +612,41 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
         {/* Main Split: Cartographic Map (Left) + Clay Console Tabbed Inspector (Right) */}
         <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:overflow-hidden">
           {/* LEFT: Enhanced Cartographic Turkey Map */}
-          <section className="lg:col-span-6 xl:col-span-7 clay-card p-3 sm:p-3.5 flex flex-col gap-2.5 min-h-[380px] lg:min-h-0 lg:overflow-hidden">
-            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800">
-                <MapPin className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>11 Hipodrom Şehri · Şehir Pinine Dokun</span>
-              </div>
-              <div className="hidden sm:flex items-center gap-3 text-[11px] font-semibold text-slate-600">
-                <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> Bölge (X/10)
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" /> Seçili Pist
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" /> Final Arena
-                </span>
-              </div>
+          <section className="lg:col-span-6 xl:col-span-7 clay-card p-3 sm:p-3.5 flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto">
+            <div className="tmap-sea lg:flex-1 lg:min-h-0">
+              <TurkeyMap
+                cities={hippodromeNodes.map((n) => ({
+                  id: n.hippo.id,
+                  name: n.hippo.id === 'final_arena' ? 'Boğaziçi' : n.hippo.city,
+                  lat: n.hippo.coords?.lat ?? 39.9,
+                  lon: n.hippo.coords?.lon ?? 32.8,
+                  wins: n.regWins,
+                  dimmed: isFilterDimmed(n.stages),
+                }))}
+                selectedId={selectedHippo.id}
+                onSelect={(id) => {
+                  playUiSound('nav', 0.4, false);
+                  handleSelectCityNode(id);
+                }}
+              />
             </div>
 
-            <div className="relative flex-1 min-h-[220px] lg:min-h-0 clay-inset-dark rounded-2xl overflow-hidden flex items-center justify-center p-1">
-              <svg viewBox="0 0 920 420" preserveAspectRatio="xMidYMid meet" className="w-full h-full max-h-full block select-none">
-                <defs>
-                  <linearGradient id="trAnatoliaGrad" x1="0" y1="0" x2="1" y2="0.85">
-                    <stop offset="0%" stopColor="#142940" />
-                    <stop offset="48%" stopColor="#19334d" />
-                    <stop offset="100%" stopColor="#21384f" />
-                  </linearGradient>
-                  <radialGradient id="trBasinGlow" cx="50%" cy="48%" r="68%">
-                    <stop offset="0%" stopColor="#0b1a2d" />
-                    <stop offset="100%" stopColor="#04080f" />
-                  </radialGradient>
-                  <filter id="pinGlow" x="-45%" y="-45%" width="190%" height="190%">
-                    <feDropShadow dx="0" dy="0" stdDeviation="3.5" floodColor="#f59e0b" floodOpacity="0.65" />
-                  </filter>
-                </defs>
-
-                <rect x="0" y="0" width="920" height="420" fill="url(#trBasinGlow)" />
-
-                {[90, 170, 250, 330, 410, 490, 570, 650, 730, 810].map((gx) => (
-                  <line key={gx} x1={gx} y1={0} x2={gx} y2={420} stroke="#0f2034" strokeWidth="0.65" />
-                ))}
-                {[60, 120, 180, 240, 300, 360].map((gy) => (
-                  <line key={gy} x1={0} y1={gy} x2={920} y2={gy} stroke="#0f2034" strokeWidth="0.65" />
-                ))}
-
-                <g transform="translate(866, 48)" opacity="0.6">
-                  <circle cx="0" cy="0" r="18" fill="none" stroke="#35516e" strokeWidth="1" />
-                  <line x1="0" y1="-22" x2="0" y2="22" stroke="#476c91" strokeWidth="1" />
-                  <line x1="-22" y1="0" x2="22" y2="0" stroke="#476c91" strokeWidth="1" />
-                  <polygon points="0,-16 3.5,-3 0,-5 -3.5,-3" fill="#f59e0b" />
-                  <text x="0" y="-24" textAnchor="middle" fontSize="8" fontWeight="800" fill="#fbbf24">
-                    K
-                  </text>
-                </g>
-
-                <g transform="translate(64, 392)" opacity="0.72">
-                  <line x1="0" y1="0" x2="72" y2="0" stroke="#64748b" strokeWidth="1.5" />
-                  <line x1="0" y1="-4" x2="0" y2="3" stroke="#64748b" strokeWidth="1.5" />
-                  <line x1="72" y1="-4" x2="72" y2="3" stroke="#64748b" strokeWidth="1.5" />
-                  <text x="36" y="-6" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#94a3b8">
-                    250 KM
-                  </text>
-                </g>
-
-                <text x="460" y="32" fill="#3b5875" fontSize="12" fontWeight="800" letterSpacing="8" textAnchor="middle">
-                  KARADENİZ
-                </text>
-                <text x="38" y="270" fill="#3b5875" fontSize="10.5" fontWeight="800" letterSpacing="4" transform="rotate(-85 38 270)">
-                  EGE DENİZİ
-                </text>
-                <text x="325" y="404" fill="#3b5875" fontSize="12" fontWeight="800" letterSpacing="8" textAnchor="middle">
-                  AKDENİZ
-                </text>
-
-                <polygon
-                  points={coordsToSvgPoints(THRACE_COAST)}
-                  fill="url(#trAnatoliaGrad)"
-                  stroke="#4b7096"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-                <polygon
-                  points={coordsToSvgPoints(ANATOLIA_COAST)}
-                  fill="url(#trAnatoliaGrad)"
-                  stroke="#4b7096"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                />
-
-                <polyline
-                  points={coordsToSvgPoints(TAURUS_CONTOUR)}
-                  fill="none"
-                  stroke="#2a4c6d"
-                  strokeWidth="1.35"
-                  strokeDasharray="6 4"
-                  strokeLinecap="round"
-                />
-                <polyline
-                  points={coordsToSvgPoints(PONTIC_CONTOUR)}
-                  fill="none"
-                  stroke="#2a4c6d"
-                  strokeWidth="1.35"
-                  strokeDasharray="6 4"
-                  strokeLinecap="round"
-                />
-
-                {[RIVER_KIZILIRMAK, RIVER_SAKARYA, RIVER_FIRAT, RIVER_DICLE].map((river, idx) => (
-                  <polyline
-                    key={idx}
-                    points={coordsToSvgPoints(river)}
-                    fill="none"
-                    stroke="#38bdf8"
-                    strokeOpacity="0.22"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                ))}
-
-                <polygon points={coordsToSvgPoints(LAKE_VAN)} fill="#071525" stroke="#3b6388" strokeWidth="1" strokeLinejoin="round" />
-                <polygon points={coordsToSvgPoints(LAKE_TUZ)} fill="#071525" stroke="#3b6388" strokeWidth="0.9" strokeLinejoin="round" />
-                <polygon points={coordsToSvgPoints(LAKE_BEYSEHIR)} fill="#071525" stroke="#3b6388" strokeWidth="0.8" strokeLinejoin="round" />
-
-                {REGION_LABELS.map((reg) => {
-                  const pt = projectTR(reg.lat, reg.lon);
-                  return (
-                    <text
-                      key={reg.name}
-                      x={pt.x}
-                      y={pt.y}
-                      fill="#517191"
-                      fillOpacity="0.52"
-                      fontSize="8.5"
-                      fontWeight="800"
-                      letterSpacing="2"
-                      textAnchor="middle"
-                    >
-                      {reg.name}
-                    </text>
-                  );
-                })}
-
-                <polyline
-                  points={tourRoutePoints}
-                  fill="none"
-                  stroke="#f59e0b"
-                  strokeOpacity="0.32"
-                  strokeWidth="1.7"
-                  strokeDasharray="5 4"
-                />
-
-                {hippodromeNodes.map((node) => {
-                  const isSelected = node.hippo.id === selectedHippoId;
-                  const dimmed = isFilterDimmed(node.stages);
-                  const catMeta = node.primaryStage
-                    ? getCategoryMeta(node.primaryStage)
-                    : { pinColor: '#38bdf8' };
-
-                  const ringRadius = isSelected ? 15.5 : 13.5;
-                  const circumference = 2 * Math.PI * ringRadius;
-                  const winsRatio = Math.min(1, Math.max(0, node.regWins / 10));
-                  const dashLen = circumference * winsRatio;
-
-                  const labelX =
-                    node.labelPos === 'left'
-                      ? node.x - 19
-                      : node.labelPos === 'right'
-                        ? node.x + 19
-                        : node.x;
-                  const labelY =
-                    node.labelPos === 'top'
-                      ? node.y - 19
-                      : node.labelPos === 'bottom'
-                        ? node.y + 24
-                        : node.y + 3.5;
-                  const textAnchor =
-                    node.labelPos === 'left'
-                      ? 'end'
-                      : node.labelPos === 'right'
-                        ? 'start'
-                        : 'middle';
-
-                  return (
-                    <g
-                      key={node.hippo.id}
-                      onClick={() => {
-                        playUiSound('nav', 0.4, false);
-                        handleSelectCityNode(node.hippo.id);
-                      }}
-                      className="cursor-pointer"
-                      style={{ opacity: dimmed ? 0.28 : 1 }}
-                    >
-                      <circle cx={node.x} cy={node.y} r="24" fill="transparent" />
-
-                      <circle
-                        cx={node.x}
-                        cy={node.y}
-                        r={ringRadius}
-                        fill="none"
-                        stroke={isSelected ? '#fbbf24' : '#1e354f'}
-                        strokeOpacity={isSelected ? 0.38 : 0.85}
-                        strokeWidth={isSelected ? 2.4 : 2}
-                      />
-
-                      {node.regWins > 0 && (
-                        <circle
-                          cx={node.x}
-                          cy={node.y}
-                          r={ringRadius}
-                          fill="none"
-                          stroke={node.regWins >= 10 ? '#fbbf24' : '#34d399'}
-                          strokeWidth={isSelected ? 2.8 : 2.3}
-                          strokeDasharray={`${dashLen.toFixed(1)} ${circumference.toFixed(1)}`}
-                          strokeLinecap="round"
-                          transform={`rotate(-90 ${node.x} ${node.y})`}
-                        />
-                      )}
-
-                      <circle
-                        cx={node.x}
-                        cy={node.y}
-                        r={isSelected ? 10.5 : 8.5}
-                        fill={
-                          isSelected
-                            ? '#f59e0b'
-                            : node.regWins >= 10
-                              ? '#10b981'
-                              : catMeta.pinColor
-                        }
-                        stroke={isSelected ? '#ffffff' : '#08101c'}
-                        strokeWidth={isSelected ? 2.2 : 1.5}
-                        filter={isSelected ? 'url(#pinGlow)' : undefined}
-                      />
-
-                      <text
-                        x={node.x}
-                        y={node.y + 3.2}
-                        textAnchor="middle"
-                        fontSize="8.5"
-                        fontWeight="900"
-                        fill="#090d16"
-                      >
-                        {node.regWins >= 10 ? '★' : node.regWins}
-                      </text>
-
-                      <text
-                        x={labelX}
-                        y={labelY}
-                        textAnchor={textAnchor}
-                        fontSize="10"
-                        fontWeight={isSelected ? '800' : '600'}
-                        fill={isSelected ? '#fde68a' : '#dbeafe'}
-                      >
-                        {node.hippo.city === 'İstanbul Boğazı'
-                          ? 'Boğaziçi'
-                          : node.hippo.city.split(' ')[0]}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
-
-            {/* Selected Hippodrome Compact Spotlight + Mode Selector */}
-            <div className="shrink-0 clay-card-soft p-2.5 flex items-center gap-3">
-              <div className="hidden sm:block w-28 h-16 rounded-2xl overflow-hidden border-2 border-white shadow-sm bg-[#09111d] shrink-0">
-                <img
-                  src={trackPreviewSrc}
-                  alt={`${selectedHippo.name} 3D pist önizleme`}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="font-extrabold text-amber-700">{selectedHippo.city}</span>
-                  <span className="text-slate-400" aria-hidden="true">·</span>
-                  <span className="font-bold text-slate-900 truncate">{selectedHippo.name}</span>
-                  <span className="text-slate-400" aria-hidden="true">·</span>
-                  <span className="font-mono text-emerald-700 tabular-nums font-extrabold">
-                    {selectedNode.regWins}/10 Zafer
-                  </span>
+            <div className="shrink-0 clay-card-soft p-3">
+              <div className="tcity">
+                <img src={trackPreviewSrc} alt={`${selectedHippo.name} pistinin kuş bakışı görünümü`} />
+                <div>
+                  <h3>{selectedHippo.name}</h3>
+                  <p>{selectedHippo.description}</p>
                 </div>
-
+                <dl>
+                  {lapsOf(selectedHippo).map((c) => (
+                    <div key={c.surface}><dt>{SURFACE_TR[c.surface]} pist</dt><dd>{c.lap} m</dd></div>
+                  ))}
+                  <div><dt>Bölge galibiyeti</dt><dd>{selectedNode.regWins} / 10</dd></div>
+                  <div><dt>Kariyer etabı</dt><dd>{cityStages.length > 0 ? cityStages.map((s) => s.level).join(', ') : 'Yok'}</dd></div>
+                </dl>
+              </div>
+              <div>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"

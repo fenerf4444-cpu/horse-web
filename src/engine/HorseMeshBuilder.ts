@@ -55,6 +55,8 @@ export interface HorseAnimParams {
   bodyLength?: number;
   elapsedSec: number;
   stamina?: number;
+  /** After the post: 0 still full of itself, 1 out on its feet. */
+  spent?: number;
   isCheckingRein?: boolean;
   accelerationMs2?: number;
   wetnessLevel?: number;
@@ -629,7 +631,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   s.u.uTime.value = time % 1000;
   s.u.uSpeed.value = clamp(s.speed / 58, 0, 1.15);
   s.u.uPhase.value = p.stridePhase;
-  s.u.uSweat.value = clamp((88 - (p.stamina ?? 100)) / 70, 0, 1) * 0.9;
+  s.u.uSweat.value = clamp((88 - (p.stamina ?? 100)) / 70, 0, 1) * (p.finished ? lerp(0.5, 1, p.spent ?? 0.5) : 0.9);
   s.u.uWet.value = p.wetnessLevel ?? (p.isWet ? 1 : 0);
   if (moving) s.dirt = Math.min(1, s.dirt + (dt * (0.35 + s.u.uWet.value)) / 45);
   s.u.uDirt.value = s.dirt;
@@ -663,6 +665,15 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   pitch[ix.neck1] -= stretch * 0.75;
   pitch[ix.neck2] -= stretch;
   pitch[ix.neck3] -= stretch * 0.9;
+  // Pulling up: a spent horse hangs its neck and heaves, a fresh one carries its head high and tosses it
+  const spent = p.spent ?? 0;
+  const worn = s.stand * smooth(0.35, 0.95, spent);
+  const proud = s.stand * (1 - smooth(0.1, 0.45, spent)) * (1 - smooth(9, 14, s.sinceHome) * 0.6);
+  const heave = Math.sin(time * lerp(6.4, 9.2, spent) + s.seed) * s.stand * (0.012 + 0.04 * worn);
+  pitch[ix.neck1] += proud * 0.12 - worn * 0.3 + heave;
+  pitch[ix.neck2] += proud * 0.1 - worn * 0.26 + heave * 0.6;
+  pitch[ix.neck3] += proud * (0.05 + 0.13 * Math.max(0, Math.sin(time * 2.3 + s.seed * 4)) ** 3) - worn * 0.12;
+  pitch[ix.head] += worn * 0.3 - heave * 0.8;
   pitch[ix.head] += s.move * ((0.16 * s.sprint + 0.10 * s.duel) * (p.ownEyes ? 0.3 : 1) + 0.06) - s.rein * 0.24 * s.move;
   if (s.talk > 0.01) {
     pitch[ix.head] += s.talk * 0.13 * Math.sin(time * 17 + s.seed);
@@ -689,7 +700,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     yaw[e] = yaw[ix.head];
   }
   // Mouth: chews the words while talking, breathes through it when spent, and the tongue lolls to one side
-  const horseTired = Math.max(s.fatigue * 0.8, s.stand * 0.55 * (1 - smooth(9, 14, s.sinceHome)));
+  const horseTired = Math.max(s.fatigue * 0.8, s.stand * lerp(0.05, 1, spent) * (1 - smooth(lerp(5, 14, spent), lerp(9, 20, spent), s.sinceHome)));
   s.tongue = k(s.tongue, Math.max(clamp(p.horseTongue ?? 0, 0, 1), horseTired), 6);
   const chew = s.talk * (0.10 + 0.13 * Math.sin(time * 15 + s.seed) + 0.07 * Math.sin(time * 23.7));
   s.gape = Math.max(0, chew, s.tongue * (0.20 + 0.03 * Math.sin(time * 5)), horseTired * (0.09 + 0.03 * Math.sin(time * 6)), s.rein * s.move * 0.08);

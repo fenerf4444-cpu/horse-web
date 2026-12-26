@@ -147,7 +147,7 @@ export class CameraDirector {
     const want = player.finished ? 0 : Math.max(this.kicked, THREE.MathUtils.clamp((this.gaining - 0.35) / 2.4, 0, 1));
     this.push += (want - this.push) * Math.min(1, dt * (want > this.push ? 7 : 1.7));
     const quick = THREE.MathUtils.smoothstep(player.speedKmh, 50, 70);
-    const all = player.finished ? 0 : quick * 0.3 + this.push * 0.6 + (player.sprint.activeBoostRemaining > 0 ? 0.35 : 0) + this.rush * 0.15;
+    const all = player.finished ? 0 : quick * 0.42 + this.push * 0.6 + (player.sprint.activeBoostRemaining > 0 ? 0.35 : 0) + this.rush * 0.15;
     this.thrill += (Math.min(1, all) - this.thrill) * Math.min(1, dt * 5);
   }
 
@@ -826,7 +826,7 @@ export class CameraDirector {
 
       this.currentRoll = THREE.MathUtils.damp(this.currentRoll, targetRoll, activeMode === 'jockey' ? 9.0 : 12.0, dt);
 
-      this.currentFov = THREE.MathUtils.damp(this.currentFov, targetFov + this.rush * 7, 6.0, dt);
+      this.currentFov = THREE.MathUtils.damp(this.currentFov, targetFov + this.rush * 7 + (!this.reducedMotion && !isReplay && (activeMode === 'jockey' || activeMode === 'follow' || activeMode === 'sprint') ? this.thrill * 7 : 0), 6.0, dt);
       if (Math.abs(camera.fov - this.currentFov) > 0.05) {
         camera.fov = this.currentFov;
         camera.updateProjectionMatrix();

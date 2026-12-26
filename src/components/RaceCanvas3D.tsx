@@ -104,6 +104,8 @@ export interface HudSnapshot {
   /** The horse is picking up speed right now. */
   surging?: boolean;
   minimapOutline: { x: number; z: number }[];
+  /** Index of the outline point at the winning post. */
+  minimapFinish: number;
   runners: {
     id: string;
     name: string;
@@ -500,6 +502,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     );
 
     const minimapOutline = sim.track.getMinimapOutline(88);
+    const minimapFinish = Math.round((sim.track.finishArcS / sim.track.lapLength) * 88) % 88;
 
     // Keyboard state (supports custom user-remappable keyBindings + ergonomic arrow fallbacks)
     const keys = new Set<string>();
@@ -1305,7 +1308,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             camDirector.kick(1);
           }
           const airborne = settingsRef.current.reducedCameraMotion || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.thrill;
-          streaks.update(dt * timeScale, airborne * (camDirector.pov ? 0.2 : 1), player.speedMs, camera.aspect);
+          streaks.update(dt * timeScale, airborne * (camDirector.pov ? 0.35 : 1), player.speedMs, camera.aspect);
           raceController.updateFrameAtmosphereAndCommentary(camDirector, camera.position);
 
           camera.updateMatrixWorld();
@@ -1475,6 +1478,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           onAir: camDirector.pov ? 'jockey' : camDirector.onAir,
           surging: sim.phase === 'racing' && camDirector.push > 0.4,
           minimapOutline,
+          minimapFinish,
           runners: sim.horses.map((h) => ({
             id: h.id,
             name: h.profile.name,

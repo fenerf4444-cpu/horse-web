@@ -124,6 +124,7 @@ export class RaceController {
       this.audio.playSprintWhoosh();
       this.audio.playSaddleCreak(0.82);
       this.audio.playHorseSnort(0.92, 0);
+      this.audio.playHorseCall('neigh', 1.45);
       camDirector.triggerShake(0.11, 0.22);
       const pHorse = this.sim.getPlayerHorse();
       const leader = this.sim.getLeader();

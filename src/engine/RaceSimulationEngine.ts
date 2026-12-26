@@ -34,7 +34,7 @@ import { REPLAY_HZ } from './ReplayPlayer';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 import { calculateTjkReward, DEFAULT_TJK_SAVE } from './TjkAlgoEngine';
 import type { RaceTwist } from '../data/story';
-import { createPace, distanceMisfit, driveReserve, EFFORT_KMH, effortCost, legTypeOf, placeZone, rideEffort, updateFlow } from './pacing';
+import { createPace, distanceMisfit, driveReserve, selfPreservation, EFFORT_KMH, effortCost, legTypeOf, placeZone, rideEffort, updateFlow } from './pacing';
 import {
   RideEvent, WHIP_LIMIT, againstNature, breathBack, createRide, driveStroke, foulsOf, judgeBeat, liftKmh, prizeShare, rideDrag, slipstream, strike, strikePower, updateRide,
 } from './riding';
@@ -104,6 +104,14 @@ export interface RaceConfig {
 const RIDDEN: Record<RunningStyle, HorseSimState['aiPlan']['archetype']> = {
   front_runner: 'front_runner', stalker: 'stalker', balanced: 'stayer', closer: 'late_closer',
 };
+
+/** 0 for a horse that could go round again, 1 for one that has nothing left: what is in the tank, how it is built, and its own nature. */
+export function spentness(h: HorseSimState): number {
+  const empty = 1 - Math.min(1, h.stamina / 35);
+  const frail = Math.max(0, Math.min(1, (102 - h.effectiveStats.stamina) / 30));
+  const nature = (Math.sin(h.index * 12.9898 + h.gateNumber * 78.233) * 43758.5453) % 1;
+  return Math.max(0, Math.min(1, empty * 0.4 + frail * 0.25 + Math.abs(nature) * 0.45));
+}
 
 class SeededRandom {
   private s: number;
@@ -1090,13 +1098,15 @@ export class RaceSimulationEngine {
     const friend = this.wellWisher(winner);
     const shaking = this.shakeTimer > 0.2 && this.shakeTimer < 2.4;
     const ease = since < 0.8 ? 2.4 : since < 3 ? 6.2 : h.speedKmh > 28 ? 5.4 : 2.6;
-    const floor = 14.5;
+    // Everyone pulls up in their own way: a spent horse drops to a walk at once, a strong one gallops on
+    const spent = h === winner || h === friend ? 0.5 : spentness(h);
+    const floor = 16.5 - spent * 4;
 
     h.sprint.activeBoostRemaining = 0;
     h.jockeyGreet = 0;
     h.jockeyCelebrate = 0;
     h.jockeyLookYaw = 0;
-    let target = Math.max(floor, h.speedKmh - dt * ease);
+    let target = Math.max(floor, h.speedKmh - dt * ease * (0.7 + spent * 0.6));
     let drift = 0;
     if (winner && h === winner) {
       // A short salute as soon as the race is safe, then back to looking after the horse
@@ -1241,7 +1251,7 @@ export class RaceSimulationEngine {
       } else if (this.triggerSprint(h, input.sprintSide)) {
         this.events.playerSprintSeq += 1;
       } else {
-        h.ride.temper += 0.34;
+        if (h.ride.temper < 0.75) h.ride.temper += 0.12;
         this.events.rideEvents.push('whip_empty');
       }
     }
@@ -1265,8 +1275,19 @@ export class RaceSimulationEngine {
     }
   }
 
+  /** Share of the breath asked for that the player's horse really gives. */
+  private heldBack(h: HorseSimState): number {
+    const total = this.config.distanceMeters;
+    return selfPreservation(h.stamina, Math.max(0, total - h.distance) / total, Math.min(0.9, this.stretchMeters / total));
+  }
+
   private triggerSprint(h: HorseSimState, side?: 'left' | 'right'): boolean {
     if (h.sprint.charges < 1) return false;
+    if (h.isPlayer && !h.pace.stretch && h.ride.temper > 0.5) {
+      // Hammering away far from home: the horse stops listening before it sulks
+      this.events.rideEvents.push('whip_empty');
+      return false;
+    }
     h.sprint.charges -= 1;
     h.sprint.totalUsed += 1;
 
@@ -1305,12 +1326,14 @@ export class RaceSimulationEngine {
       (h.profile.traits.finalStretch / 100) * 0.16;
     h.sprint.activeBoostRemaining = abilitySurgeSec;
 
+    // A strike too many costs a tired horse less breath, because it has little left to give
+    const spare = h.isPlayer ? this.heldBack(h) : 1;
     if (h.pace.stretch) {
-      h.stamina = Math.max(0, h.stamina - WHIP_COST);
+      h.stamina = Math.max(0, h.stamina - WHIP_COST * spare);
       h.pace.effort = Math.min(100, h.pace.effort + 6);
     } else {
       // Too early: the stride breaks and the horse burns itself out.
-      h.stamina = Math.max(0, h.stamina - WHIP_COST * 2);
+      h.stamina = Math.max(0, h.stamina - WHIP_COST * (h.isPlayer ? 1.2 * spare : 2));
       h.pace.effort = Math.min(100, h.pace.effort + 24);
       h.pace.flow = 0;
       h.pace.revolution = false;
@@ -1322,7 +1345,7 @@ export class RaceSimulationEngine {
     if (h.sprint.chainCount >= 3) {
       const staminaBuffer = 1.25 - (h.effectiveStats.stamina / 100) * 0.45;
       h.harmony = Math.max(15, h.harmony - 2);
-      h.stamina = Math.max(0, h.stamina - 0.5 * staminaBuffer * (h.sprint.chainCount - 2));
+      h.stamina = Math.max(0, h.stamina - 0.5 * spare * staminaBuffer * Math.min(h.isPlayer ? 4 : 99, h.sprint.chainCount - 2));
     }
 
     // Check special final 250m attack
@@ -1789,7 +1812,10 @@ export class RaceSimulationEngine {
     }
 
     // 2. Tempo asked by the rider, plus the reward for a held rhythm
-    const rhythmBonus = (h.pace.effort - 50) * EFFORT_KMH + (h.pace.revolution && !h.pace.stretch ? (h.isPlayer ? 0.55 : 0.9) : 0) + liftKmh(h.ride, this.isFighting(h));
+    // Breath a tired horse keeps to itself is also speed it does not give
+    const given = h.isPlayer && !h.pace.stretch ? this.heldBack(h) : 1;
+    const asked = (h.pace.effort - 50) * EFFORT_KMH;
+    const rhythmBonus = (asked > 0 ? asked * given : asked) + (h.pace.revolution && !h.pace.stretch ? (h.isPlayer ? 0.55 : 0.9) : 0) + liftKmh(h.ride, this.isFighting(h));
 
     // 3. Sprint Bonus + Slipstream Slingshot + Rhythm-Sprint Timing Synergy (scaled by horse sprint ability)
     let sprintBonus = 0;
@@ -1800,7 +1826,7 @@ export class RaceSimulationEngine {
       const blockedFactor = h.blockedAhead ? 0.42 : 1.0;
       const rhythmComboMult = !h.blockedAhead && h.pace.revolution ? 1.1 : 1.0;
       const baseSprintGain = (3.4 + sprintStatNorm * 2) * jockey.sprintEfficiency * rhythmComboMult * legTypeOf(h).kick * (h.pace.stretch ? 1 : 0.6);
-      sprintBonus = baseSprintGain * surgeProfile * diminishing * blockedFactor * (h.isPlayer ? this.playerStrikePower : 1) * (h.ride.burnout ? 0.15 : 1);
+      sprintBonus = given * baseSprintGain * surgeProfile * diminishing * blockedFactor * (h.isPlayer ? this.playerStrikePower : 1) * (h.ride.burnout ? 0.15 : 1);
 
       if (h.sprint.specialFinalActive) {
         sprintBonus += (1.0 + (traits.finalStretch / 100) * 0.45) * jockey.finalAttack;
@@ -1956,7 +1982,8 @@ export class RaceSimulationEngine {
       (1.07 - (h.harmony / 100) * 0.12) *
       (1 - h.ride.cover * 0.3) *
       (1 + Math.abs(h.ride.tactic) * 0.32) *
-      (h.onRail ? 0.84 : 1);
+      (h.onRail ? 0.84 : 1) *
+      (h.isPlayer ? this.heldBack(h) : 1);
 
     h.stamina = Math.max(0, Math.min(100, h.stamina + (breathBack(h.ride, h.pace.stretch) - energyDrain * (1 - h.ride.rein * 0.4)) * dt));
 

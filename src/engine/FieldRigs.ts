@@ -1,3 +1,4 @@
+import { spentness } from './RaceSimulationEngine';
 import * as THREE from 'three';
 import { EquippedHorseGear, HorseSimState, RunningStyle } from '../types/game';
 import { BanterPose } from './BanterDirector';
@@ -60,9 +61,14 @@ export class FieldRigs {
       rig.root.position.set(h.worldX, h.worldY - p.sink, h.worldZ);
       rig.root.rotation.y = -h.headingRad;
 
-      const away = Math.hypot(h.worldX - p.camera.x, h.worldZ - p.camera.z);
-      // Nobody gallops through the lens.
-      rig.root.visible = h.isPlayer || h.id === p.eyesOf || away > 2.4;
+      const dx = p.camera.x - h.worldX;
+      const dz = p.camera.z - h.worldZ;
+      const away = Math.hypot(dx, dz);
+      // Nobody gallops through the lens, but a neighbour alongside it stays: only a horse the lens is really inside is dropped.
+      const along = dx * Math.cos(h.headingRad) + dz * Math.sin(h.headingRad);
+      const across = dz * Math.cos(h.headingRad) - dx * Math.sin(h.headingRad);
+      const inside = Math.abs(along - 0.3) < 1.5 && Math.abs(across) < 0.42 && p.camera.y - h.worldY < 2.7;
+      rig.root.visible = h.isPlayer || h.id === p.eyesOf || !inside;
       const shadow = this.shadows.get(h.id);
       const wanted = p.everyDetail || h.isPlayer || away <= SHADOW_METERS;
       if (shadow && shadow.on !== wanted) {
@@ -103,6 +109,7 @@ export class FieldRigs {
         jockeySurprise: talk?.jockeySurprise,
         horseTongue: h.ride.burnout && !h.finished ? 1 : talk?.horseTongue,
         finished: h.finished,
+        spent: h.finished ? spentness(h) : 0,
         ownEyes: h.id === p.eyesOf,
         jockeyGreet: h.jockeyGreet,
       });

@@ -178,6 +178,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
     };
   }, [race]);
   const favourite = useMemo(() => race && [...race.runners].sort((a, b) => b.pFinal - a.pFinal)[0], [race]);
+  const byAgf = race?.runners.some((r) => r.horse.agf1 > 0) ?? false;
   const shown = race?.runners.find((r) => r.horse.no === shownNo) ?? favourite;
 
   const back = () => {
@@ -280,14 +281,14 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
           </nav>
 
           <div className="tj-hint">
-            <span>Atına dokun, yarış başlasın</span>
+            <span>Atına dokun, yarış başlasın. {byAgf ? 'Yüzdeler TJK’nin AGF oranları.' : 'AGF henüz açıklanmadı, yüzdeler son koşulara göre.'}</span>
             <button type="button" className="clay-btn-cream clay-press" onClick={() => ride(race.runners[Math.floor(Math.random() * race.runners.length)], true)}>
               <Dice5 size={20} /> Rastgele
             </button>
           </div>
 
           <div className="tj-runners">
-            {race.runners.map((r) => (
+            {[...race.runners].sort((a, b) => b.pFinal - a.pFinal).map((r) => (
               <button key={r.horse.no} type="button" className={`tj-runner clay-press ${r === shown ? 'on' : ''}`} onClick={() => ride(r)}>
                 <Silk silk={r.horse.silk} image={silkIdOf(r.horse.silkText)} number={r.horse.no} />
                 <span>
@@ -295,7 +296,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
                   <small>{r.horse.jockeyName}, {r.horse.weightKg.toFixed(0)} kg, {STYLES[r.style].toLocaleLowerCase('tr')}</small>
                   <i style={{ '--v': r.power / 100 } as React.CSSProperties} />
                 </span>
-                <b>%{(r.pFinal * 100).toFixed(0)}<small>{r === favourite ? 'favori' : 'şans'}</small></b>
+                <b>%{(r.pFinal * 100).toFixed(0)}<small>{r === favourite ? 'favori' : byAgf ? 'AGF' : 'şans'}</small></b>
               </button>
             ))}
           </div>

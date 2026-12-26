@@ -23,6 +23,12 @@ const COURSES: Record<string, Partial<Record<SurfaceType, Course>>> = {
   sanliurfa: { dirt: { lap: 1700, width: 23 } },
   diyarbakir: { dirt: { lap: 1600, width: 23 } },
 };
+/** The courses laid down at a racecourse: surface and lap in metres. */
+export function lapsOf(hippo: HippodromeConfig): { surface: SurfaceType; lap: number }[] {
+  const own = COURSES[hippo.id];
+  return own ? (Object.entries(own) as [SurfaceType, Course][]).map(([surface, c]) => ({ surface, lap: c.lap })) : [{ surface: 'turf', lap: hippo.trackLengthMeters }];
+}
+
 /** Room one more horse needs when the field is larger than the course's usual ten. */
 const LANE_METERS = 2.15;
 
