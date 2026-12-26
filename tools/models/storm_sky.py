@@ -1,6 +1,6 @@
-"""Two grades of one cloudscape: the storm at the off and the gold it breaks into.
+"""Five moods of one cloudscape: storm, gold, crimson, plain grey and a starry night.
 
-Both files share their clouds pixel for pixel, so the game can fade from one to the other during a race.
+All files share their clouds pixel for pixel, so the game can fade between them during a race.
 Source: Poly Haven "Citrus Orchard (Pure Sky)", CC0.
 """
 import json
@@ -76,11 +76,42 @@ def main():
     gold += (lit * belt)[..., None] * np.float32([1.0, 0.50, 0.13]) * 0.62
     gold += (np.clip(gap + 0.35, 0, 1) * core)[..., None] * np.float32([1.0, 0.74, 0.32]) * 1.5
 
+    ember = ramp(relief, [(0, (0.030, 0.018, 0.032)), (0.45, (0.085, 0.036, 0.052)), (0.8, (0.26, 0.085, 0.080)), (1, (0.52, 0.17, 0.11))])
+    red = ember * (0.75 + 0.55 * wide[..., None])
+    red += (lit * wide)[..., None] * np.float32([1.0, 0.16, 0.05]) * 0.36
+    red += (lit * belt)[..., None] * np.float32([1.0, 0.24, 0.05]) * 0.70
+    red += (np.clip(gap + 0.35, 0, 1) * core)[..., None] * np.float32([1.0, 0.50, 0.16]) * 1.35
+
+    grey_ = ramp(relief, [(0, (0.085, 0.095, 0.110)), (0.45, (0.170, 0.185, 0.205)), (0.8, (0.30, 0.32, 0.34)), (1, (0.44, 0.455, 0.47))])
+    grey_ = grey_ * (0.80 + 0.35 * low[..., None]) + (gap * wide)[..., None] * np.float32([0.95, 0.95, 0.90]) * 0.10
+
+    rng = np.random.default_rng(7)
+    # Night: thin moonlit cloud over a field of stars, the moon a little above the end of the home stretch
+    night = np.float32([0.007, 0.012, 0.034]) * (0.55 + 1.25 * low[..., None])
+    stars = np.zeros((ROWS, w), np.float32)
+    for share, size, power in ((9000, 0.45, 0.45), (420, 0.45, 1.2), (45, 0.55, 4.0)):
+        layer = np.zeros_like(stars)
+        # Evenly spread over the dome, not over the picture: fewer towards the zenith rows
+        z = rng.uniform(0.02, 1, share)
+        layer[np.clip(((90 - np.degrees(np.arcsin(z))) / 180 * h).astype(int), 0, ROWS - 1), rng.integers(0, w, share)] = rng.uniform(0.35, 1, share)
+        stars += cv2.GaussianBlur(layer, (0, 0), size) * power * 2 * np.pi * size**2
+    way = np.exp(-(((el - 42 - 26 * np.sin(np.radians(az + 40))) / 11) ** 2))
+    dust = blur(rng.normal(size=(ROWS, w)).astype(np.float32), 9)
+    way *= np.clip(0.6 + dust / dust.std() * 0.28, 0, 1.4)
+    clear = (1 - np.clip((relief - 0.46) / 0.4, 0, 1) ** 0.8 * 0.92) * np.clip((el - 1) / 10, 0, 1)
+    tint = 0.85 + 0.15 * np.sin(az * 7)[..., None] * np.float32([1, 0, -1])
+    night += (stars * clear)[..., None] * tint + (way * clear)[..., None] * np.float32([0.060, 0.062, 0.095])
+    moon_d = np.hypot((az + 9) * np.cos(np.radians(el)), el - 17)
+    halo = np.exp(-moon_d / 9) * 0.5 + np.exp(-moon_d / 30) * 0.20
+    night += (halo * (0.22 + 0.62 * gap))[..., None] * np.float32([0.55, 0.70, 1.0])
+    night += (gap**1.3 * 0.05)[..., None] * np.float32([0.40, 0.52, 0.85])
+    night += np.clip((1.25 - moon_d) / 0.18, 0, 1)[..., None] * np.float32([2.2, 2.2, 2.0]) * (0.85 + 0.3 * relief[..., None])
+
     rng = np.random.default_rng(0)
-    for name, img in (('storm', storm), ('gold', gold)):
+    for name, img in (('storm', storm), ('gold', gold), ('red', red), ('grey', grey_), ('stars', night)):
         c = np.clip(1 - np.exp(-1.25 * img), 0, 1)
         grey = c.mean(-1, keepdims=True)
-        c = np.clip(grey + (c - grey) * 1.3, 0, 1) ** (1 / 2.2)
+        c = np.clip(grey + (c - grey) * (1.0 if name == 'grey' else 1.3), 0, 1) ** (1 / 2.2)
         c = (c * 255 + rng.uniform(-0.5, 0.5, c.shape)).clip(0, 255).astype(np.uint8)
         cv2.imwrite(OUT + f'sky_{name}.jpg', c[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 84])
         if '--preview' in sys.argv:

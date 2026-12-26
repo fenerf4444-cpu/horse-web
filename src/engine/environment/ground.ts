@@ -181,7 +181,7 @@ export function createGround(params: {
           turf = mix(vec3(dot(turf, vec3(0.3, 0.6, 0.1))), turf, 0.86) * 0.78;
           turf *= mix(0.84, 1.15, mow) * mix(vec3(1.0), vec3(1.04, 1.06, 0.92), raceTurf);
           // Well-watered racing turf: deep green, also under a low yellow sun
-          turf *= mix(vec3(0.78, 1.0, 0.70), vec3(0.76, 1.12, 0.66), raceTurf) * uLush;
+          turf *= mix(vec3(0.84, 0.84, 0.80), vec3(0.82, 0.86, 0.84), raceTurf) * uLush;
           float straw = smoothstep(0.45, 0.85, n3 * 0.6 + n1 * 0.4) * uDry * 0.45 * (1.0 - raceTurf);
           turf = mix(turf, vec3(0.36, 0.30, 0.17) * (0.6 + turf.g * 2.2), straw);
           vec2 tn = textureGrad(tTurfN, p * 0.42, dx * 0.42, dy * 0.42).xy * 2.0 - 1.0;
@@ -240,9 +240,9 @@ export function createGround(params: {
           float line = 1.0 - smoothstep(0.11, 0.13 + px, abs(s - uFinish));
           col = mix(col, vec3(0.86) * (0.75 + 0.35 * n2), line * course * 0.85);
 
-          float puddle = smoothstep(0.58, 0.72, gNoise(p * vec2(0.55, 0.5) + 7.0) * 0.7 + n1 * 0.3) * uWet * max(max(isDirt, apron * 0.8), raceTurf * 0.5);
+          float puddle = smoothstep(0.58, 0.72, gNoise(p * vec2(0.55, 0.5) + 7.0) * 0.7 + n1 * 0.3) * uWet * max(max(isDirt, apron * 0.8), raceTurf * 0.7);
           // Rain takes the yellow out of the grass and deepens it
-          col *= mix(vec3(1.0), mix(vec3(0.95, 0.56, 0.95), vec3(0.46), isDirt), uWet);
+          col *= mix(vec3(1.0), mix(vec3(0.78, 0.60, 0.86), vec3(0.46), isDirt), uWet);
           col = mix(col, col * 0.62, puddle);
           gRough = mix(mix(0.93, 0.98, isDirt), 0.55 - 0.1 * isDirt, uWet);
           gRough = mix(gRough, mix(0.2, 0.07, max(isDirt, apron)), puddle);

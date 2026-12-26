@@ -295,7 +295,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
   }
   patch(
     mat,
-    'hrs-silk-4',
+    'hrs-silk-5',
     {
       ...u,
       uSilk,
@@ -359,6 +359,11 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
           // mirrored lens in the colours of the stable, brighter towards the top
           c = mix(vec3(.012, .016, .022), mix(uPal[5], uAlt, .35) * .5 + .02, smoothstep(2.075, 2.135, b.y + .10 * abs(z)) * .75);
         }
+        if (part == 6) {
+          // Creased leather: worn pale on the ridges, black in the folds
+          float fold = abs(hrsNoise(b * vec3(46., 70., 58.)) * 2. - 1.) * .65 + abs(hrsNoise(b * 135. + 3.) * 2. - 1.) * .35;
+          c = mix(vec3(.006), vec3(.062, .056, .052), smoothstep(.05, .75, fold));
+        }
         if (part == 9) {
           float out_ = vData.z / 255. * 180.;
           c = out_ < 10. ? vec3(.008) : out_ < 26. ? mix(vec3(.16, .085, .035), vec3(.05, .025, .012), smoothstep(19., 26., out_)) : vec3(.66, .62, .58);
@@ -370,10 +375,10 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
         diffuseColor.rgb = c;`,
       rough: /* glsl */ `
         if (part <= 1) roughnessFactor = .52; else if (part == 2) roughnessFactor = .72; else if (part == 3) roughnessFactor = .30;
-        else if (part == 4) roughnessFactor = .55; else if (part == 5) roughnessFactor = .34; else if (part == 7) roughnessFactor = .06; else if (part == 9) roughnessFactor = .05; else if (part == 11) roughnessFactor = .25; else roughnessFactor = .5;`,
+        else if (part == 4) roughnessFactor = .55; else if (part == 5) roughnessFactor = .34; else if (part == 7) roughnessFactor = .06; else if (part == 9) roughnessFactor = .05; else if (part == 11) roughnessFactor = .25; else if (part == 6) roughnessFactor = .40; else roughnessFactor = .5;`,
       normal: /* glsl */ `
         float vd = length(vViewPosition);
-        float hg = (part <= 1 ? w1 * .0055 : part == 2 ? w1 * .0028 : part == 3 ? w1 * .0015 : 0.);
+        float hg = (part <= 1 ? w1 * .0055 : part == 2 ? w1 * .0028 : part == 3 ? w1 * .0015 : part == 6 ? (abs(hrsNoise(vBind * vec3(46., 70., 58.)) * 2. - 1.) * .65 + abs(hrsNoise(vBind * 135. + 3.) * 2. - 1.) * .35) * .0075 : 0.);
         normal = hrsBump(normal, -vViewPosition, hg, 1. - smoothstep(6., 18., vd));`,
     }
   );

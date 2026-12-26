@@ -690,7 +690,7 @@ export class SpatialAudioEngine {
           ? 0.65
           : 1.0;
     const windLevel =
-      (0.008 + speedFactor * 0.03 + (params.thrill ?? 0) * 0.085) *
+      (0.008 + speedFactor * 0.03 + (params.thrill ?? 0) * 0.115) *
       camWindScale *
       this.duckLevel;
     this.windGain.gain.setTargetAtTime(windLevel, now, 0.14);

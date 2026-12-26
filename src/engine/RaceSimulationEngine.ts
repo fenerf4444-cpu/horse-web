@@ -170,6 +170,13 @@ export function applyUpgradesToStats(
 /** How long the horses are shown pulling up before the result. */
 const RUN_OUT_SEC = 9;
 
+/** Most a rival speeds up or waits to stay with the player before the straight, km/h. */
+const PACK_PULL = 1.7;
+/** What a horse finds when another one comes up beside it in the straight, km/h. */
+const ANSWER_KMH = 1.6;
+/** How hard the nearest chasers go after a player who leads into the straight, km/h. */
+const CHASE_KMH = 1;
+
 export class RaceSimulationEngine {
   public readonly config: RaceConfig;
   public readonly track: TrackGeometryEngine;
@@ -1469,6 +1476,36 @@ export class RaceSimulationEngine {
     }
   }
 
+  /** Seconds left of a rival's answer to the horse beside it, and when it may answer again. */
+  private readonly answers = new Map<string, { left: number; ready: number }>();
+
+  /**
+   * Rivals race the player, not the clock. Before the straight the field draws together around the player's horse;
+   * in the straight only a rival that is being passed fights back, so the better ride still decides the race.
+   */
+  private rivalry(h: HorseSimState, dt: number): number {
+    if (h.isPlayer || this.phase !== 'racing' || this.raceTimeSec < 5) return 0;
+    const me = this.getPlayerHorse();
+    if (me.finished) return 0;
+    const gap = me.distance - h.distance;
+    if (!h.pace.stretch) {
+      if (gap > 3) return Math.min(PACK_PULL, (gap - 3) * 0.09);
+      if (gap < -5) return -Math.min(PACK_PULL, (-gap - 5) * 0.07);
+      return 0;
+    }
+    let a = this.answers.get(h.id);
+    if (!a) this.answers.set(h.id, (a = { left: 0, ready: 0 }));
+    if (a.left > 0) {
+      a.left -= dt;
+      return ANSWER_KMH * (0.6 + h.aiPlan.aggression * 0.6) * Math.min(1, a.left / 0.5);
+    }
+    if (this.raceTimeSec > a.ready && h.stamina > 8 && gap > -0.4 && gap < 2.2 && Math.abs(me.lane - h.lane) < 2.6) {
+      a.left = 1.6 + h.aiPlan.aggression * 1.2;
+      a.ready = this.raceTimeSec + 6 - h.aiPlan.aggression * 1.5;
+    }
+    return me.rank === 1 && h.rank <= 3 && gap > 1 && gap < 14 && h.stamina > 8 ? CHASE_KMH * Math.min(1, (gap - 1) / 3) : 0;
+  }
+
   private readonly signatureContext: SignatureContext = { remaining: 0, progress: 0, company: 0 };
 
   /** Each horse gets its own surge once per race, as soon as it has earned it. */
@@ -1776,6 +1813,7 @@ export class RaceSimulationEngine {
     const rawTarget =
       (naturalSpeed +
         signatureBonus +
+        this.rivalry(h, dt) +
         rhythmBonus +
         sprintBonus +
         slingshotBonus +

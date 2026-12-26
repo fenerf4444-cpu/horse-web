@@ -179,7 +179,9 @@ export class RaceSamples {
       const seen = Math.max(0, step) / dt;
       s.rate = s.rate === 0 ? seen : s.rate + (seen - s.rate) * Math.min(1, dt * 14);
       if (!bank || n >= MAX_CLOSE_HORSES || r.speedKmh < 8 || s.rate < 0.15) continue;
-      const level = (r.isPlayer ? 1 : 0.5) / (1 + (d / 8) ** 1.6);
+      // The faster the horse underneath goes, the harder every landing comes up through the saddle
+      const effort = r.isPlayer ? Math.max(0, Math.min(1, (r.speedKmh - 48) / 18)) : 0;
+      const level = (r.isPlayer ? 0.95 + effort * 0.3 : 0.5) / (1 + (d / 8) ** 1.6);
       const pan = Math.max(-0.85, Math.min(0.85, ((r.worldX - listener.x) * rx + (r.worldZ - listener.z) * rz) / (d + 2.5)));
       for (let k = 0; k < 4; k++) {
         const next = Math.floor(s.unwrapped - FOOTFALLS[k]) + 1 + FOOTFALLS[k];
@@ -188,8 +190,24 @@ export class RaceSamples {
         s.played[k] = next;
         const slow = Math.min(1, s.rate / 1.9);
         this.strike(bank, k < 2, now + Math.max(0, wait + (Math.random() - 0.5) * 0.009), level * FOOT_WEIGHT[k], pan, (surface === 'synthetic' ? 1.12 : 1) * (0.72 + 0.28 * slow), d);
+        if (r.isPlayer && d < 6) this.thud(now + Math.max(0, wait), (0.08 + effort * 0.2) * FOOT_WEIGHT[k]);
       }
     }
+  }
+
+  /** The weight behind the player's own hooves: a short low knock, pitched so that a phone speaker still carries it. */
+  private thud(at: number, gain: number) {
+    const osc = this.ctx.createOscillator();
+    osc.frequency.setValueAtTime(118, at);
+    osc.frequency.exponentialRampToValueAtTime(48, at + 0.09);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(gain, at + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.13);
+    osc.connect(g).connect(this.hoofBus);
+    osc.onended = () => g.disconnect();
+    osc.start(at);
+    osc.stop(at + 0.14);
   }
 
   private strike(

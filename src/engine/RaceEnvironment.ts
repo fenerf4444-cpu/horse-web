@@ -3,7 +3,7 @@ import { createTrackLife } from './environment/trackLife';
 import { JOCKEYS } from '../data/roster';
 import { createCrowdFlair } from './environment/crowdFlair';
 import { DynamicWeatherState, GraphicsQuality, HorseSimState, SurfaceType, WeatherType } from '../types/game';
-import { createSkyDome, getAtmosphere, SkyMood, sunDirection } from './environment/atmosphere';
+import { createSkyDome, getAtmosphere, type SkyLook, SkyMood, sunDirection } from './environment/atmosphere';
 import { SkyReflections } from './environment/reflections';
 import { TrackEffects } from './environment/effects';
 import { createGround } from './environment/ground';
@@ -60,12 +60,14 @@ export function buildRaceEnvironment(params: {
   track: TrackGeometryEngine;
   surface: SurfaceType;
   weather: WeatherType;
+  /** The sky picked for this race; left out, the plain one of the weather. */
+  look?: SkyLook;
   isSoftwareGl: boolean;
   quality: GraphicsQuality;
 }): RaceEnvironment {
   const { renderer, track, surface, weather, quality, isSoftwareGl } = params;
   const hippo = track.config;
-  const atm = getAtmosphere(weather);
+  const atm = getAtmosphere(weather, params.look);
   const detail = quality === 'low' ? 0.45 : quality === 'medium' ? 0.75 : 1;
   const scene = new THREE.Scene();
   const textures: THREE.Texture[] = [];

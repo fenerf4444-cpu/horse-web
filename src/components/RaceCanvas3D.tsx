@@ -13,6 +13,7 @@ import { whipWorthIt } from '../engine/pacing';
 import { RaceController } from '../engine/RaceController';
 import { makeDare, RaceDare, settleDare } from '../engine/raceDare';
 import { BanterDirector } from '../engine/BanterDirector';
+import { skyFor } from '../engine/environment/atmosphere';
 import { buildRaceEnvironment } from '../engine/RaceEnvironment';
 import { HorseRig, preloadHorseGlbModel } from '../engine/HorseMeshBuilder';
 import { RaceView } from '../engine/RaceView';
@@ -188,8 +189,6 @@ const CAMERA_CYCLE: CameraMode[] = ['director', 'follow', 'drone', 'jockey', 'tv
 const INTRO_SECONDS = 5.2;
 const CAMERA_KEY = 'horsetjk_camera';
 const PHOTO_SECONDS = 5;
-/** Film light for the plain daytime skies. Only the picture changes: going and race stay as the real weather made them. */
-const FILM_SKY: Partial<Record<WeatherType, WeatherType>> = { sunny: 'sunset', partly_cloudy: 'overcast' };
 /** The camera the player chose last time; the rider's own eyes otherwise. */
 function readCamera(): CameraMode {
   try {
@@ -321,7 +320,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     container.appendChild(renderer.domElement);
 
     let isContextLost = renderer.getContext().isContextLost();
-    const skyOf = (weather: WeatherType) => (settingsRef.current.cinematicSky === false ? weather : (FILM_SKY[weather] ?? weather));
+    // Film light is only the picture: going and race stay as the real weather made them
+    const lookOf = (weather: WeatherType, race: string) => (settingsRef.current.cinematicSky === false ? undefined : skyFor(weather, race));
     const picture = isSoftwareGl || effectiveQuality === 'low' ? null : new RacePicture(renderer);
 
     // -------------------- SAVED REPLAY --------------------
@@ -337,7 +337,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         renderer,
         track,
         surface: savedReplay.surface,
-        weather: skyOf(savedReplay.weather),
+        weather: savedReplay.weather,
+        look: lookOf(savedReplay.weather, `${savedReplay.hippodromeId}${savedReplay.raceName}${savedReplay.distanceMeters}`),
         isSoftwareGl,
         quality: effectiveQuality,
       });
@@ -446,7 +447,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       renderer,
       track: sim.track,
       surface: raceConfig.surface,
-      weather: skyOf(raceConfig.weather),
+      weather: raceConfig.weather,
+      look: lookOf(raceConfig.weather, `${raceConfig.hippodrome.id}${raceConfig.raceName}${raceConfig.distanceMeters}`),
       isSoftwareGl,
       quality: effectiveQuality,
     });

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import skyDayUrl from '../../assets/race/sky_day.jpg?url';
-import skyNightUrl from '../../assets/race/sky_night.jpg?url';
 import skyOvercastUrl from '../../assets/race/sky_overcast.jpg?url';
+import skyGreyUrl from '../../assets/race/sky_grey.jpg?url';
+import skyRedUrl from '../../assets/race/sky_red.jpg?url';
+import skyStarsUrl from '../../assets/race/sky_stars.jpg?url';
 import skyGoldUrl from '../../assets/race/sky_gold.jpg?url';
 import skyStormUrl from '../../assets/race/sky_storm.jpg?url';
 import { WeatherType } from '../../types/game';
@@ -10,6 +12,8 @@ export interface Atmosphere {
   skyUrl: string;
   /** Horizontal position of the sun inside the panorama (0..1). */
   skySunU: number;
+  /** Where the moon hangs when the light comes from somewhere else, such as the floodlights. */
+  skyAzimuth?: number;
   skyGain: THREE.ColorRepresentation;
   sunAzimuth: number;
   sunElevation: number;
@@ -67,12 +71,12 @@ const GOLD: Atmosphere = {
   skySunU: 0.7041,
   sunAzimuth: deg(-15),
   sunElevation: deg(13),
-  sunColor: '#ffc07a',
-  skyFill: 1.5,
-  sunIntensity: 5.2,
+  sunColor: '#ffd3a6',
+  skyFill: 2.1,
+  sunIntensity: 4.4,
   envIntensity: 0.95,
   bounce: '#77703c',
-  fogColor: '#c99a66',
+  fogColor: '#c79b74',
   fogDensity: 0.00165,
   exposure: 1.04,
   spriteLight: '#ffd7a0',
@@ -99,15 +103,92 @@ const STORM: Atmosphere = {
   wind: 1.9,
 };
 
-export function getAtmosphere(weather: WeatherType): Atmosphere {
+/** The sky burns out red: the sun a hand above the horizon, everything rimmed in it. */
+const CRIMSON: Atmosphere = {
+  ...GOLD,
+  skyUrl: skyRedUrl,
+  sunElevation: deg(9),
+  sunColor: '#ffae8a',
+  sunIntensity: 3.9,
+  skyFill: 2,
+  bounce: '#5f6b46',
+  fogColor: '#9a6258',
+  fogDensity: 0.0017,
+  spriteLight: '#e8a48a',
+  exposure: 1,
+};
+
+/** A flat grey day: soft light from everywhere, hardly a shadow. */
+const GREY: Atmosphere = {
+  ...STORM,
+  skyUrl: skyGreyUrl,
+  sunElevation: deg(40),
+  sunColor: '#e9edf0',
+  sunIntensity: 1.6,
+  skyFill: 3.1,
+  envIntensity: 0.9,
+  bounce: '#5a5f50',
+  fogColor: '#8c9296',
+  fogDensity: 0.0024,
+  exposure: 1.02,
+  spriteLight: '#b9bfc0',
+  shadowStrength: 0.45,
+  wetness: 0.12,
+  rain: 0,
+  wind: 1.4,
+};
+
+/** Skies a race can be run under. */
+export type SkyLook = 'gold' | 'crimson' | 'grey' | 'storm-gold' | 'storm-crimson' | 'grey-crimson';
+
+const LOOKS: Record<SkyLook, Atmosphere> = {
+  gold: { ...GOLD, opening: { ...GOLD, sunIntensity: 4.2 } },
+  crimson: { ...CRIMSON, opening: { ...GOLD, sunIntensity: 4.4 } },
+  grey: GREY,
+  'storm-gold': { ...GOLD, wetness: 0.12, sunIntensity: 3.6, opening: { ...STORM, rain: 0, wetness: 0.3 } },
+  'storm-crimson': { ...CRIMSON, wetness: 0.12, opening: { ...STORM, rain: 0, wetness: 0.3 } },
+  'grey-crimson': { ...CRIMSON, wetness: 0.1, opening: GREY },
+};
+
+/** Which skies suit the weather of the day. Nothing here claims rain on a dry day or the other way round. */
+const SKIES: Partial<Record<WeatherType, SkyLook[]>> = {
+  sunny: ['gold', 'crimson'],
+  sunset: ['crimson', 'gold'],
+  partly_cloudy: ['storm-gold', 'grey-crimson', 'storm-crimson'],
+  overcast: ['grey', 'storm-crimson', 'grey-crimson'],
+  windy: ['gold', 'storm-crimson'],
+  light_rain: ['storm-gold', 'storm-crimson'],
+};
+
+/** Picks the sky for one race. The same race always gets the same one. */
+export function skyFor(weather: WeatherType, race: string): SkyLook | undefined {
+  const list = SKIES[weather];
+  if (!list) return undefined;
+  let h = 7;
+  for (let i = 0; i < race.length; i++) h = (h * 31 + race.charCodeAt(i)) >>> 0;
+  return list[h % list.length];
+}
+
+export function getAtmosphere(weather: WeatherType, look?: SkyLook): Atmosphere {
+  if (look) {
+    const a = LOOKS[look];
+    // Rain falls out of the opening sky and leaves the turf shining
+    if (weather === 'light_rain') return { ...a, wetness: 0.55, rain: 0.06, opening: STORM };
+    return weather === 'windy' ? { ...a, wind: 2.2 } : a;
+  }
+  return plainAtmosphere(weather);
+}
+
+function plainAtmosphere(weather: WeatherType): Atmosphere {
   switch (weather) {
     case 'sunset':
       return GOLD;
     case 'night':
       return {
         ...CLEAR,
-        skyUrl: skyNightUrl,
-        skySunU: 0.62,
+        skyUrl: skyStarsUrl,
+        skySunU: 0.7041,
+        skyAzimuth: deg(-15),
         sunAzimuth: deg(-100),
         sunElevation: deg(58),
         sunColor: '#e8f0ff',
@@ -236,7 +317,7 @@ export function createSkyDome(
       tSky: { value: tex },
       tOpening: { value: turning?.opening ?? tex },
       uMix: turning?.mood.mix ?? { value: 1 },
-      uTurn: { value: a.skySunU - (a.sunAzimuth / (Math.PI * 2) + 0.5) },
+      uTurn: { value: a.skySunU - ((a.skyAzimuth ?? a.sunAzimuth) / (Math.PI * 2) + 0.5) },
       uFog: { value: turning?.mood.fog ?? new THREE.Color(a.fogColor) },
       uGround: { value: new THREE.Color(a.bounce) },
       uGain: { value: new THREE.Color(a.skyGain) },

@@ -116,11 +116,13 @@ export class RacePicture {
         }
         vec3 glow = texture2D(tGlow, uv).rgb;
         vec2 s = (uv - uSun) * vec2(uAspect, 1.0); float ds = length(s);
-        glow = glow * 0.62 + uSunColor * uSunOn * (0.30 * exp(-ds * 4.0) + 0.07 * exp(-ds * 1.2));
+        glow = glow * 0.5 + uSunColor * uSunOn * (0.30 * exp(-ds * 4.0) + 0.07 * exp(-ds * 1.2));
         col = 1.0 - (1.0 - col) * (1.0 - clamp(glow, 0.0, 0.92));
-        // Film grade: a touch more colour and depth, darker corners
+        // Film grade: quieter colour, more depth, darker corners
         float l = dot(col, vec3(0.3, 0.59, 0.11));
-        col = mix(vec3(l), col, 1.13);
+        // Real film light keeps the greens and yellows quiet; only the strong reds stay strong
+        col = mix(vec3(l), col, 0.84 + 0.30 * smoothstep(0.02, 0.22, col.r - max(col.g, col.b))
+          + 0.45 * smoothstep(0.08, 0.45, col.r - col.b) * smoothstep(0.45, 0.8, l));
         col = mix(col, col * col * (3.0 - 2.0 * col), 0.30);
         col *= 1.0 - 0.34 * smoothstep(0.35, 1.05, length((uv - 0.5) * vec2(min(uAspect, 1.5), 1.05)));
         gl_FragColor = vec4(col, 1.0);

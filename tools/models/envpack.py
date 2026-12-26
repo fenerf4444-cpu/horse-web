@@ -13,7 +13,7 @@ for n,s in(('turf','turf'),('baseball_playground','dirt'),('dirty_concrete','con
     d=cv2.imread(f'dl/tex/{n}_d.jpg');N=cv2.imread(f'dl/tex/{n}_n.jpg')
     if s=='concrete': d=cv2.resize(d,(512,512),interpolation=3);cv2.imwrite(O+s+'_d.jpg',d,[1,78]);continue
     cv2.imwrite(O+s+'_d.jpg',d,[1,80]);cv2.imwrite(O+s+'_n.jpg',cv2.resize(N,(512,512),interpolation=3) if s=='turf' else N,[1,82])
-S=dict(day=('kloofendal_48d_partly_cloudy_puresky',.62,(1,1,1),1.05),overcast=('kloofendal_overcast_puresky',.5,(1,1,1.02),1),night=('qwantani_night_puresky',.085,(.62,.8,1.35),1.1))
+S=dict(day=('kloofendal_48d_partly_cloudy_puresky',.62,(1,1,1),1.05),overcast=('kloofendal_overcast_puresky',.5,(1,1,1.02),1))
 for k,(f,e,t,sat) in S.items():
     a=cv2.imread(f'dl/hdr/{f}.hdr',cv2.IMREAD_ANYDEPTH|cv2.IMREAD_COLOR)[:544,:,::-1];a=np.nan_to_num(a,posinf=6e4);l=a.mean(-1);a=a*e*.62/np.median(l[:512])*np.array(t,np.float32)
     g=a.mean(-1,keepdims=True);a=np.maximum(g+(a-g)*sat,0);b=(a*(2.51*a+.03))/(a*(2.43*a+.59)+.14);b=np.clip(b,0,1)**(1/2.2);b=(b*255+np.random.default_rng(0).uniform(-.5,.5,b.shape)).clip(0,255).astype(np.uint8)

@@ -234,6 +234,8 @@ interface RigState {
   sway: number;
   swayV: number;
   bodyY: number;
+  /** Mean height of the trunk over the last strides. */
+  trunkY: number;
   seatY: number;
   seatV: number;
   whipT: number;
@@ -453,6 +455,7 @@ export function buildHorseRig(
     sway: 0,
     swayV: 0,
     bodyY: 0,
+    trunkY: 0,
     seatY: 0,
     seatV: 0,
     whipT: 1,
@@ -649,17 +652,18 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     const raw = sampleKeys(c.keys, frame);
     // Upper mean bias keeps short strides under the body instead of frozen mid-reach
     let a = c.isLeg ? c.mean * lerp(0.75, 1, reach) + (raw - c.mean) * reach : raw * torsoAmp;
-    if (p.ownEyes && (c.bone === ix.neck1 || c.bone === ix.neck2 || c.bone === ix.neck3)) a *= 0.5;
+    // A rider sways with the trunk under them, so from the saddle only a part of its rocking is seen
+    if (p.ownEyes && !c.isLeg) a *= 0.25;
     pitch[c.bone] += a * s.move;
   }
   // Racing outline: neck lowers and stretches as effort rises; checked rein lifts the head
   let stretch = s.move * (0.10 + 0.16 * s.sprint + 0.10 * s.duel + 0.10 * s.whipKick + 0.08 * s.fatigue - 0.26 * s.rein - (p.carriage ?? 0));
   // Between a rider's own hands the neck stays in the picture, whatever the effort
-  if (p.ownEyes) stretch = lerp(stretch, s.move * 0.24, 0.75);
+  if (p.ownEyes) stretch = s.move * (0.24 + 0.05 * s.sprint - 0.05 * s.rein);
   pitch[ix.neck1] -= stretch * 0.75;
   pitch[ix.neck2] -= stretch;
   pitch[ix.neck3] -= stretch * 0.9;
-  pitch[ix.head] += s.move * (0.16 * s.sprint + 0.10 * s.duel + 0.06) - s.rein * 0.24 * s.move;
+  pitch[ix.head] += s.move * ((0.16 * s.sprint + 0.10 * s.duel) * (p.ownEyes ? 0.3 : 1) + 0.06) - s.rein * 0.24 * s.move;
   if (s.talk > 0.01) {
     pitch[ix.head] += s.talk * 0.13 * Math.sin(time * 17 + s.seed);
     pitch[ix.neck3] += s.talk * 0.06 * Math.sin(time * 8.5);
@@ -667,7 +671,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   const look = s.lookH + (1 - s.move) * 0.22 * Math.sin(time * 0.55 + s.seed * 3);
   if (p.ownEyes) {
     // Neck up in the bridle, so the ears stand in the picture the way a rider sees them
-    pitch[ix.neck1] += 0.09 * s.move;
+    pitch[ix.neck1] += 0.11 * s.move;
     pitch[ix.neck2] += 0.08 * s.move;
     pitch[ix.neck3] += 0.02 * s.move;
     pitch[ix.head] -= 0.05 * s.move;
@@ -760,6 +764,10 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   const lift = clear - lowest;
   s.bodyY = s.init ? damp(s.bodyY, lift, lift > s.bodyY ? 60 : 22, dt) : lift;
   if (s.bodyY < -lowest) s.bodyY = -lowest;
+  // The rider's seat rides out most of the rise and fall: seen from the saddle the neck stays in its place in the picture
+  const trunk = s.pos[body].y + s.bodyY;
+  s.trunkY = s.init ? damp(s.trunkY, trunk, 1.6, dt) : trunk;
+  if (p.ownEyes) s.bodyY = lerp(s.trunkY, trunk, lerp(1, 0.12, s.move)) - s.pos[body].y;
   for (let i = 0; i < t.horseBoneCount; i++) s.pos[i].y += s.bodyY;
 
   /* ================= JOCKEY ================= */
@@ -873,9 +881,9 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
       s.pos[ua].set(0.30 + 0.03 * drive * beat, 1.90 + s.bodyY * 0.4, 0.36 * sd);
       const take = clamp(lateral * sd, -1, 1);
       _target.set(
-        0.79 + 0.05 * s.move * Math.sin(swing) + 0.03 * s.sprint - 0.09 * s.rein - 0.035 * take,
-        1.79 + 0.022 * s.move * Math.sin(swing + 1.1 + 0.25 * sd) + 0.03 * s.rein,
-        (0.30 + 0.03 * s.rein + 0.02 * Math.max(0, take)) * sd
+        0.75 + 0.05 * s.move * Math.sin(swing) + 0.03 * s.sprint - 0.09 * s.rein - 0.035 * take,
+        1.825 + 0.022 * s.move * Math.sin(swing + 1.1 + 0.25 * sd) + 0.03 * s.rein,
+        (0.265 + 0.03 * s.rein + 0.02 * Math.max(0, take)) * sd
       );
     }
     let handZ = 0;
