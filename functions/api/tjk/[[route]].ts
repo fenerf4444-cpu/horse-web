@@ -40,7 +40,7 @@ async function fetchTjkUpstream(pathFragment: string): Promise<Response> {
       signal: controller.signal,
       headers: {
         Accept: 'application/json, text/plain, */*',
-        'User-Agent': 'Mozilla/5.0 (compatible; horsetjk/1.0)',
+        'User-Agent': 'Mozilla/5.0 (compatible; horsefun/1.0)',
         Referer: 'https://www.tjk.org/',
       },
     });
@@ -62,7 +62,7 @@ async function fetchSilk(id: string): Promise<Response> {
   try {
     const upstream = await fetch(`https://medya-cdn.tjk.org/formaftp/${id}.jpg`, {
       signal: AbortSignal.timeout(5500),
-      headers: { Accept: 'image/*', 'User-Agent': 'Mozilla/5.0 (compatible; horsetjk/1.0)', Referer: 'https://www.tjk.org/' },
+      headers: { Accept: 'image/*', 'User-Agent': 'Mozilla/5.0 (compatible; horsefun/1.0)', Referer: 'https://www.tjk.org/' },
     });
     if (!upstream.ok || !(upstream.headers.get('Content-Type') ?? '').startsWith('image/jpeg')) return new Response(null, { status: 404 });
     return new Response(upstream.body, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*' } });

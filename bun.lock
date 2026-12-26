@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "horsetjk",
+      "name": "horsefun",
       "dependencies": {
         "@capacitor/android": "^9.2.1",
         "@capacitor/app": "^9.0.3",

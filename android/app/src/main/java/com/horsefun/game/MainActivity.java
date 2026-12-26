@@ -1,4 +1,4 @@
-package com.horsetjk.game;
+package com.horsefun.game;
 
 import android.os.Bundle;
 import android.view.WindowManager;

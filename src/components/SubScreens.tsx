@@ -1223,7 +1223,7 @@ export const HistoryAndRecordsScreen: React.FC<{
                             <span className="truncate">{h.raceName}</span>
                             {h.mode === 'tjk_live' && (
                               <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 font-mono text-[9.5px] font-extrabold text-emerald-800 shrink-0">
-                                TJ
+                                Canlı
                               </span>
                             )}
                             {h.isFavorite && (
@@ -2376,7 +2376,7 @@ export const SettingsAndQAScreen: React.FC<{
                   </label>
                 ))}
                 <p className="text-[13px] font-medium text-slate-600 leading-snug">
-                  horsetjk bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur. Program ve AGF bilgileri TJK’nin herkese açık bülteninden, harita Natural Earth’ten alınır.
+                  horsefun bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur. Program ve AGF bilgileri TJK’nin herkese açık bülteninden, harita Natural Earth’ten alınır.
                 </p>
               </div>
 

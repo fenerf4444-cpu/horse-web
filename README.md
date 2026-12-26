@@ -1,4 +1,4 @@
-# horsetjk
+# horsefun
 
 Tarayıcıda gerçek zamanlı çalışan, 3D Three.js/WebGL destekli, taktiksel ritim, dizgin çekme, 5 haklı sprint ve 12 etaplık Türkiye Pist Şampiyonası kariyerine sahip at yarışı simülasyonu.
 

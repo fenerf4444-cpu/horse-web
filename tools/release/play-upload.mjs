@@ -5,7 +5,7 @@
 import { createSign } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
-const PACKAGE = 'com.horsetjk.game';
+const PACKAGE = 'com.horsefun.game';
 const [file, track] = process.argv.slice(2);
 if (!file || !track) throw new Error('usage: play-upload.mjs <file.aab> <track>');
 const account = JSON.parse(process.env.PLAY_SERVICE_ACCOUNT_JSON);

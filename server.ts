@@ -44,7 +44,7 @@ async function startServer() {
         signal: controller.signal,
         headers: {
           Accept: 'application/json, text/plain, */*',
-          'User-Agent': 'Mozilla/5.0 (compatible; horsetjk/1.0)',
+          'User-Agent': 'Mozilla/5.0 (compatible; horsefun/1.0)',
           Referer: 'https://www.tjk.org/',
         },
       });
@@ -157,7 +157,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`horsetjk server listening on http://0.0.0.0:${PORT}`);
+    console.log(`horsefun server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

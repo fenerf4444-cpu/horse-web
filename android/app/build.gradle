@@ -5,10 +5,10 @@ def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayout
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 
 android {
-    namespace = "com.horsetjk.game"
+    namespace = "com.horsefun.game"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.horsetjk.game"
+        applicationId "com.horsefun.game"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode((System.getenv("VERSION_CODE") ?: "1") as Integer)
         versionName(System.getenv("VERSION_NAME") ?: "1.0.0")

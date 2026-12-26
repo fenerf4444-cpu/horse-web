@@ -324,7 +324,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
   }
   patch(
     mat,
-    'hrs-silk-8',
+    'hrs-silk-9',
     {
       ...u,
       uSilk,
@@ -378,7 +378,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
         }
         if (part == 0) {
           // The game's own mark: a red dot with a pale rim in the middle of the chest and of the back
-          float d = length(vec2(z, s - 1.02));
+          float d = length(vec2(z, s - .95));
           c = mix(c, vec3(.90, .89, .86), 1. - smoothstep(.052, .055, d));
           c = mix(c, vec3(.72, .012, .02), 1. - smoothstep(.043, .046, d));
         }

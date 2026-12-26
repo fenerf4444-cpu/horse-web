@@ -8,7 +8,7 @@ import { goBack } from './backStack';
 export const IS_APP = Capacitor.isNativePlatform();
 
 /** The app carries its own pages, so the live racing programme has to come from the site. */
-const API_ORIGIN = IS_APP ? 'https://horsetjk.pages.dev' : '';
+const API_ORIGIN = IS_APP ? 'https://playhorsefun.pages.dev' : '';
 export const apiUrl = (path: string) => `${API_ORIGIN}${path}`;
 
 /** The phone's back button and the trip to the background, which the web page never hears about inside the app. */

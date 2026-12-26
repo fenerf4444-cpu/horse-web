@@ -522,7 +522,7 @@ export function computeTjkRaceField(
             : 'Sınırlı';
     const hasOfficialSilk = Boolean(r.horse.silkText && r.horse.silkText.trim().length > 0);
     const dataProvenanceLabel: TjkComputedRunner['dataProvenanceLabel'] =
-      r.horse.dataProvenance === 'fallback_sim' ? 'Model Tahmini' : 'TJ Bülteni';
+      r.horse.dataProvenance === 'fallback_sim' ? 'Model Tahmini' : 'Resmî Bülten';
 
     const gameHorse = buildGameHorseProfile(r.horse, raceSurface, raceDistance, power, style);
     const gameJockey = buildGameJockeyProfile(r.horse, r.jock);

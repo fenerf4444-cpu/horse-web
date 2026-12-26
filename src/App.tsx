@@ -1018,14 +1018,14 @@ export default function App() {
 
               <h1 className="mt-3 anim-title-primary">
                 <img
-                  src="./brand/horsetjk.svg"
-                  alt="horsetjk"
+                  src="./brand/horsefun.svg"
+                  alt="horsefun"
                   className="w-[min(70vw,460px)] short:w-[170px] drop-shadow-[0_6px_18px_rgba(12,26,56,0.55)]"
                 />
               </h1>
 
               <p className="short:hidden mt-3 text-xs sm:text-sm text-sky-50/95 max-w-md leading-relaxed font-medium anim-title-body drop-shadow">
-                Dedenden kalan ahır, tek bir at ve on iki büyük koşu. Atını seç, tempoyu tut, ahırını kurtar.
+                Yarış ciddi, keyfi bol. Atını seç, rakibine laf at, son düzlükte tozu dumana kat.
               </p>
 
               {/* Active Stable Clay Badge */}
@@ -1061,7 +1061,7 @@ export default function App() {
                   className="min-h-[52px] px-6 py-3 clay-btn-emerald clay-press font-display-turf text-xl font-black tracking-wide flex items-center gap-2 whitespace-nowrap shrink-0"
                 >
                   <Radio className="w-5 h-5" />
-                  <span>TJ CANLI YARIŞ</span>
+                  <span>CANLI YARIŞ</span>
                 </button>
 
                 <div className="flex items-center gap-2.5">
@@ -1129,7 +1129,7 @@ export default function App() {
 
     const navTabs: { id: ScreenId; label: string }[] = [
       { id: 'career', label: 'Kariyer' },
-      { id: 'tjk_live', label: 'TJ Canlı' },
+      { id: 'tjk_live', label: 'Canlı yarış' },
       { id: 'calendar', label: 'Türkiye Haritası' },
       { id: 'stable', label: 'Ahır' },
       { id: 'gear_shop', label: 'Mağaza' },
@@ -1209,7 +1209,7 @@ export default function App() {
             }}
             className="min-h-[44px] px-3.5 py-2 clay-btn-cream clay-press font-display-turf font-black italic text-base sm:text-xl tracking-wide text-slate-900 whitespace-nowrap shrink-0 flex items-center gap-1.5"
           >
-            <img src="./brand/icon.svg" alt="" className="w-7 h-7 -ml-1 shrink-0" />
+            <img src="./brand/icon-192.png" alt="" className="w-7 h-7 -ml-1 shrink-0" />
             <span>horse<span className="text-amber-600">tjk</span></span>
           </button>
 
@@ -1298,7 +1298,7 @@ export default function App() {
               className="min-h-[36px] px-2.5 py-1 clay-btn-emerald clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <Radio className="w-3.5 h-3.5" />
-              <span>TJ Canlı</span>
+              <span>Canlı yarış</span>
             </button>
             <button
               type="button"
@@ -1908,7 +1908,7 @@ export default function App() {
                           className="col-span-2 min-h-[48px] px-3 py-2 clay-btn-emerald clay-press text-xs font-black flex items-center justify-center gap-2 whitespace-nowrap"
                         >
                           <Radio className="w-4 h-4 shrink-0" />
-                          <span>TJ CANLI YARIŞ MODU (GÜNLÜK PROGRAM)</span>
+                          <span>CANLI YARIŞ (GÜNLÜK PROGRAM)</span>
                         </button>
                         <button
                           onClick={() => {
@@ -2331,7 +2331,7 @@ export default function App() {
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <Home className="w-4 h-4" />{' '}
-              {activeRaceConfig?.mode === 'tjk_live' ? 'TJ Programına Dön' : 'Yarıştan Çık (Ana Menü)'}
+              {activeRaceConfig?.mode === 'tjk_live' ? 'Programa Dön' : 'Yarıştan Çık (Ana Menü)'}
             </button>
           </div>
         </div>
