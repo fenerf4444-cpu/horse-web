@@ -184,7 +184,7 @@ const STAKES_OPTIONS: {
   },
   {
     id: 'legendary',
-    label: 'Efsanevi Bahis',
+    label: 'Efsane',
     multLabel: '1.65×',
     mult: 1.65,
     desc: '+%15 zorlu saha · +%65 Jeton & XP',

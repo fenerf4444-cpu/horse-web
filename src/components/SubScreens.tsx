@@ -1,5 +1,6 @@
 import { courseFor } from '../data/tracks';
 import React, { useEffect, useState } from 'react';
+import { showPrivacyChoices, useAds } from '../utils/ads';
 import { OnBack } from '../utils/backStack';
 import {
   ArrowLeft,
@@ -2068,6 +2069,7 @@ export const SettingsAndQAScreen: React.FC<{
   const [tab, setTab] = useState<'av' | 'controls' | 'qa'>('av');
   const [qaSubView, setQaSubView] = useState<'checks' | 'strategies'>('checks');
   const [qaReport, setQaReport] = useState<FullTestSuiteReport | null>(null);
+  const { privacyChoices } = useAds();
   const [rebindingKey, setRebindingKey] = useState<keyof KeyBindingConfig | null>(null);
 
   const toggle = (key: keyof GameSettings) => {
@@ -2375,6 +2377,15 @@ export const SettingsAndQAScreen: React.FC<{
                     />
                   </label>
                 ))}
+                {privacyChoices && (
+                  <button
+                    type="button"
+                    onClick={() => void showPrivacyChoices()}
+                    className="clay-btn-cream clay-press min-h-[44px] px-3 py-2 text-xs font-extrabold text-slate-800 text-left"
+                  >
+                    Reklam ve gizlilik izinleri
+                  </button>
+                )}
                 <p className="text-[13px] font-medium text-slate-600 leading-snug">
                   horsefun bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur. Program ve AGF bilgileri TJK’nin herkese açık bülteninden, harita Natural Earth’ten alınır.
                 </p>

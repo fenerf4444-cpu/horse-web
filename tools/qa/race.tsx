@@ -59,7 +59,7 @@ function App() {
         onRaceFinished={(s, photo) => { w.result = s; if (q.has('results')) setResult({ s, photo }); }} onPauseToggle={() => {}} />
       {hud?.phase === 'replay' && tape && <ReplayHud state={tape} title={cfg.raceName} controls={() => ctl.current?.replay ?? null} canChooseScope onExit={() => {}} />}
       {hud && hud.phase !== 'replay' && <LiveRaceHud hud={hud} commentary={com} settings={settings} controllerRef={ctl} onPause={() => {}} onOpenResults={() => {}} />}
-      {result && <PostRaceModal summary={result.s} photoEntry={result.photo} hasNextStage={false} onNextStage={() => {}} onRetry={() => {}} onWatchReplay={() => {}} onSaveReplay10s={() => true} film={{ make: (cv, cap, on) => ctl.current!.filmFinish(cv, cap, on), cancel: () => ctl.current?.cancelFilm() }} onUpgradeHorse={() => {}} onMainMenu={() => {}} />}
+      {result && <PostRaceModal summary={result.s} photoEntry={result.photo} hasNextStage={false} onNextStage={() => {}} onRetry={() => {}} onWatchReplay={() => {}} onSaveReplay10s={() => true} film={{ make: (cv, cap, on) => ctl.current!.filmFinish(cv, cap, on), cancel: () => ctl.current?.cancelFilm() }} onUpgradeHorse={() => {}} onMainMenu={() => {}} onDoublePrize={q.has('ads') ? async () => true : undefined} />}
     </div>
   );
 }

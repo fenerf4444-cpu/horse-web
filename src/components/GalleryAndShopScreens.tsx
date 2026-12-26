@@ -5,6 +5,7 @@ import {
   Calendar,
   Camera,
   Check,
+  Clapperboard,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -105,7 +106,7 @@ export const DailyBonusModal: React.FC<DailyBonusModalProps> = ({
 
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 clay-inset">
           <div className="text-xs text-slate-700 font-medium">
-            Her gün giriş yaparak <strong className="text-amber-700">Bahis Jetonu</strong> kazan,
+            Her gün giriş yaparak <strong className="text-amber-700">jeton</strong> kazan,
             mağazadan sınırlı süreli safkan teçhizatlarının kilidini aç.
           </div>
           <div className="flex items-center gap-2 px-3.5 py-1.5 clay-card-soft rounded-full shrink-0">
@@ -161,7 +162,7 @@ export const DailyBonusModal: React.FC<DailyBonusModalProps> = ({
 
         {justClaimedAmount !== null && (
           <div className="px-4 py-3 clay-btn-emerald text-xs sm:text-sm font-extrabold flex flex-wrap items-center justify-between gap-3">
-            <span>+{justClaimedAmount} Bahis Jetonu bakiyene eklendi!</span>
+            <span>+{justClaimedAmount} jeton bakiyene eklendi!</span>
             <button
               type="button"
               onClick={onOpenShop}
@@ -210,12 +211,17 @@ export const DailyBonusModal: React.FC<DailyBonusModalProps> = ({
   );
 };
 
+/** What one video pays in the shop. */
+export const AD_TOKENS = 40;
+
 interface CosmeticShopScreenProps {
   save: CareerSaveData;
   onPurchaseGear: (item: CosmeticGearItem) => void;
   onEquipGear: (slot: CosmeticGearSlot, itemId: string | null) => void;
   onOpenDailyBonus: () => void;
   onBack: () => void;
+  /** Set while a video can be watched for tokens. */
+  onWatchAd?: () => void;
 }
 
 export const CosmeticShopScreen: React.FC<CosmeticShopScreenProps> = ({
@@ -224,6 +230,7 @@ export const CosmeticShopScreen: React.FC<CosmeticShopScreenProps> = ({
   onEquipGear,
   onOpenDailyBonus,
   onBack,
+  onWatchAd,
 }) => {
   const [slotFilter, setSlotFilter] = useState<'all' | CosmeticGearSlot>('all');
   const [previewItem, setPreviewItem] = useState<CosmeticGearItem | null>(null);
@@ -261,7 +268,7 @@ export const CosmeticShopScreen: React.FC<CosmeticShopScreenProps> = ({
   return (
     <div className="anim-screen-enter relative w-full min-h-[100dvh] lg:h-[100dvh] overflow-x-clip lg:overflow-hidden clay-screen-bg flex flex-col">
       {/* Top Bar */}
-      <header className="relative z-20 flex items-center justify-between gap-3 px-3 sm:px-6 py-2.5 sm:py-3 shrink-0">
+      <header className="flex-wrap relative z-20 flex items-center justify-between gap-3 px-3 sm:px-6 py-2.5 sm:py-3 shrink-0">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <button
             type="button"
@@ -281,7 +288,7 @@ export const CosmeticShopScreen: React.FC<CosmeticShopScreenProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 ml-auto">
           <button
             type="button"
             onClick={onOpenDailyBonus}
@@ -295,6 +302,17 @@ export const CosmeticShopScreen: React.FC<CosmeticShopScreenProps> = ({
             </span>
           </button>
 
+          {onWatchAd && (
+            <button
+              type="button"
+              onClick={onWatchAd}
+              aria-label={`Reklam izle, ${AD_TOKENS} jeton kazan`}
+              className="min-h-[44px] px-3.5 py-2 clay-btn-cream clay-press text-xs font-extrabold text-slate-800 flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Clapperboard className="w-4 h-4 text-amber-500" />
+              <span>Reklam izle, +{AD_TOKENS}</span>
+            </button>
+          )}
           <div className="min-h-[44px] px-3.5 py-2 clay-card-soft rounded-full flex items-center gap-2">
             <Coins className="w-4 h-4 text-amber-500" />
             <span className="font-mono text-sm font-black text-slate-900 tabular-nums">

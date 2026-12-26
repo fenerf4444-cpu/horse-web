@@ -61,6 +61,7 @@
 
 .prz-prizes p { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .prz-prizes svg { color: #b57500; }
+.prz-prizes button svg { color: inherit; }
 .prz-prizes .off { color: var(--dim); font-weight: 600; }
 .prz-prizes .off svg { color: var(--dim); }
 
