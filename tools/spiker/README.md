@@ -19,7 +19,7 @@ After a change to `phrases.ts` or to the roster:
 ```sh
 pip install voxcpm faster-whisper soundfile librosa
 for l in tr en ku; do
-  npx tsx tools/spiker/jobs.ts $l > /tmp/$l.json
+  bun tools/spiker/jobs.ts $l > /tmp/$l.json
   KURMANJI=/path/to/Anadil_Kurmanji_TTS python tools/spiker/generate.py speak $l /tmp/$l.json /tmp/clips/$l
   python tools/spiker/generate.py pack /tmp/clips/$l public/spiker/$l words
 done
