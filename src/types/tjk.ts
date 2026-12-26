@@ -63,7 +63,7 @@ export interface TjkComputedRunner {
   missingFactors: string[];
   confidenceLabel: 'Yüksek' | 'Orta' | 'Sınırlı';
   hasOfficialSilk: boolean;
-  dataProvenanceLabel: 'Resmî TJK Bülteni' | 'Model Tahmini';
+  dataProvenanceLabel: 'TJKx Bülteni' | 'Model Tahmini';
   gameHorse: HorseProfile;
   gameJockey: JockeyProfile;
 }

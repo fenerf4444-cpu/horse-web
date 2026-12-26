@@ -1,4 +1,5 @@
 import { apiUrl } from '../utils/platform';
+import { marked } from '../data/names';
 import { HIPPODROMES } from '../data/roster';
 import { SurfaceType, TrackConditionType, WeatherType } from '../types/game';
 import {
@@ -404,8 +405,8 @@ export function parseProgramPayload(
         rows.push({
           rank,
           horseNo: Math.round(numVal(ra.NO ?? ra.no ?? ra.ATNO, rank)),
-          horseName: strVal(ra, 'AD', 'ad', 'ATADI', 'name'),
-          jockeyName: strVal(ra, 'JOKEYADI', 'jokeyAdi', 'JOKEY', 'jokey'),
+          horseName: marked(strVal(ra, 'AD', 'ad', 'ATADI', 'name')),
+          jockeyName: marked(strVal(ra, 'JOKEYADI', 'jokeyAdi', 'JOKEY', 'jokey')),
           timeStr: strVal(ra, 'DERECE', 'derece', 'SURE') || '-',
           marginStr: strVal(ra, 'FARK', 'fark') || '-',
           ganyan: numVal(ra.GANYAN ?? ra.ganyan, 0),
@@ -436,7 +437,7 @@ export function parseProgramPayload(
 
     const entries: TjkHorseEntry[] = rawHorses.map((ha, hIdx) => {
       const hNo = Math.round(numVal(ha.NO ?? ha.no ?? ha.ATNO, hIdx + 1));
-      const hName = strVal(ha, 'AD', 'ad', 'ATADI', 'name') || `Safkan #${hNo}`;
+      const hName = marked(strVal(ha, 'AD', 'ad', 'ATADI', 'name') || `Safkan #${hNo}`);
       const ageRaw = strVal(ha, 'YAS', 'yas', 'YASIRK');
       const donRaw = strVal(ha, 'DON', 'don', 'RENK', 'renk', 'DONAD', 'COAT');
       const { age, coat } = parseHorseAgeAndCoat(ageRaw, donRaw, `${hName}_${hNo}`);
@@ -455,7 +456,7 @@ export function parseProgramPayload(
       const startBoxRaw = Math.round(numVal(ha.START ?? ha.start ?? ha.KULVAR, 0));
       const jockeyRaw = strVal(ha, 'JOKEYADI', 'jokeyAdi', 'JOKEY', 'jokey');
       const trainerRaw = strVal(ha, 'ANTRENOR', 'antrenor', 'ANTRENORADI');
-      const pedigreeRaw = [strVal(ha, 'BABA', 'baba'), strVal(ha, 'ANNE', 'anne')].filter(Boolean).join(' - ');
+      const pedigreeRaw = [strVal(ha, 'BABA', 'baba'), strVal(ha, 'ANNE', 'anne')].filter(Boolean).map(marked).join(' - ');
       const ratingRawVal = numVal(ha.PUAN ?? ha.puan ?? ha.RATING, 0);
 
       const missingFactors: string[] = [];
@@ -488,9 +489,9 @@ export function parseProgramPayload(
         agf1,
         ganyan,
         startBox: startBoxRaw > 0 ? startBoxRaw : hNo,
-        jockeyName: jockeyRaw || 'A. Çelik',
-        trainerName: trainerRaw || 'M. Demir',
-        ownerName: strVal(ha, 'SAHIP', 'sahip', 'EKURI') || 'Türkiye Ekürisi',
+        jockeyName: marked(jockeyRaw || 'Jokey'),
+        trainerName: marked(trainerRaw || 'Antrenör'),
+        ownerName: marked(strVal(ha, 'SAHIPADI', 'SAHIP', 'sahip') || 'Ekürisi'),
         silkText,
         silk: parseSilk(silkText, hNo),
         tack,
@@ -701,15 +702,15 @@ export function generateFallbackHippodromeProgram(
         agf1,
         ganyan,
         startBox: gates[hIdx],
-        jockeyName: FALLBACK_JOCKEYS[(rIdx + hIdx) % FALLBACK_JOCKEYS.length],
-        trainerName: FALLBACK_TRAINERS[(rIdx * 2 + hIdx) % FALLBACK_TRAINERS.length],
+        jockeyName: marked(FALLBACK_JOCKEYS[(rIdx + hIdx) % FALLBACK_JOCKEYS.length]),
+        trainerName: marked(FALLBACK_TRAINERS[(rIdx * 2 + hIdx) % FALLBACK_TRAINERS.length]),
         ownerName: `${summary.city} Ekürisi`,
         silkText,
         silk: parseSilk(silkText, no),
         tack,
         tackLabel: tack.join(' '),
         isScratched: false,
-        pedigree: tpl.breed === 'ARAP' ? 'Turbo - Ayabakan' : 'Bold Pilot - Luxor',
+        pedigree: tpl.breed === 'ARAP' ? 'Turbox - Ayabakanx' : 'Bold Pilotx - Luxorx',
         ratingRaw: hp + Math.round(agf1 * 0.8),
         missingFactors: [],
         dataProvenance: 'fallback_sim',

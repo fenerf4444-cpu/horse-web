@@ -203,7 +203,7 @@ function formOf(last6: string): { form: number; last: number } | null {
 }
 
 function estimateJockeyRating(jockeyName: string): number {
-  const upper = jockeyName.toUpperCase().trim();
+  const upper = jockeyName.trim().replace(/x$/, '').toUpperCase();
   if (TOP_JOCKEY_RATING[upper]) return TOP_JOCKEY_RATING[upper];
   for (const [k, v] of Object.entries(TOP_JOCKEY_RATING)) {
     if (upper.includes(k) || k.includes(upper)) return v;
@@ -520,7 +520,7 @@ export function computeTjkRaceField(
             : 'Sınırlı';
     const hasOfficialSilk = Boolean(r.horse.silkText && r.horse.silkText.trim().length > 0);
     const dataProvenanceLabel: TjkComputedRunner['dataProvenanceLabel'] =
-      r.horse.dataProvenance === 'fallback_sim' ? 'Model Tahmini' : 'Resmî TJK Bülteni';
+      r.horse.dataProvenance === 'fallback_sim' ? 'Model Tahmini' : 'TJKx Bülteni';
 
     const gameHorse = buildGameHorseProfile(r.horse, raceSurface, raceDistance, power, style);
     const gameJockey = buildGameJockeyProfile(r.horse, r.jock);

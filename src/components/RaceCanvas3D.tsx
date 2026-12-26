@@ -1,3 +1,4 @@
+import { buzz } from '../utils/haptics';
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { HIPPODROMES } from '../data/roster';
@@ -1081,8 +1082,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             raceController.stepFixed(
               FIXED_DT,
               input,
-              camDirector,
-              settingsRef.current.vibrationEnabled
+              camDirector
             );
             for (const kind of sim.events.rideEvents) {
               rideEvent = { seq: (rideEvent?.seq ?? 0) + 1, kind };
@@ -1488,7 +1488,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             isPlayer: h.isPlayer,
             silkColor: h.jockey.silkPrimary,
             number: h.saddleNumber ?? h.gateNumber + 1,
-            progress: Math.max(0, Math.min(1, h.distance / raceConfig.distanceMeters)),
+            progress: Math.max(0, h.distance / raceConfig.distanceMeters),
           })),
           weatherEventType: sim.dynamicWeather.activeEvent,
           weatherEventLabel: sim.dynamicWeather.eventLabel,
@@ -1684,6 +1684,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   const onPointerDown = (e: React.PointerEvent) => {
     unlockSharedAudioContext();
     audioEngineRef.current?.ensureStarted();
+    buzz('tap');
     steerDown(e);
     const tap = tapStateRef.current;
     if (!e.isPrimary) {

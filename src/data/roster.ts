@@ -1,3 +1,4 @@
+import { marked } from './names';
 import {
   AchievementDef,
   CareerStage,
@@ -14,7 +15,7 @@ import {
   WeatherType,
 } from '../types/game';
 
-export const HORSES: HorseProfile[] = [
+const STABLE: HorseProfile[] = [
   {
     id: 'bold_pilot',
     name: 'Bold Pilot',
@@ -436,8 +437,9 @@ export const HORSES: HorseProfile[] = [
     },
   },
 ];
+export const HORSES: HorseProfile[] = STABLE.map((h) => ({ ...h, name: marked(h.name) }));
 
-export const JOCKEYS: JockeyProfile[] = [
+const RIDERS: JockeyProfile[] = [
   {
     id: 'halis_karatas',
     name: 'Halis Karataş',
@@ -715,6 +717,7 @@ export const JOCKEYS: JockeyProfile[] = [
     },
   },
 ];
+export const JOCKEYS: JockeyProfile[] = RIDERS.map((j) => ({ ...j, name: marked(j.name) }));
 
 export const HIPPODROMES: HippodromeConfig[] = [
   {
@@ -1142,7 +1145,7 @@ export const SCENARIOS: ScenarioDef[] = [
   {
     id: 'beat_favorite',
     title: 'Favoriyi Devir',
-    description: 'Formunun zirvesindeki Karayel ve Bold Pilot ikilisini 1800m sentetikte mağlup et.',
+    description: 'Formunun zirvesindeki Karayelx ve Bold Pilotx ikilisini 1800m sentetikte mağlup et.',
     hippodromeId: 'antalya',
     distanceMeters: 1800,
     surface: 'synthetic',

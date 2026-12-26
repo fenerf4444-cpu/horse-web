@@ -1,3 +1,4 @@
+import { buzz } from '../utils/haptics';
 import { Camera, Vector3 } from 'three';
 import {
   CommentaryEvent,
@@ -67,8 +68,7 @@ export class RaceController {
   public stepFixed(
     dt: number,
     input: PlayerInputState,
-    camDirector: CameraDirector,
-    vibrationEnabled: boolean
+    camDirector: CameraDirector
   ) {
     this.sim.step(dt, input);
 
@@ -106,9 +106,9 @@ export class RaceController {
         this.audio.playSaddleCreak(0.9);
         camDirector.triggerShake(0.14, 0.3);
       } else if (e === 'threaded') this.audio.playSprintWhoosh();
-      if (!vibrationEnabled || !navigator.vibrate) continue;
-      if (e === 'perfect') navigator.vibrate(9);
-      else if (e === 'balk' || e === 'burnout' || e === 'foul') navigator.vibrate([45, 40, 45]);
+      if (e === 'perfect') buzz('beat');
+      else if (e === 'barged' || e === 'crowded') buzz('bump');
+      else if (e === 'balk' || e === 'burnout' || e === 'foul') buzz('trouble');
     }
 
     // 2b. Interactive Rein ("Dizgin") crisp cue
@@ -134,9 +134,7 @@ export class RaceController {
         this.sim.raceTimeSec,
         Math.max(0, leader.distance - pHorse.distance)
       );
-      if (vibrationEnabled && navigator.vibrate) {
-        navigator.vibrate(25);
-      }
+      buzz('whip');
     }
 
     // 3b. Subtle saddle leather creak on sudden jockey weight/lean shift or cornering brace
@@ -153,9 +151,7 @@ export class RaceController {
     if (this.sim.events.playerContactSeq !== this.lastContactSeq) {
       this.lastContactSeq = this.sim.events.playerContactSeq;
       camDirector.triggerShake(0.18, 0.25);
-      if (vibrationEnabled && navigator.vibrate) {
-        navigator.vibrate(40);
-      }
+      buzz('bump');
     }
 
     // 5. Dynamic weather shift announcements

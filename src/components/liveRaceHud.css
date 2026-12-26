@@ -30,11 +30,11 @@
 .lrh-icon:active { background: rgba(40, 66, 96, 0.95); }
 
 .lrh-tower { list-style: none; margin: 2px 0 0; padding: 0; width: 150px; font-size: 13px; line-height: 18px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.55); }
-.lrh-tower li { display: flex; align-items: center; gap: 5px; }
+.lrh-tower li { display: flex; align-items: center; gap: 5px; } .lrh-tower i { position: relative; z-index: 1; }
 .lrh-tower li.dare { color: #ffb27a; font-weight: 800; } .lrh-tower li.me { color: var(--gold); font-weight: 800; }
 .lrh-tower em { font-style: normal; width: 14px; text-align: right; font-variant-numeric: tabular-nums; }
 .lrh-tower i { width: 7px; height: 11px; border-radius: 2px; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4); }
-.lrh-tower span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrh-tower span { margin: -4px -8px; padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .lrh-comment, .lrh-tip, .lrh-cam { position: absolute; margin: 0; border-radius: 10px; }
 .lrh-comment { top: calc(var(--top) + 60px); left: calc(var(--left) + 158px); right: var(--right); text-align: right; font: 600 13px/1.3 var(--font-sans); text-shadow: 0 1px 3px #000, 0 0 10px rgba(0, 0, 0, 0.7); animation: lrh-comment 4.2s both; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -97,7 +97,7 @@
 .lrh-title strong { font-size: clamp(36px, 10vw, 68px); line-height: 0.98; font-weight: 800; text-wrap: balance; } .lrh-title span { font-size: 22px; margin-top: 8px; color: var(--gold); }
 .lrh-skip { position: absolute; right: 14px; top: calc(9% + 12px); min-width: 72px; height: 56px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: 700 20px var(--font-display); cursor: pointer; }
 
-.lrh-result { position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(330px, calc(100% - 28px)); display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; background: var(--ink); border-radius: 18px; padding: 14px 16px 16px; animation: lrh-in 0.4s 0.5s both; }
+.lrh-result { position: absolute; left: 50%; bottom: calc(var(--bottom) + 14px); transform: translateX(-50%); width: min(330px, calc(100% - 28px)); display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; background: var(--ink); border-radius: 18px; padding: 14px 16px 16px; animation: lrh-in 0.4s 0.5s both; }
 .lrh-result b { grid-row: span 2; font-size: 62px; line-height: 1; font-weight: 800; color: var(--gold); } .lrh-result span { font-size: 27px; font-weight: 800; } .lrh-result small { font-size: 16px; opacity: 0.85; }
 .lrh-result button { grid-column: span 2; height: 56px; margin-top: 12px; border: 0; border-radius: 12px; background: var(--gold); color: #14181d; font: 800 22px var(--font-display); cursor: pointer; }
 
@@ -210,10 +210,10 @@
 .lrh-star i { flex: none; width: 26px; display: flex; align-items: flex-end; } .lrh-star i b { display: block; width: 100%; height: 42%; }
 .lrh-star div { padding: 7px 16px 8px 12px; min-width: 0; } .lrh-star strong, .lrh-star span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lrh-star strong { font: 800 27px/1.05 var(--font-display); } .lrh-star span { font: 700 17px/1.25 var(--font-display); color: #c9d6e4; } .lrh-star.mine span { color: var(--gold); }
-.lrh-star.home { bottom: 190px; animation: none; }
+.lrh-star.home { left: 50%; transform: translateX(-50%); width: min(330px, calc(100% - 28px)); border-radius: 14px; bottom: calc(var(--bottom) + 194px); animation: none; }
 .lrh-dare { position: absolute; left: 14px; right: 14px; top: calc(var(--top) + 78px); max-width: 440px; margin: 0 auto; padding: 10px 16px 12px; border-radius: 14px; background: #fff; color: #16202c; font: 700 17px/1.3 var(--font-sans); animation: banter-in 0.25s; }
 .lrh-dare b { display: block; font: 700 14px/1.3 var(--font-display); color: #55606d; } .lrh-dare em { display: block; margin-top: 6px; font: 800 18px/1.2 var(--font-display); color: #a4510a; }
-@media (orientation: landscape) and (max-height: 520px) { .lrh-star { left: auto; right: 18px; } .lrh-star.home { bottom: auto; right: 18px; top: 104px; } .lrh-dare { left: auto; right: 14px; top: 62px; width: 244px; padding: 8px 14px; font-size: 15px; } .lrh-dare em { font-size: 16px; } }
+@media (orientation: landscape) and (max-height: 520px) { .lrh-star { left: auto; right: 18px; } .lrh-result { left: var(--left); bottom: var(--bottom); transform: none; width: 268px; padding: 8px 12px 12px; } .lrh-result b { font-size: 46px; } .lrh-result span { font-size: 22px; } .lrh-result small { font-size: 14px; } .lrh-result button { height: 48px; margin-top: 8px; font-size: 19px; } .lrh-star.home { left: auto; transform: none; width: auto; bottom: auto; right: var(--right); top: calc(var(--top) + 62px); } .lrh-dare { left: auto; right: 14px; top: 62px; width: 244px; padding: 8px 14px; font-size: 15px; } .lrh-dare em { font-size: 16px; } }
 
 /* Breath and tempo share one slim line under everything */
 .lrh .lrh-tempo { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 0 10px; align-items: center; background: none; padding: 0; }

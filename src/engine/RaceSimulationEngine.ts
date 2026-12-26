@@ -1120,7 +1120,8 @@ export class RaceSimulationEngine {
       // The beaten riders look across at who has won
       if (Math.abs(winner.distance - h.distance) < 14 && since > 0.6 && since < 2.2) h.jockeyLookYaw = winner.lane > h.lane ? 0.55 : -0.55;
       if (h === friend && since > 1.2) {
-        const side = h.lane >= winner.lane ? 1 : -1;
+        // Never between the winner and the rail
+        const side = h.lane >= winner.lane || winner.lane < 1.25 ? 1 : -1;
         const gap = winner.distance - h.distance;
         const beside = winner.lane + side * 1.25 - h.lane;
         target = Math.max(floor, Math.min(h.speedKmh + dt * 7, winner.speedKmh + Math.max(-7, Math.min(11, gap * 3.2))));
@@ -1128,6 +1129,11 @@ export class RaceSimulationEngine {
         if (Math.abs(gap) < 1.0 && Math.abs(beside) < 0.35) this.shakeTimer += dt;
         if (shaking) h.jockeyGreet = -side;
       }
+    }
+    // Nobody rides into the horse pulling up in front
+    for (const o of this.horses) {
+      const ahead = o.distance - h.distance;
+      if (o !== h && ahead > 0 && ahead < 6 && Math.abs(o.lane - h.lane) < 0.8) target = Math.min(target, Math.max(o.speedKmh - (ahead < 3.6 ? 5 : 0), h.speedKmh - dt * 26));
     }
     h.accelerationMs2 = (target - h.speedKmh) / 3.6 / Math.max(dt, 1e-4);
     h.speedKmh = target;
@@ -1137,10 +1143,23 @@ export class RaceSimulationEngine {
     h.jockeyLean += (0.14 - h.jockeyLean) * Math.min(1, dt * 2.2);
     h.lateralVelocity += (drift - h.lateralVelocity) * Math.min(1, dt * 3);
     h.lane += h.lateralVelocity * dt;
+    this.keepApart(h, dt);
+    h.lane = Math.max(0, Math.min(this.track.config.laneCount - 1, h.lane));
 
     const curvatureRatio = this.track.getCurvatureProgressRatio(h.distance, h.lane);
     h.distance += h.speedMs * curvatureRatio * dt;
     this.updateSpatialTransform(h, dt);
+  }
+
+  /** Horses side by side after the post give each other room, the one with the rail beside it last. */
+  private keepApart(h: HorseSimState, dt: number) {
+    for (const o of this.horses) {
+      const across = h.lane - o.lane;
+      const along = Math.abs(h.distance - o.distance);
+      if (o === h || along > 3.2 || Math.abs(across) >= 0.85) continue;
+      const side = across !== 0 ? Math.sign(across) : h.index > o.index ? 1 : -1;
+      h.lane += side * Math.min(dt * 1.6, 0.85 - Math.abs(across));
+    }
   }
 
   /** Who rides up to the winner: the player if beaten and near enough, otherwise the best placed rider in reach. */

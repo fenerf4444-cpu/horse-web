@@ -110,7 +110,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.6 });
   patch(
     mat,
-    'hrs-coat-5',
+    'hrs-coat-6',
     {
       ...u,
       uBase: { value: base },
@@ -232,8 +232,8 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         c *= 1.0 - .28 * max(sweatM, uWet * .8);
         // White lather where the reins rub the neck and along the edge of the cloth
         float rub = exp(-pow((b.x - .86 - .5 * (b.y - 1.42)) * 7., 2.)) * smoothstep(1.18, 1.3, b.y) * (1. - smoothstep(1.5, 1.6, b.y)) + exp(-pow((b.x - .40) * 11., 2.)) * smoothstep(1.0, 1.1, b.y) * (1. - smoothstep(1.3, 1.42, b.y)) * .8;
-        float foam = smoothstep(.55, .85, uSweat) * sideOn * rub * smoothstep(.42, .66, hrsNoise(b * vec3(46., 60., 46.)) * .6 + hrsNoise(b * 130.) * .4) * (1. - uWet) * (mouthPart > .5 ? 0. : 1.);
-        c = mix(c, vec3(.74, .73, .69), foam * .8);
+        float foam = smoothstep(.55, .85, uSweat) * sideOn * rub * smoothstep(.3, .8, hrsNoise(b * vec3(18., 26., 18.))) * (1. - uWet) * (mouthPart > .5 ? 0. : 1.);
+        c = mix(c, c * .6 + vec3(.26, .25, .235), foam * .45);
         diffuseColor.rgb = c;`,
       rough: /* glsl */ `
         roughnessFactor = mix(.56, .47, n1) + (fur - .5) * .08;

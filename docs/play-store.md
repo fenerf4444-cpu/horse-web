@@ -35,6 +35,16 @@ Sonra **Actions > Android > Run workflow** ile imzalı `.aab` dosyasını al. S�
 4. Mağaza sayfasını, içerik derecelendirmesini ve veri güvenliği formunu aşağıdaki bilgilerle doldur.
 5. Test süresi bitince üretim erişimini iste.
 
+### Otomatik güncelleme
+
+Bir kez kurulur. Sonra `main` dalına giren her oyun değişikliği imzalanıp kendiliğinden Google Play'e gider; Google'ın incelemesi bitince oyuncuların telefonunda güncellenir.
+
+1. Play hesabının sahibi (kişi ya da şirket) uygulamayı `com.horsetjk.game` kimliğiyle oluşturur ve **ilk imzalı `.aab` dosyasını elle yükler**. Google ilk sürümü otomatik kabul etmez.
+2. Hesap sahibi [Google Cloud](https://console.cloud.google.com/) içinde bir proje açar, **Google Play Android Developer API**'yi etkinleştirir, bir hizmet hesabı oluşturup JSON anahtarını indirir.
+3. Play Console'da **Users and permissions** altından o hizmet hesabının e-postasını davet eder. Yalnızca bu uygulama için sürüm yayınlama izni yeter.
+4. JSON dosyasının içeriği GitHub'da **Settings > Secrets and variables > Actions** altına `PLAY_SERVICE_ACCOUNT_JSON` adıyla eklenir. Bu anahtar sohbetten ya da mesajla gönderilmez.
+5. Aynı sayfanın **Variables** bölümünde `PLAY_TRACK` değeri `internal` (yalnızca denemeciler) ya da `production` (herkes) yapılır. Değer yoksa `internal` kullanılır.
+
 ### Mağaza metni
 
 - Ad: `horsetjk: 3D At Yarışı`

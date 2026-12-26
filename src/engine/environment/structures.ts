@@ -636,8 +636,8 @@ export function createVideoBoard(track: TrackGeometryEngine, material: THREE.Mat
   const H = 12.2;
   b.box(0, 8.9, -0.45, W + 0.9, H + 0.9, 0.7, '#1d2126');
   for (const s of [-1, 1]) {
-    b.tube([s * 6.5, 0, -0.5], [s * 6.5, 4, -0.5], 0.32, 0.32, STEEL, 10);
-    b.tube([s * 6.5, 0, -3.6], [s * 6.5, 13, -0.9], 0.14, 0.14, STEEL, 8);
+    b.tube([s * 6.5, 0, -0.45], [s * 6.5, 4, -0.45], 0.34, 0.34, STEEL, 10);
+    b.tube([s * 6.5, 0.2, -2.6], [s * 6.5, 2.4, -0.5], 0.14, 0.14, STEEL, 8);
   }
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -655,8 +655,15 @@ export function createVideoBoard(track: TrackGeometryEngine, material: THREE.Mat
   const picture = new THREE.Mesh(new THREE.PlaneGeometry(W, H * 0.82), new THREE.MeshBasicMaterial({ map: film.texture, fog: false }));
   picture.position.set(0, 8.9 + H * 0.09, -0.05);
   picture.visible = false;
+  // The same show for the riders pulling up behind it
+  const backScreen = new THREE.Mesh(screen.geometry, screen.material);
+  backScreen.position.set(0, 8.9, -0.82);
+  const backPicture = new THREE.Mesh(picture.geometry, picture.material);
+  backPicture.position.set(0, 8.9 + H * 0.09, -0.85);
+  backPicture.visible = false;
+  backScreen.rotation.y = backPicture.rotation.y = Math.PI;
   const lens = new THREE.PerspectiveCamera(20, 448 / 176, 1, 700);
-  const group = new THREE.Group().add(new THREE.Mesh(b.build(), material), screen, picture);
+  const group = new THREE.Group().add(new THREE.Mesh(b.build(), material), screen, picture, backScreen, backPicture);
   group.position.set(x, 0, z);
   group.rotation.y = -0.98;
   return {
@@ -675,7 +682,7 @@ export function createVideoBoard(track: TrackGeometryEngine, material: THREE.Mat
       renderer.render(scene, lens);
       renderer.setRenderTarget(before);
       renderer.shadowMap.autoUpdate = shadows;
-      group.visible = picture.visible = true;
+      group.visible = picture.visible = backPicture.visible = true;
     },
     dispose: () => film.dispose(),
     draw: (lines, remaining, title) => {

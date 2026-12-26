@@ -1,3 +1,4 @@
+import { buzz } from '../utils/haptics';
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { HIPPODROMES } from '../data/roster';
@@ -288,6 +289,7 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
   }, []);
 
   const handlePointerDown = (e: React.PointerEvent) => {
+    buzz('tap');
     draggingRef.current = true;
     lastPointerRef.current = { x: e.clientX, y: e.clientY };
     pointerDownStartRef.current = { x: e.clientX, y: e.clientY };
