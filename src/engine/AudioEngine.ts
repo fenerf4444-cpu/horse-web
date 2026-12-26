@@ -32,6 +32,11 @@ export function acquireSharedAudioContext(): AudioContext | null {
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return null;
     sharedAudioContext = new AudioCtx({ latencyHint: 'interactive' });
+    // The menu music must not play on from a phone that has gone back to its home screen.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) void sharedAudioContext?.suspend().catch(() => {});
+      else if (sharedSilentUnlocked) void sharedAudioContext?.resume().catch(() => {});
+    });
   }
   return sharedAudioContext;
 }
@@ -316,6 +321,7 @@ export class SpatialAudioEngine {
   private ctx: AudioContext | null = null;
   private sfxMasterGain: GainNode | null = null;
   private sfxLimiter: DynamicsCompressorNode | null = null;
+  private sfxOut: GainNode | null = null;
   private voiceMasterGain: GainNode | null = null;
   private voiceBus: GainNode | null = null;
 
@@ -332,6 +338,8 @@ export class SpatialAudioEngine {
   private windFilter: BiquadFilterNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private clapBuffer: AudioBuffer | null = null;
+  /** Horses do not call out all the time. */
+  private nextCallAtSec = 0;
   private samples: RaceSamples | null = null;
   private readonly listenerAt = { x: 0, z: 0 };
   private readonly listenerDir = { x: 1, z: 0 };
@@ -394,6 +402,7 @@ export class SpatialAudioEngine {
       this.sfxLimiter.connect(ceiling);
       ceiling.connect(trim);
       trim.connect(this.ctx.destination);
+      this.sfxOut = trim;
 
       // 1b. Dedicated Sub-Buses
       this.hoofBus = this.ctx.createGain();
@@ -532,6 +541,16 @@ export class SpatialAudioEngine {
       );
     }
     return this.ctx;
+  }
+
+  /** The sound of the race as a stream, for a film of it. */
+  public openTap(): { stream: MediaStream; close: () => void } | null {
+    const ctx = this.ensureStarted();
+    const out = this.sfxOut;
+    if (!ctx || !out) return null;
+    const tap = ctx.createMediaStreamDestination();
+    out.connect(tap);
+    return { stream: tap.stream, close: () => out.disconnect(tap) };
   }
 
   public getVoiceOutput(): { ctx: AudioContext; destination: AudioNode } | null {
@@ -690,7 +709,7 @@ export class SpatialAudioEngine {
           ? 0.65
           : 1.0;
     const windLevel =
-      (0.008 + speedFactor * 0.03 + (params.thrill ?? 0) * 0.085) *
+      (0.008 + speedFactor * 0.03 + (params.thrill ?? 0) * 0.115) *
       camWindScale *
       this.duckLevel;
     this.windGain.gain.setTargetAtTime(windLevel, now, 0.14);
@@ -733,6 +752,7 @@ export class SpatialAudioEngine {
     if (!this.ctx || !outBus || !this.noiseBuffer || this.muted || this.pausedSilenced) return;
     if (this.ctx.state !== 'running') return;
     const e = Math.max(0.15, Math.min(1.0, effort));
+    if (this.samples?.playShot('blow', outBus, (0.05 + e * e * 0.3) * this.duckLevel, pan, 1.08 - e * 0.14)) return;
     const t = this.ctx.currentTime + 0.01;
     const dur = 0.13 + e * 0.05;
 
@@ -779,6 +799,7 @@ export class SpatialAudioEngine {
     if (this.ctx.state !== 'running') return;
 
     const e = Math.max(0.25, Math.min(1.0, effort));
+    if (this.samples?.playShot('snort', outBus, (0.1 + e * 0.22) * this.duckLevel, pan)) return;
     const t = this.ctx.currentTime + 0.012;
     const dur = 0.24 + e * 0.08;
 
@@ -827,6 +848,13 @@ export class SpatialAudioEngine {
     flutterOsc.start(t);
     flutterOsc.stop(t + dur + 0.02);
     src.start(t, Math.random() * 1.1, dur + 0.03);
+  }
+
+  /** A horse calling out: a short whinny in good spirits, a long wild neigh when it is frightened or fed up. */
+  public playHorseCall(kind: 'whinny' | 'neigh', level = 1, pan = 0) {
+    const outBus = this.breathBus ?? this.sfxMasterGain;
+    if (!this.ctx || !outBus || this.muted || this.pausedSilenced || this.ctx.currentTime < this.nextCallAtSec) return;
+    if (this.samples?.playShot(kind, outBus, (kind === 'whinny' ? 0.2 : 0.17) * level * this.duckLevel, pan)) this.nextCallAtSec = this.ctx.currentTime + 6;
   }
 
   /**
@@ -946,6 +974,7 @@ export class SpatialAudioEngine {
       const t = this.ctx.currentTime + 0.008;
       const pitchJitter = 0.92 + Math.random() * 0.16;
       const scale = Math.max(0.25, Math.min(1.15, gainScale)) * (0.86 + Math.random() * 0.22) * this.duckLevel;
+      if (this.samples?.playShot('whip', outBus, 0.62 * scale)) return;
 
       // 1. Pre-snap air swish
       const swish = this.ctx.createBufferSource();

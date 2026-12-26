@@ -1,3 +1,5 @@
+import { setHaptics } from './utils/haptics';
+import { connectPhone, IS_APP, leaveApp } from './utils/platform';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { inOwnColours } from './engine/silkImage';
 import { OnBack, useRootBack } from './utils/backStack';
@@ -6,6 +8,7 @@ import {
   BarChart3,
   Camera,
   Check,
+  Clapperboard,
   ChevronLeft,
   ChevronRight,
   Coins,
@@ -64,7 +67,7 @@ import {
 import { TjkLaunchPayload, TjkLiveModeScreen } from './components/TjkLiveModeScreen';
 import { HorsePicker } from './components/HorsePicker';
 import { CareerScreen } from './components/CareerScreen';
-import { chapterNo, chapterOf, prepRace, recordStoryRace, rivalOf, rivalStrength, stageOf, StoryOutcome } from './engine/careerStory';
+import { chapterNo, chapterOf, prepRace, recordStoryRace, rivalOf, rivalStrength, stageOf, StoryOutcome, twistOf } from './engine/careerStory';
 import { CascadeRaceFlow, SelectedRaceSelection } from './components/CascadeRaceFlow';
 import { menuMusicEngine, playUiSound, unlockSharedAudioContext } from './engine/AudioEngine';
 import { RaceConfig } from './engine/RaceSimulationEngine';
@@ -104,6 +107,7 @@ import {
   SurfaceType,
   TrackConditionType,
   WeatherType,
+  StorySave,
 } from './types/game';
 import { deleteRaceReplay10s, loadRaceReplay10s, saveRaceReplay10s } from './utils/replayStorage';
 
@@ -165,6 +169,7 @@ const INITIAL_HUD: HudSnapshot = {
   laneAdvice: null,
   cameraMode: 'follow',
   minimapOutline: [],
+  minimapFinish: 0,
   runners: [],
   weatherEventType: null,
   weatherEventLabel: null,
@@ -192,7 +197,7 @@ export default function App() {
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [screen, setScreen] = useState<ScreenId>('title');
   const [pickingHorse, setPickingHorse] = useState(false);
-  const [introDone, setIntroDone] = useState(false);
+  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes);
   const [lastExitHint, setLastExitHint] = useState(false);
   const [titleRevealKey, setTitleRevealKey] = useState(1);
   const [musicRunning, setMusicRunning] = useState(() => menuMusicEngine.isRunning());
@@ -227,6 +232,8 @@ export default function App() {
   const [resultsModalOpen, setResultsModalOpen] = useState(false);
   const [dailyBonusOpen, setDailyBonusOpen] = useState(false);
   const [inReplay, setInReplay] = useState(false);
+  /** The last 400 metres are being filmed for sharing, so no menu music over them. */
+  const [filming, setFilming] = useState(false);
   const [replayState, setReplayState] = useState<ReplayState | null>(null);
   const [transitionBanner, setTransitionBanner] = useState<string | null>(null);
   const [tjkResumeContext, setTjkResumeContext] = useState<{
@@ -249,7 +256,7 @@ export default function App() {
   );
 
   useEffect(() => {
-    const playResultsMusic = screen === 'racing' && resultsModalOpen && !inReplay;
+    const playResultsMusic = screen === 'racing' && resultsModalOpen && !inReplay && !filming;
     const musicActive = (screen !== 'racing' && screen !== 'saved_replay') || playResultsMusic;
     const mood = playResultsMusic
       ? 'results'
@@ -286,7 +293,7 @@ export default function App() {
       window.removeEventListener('click', unlock, { capture: true });
       window.removeEventListener('keydown', unlock, { capture: true });
     };
-  }, [screen, introDone, resultsModalOpen, inReplay, settings.masterVolume]);
+  }, [screen, introDone, resultsModalOpen, inReplay, filming, settings.masterVolume]);
 
   useEffect(() => {
     if (hud.phase === 'cooldown' || hud.phase === 'replay' || resultsModalOpen) {
@@ -357,11 +364,13 @@ export default function App() {
     saveSettings(next);
   }, []);
 
+  useEffect(() => setHaptics(settings.vibrationEnabled), [settings.vibrationEnabled]);
+
   const launchRace = useCallback(
     (cfg: RaceConfig, opts?: { scenarioId?: string; tutorial?: boolean }) => {
       unlockSharedAudioContext();
       try {
-        if (window.innerWidth < 900 && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        if (window.matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen && !document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch(() => {});
         }
       } catch {
@@ -449,9 +458,7 @@ export default function App() {
   );
 
   const startStoryRace = useCallback(
-    (kind: 'main' | 'prep') => {
-      const story = save.story;
-      if (!story) return;
+    (kind: 'main' | 'prep', story: StorySave) => {
       const stage = stageOf(story);
       const hippo = HIPPODROMES.find((h) => h.id === stage.hippodromeId) ?? HIPPODROMES[0];
       const prep = prepRace(story, currentHorse);
@@ -475,7 +482,7 @@ export default function App() {
         alreadyWonTrophy: Boolean(save.clearedStages[stage.level]?.trophyWon),
         preferredGateZone: 'auto',
         invitedHorseIds: main ? [chapterOf(story).rival, rivalOf(story).id] : undefined,
-        story: { chapter: chapterNo(story), kind, rivals: rivalStrength(story, kind) },
+        story: { chapter: chapterNo(story), kind, rivals: rivalStrength(story, kind), twist: main ? twistOf(story) : undefined },
       });
     },
     [save, currentHorse, currentJockey, launchRace]
@@ -786,7 +793,7 @@ export default function App() {
         scenarioId: activeScenarioId,
       });
       if (cfg.story && updated.story) {
-        const told = recordStoryRace(updated.story, cfg.story, summary.playerRank, prizeShare(summary.drivingReport?.whipFouls ?? 0));
+        const told = recordStoryRace(updated.story, cfg.story, summary.playerRank, prizeShare(summary.drivingReport?.whipFouls ?? 0), summary);
         updated.story = told.story;
         if (told.outcome.skillPoint) updated.skillPoints += 1;
         saveCareerData(updated);
@@ -927,9 +934,17 @@ export default function App() {
       return true;
     },
     () => {
+      if (IS_APP && lastExitHint) return leaveApp();
       setLastExitHint(true);
       window.setTimeout(() => setLastExitHint(false), 2600);
     }
+  );
+  useEffect(
+    () =>
+      connectPhone(() => {
+        if (screen === 'racing' && !paused) togglePause();
+      }),
+    [screen, paused, togglePause]
   );
   useEffect(() => {
     // On a phone in full screen the back button only leaves full screen, so the race waits there.
@@ -1005,14 +1020,14 @@ export default function App() {
 
               <h1 className="mt-3 anim-title-primary">
                 <img
-                  src="./brand/horsetjk.svg"
-                  alt="horsetjk"
+                  src="./brand/horsefun.webp"
+                  alt="horsefun"
                   className="w-[min(70vw,460px)] short:w-[170px] drop-shadow-[0_6px_18px_rgba(12,26,56,0.55)]"
                 />
               </h1>
 
               <p className="short:hidden mt-3 text-xs sm:text-sm text-sky-50/95 max-w-md leading-relaxed font-medium anim-title-body drop-shadow">
-                Dedenden kalan ahır, tek bir at ve on iki büyük koşu. Atını seç, tempoyu tut, ahırını kurtar.
+                Yarış ciddi, keyfi bol. Atını seç, rakibine laf at, son düzlükte tozu dumana kat.
               </p>
 
               {/* Active Stable Clay Badge */}
@@ -1048,7 +1063,7 @@ export default function App() {
                   className="min-h-[52px] px-6 py-3 clay-btn-emerald clay-press font-display-turf text-xl font-black tracking-wide flex items-center gap-2 whitespace-nowrap shrink-0"
                 >
                   <Radio className="w-5 h-5" />
-                  <span>TJK CANLI YARIŞ</span>
+                  <span>CANLI YARIŞ</span>
                 </button>
 
                 <div className="flex items-center gap-2.5">
@@ -1079,19 +1094,6 @@ export default function App() {
                   </button>
                 </div>
               </div>
-            </div>
-
-            <div className="anim-title-controls short:py-1 inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 rounded-2xl clay-card-dark text-[11px] font-semibold text-sky-100 max-w-fit pointer-events-auto">
-              <span>Sürükle / A-D: Yönlendir</span>
-              <span aria-hidden="true">·</span>
-              <span>Dizgin: Nefes topla</span>
-              <span aria-hidden="true">·</span>
-              <span>Sür: Ritimle hızlan</span>
-              <span aria-hidden="true">·</span>
-              <span>Kamçı: Son düzlük</span>
-              <span className="basis-full text-sky-100/75 font-medium">
-                Bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur.
-              </span>
             </div>
           </div>
         )}
@@ -1129,7 +1131,7 @@ export default function App() {
 
     const navTabs: { id: ScreenId; label: string }[] = [
       { id: 'career', label: 'Kariyer' },
-      { id: 'tjk_live', label: 'TJK Canlı' },
+      { id: 'tjk_live', label: 'Canlı yarış' },
       { id: 'calendar', label: 'Türkiye Haritası' },
       { id: 'stable', label: 'Ahır' },
       { id: 'gear_shop', label: 'Mağaza' },
@@ -1209,8 +1211,8 @@ export default function App() {
             }}
             className="min-h-[44px] px-3.5 py-2 clay-btn-cream clay-press font-display-turf font-black italic text-base sm:text-xl tracking-wide text-slate-900 whitespace-nowrap shrink-0 flex items-center gap-1.5"
           >
-            <img src="./brand/icon.svg" alt="" className="w-7 h-7 -ml-1 shrink-0" />
-            <span>horse<span className="text-amber-600">tjk</span></span>
+            <img src="./brand/icon-192.png" alt="" className="w-7 h-7 -ml-1 shrink-0" />
+            <span>horse<span className="text-amber-600">fun</span></span>
           </button>
 
           {/* Desktop Quick Nav Pill Rail */}
@@ -1298,7 +1300,7 @@ export default function App() {
               className="min-h-[36px] px-2.5 py-1 clay-btn-emerald clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <Radio className="w-3.5 h-3.5" />
-              <span>TJK Canlı</span>
+              <span>Canlı yarış</span>
             </button>
             <button
               type="button"
@@ -1908,7 +1910,7 @@ export default function App() {
                           className="col-span-2 min-h-[48px] px-3 py-2 clay-btn-emerald clay-press text-xs font-black flex items-center justify-center gap-2 whitespace-nowrap"
                         >
                           <Radio className="w-4 h-4 shrink-0" />
-                          <span>TJK CANLI YARIŞ MODU (GÜNLÜK PROGRAM)</span>
+                          <span>CANLI YARIŞ (GÜNLÜK PROGRAM)</span>
                         </button>
                         <button
                           onClick={() => {
@@ -1979,7 +1981,7 @@ export default function App() {
 
   if (screen === 'career') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <CareerScreen
           save={save}
           masterVolume={settings.masterVolume}
@@ -2023,7 +2025,7 @@ export default function App() {
   if (screen === 'select_jockey' || screen === 'stable') {
     const mode = screen === 'select_jockey' ? 'jockey' : 'stable';
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <SelectionStudioScreen
           mode={mode}
           save={save}
@@ -2043,7 +2045,7 @@ export default function App() {
 
   if (screen === 'calendar') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <TurkeyCareerMapScreen
           save={save}
           onStartCareerStage={startCareerStage}
@@ -2064,7 +2066,7 @@ export default function App() {
 
   if (screen === 'trophies' || screen === 'scenarios') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <TrophiesAndScenariosScreen
           save={save}
           initialTab={screen === 'trophies' ? 'trophies' : 'scenarios'}
@@ -2077,7 +2079,7 @@ export default function App() {
 
   if (screen === 'history' || screen === 'records' || screen === 'stats') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <HistoryAndRecordsScreen
           save={save}
           initialTab={screen}
@@ -2101,7 +2103,7 @@ export default function App() {
 
   if (screen === 'photofinish') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <PhotoFinishArchiveScreen save={save} onBack={() => navigateScreen('hub', 'back')} />
       </div>
     );
@@ -2109,7 +2111,7 @@ export default function App() {
 
   if (screen === 'gallery') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <TrophyGalleryScreen
           save={save}
           onGoToCalendar={() => navigateScreen('calendar', 'nav')}
@@ -2121,7 +2123,7 @@ export default function App() {
 
   if (screen === 'gear_shop') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <CosmeticShopScreen
           save={save}
           onPurchaseGear={handlePurchaseGear}
@@ -2144,7 +2146,7 @@ export default function App() {
 
   if (screen === 'free_race') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <FreeRaceScreen
           save={save}
           defaultHorseId={save.selectedHorseId}
@@ -2158,7 +2160,7 @@ export default function App() {
 
   if (screen === 'tjk_live') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <TjkLiveModeScreen
           save={save}
           initialContext={tjkResumeContext}
@@ -2171,7 +2173,7 @@ export default function App() {
 
   if (screen === 'settings') {
     return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh]">
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
         <SettingsAndQAScreen
           settings={settings}
           onUpdateSettings={updateSettings}
@@ -2318,11 +2320,20 @@ export default function App() {
               <RotateCcw className="w-4 h-4" /> Yarışı Yeniden Başlat
             </button>
             <button
+              role="switch"
+              aria-checked={settings.cinematicOvertakes}
+              onClick={() => updateSettings({ ...settings, cinematicOvertakes: !settings.cinematicOvertakes })}
+              className="min-h-[46px] w-full py-2.5 px-4 clay-card-soft clay-press font-extrabold text-xs text-slate-800 flex items-center justify-between gap-2 whitespace-nowrap"
+            >
+              <span className="flex items-center gap-2"><Clapperboard className="w-4 h-4" /> Sinematik geçişler</span>
+              <span>{settings.cinematicOvertakes ? 'Açık' : 'Gizli'}</span>
+            </button>
+            <button
               onClick={leaveRace}
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <Home className="w-4 h-4" />{' '}
-              {activeRaceConfig?.mode === 'tjk_live' ? 'TJK Programına Dön' : 'Yarıştan Çık (Ana Menü)'}
+              {activeRaceConfig?.mode === 'tjk_live' ? 'Programa Dön' : 'Yarıştan Çık (Ana Menü)'}
             </button>
           </div>
         </div>
@@ -2363,6 +2374,17 @@ export default function App() {
           onWatchReplay={(scope) => {
             setInReplay(true);
             controllerRef.current?.startReplay(scope);
+          }}
+          film={{
+            make: async (canvas, caption, onProgress) => {
+              setFilming(true);
+              try {
+                return (await controllerRef.current?.filmFinish(canvas, caption, onProgress)) ?? null;
+              } finally {
+                setFilming(false);
+              }
+            },
+            cancel: () => controllerRef.current?.cancelFilm(),
           }}
           onUpgradeHorse={() => setScreen('stable')}
           onBackToTjkProgram={

@@ -259,7 +259,7 @@ export const CosmeticShopScreen: React.FC<CosmeticShopScreenProps> = ({
   const dailyReady = canClaimDailyBonus(save);
 
   return (
-    <div className="anim-screen-enter relative w-full min-h-[100dvh] lg:h-[100dvh] overflow-x-hidden overflow-y-auto lg:overflow-hidden clay-screen-bg flex flex-col">
+    <div className="anim-screen-enter relative w-full min-h-[100dvh] lg:h-[100dvh] overflow-x-clip lg:overflow-hidden clay-screen-bg flex flex-col">
       {/* Top Bar */}
       <header className="relative z-20 flex items-center justify-between gap-3 px-3 sm:px-6 py-2.5 sm:py-3 shrink-0">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -308,9 +308,10 @@ export const CosmeticShopScreen: React.FC<CosmeticShopScreenProps> = ({
       {/* Main Split: Interactive 3D Preview + Catalog */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 px-3 sm:px-5 pb-3 sm:pb-5 min-h-0">
         {/* Live 3D Showcase */}
-        <div className="lg:col-span-6 relative min-h-[240px] sm:min-h-[280px] lg:min-h-0 rounded-[28px] overflow-hidden border-2 border-white/90 shadow-xl bg-[#8fb4d6]">
+        <div className="lg:col-span-6 relative min-h-[240px] sm:min-h-[280px] short:min-h-0 short:h-[150px] lg:min-h-0 rounded-[28px] overflow-hidden border-2 border-white/90 shadow-xl bg-[#8fb4d6]">
           <Showcase3DCanvas
             mode="stable"
+            inPage
             horse={activeHorse}
             jockey={activeJockey}
             equippedGear={previewGear}
@@ -587,7 +588,7 @@ export const TrophyGalleryScreen: React.FC<TrophyGalleryScreenProps> = ({
   const visibleItems = items.slice(safePage * PER_PAGE, safePage * PER_PAGE + PER_PAGE);
 
   return (
-    <div className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto md:overflow-hidden clay-screen-bg flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] clay-screen-bg flex flex-col">
       <header className="shrink-0 flex items-center justify-between gap-3 px-3 sm:px-8 py-3">
         <div className="flex items-center gap-3 min-w-0">
           <button

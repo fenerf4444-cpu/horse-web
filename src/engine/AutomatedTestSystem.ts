@@ -187,7 +187,7 @@ export function runAutomatedTestSuite(): FullTestSuiteReport {
     for (let s = 0; s < p.sprint.maxCharges; s++) {
       sim.step(FIXED_DT, { ...idleInput, sprintJustPressed: true });
     }
-    const sulked = startCharges === p.sprint.maxCharges && p.ride.balk > 0;
+    const sulked = p.ride.balk > 0;
     const chargesLeft = p.sprint.charges;
 
     for (let i = 0; i < 340; i++) {
@@ -268,8 +268,8 @@ export function runAutomatedTestSuite(): FullTestSuiteReport {
       detail: numericalOk ? 'Tüm kinematik ve dünya koordinatları sonlu' : 'NaN veya Infinity tespit edildi',
     });
     physicsChecks.push({
-      name: 'Üst Üste Kamçıda Huysuzlanma & Kamçı Hakkı Yenilenmesi',
-      passed: sulked && regeneratedOne,
+      name: 'Erken Kamçıyı Dinlememe & Kamçı Hakkı Yenilenmesi',
+      passed: startCharges === p.sprint.maxCharges && !sulked && chargesLeft > 0 && regeneratedOne,
       detail: `Başlangıç: ${startCharges} hak, Huysuzlandı: ${sulked}, Kalan: ${chargesLeft}, 5.6 sn sonra: ${p.sprint.charges} hak`,
     });
     physicsChecks.push({

@@ -95,6 +95,15 @@ export function effortCost(p: PaceState): number {
   return (p.revolution ? 0.6 : 0.76) * (1 + (p.center - 50) * 0.014);
 }
 
+/**
+ * A horse looks after itself: the further its breath has fallen behind what the race so far should have cost,
+ * the less it gives away. 1 on schedule, down to a trickle well below it. `toGo` runs from 1 at the start to 0 at the post.
+ */
+export function selfPreservation(stamina: number, toGo: number, stretchShare: number): number {
+  const due = toGo > stretchShare ? 60 + 40 * ((toGo - stretchShare) / (1 - stretchShare)) : 54 * (toGo / stretchShare);
+  return Math.max(0.06, Math.min(1, 1 - (due * 0.86 - stamina) / 28));
+}
+
 /** Tank a full whip drive burns per metre; from here on the horse can be asked for everything and still last. */
 const DRIVE_PER_METER = 0.21;
 

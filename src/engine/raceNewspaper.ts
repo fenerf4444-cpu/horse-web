@@ -1,4 +1,5 @@
 import { PhotoFinishEntry, RaceResultSummary } from '../types/game';
+import { formatRaceTime, formatTurfMargin } from '../utils/timeFormat';
 import { genitive } from './BanterDirector';
 
 /** The made-up morning paper about the race just run. Only horses, hay and bystanders are ever quoted. */
@@ -6,10 +7,23 @@ export interface FrontPage {
   headline: string;
   deck: string;
   story: string;
+  podium: PodiumNote[];
   quotes: { who: string; text: string }[];
   smallAd: string;
   weather: string;
   caption: string;
+}
+
+/** What the paper has to say about one of the first three home. */
+export interface PodiumNote {
+  place: number;
+  horse: string;
+  jockey: string;
+  silk: string;
+  isPlayer: boolean;
+  /** Time of the winner, margin of the others. */
+  mark: string;
+  text: string;
 }
 
 type Mood = 'nose' | 'win' | 'podium' | 'mid' | 'last';
@@ -66,6 +80,70 @@ const pickers = (seed: number) => {
   };
 };
 
+const NOTES = {
+  winEasy: [
+    'Start kapısı açıldı, o çoktan finişi düşünüyordu. Arkadakiler kuyruğunu ezberledi.',
+    'Son düzlükte vitesi büyüttü, bir daha da küçültmedi. Rahat ve hak edilmiş bir birincilik.',
+    'Rakiplerine el salladı, sonra işine baktı. Günün en temiz koşusu.',
+  ],
+  winClose: [
+    'Son adıma kadar pes etmedi, burnunu tam zamanında uzattı.',
+    'Nefesini iyi sakladı, son metrelerde kasayı açtı. Kıl payı ama tertemiz.',
+    'Yanındakiyle göz göze geldi ve gözünü ilk kaçıran o olmadı.',
+  ],
+  winSurprise: [
+    'Sabah kimse adını anmıyordu, akşam herkes “ben demiştim” dedi. Günün sürprizi.',
+    'Tahminlerin arkasında başladı, hepsinin önünde bitirdi.',
+  ],
+  secondClose: [
+    'Bir adım daha olsa bu yazı değişirdi. Aradaki fark bir havuç boyu bile değil.',
+    'Finişe kadar bırakmadı, direk biraz erken geldi. Alkışın yarısı onun.',
+  ],
+  secondFar: [
+    'Kazananı uzaktan izledi ama arkasındakilere de yolu kapattı. Sağlam ikincilik.',
+    'Temposunu bozmadı, kürsüde yerini ayırttı. Öndeki bugün başka havadaydı.',
+  ],
+  thirdClose: [
+    'İkinciliğe elini uzattı, parmak ucuyla değdi. Bir dahaki sefere dikkat.',
+    'Son düzlükte kapıyı çaldı, tam açılırken koşu bitti.',
+  ],
+  thirdFar: [
+    'Kalabalığın içinden sıyrılıp kürsünün son basamağını kaptı.',
+    'Gürültü yapmadan koştu, sessizce üçüncü oldu. Fotoğrafta en çok gülen o.',
+  ],
+  placeSurprise: [
+    'Kimse beklemiyordu, o da haber vermedi. Kürsünün davetsiz ve en neşeli misafiri.',
+    'Tahminlerde arka sıradaydı, finişte ön sırada. Hesap makineleri yeniden açıldı.',
+  ],
+  playerLate: [
+    'Son 400 metrede {n} rakip geçti. Kamçı değil, sabır kazandı.',
+    'Son düzlüğü bekledi, sonra {n} atı tek tek selamladı.',
+  ],
+};
+
+/** Notes on the first three, drawn from how each of them really ran. */
+export function podiumNotes(summary: RaceResultSummary, photo: PhotoFinishEntry): PodiumNote[] {
+  const pick = pickers(Math.round(photo.timestamp / 1000) + summary.distanceMeters);
+  const [first, second] = summary.standings;
+  const passed = summary.passedInLast400 ?? 0;
+  return summary.standings.slice(0, 3).map((s, i) => {
+    const surprise = s.algoRank !== undefined && s.algoRank >= 5 && s.algoRank - s.rank >= 4;
+    const ahead = i === 0 ? (second?.gapSec ?? 1) : s.gapSec - summary.standings[i - 1].gapSec;
+    const close = ahead < 0.12;
+    const from =
+      s.isPlayer && passed >= 2 ? NOTES.playerLate
+      : i === 0 ? (surprise ? NOTES.winSurprise : close ? NOTES.winClose : NOTES.winEasy)
+      : surprise ? NOTES.placeSurprise
+      : i === 1 ? (close ? NOTES.secondClose : NOTES.secondFar)
+      : close ? NOTES.thirdClose : NOTES.thirdFar;
+    return {
+      place: i + 1, horse: s.horseName, jockey: s.jockeyName, silk: s.silkColor, isPlayer: s.isPlayer,
+      mark: s === first ? formatRaceTime(s.finishTimeSec) : formatTurfMargin(s.gapSec),
+      text: pick(from).replaceAll('{n}', String(passed)),
+    };
+  });
+}
+
 export function writeFrontPage(summary: RaceResultSummary, photo: PhotoFinishEntry): FrontPage {
   const me = summary.standings.find((s) => s.isPlayer) ?? summary.standings[0];
   const winner = summary.standings[0];
@@ -92,6 +170,7 @@ export function writeFrontPage(summary: RaceResultSummary, photo: PhotoFinishEnt
     headline: say(pick(HEADLINES[mood])),
     deck: say(pick(DECKS[mood])),
     story: facts.slice(0, 4).join(' '),
+    podium: podiumNotes(summary, photo),
     quotes: [{ who: at, text: pick(HORSE_QUOTES[mood]) }, crowd],
     smallAd: pick(ADS),
     weather: WEATHER[summary.weather] ?? 'Hava: tam gazete okumalık',
@@ -100,7 +179,7 @@ export function writeFrontPage(summary: RaceResultSummary, photo: PhotoFinishEnt
 }
 
 const W = 1080;
-const H = 1700;
+const H = 2230;
 
 function lines(g: CanvasRenderingContext2D, text: string, width: number): string[] {
   const out: string[] = [];
@@ -142,7 +221,7 @@ export async function printFrontPage(page: FrontPage, summary: RaceResultSummary
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
   g.font = `900 104px ${serif}`;
-  g.fillText('horsetjk Gazetesi', W / 2, 118, W - 80);
+  g.fillText('horsefun Gazetesi', W / 2, 118, W - 80);
   const rule = (y: number, h: number) => g.fillRect(40, y, W - 80, h);
   rule(144, 6);
   rule(154, 2);
@@ -191,13 +270,48 @@ export async function printFrontPage(page: FrontPage, summary: RaceResultSummary
   g.font = `italic 500 30px ${serif}`;
   g.fillText(page.caption, 40, 1040, W - 80);
 
+  // The first three, one line of praise or pity each
+  let top = 1070;
+  g.fillRect(40, top, W - 80, 66);
+  g.fillStyle = '#f4ecd9';
+  g.textAlign = 'center';
+  g.font = `900 44px ${serif}`;
+  g.fillText('İlk üç için ne dedik?', W / 2, top + 48);
+  top += 66;
+  for (const n of page.podium) {
+    g.fillStyle = ink;
+    g.textAlign = 'center';
+    g.font = `900 104px ${serif}`;
+    g.fillText(String(n.place), 84, top + 112);
+    g.fillStyle = n.silk;
+    g.fillRect(136, top + 26, 14, 112);
+    g.strokeStyle = ink;
+    g.lineWidth = 2;
+    g.strokeRect(136, top + 26, 14, 112);
+    g.fillStyle = ink;
+    g.textAlign = 'right';
+    g.font = `700 38px ${serif}`;
+    g.fillText(n.mark, W - 40, top + 58);
+    const room = W - 40 - 172 - g.measureText(n.mark).width - 24;
+    g.textAlign = 'left';
+    g.font = `900 48px ${serif}`;
+    const name = Math.min(room, g.measureText(n.horse).width);
+    g.fillText(n.horse, 172, top + 58, room);
+    g.font = `italic 600 34px ${serif}`;
+    if (room - name > 160) g.fillText(n.jockey, 172 + name + 18, top + 58, room - name - 18);
+    g.font = `500 38px ${serif}`;
+    lines(g, n.text, W - 40 - 172).slice(0, 2).forEach((l, i) => g.fillText(l, 172, top + 104 + i * 42));
+    top += 158;
+    rule(top, 2);
+  }
+
   const col = (W - 80 - 48) / 2;
-  let ly = 1064;
+  let ly = top + 4;
   g.font = `500 42px ${serif}`;
   for (const l of lines(g, page.story, col).slice(0, 10)) g.fillText(l, 40, (ly += 50));
   const rx = 40 + col + 48;
-  g.fillRect(rx - 24, 1074, 2, 500);
-  let ry = 1064;
+  g.fillRect(rx - 24, top + 16, 2, 486);
+  let ry = top + 4;
   for (const q of page.quotes) {
     g.font = `italic 700 42px ${serif}`;
     for (const l of lines(g, `“${q.text}”`, col).slice(0, 4)) g.fillText(l, rx, (ry += 49));
@@ -205,9 +319,9 @@ export async function printFrontPage(page: FrontPage, summary: RaceResultSummary
     g.fillText(q.who, rx, (ry += 44), col);
     ry += 26;
   }
-  rule(1600, 2);
+  rule(H - 100, 2);
   g.font = `600 34px ${serif}`;
-  g.fillText(page.smallAd, 40, 1640, W - 80);
-  g.fillText(`${page.weather}. ${summary.raceName}, ${summary.distanceMeters} m.`, 40, 1682, W - 80);
+  g.fillText(page.smallAd, 40, H - 60, W - 80);
+  g.fillText(`${page.weather}. ${summary.raceName}, ${summary.distanceMeters} m.`, 40, H - 18, W - 80);
   return cv.toDataURL('image/jpeg', 0.88);
 }

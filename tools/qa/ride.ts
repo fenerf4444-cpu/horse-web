@@ -60,7 +60,7 @@ for (const [name, parts] of Object.entries(riders)) {
   if (process.argv[3] && !process.argv[3].split(',').includes(name)) continue;
   const byStage = new Map<number, number[]>();
   const byStyle = new Map<string, number[]>();
-  let stretch = 0, end = 0, n = 0, zone = 0, passes = 0, whips = 0, balks = 0, burn = 0, tactic = 0;
+  let stretch = 0, end = 0, n = 0, zone = 0, passes = 0, whips = 0, balks = 0, burn = 0, tactic = 0, near = 0, alone = 0, ticks = 0, swaps = 0;
   const solo = process.argv[4];
   const trained = Number(process.argv[5] ?? 0);
   for (const lvl of solo ? CAREER_STAGES.map((s) => s.level) : [1, 3, 5, 8, 12]) {
@@ -76,7 +76,7 @@ for (const [name, parts] of Object.entries(riders)) {
           playerUpgrades: { speed: trained, stamina: trained, sprint: trained, acceleration: trained, cornering: trained, wetTrack: trained },
         });
         while (sim.phase === 'countdown') sim.step(FIXED_DT, { ...blank(), rhythmJustPressed: name !== 'idle' && sim.startGate.cursor > 72 });
-        let t = 0, seen = false, rank = 0;
+        let t = 0, seen = false, rank = 0, was = 0;
         while (sim.phase === 'racing' && t < 15000) {
           const p = sim.getPlayerHorse();
           const i = blank();
@@ -85,6 +85,10 @@ for (const [name, parts] of Object.entries(riders)) {
           for (const e of sim.events.rideEvents) { if (e === 'balk') balks++; if (e === 'burnout') burn++; }
           tactic += Math.abs(p.ride.tactic) * FIXED_DT;
           if (p.pace.stretch && !seen) { seen = true; stretch += p.stamina; rank = p.rank; }
+          const gaps = sim.horses.filter((o) => o !== p).map((o) => Math.abs(o.distance - p.distance));
+          near += gaps.filter((g) => g < 8).length; alone += gaps.every((g) => g > 8) ? 1 : 0; ticks++;
+          if (t > 300 && p.rank !== was) swaps++;
+          was = p.rank;
           t++;
         }
         const p = sim.getPlayerHorse();
@@ -96,5 +100,5 @@ for (const [name, parts] of Object.entries(riders)) {
     }
   }
   const show = (m: Map<unknown, number[]>) => [...m].map(([k, v]) => `${k}:${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1)}/${Math.round((v.filter((x) => x === 1).length / v.length) * 100)}%`).join(' ');
-  console.log(name.padEnd(10), `zone ${(zone / n * 100).toFixed(0)}% stretch ${(stretch / n).toFixed(0)} end ${(end / n).toFixed(0)} gained ${(passes / n).toFixed(1)} whips ${(whips / n).toFixed(1)} balks ${(balks / n).toFixed(1)} burnt ${(burn / n).toFixed(1)} wrong ${(tactic / n).toFixed(0)}s |`, show(byStage), '|', show(byStyle));
+  console.log(name.padEnd(10), `zone ${(zone / n * 100).toFixed(0)}% stretch ${(stretch / n).toFixed(0)} end ${(end / n).toFixed(0)} gained ${(passes / n).toFixed(1)} whips ${(whips / n).toFixed(1)} balks ${(balks / n).toFixed(1)} burnt ${(burn / n).toFixed(1)} wrong ${(tactic / n).toFixed(0)}s company ${(near / ticks).toFixed(1)} alone ${(alone / ticks * 100).toFixed(0)}% swaps ${(swaps / n).toFixed(0)} |`, show(byStage), '|', show(byStyle));
 }

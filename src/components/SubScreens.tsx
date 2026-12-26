@@ -206,7 +206,7 @@ export const CalendarScreen: React.FC<{
   const routePoints = stagePinPositions.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-4 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-4 overflow-x-clip lg:overflow-hidden flex flex-col">
       <div className="max-w-7xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
         <header className="shrink-0 clay-card px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -673,7 +673,7 @@ export const TrophiesAndScenariosScreen: React.FC<{
   const safePage = Math.min(page, totalPages - 1);
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-clip lg:overflow-hidden flex flex-col">
       <div className="max-w-6xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
         <header className="shrink-0 clay-card px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -989,7 +989,7 @@ export const HistoryAndRecordsScreen: React.FC<{
   );
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-clip lg:overflow-hidden flex flex-col">
       <div className="max-w-6xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
         <header className="shrink-0 clay-card px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -1223,7 +1223,7 @@ export const HistoryAndRecordsScreen: React.FC<{
                             <span className="truncate">{h.raceName}</span>
                             {h.mode === 'tjk_live' && (
                               <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 font-mono text-[9.5px] font-extrabold text-emerald-800 shrink-0">
-                                TJK
+                                Canlı
                               </span>
                             )}
                             {h.isFavorite && (
@@ -1397,7 +1397,7 @@ export const PhotoFinishArchiveScreen: React.FC<{
   }, [selectedUrl, totalPages, onBack]);
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-clip lg:overflow-hidden flex flex-col">
       <div className="max-w-6xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
         <header className="shrink-0 clay-card px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -1645,7 +1645,7 @@ export const FreeRaceScreen: React.FC<{
         : 'text-rose-800 bg-rose-100 border-rose-300';
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-clip lg:overflow-hidden flex flex-col">
       <div className="max-w-6xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
         <header className="shrink-0 clay-card px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -2132,7 +2132,7 @@ export const SettingsAndQAScreen: React.FC<{
   }, [rebindingKey, settings.masterVolume, onBack]);
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg text-slate-800 p-2.5 sm:p-5 overflow-x-clip lg:overflow-hidden flex flex-col">
       <div className="max-w-5xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
         <header className="shrink-0 clay-card px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -2226,6 +2226,18 @@ export const SettingsAndQAScreen: React.FC<{
                   <option value="medium">Orta</option>
                   <option value="high">Yüksek (Önerilen)</option>
                   <option value="ultra">Ultra (2048px Gölge)</option>
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="font-extrabold text-slate-700">Yarış Işığı</span>
+                <select
+                  value={settings.cinematicSky === false ? 'real' : 'film'}
+                  onChange={(e) => onUpdateSettings({ ...settings, cinematicSky: e.target.value === 'film' })}
+                  className="min-h-[42px] px-3 py-2 rounded-xl bg-white border-2 border-sky-200 text-slate-900 font-bold shadow-sm"
+                >
+                  <option value="film">Film gibi (fırtına ve gün batımı)</option>
+                  <option value="real">Gerçek hava (güneşli gün, bulutlu gün)</option>
                 </select>
               </label>
 
@@ -2345,7 +2357,7 @@ export const SettingsAndQAScreen: React.FC<{
                 {[
                   ['commentaryEnabled', 'Canlı Yarış Anlatım Altyazısı'],
                   ['banterEnabled', 'Atların ve Jokeylerin Laf Atması'],
-                  ['cinematicOvertakes', 'Geçişlerde Sinematik Ağır Çekim'],
+                  ['cinematicOvertakes', 'Sinematik geçişler (açılış, laf atma, bitiş)'],
                   ['leftHandedMobile', 'Mobil Solak Kontrol Düzeni'],
                   ['vibrationEnabled', 'Mobil Dokunsal Titreşim'],
                   ['autoAdvanceCareer', 'Kariyer Sonraki Yarış Hızlı Geçişi'],
@@ -2363,6 +2375,9 @@ export const SettingsAndQAScreen: React.FC<{
                     />
                   </label>
                 ))}
+                <p className="text-[13px] font-medium text-slate-600 leading-snug">
+                  horsefun bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur. Program ve AGF bilgileri TJK’nin herkese açık bülteninden, harita Natural Earth’ten alınır.
+                </p>
               </div>
 
               <div className="flex-1 min-h-0 clay-card p-4 flex flex-col justify-between gap-2.5 text-xs lg:overflow-hidden">

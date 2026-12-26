@@ -3,12 +3,14 @@ import { createTrackLife } from './environment/trackLife';
 import { JOCKEYS } from '../data/roster';
 import { createCrowdFlair } from './environment/crowdFlair';
 import { DynamicWeatherState, GraphicsQuality, HorseSimState, SurfaceType, WeatherType } from '../types/game';
-import { createSkyDome, getAtmosphere, sunDirection } from './environment/atmosphere';
+import { createSkyDome, getAtmosphere, type SkyLook, SkyMood, sunDirection } from './environment/atmosphere';
+import { SkyReflections } from './environment/reflections';
 import { TrackEffects } from './environment/effects';
 import { createGround } from './environment/ground';
 import { createCrowd, createGrass, createTrees } from './environment/sprites';
 import {
   createBoards,
+  createCourseFlags,
   createFlags,
   createFloodlights,
   createGlassMaterial,
@@ -30,7 +32,16 @@ export interface RaceEnvironment {
   photoInnerPostGroup: THREE.Group;
   /** Metres the hooves sink into the ground. */
   hoofSink: number;
+  /** The weather right now, and where its sun stands. */
+  mood: SkyMood;
+  sunDir: THREE.Vector3;
+  /** How much of the sun gets through the clouds, 0..1. */
+  sunShine: () => number;
+  /** Drops that fall, 0..1, whatever they come from. */
+  rainfall: () => number;
   setTitle: (title: string) => void;
+  /** Puts a fresh picture of the leader on the big screen. */
+  broadcast: (leader: HorseSimState, viewer: THREE.PerspectiveCamera) => void;
   updateWeatherAndEffects: (
     dt: number,
     horses: HorseSimState[],
@@ -49,12 +60,14 @@ export function buildRaceEnvironment(params: {
   track: TrackGeometryEngine;
   surface: SurfaceType;
   weather: WeatherType;
+  /** The sky picked for this race; left out, the plain one of the weather. */
+  look?: SkyLook;
   isSoftwareGl: boolean;
   quality: GraphicsQuality;
 }): RaceEnvironment {
   const { renderer, track, surface, weather, quality, isSoftwareGl } = params;
   const hippo = track.config;
-  const atm = getAtmosphere(weather);
+  const atm = getAtmosphere(weather, params.look);
   const detail = quality === 'low' ? 0.45 : quality === 'medium' ? 0.75 : 1;
   const scene = new THREE.Scene();
   const textures: THREE.Texture[] = [];
@@ -77,8 +90,11 @@ export function buildRaceEnvironment(params: {
   };
 
   // ---------------------------------------------------------------- light and sky
-  scene.fog = new THREE.FogExp2(atm.fogColor, atm.fogDensity);
-  renderer.toneMappingExposure = atm.exposure;
+  const mood = new SkyMood(atm);
+  const fog = new THREE.FogExp2(atm.fogColor, mood.fogDensity);
+  fog.color = mood.fog;
+  scene.fog = fog;
+  renderer.toneMappingExposure = mood.exposure;
   const sunDir = sunDirection(atm);
   const sun = new THREE.DirectionalLight(atm.sunColor, atm.sunIntensity);
   const shadowSize = quality === 'ultra' ? 2048 : quality === 'high' ? 1536 : 1024;
@@ -91,7 +107,6 @@ export function buildRaceEnvironment(params: {
   sun.shadow.camera.far = 170;
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.03;
-  sun.shadow.intensity = atm.shadowStrength;
   scene.add(sun, sun.target);
   const lightRight = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), sunDir).normalize();
   const lightUp = new THREE.Vector3().crossVectors(sunDir, lightRight);
@@ -100,12 +115,13 @@ export function buildRaceEnvironment(params: {
   scene.add(hemi);
 
   const skyTex = loadTexture(atm.skyUrl, true);
-  const sky = createSkyDome(atm, skyTex);
+  const openingTex = atm.opening && atm.opening.skyUrl !== atm.skyUrl ? loadTexture(atm.opening.skyUrl, true) : skyTex;
+  const sky = createSkyDome(atm, skyTex, false, { opening: openingTex, mood });
   scene.add(sky);
-  let envTarget: THREE.WebGLRenderTarget | null = null;
+  let reflections: SkyReflections | null = null;
   let disposed = false;
 
-  const wind = { uTime: { value: 0 }, uWind: { value: atm.wind } };
+  const wind = { uTime: { value: 0 }, uWind: { value: atm.wind }, uLight: mood.sprite, uCrowdLight: mood.crowd };
 
   // ---------------------------------------------------------------- built world
   const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.02 });
@@ -115,7 +131,7 @@ export function buildRaceEnvironment(params: {
   const stand = createGrandstand({ track, material: concrete, glass: glass.material, night: atm.night });
   const dry = { metropolis: 0.35, steppe: 1, coastal: 0.5, mediterranean: 0.8, highland: 0.3, arena: 0.6 }[hippo.environmentTheme];
   const ground = createGround({
-    track, surface, loadTexture, dryField: dry, apronFrom: stand.from, apronTo: stand.to,
+    track, surface, loadTexture, dryField: dry, lush: atm.night ? 0.6 : 1 - 0.14 * Math.min(1, atm.rain), apronFrom: stand.from, apronTo: stand.to,
   });
   const boards = createBoards(track);
   const posts = createPosts(track, paint);
@@ -124,14 +140,15 @@ export function buildRaceEnvironment(params: {
   const lights = createFloodlights(track, paint, atm.night);
   const horizon = createHorizon(track, hippo, atm.night);
   const flags = createFlags(track, wind);
-  textures.push(boards.texture, video.texture, flags.texture, ...posts.textures, ...gate.textures, ...lights.textures, ...horizon.textures);
+  const courseFlags = createCourseFlags(track, paint, wind);
+  textures.push(boards.texture, video.texture, flags.texture, courseFlags.texture, ...posts.textures, ...gate.textures, ...lights.textures, ...horizon.textures);
   const crowd = createCrowd({
     seats: stand.seats,
     accent: hippo.adBoardColors,
     atmosphere: atm,
     loadTexture,
     uniforms: wind,
-    limit: isSoftwareGl ? 1400 : quality === 'low' ? 1800 : quality === 'medium' ? 3200 : 5200,
+    limit: isSoftwareGl ? 1400 : quality === 'low' ? 1800 : quality === 'medium' ? 3600 : 7600,
   });
   const flair = createCrowdFlair({
     track,
@@ -144,7 +161,7 @@ export function buildRaceEnvironment(params: {
   const trees = createTrees({ track, atmosphere: atm, loadTexture, uniforms: wind, density: detail });
   scene.add(
     ground.mesh, createRails(track, paint), stand.group, boards.mesh, posts.group, posts.inner,
-    gate.group, video.group, lights.group, horizon.group, flags.mesh, crowd.mesh, flair.group, trees
+    gate.group, video.group, lights.group, horizon.group, flags.mesh, courseFlags.group, crowd.mesh, flair.group, trees
   );
   if (detail > 0.5 && !isSoftwareGl) {
     const grass = createGrass({
@@ -159,21 +176,14 @@ export function buildRaceEnvironment(params: {
   }
   const life = createTrackLife(track, paint, wind.uTime, atm.night);
   scene.add(life.group);
-  const effects = new TrackEffects(surface, atm, detail);
+  const effects = new TrackEffects(surface, atm, detail, wind.uLight);
   scene.add(effects.group);
 
   const ready = Promise.all(pending).then(() => {
     if (disposed || renderer.getContext().isContextLost()) return;
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envScene = new THREE.Scene();
-    const dome = createSkyDome(atm, skyTex, true);
-    envScene.add(dome);
-    envTarget = pmrem.fromScene(envScene, 0.015, 0.1, 100);
-    scene.environment = envTarget.texture;
-    scene.environmentIntensity = atm.envIntensity;
-    dome.geometry.dispose();
-    (dome.material as THREE.Material).dispose();
-    pmrem.dispose();
+    reflections = new SkyReflections(renderer, atm, atm.opening ? [openingTex, skyTex] : [skyTex], mood);
+    scene.environment = reflections.texture;
+    scene.environmentIntensity = mood.envIntensity;
     for (const t of textures) renderer.initTexture(t);
   });
 
@@ -184,22 +194,39 @@ export function buildRaceEnvironment(params: {
   let gateRoll = 0;
   let boardTimer = 0;
   let title = hippo.name.toLocaleUpperCase('tr-TR');
-  let mood = 0.15;
+  let excitement = 0.15;
+  let falling = mood.rain;
   const snapped = new THREE.Vector3();
+  const gaze = new THREE.Vector3();
 
   const updateWeatherAndEffects: RaceEnvironment['updateWeatherAndEffects'] = (
     dt, horses, focus, gateOpened, dynamicWeather, isReplay = false
   ) => {
     time += dt;
     wind.uTime.value = time;
-    const wet = dynamicWeather?.trackWetness ?? atm.wetness;
-    const rain = Math.max(atm.rain, dynamicWeather?.drizzleIntensity ?? 0);
-    const mist = dynamicWeather?.mistDensity ?? 0;
+    let front = 0;
+    for (const h of horses) front = Math.max(front, h.distance);
+    mood.set(front / track.raceDistance);
+    reflections?.update();
+    scene.environmentIntensity = mood.envIntensity;
+    renderer.toneMappingExposure = mood.exposure;
+    // A sky that clears up for the finish decides for itself how wet it still is
+    const wet = atm.opening ? mood.wetness : Math.max(mood.wetness, dynamicWeather?.trackWetness ?? 0);
+    const rain = atm.opening ? mood.rain : Math.max(mood.rain, dynamicWeather?.drizzleIntensity ?? 0);
+    falling = rain;
+    const mist = atm.opening ? 0 : (dynamicWeather?.mistDensity ?? 0);
     const glare = dynamicWeather?.sunGlareIntensity ?? 0;
-    wind.uWind.value = atm.wind + rain * 0.4;
+    wind.uWind.value = mood.wind + rain * 0.4;
     ground.uniforms.uWet.value = wet;
-    (scene.fog as THREE.FogExp2).density = atm.fogDensity + mist * 0.004 + rain * (1 - atm.rain) * 0.0008;
-    sun.intensity = atm.sunIntensity * (1 + glare * 0.18 - (rain - atm.rain) * 0.25);
+    fog.density = mood.fogDensity + mist * 0.004;
+    sun.color.copy(mood.sun);
+    sun.intensity = mood.sunIntensity * (1 + glare * 0.12);
+    sun.shadow.intensity = mood.shadowStrength;
+    if (mood.skyFill > 0) {
+      hemi.color.copy(mood.sprite.value);
+      hemi.intensity = mood.skyFill;
+    } else hemi.color.copy(mood.fog);
+    ground.uniforms.uMotion.value.set(effects.travel.x, effects.travel.z).multiplyScalar(0.006);
 
     // Shadow frustum follows the field in whole texels so edges never shimmer.
     const a = Math.round(focus.dot(lightRight) / texel) * texel;
@@ -231,9 +258,9 @@ export function buildRaceEnvironment(params: {
 
     // Crowd gets on its feet as the field turns for home.
     const wanted = !gateOpened ? 0.18 : remaining > 700 ? 0.2 : remaining > 0 ? 0.3 + 0.7 * (1 - remaining / 700) : 0.95;
-    mood += (wanted - mood) * Math.min(1, dt * 1.5);
-    crowd.setExcitement(mood);
-    flair.setExcitement(mood);
+    excitement += (wanted - excitement) * Math.min(1, dt * 1.5);
+    crowd.setExcitement(excitement);
+    flair.setExcitement(excitement);
     if (gateOpened && remaining <= 0 && !isReplay) flair.celebrate();
 
     if (isReplay) {
@@ -275,8 +302,21 @@ export function buildRaceEnvironment(params: {
     finishLinePos: new THREE.Vector3(finish.x, 0, finish.z),
     finishLineHeading: finish.headingRad,
     photoInnerPostGroup: posts.inner,
+    mood,
+    sunDir,
+    sunShine: () => (atm.night ? 0 : Math.min(1, Math.max(0, mood.sunIntensity / 4 - 0.12)) * (atm.sunElevation < 0.5 ? 1 : 0.35)),
+    rainfall: () => falling,
     hoofSink: surface === 'dirt' ? 0.015 : surface === 'turf' ? 0.009 + atm.wetness * 0.007 : 0.003,
     setTitle: (t) => (title = t.toLocaleUpperCase('tr-TR')),
+    broadcast: (h, viewer) => {
+      const at = video.group.position;
+      snapped.subVectors(at, viewer.position);
+      if (snapped.length() > 330 || snapped.dot(viewer.getWorldDirection(gaze)) < 0) return;
+      // The camera car itself drives where this picture is taken from
+      life.group.visible = false;
+      video.broadcast(renderer, scene, { x: h.worldX, z: h.worldZ, headingRad: h.headingRad });
+      life.group.visible = true;
+    },
     updateWeatherAndEffects,
     dispose: () => {
       disposed = true;
@@ -289,7 +329,8 @@ export function buildRaceEnvironment(params: {
       });
       textures.forEach((t) => t.dispose());
       sun.shadow.dispose();
-      envTarget?.dispose();
+      video.dispose();
+      reflections?.dispose();
       scene.environment = null;
     },
   };

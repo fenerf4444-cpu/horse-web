@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { OnBack } from '../utils/backStack';
 import { ArrowLeft, Check, Dumbbell, Lock, Plus } from 'lucide-react';
 import { HIPPODROMES, HORSES, JOCKEYS } from '../data/roster';
-import { CHAPTERS, NEW_HORSE, PROLOGUE, StoryLine } from '../data/story';
+import { CHAPTERS, NEW_HORSE, PROLOGUE, StoryLine, StoryOption, TWIST_TEXT } from '../data/story';
 import { playUiSound } from '../engine/AudioEngine';
 import {
-  buyHorse, chapterNo, chapterOf, lira, nextSeason, prepRace, priceOf, rightsLeft, rivalOf, seasonDone, stageOf, startStory, StoryOutcome,
+  buyHorse, chapterNo, chapterOf, choose, endingOf, honourWord, lira, nextSeason, prepRace, priceOf, rightsLeft, rivalOf, seasonDone, stageOf, startStory, StoryOutcome, twistOf,
   WINS_PER_RIGHT, winsToNextRight,
 } from '../engine/careerStory';
 import { LEG_TYPES } from '../engine/pacing';
@@ -23,13 +23,14 @@ interface CareerScreenProps {
   outcome: StoryOutcome | null;
   onOutcomeSeen: () => void;
   onSave: (next: CareerSaveData) => void;
-  onRace: (kind: 'main' | 'prep') => void;
+  /** `story` is the state the race starts from, which may be newer than the saved one. */
+  onRace: (kind: 'main' | 'prep', story: StorySave) => void;
   onStable: () => void;
   onBack: () => void;
 }
 
 const SURFACES: Record<SurfaceType, string> = { turf: 'çim', dirt: 'kum', synthetic: 'sentetik' };
-type Scene = { title: string; lines: StoryLine[]; then: () => void; back?: () => void };
+type Scene = { title: string; lines: StoryLine[]; then: () => void; back?: () => void; options?: StoryOption[]; choose?: (option: number) => void };
 
 export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, outcome, onOutcomeSeen, onSave, onRace, onStable, onBack }) => {
   const story = save.story;
@@ -73,14 +74,24 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
   const note = distanceNote(horse.preferredDistances, stage.distanceMeters);
   const prep = prepRace(story, horse);
   const rights = rightsLeft(story);
+  // What the villains are up to is only known once the scene has been heard
+  const twist = !done && story.heard >= no ? twistOf(story) : undefined;
   const collected = story.horses.length === HORSES.length;
 
   const race = () => {
     playUiSound('confirm', masterVolume, false);
-    if (story.heard >= no) return onRace('main');
+    if (story.heard >= no) return onRace('main', story);
+    const go = (next: StorySave) => { put(next); onRace('main', next); };
     setTold({
       title: `${no}. bölüm: ${chapter.title}`, lines: chapter.before,
-      then: () => { put({ ...story, heard: no }); onRace('main'); },
+      then: () => go({ ...story, heard: no }),
+      options: chapter.choice,
+      choose: (i) => {
+        // Kept at once, so closing the game does not undo an answer
+        const next = { ...choose(story, i), heard: no };
+        put(next);
+        setTold({ title: chapter.title, lines: chapter.choice![i].after, then: () => go(next) });
+      },
       back: () => setTold(null),
     });
   };
@@ -94,16 +105,17 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
     setTold({ title: 'Yeni at', lines: NEW_HORSE, then: () => setTold(null) });
   };
 
-  if (told) return <SceneOver horse={horse} rival={rival} scene={told} volume={masterVolume} />;
+  if (told) return <SceneOver key={told.lines[0][1]} money={story.money} horse={horse} rival={rival} scene={told} volume={masterVolume} />;
 
   if (outcome) {
     const ran = CHAPTERS[outcome.chapter - 1];
-    const lines = outcome.kind === 'prep' ? [] : outcome.rank === 1 ? ran.won : outcome.rank <= ran.goal ? ran.passed : ran.missed;
+    const crowned = outcome.advanced && outcome.chapter === CHAPTERS.length;
+    const lines = outcome.kind === 'prep' ? [] : crowned ? [...ran.won, ...endingOf(story)] : outcome.rank === 1 ? ran.won : outcome.rank <= ran.goal ? ran.passed : ran.missed;
     const met2 = HORSES.find((h) => h.id === ran.rival && h.id !== horse.id) ?? rival;
     if (lines.length && !heardOutcome) {
       return <SceneOver horse={horse} rival={met2} volume={masterVolume} scene={{ title: ran.title, lines, then: () => setHeardOutcome(true) }} />;
     }
-    const over = outcome.advanced && outcome.chapter === CHAPTERS.length;
+    const over = crowned;
     return (
       <div className="cs-first cs-prize clay-screen-bg">
         <OnBack run={() => { setHeardOutcome(false); onOutcomeSeen(); }} />
@@ -111,6 +123,7 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
         <h1>{over ? 'Şampiyon' : outcome.rank === 1 ? 'Kazandın' : `${outcome.rank}. oldun`}</h1>
         <p className="money">{outcome.prize ? `+${lira(outcome.prize)}` : 'Tabela dışı, ödül yok'}</p>
         <ul>
+          {outcome.bonus && <li className={outcome.bonus.won ? 'good' : ''}>{outcome.bonus.text}: {outcome.bonus.won ? `+${lira(outcome.bonus.money)}` : 'olmadı'}</li>}
           <li>Kasada {lira(story.money)} var</li>
           {outcome.advanced && !over && <li className="good">{outcome.chapter}. bölüm bitti, sıradaki bölüm açıldı</li>}
           {over && <li className="good">Şampiyonluk Turu senin, çatı Nevzat Bey’den</li>}
@@ -222,6 +235,12 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
             <img src={portraitOf(rival.id)} alt="" />
             <p><b>Rakibin {rival.name}.</b> {LEG_TYPES[rival.style].plan}</p>
           </div>
+          <ul className="cs-facts">
+            <li>Yan hedef: {chapter.bonus.text}, {lira(chapter.bonus.money)}</li>
+            <li>İtibar: {honourWord(story.honour)}</li>
+            {story.duels[0] + story.duels[1] > 0 && <li>Rakiplerle: {story.duels[0]} önde, {story.duels[1]} geride</li>}
+            {twist && <li className={twist === 'fresh' ? '' : 'bad'}>{TWIST_TEXT[twist]}</li>}
+          </ul>
           <p className={`cs-fit ${note.ok ? 'ok' : 'warn'}`}>{horse.name}: {note.text}</p>
           <div className="cs-go">
             {done ? (
@@ -229,8 +248,8 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
             ) : (
               <button type="button" className="clay-btn-amber clay-press" onClick={race}>Koşuya çık</button>
             )}
-            <button type="button" className="clay-btn-sky clay-press" onClick={() => { playUiSound('confirm', masterVolume, false); onRace('prep'); }}>
-              Hazırlık koşusu<small>{prep.distanceMeters} m, birinciye {lira(prep.purse)}</small>
+            <button type="button" className="clay-btn-sky clay-press" onClick={() => { playUiSound('confirm', masterVolume, false); onRace('prep', story); }}>
+              Hazırlık koşusu<small>{prep.distanceMeters} m, {lira(prep.purse)}</small>
             </button>
           </div>
         </section>
@@ -254,8 +273,8 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
   );
 };
 
-const SceneOver: React.FC<{ horse: (typeof HORSES)[number]; rival: (typeof HORSES)[number]; scene: Scene; volume: number }> = ({ horse, rival, scene, volume }) => (
+const SceneOver: React.FC<{ horse: (typeof HORSES)[number]; rival: (typeof HORSES)[number]; scene: Scene; volume: number; money?: number }> = ({ horse, rival, scene, volume, money }) => (
   <div className="cs-first cs-dusk">
-    <StoryScene title={scene.title} lines={scene.lines} horse={horse} rival={rival} masterVolume={volume} onDone={scene.then} onBack={scene.back} />
+    <StoryScene title={scene.title} lines={scene.lines} horse={horse} rival={rival} masterVolume={volume} onDone={scene.then} onBack={scene.back} options={scene.options} onChoose={scene.choose} money={money} />
   </div>
 );

@@ -1,0 +1,32 @@
+/* Atlas plate: calm sea, provinces, and only the racing cities in colour */
+.tmap { position: relative; width: min(100%, 64dvh * 1.816); margin: auto; }
+.tmap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tmap path { stroke-linejoin: round; }
+.tmap .shore { fill: none; stroke: #d3e9f5; stroke-width: 22; opacity: 0.6; }
+.tmap .land { fill: #f3ecd9; }
+.tmap .home { fill: #a9d3a0; } .tmap .home.on { fill: #f7c14a; }
+.tmap .borders { fill: none; stroke: #b9ab8a; stroke-width: 1; opacity: 0.75; }
+.tmap .coast { fill: none; stroke: #5b7f92; stroke-width: 2; }
+.tmap text { font: italic 600 24px var(--font-sans); letter-spacing: 0.12em; fill: #5d91ad; text-anchor: middle; }
+.tmap .pin path { stroke: #2c3e50; stroke-width: 1.6; opacity: 0.55; }
+.tmap .pin circle { fill: #1f7a4a; stroke: #fff; stroke-width: 3; }
+.tmap .pin.on circle { fill: #d9480f; r: 11px; } .tmap .pin.on path { stroke: #d9480f; opacity: 1; stroke-width: 2.4; }
+.tmap button { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 4px; padding: 3px 7px; border: 1px solid #c9d6df; border-radius: 8px; background: #fff; color: #1d2b38; font: 700 12px/1.25 var(--font-sans); white-space: nowrap; cursor: pointer; box-shadow: 0 1px 3px rgba(25, 45, 65, 0.22); }
+/* The finger gets more room than the name takes */
+.tmap button::after { content: ''; position: absolute; inset: -9px -5px; }
+.tmap button b { padding: 0 5px; border-radius: 6px; background: #d9f0df; color: #14663a; font-variant-numeric: tabular-nums; }
+.tmap button.won b { background: #ffe29a; color: #7a4a00; }
+.tmap button.on { background: #d9480f; border-color: #d9480f; color: #fff; z-index: 1; }
+.tmap button.dim { opacity: 0.4; }
+.tmap button:focus-visible { outline: 3px solid #0b63ce; outline-offset: 2px; }
+.tmap-sea { display: flex; align-items: center; background: linear-gradient(#b7dbec, #a3cfe5); border-radius: 18px; border: 1px solid #8fbdd4; overflow: hidden; }
+
+.tcity { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+.tcity img { width: 104px; height: 66px; object-fit: cover; border-radius: 12px; border: 2px solid #fff; grid-row: span 2; }
+.tcity h3 { margin: 0; font: 800 19px/1.15 var(--font-display); color: #16202c; }
+.tcity p { margin: 2px 0 0; font: 500 13px/1.35 var(--font-sans); color: #44515f; }
+.tcity dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; margin: 4px 0 0; }
+.tcity dl div { padding: 6px 9px; border-radius: 10px; background: rgba(255, 255, 255, 0.72); }
+.tcity dt { font: 600 12px/1.2 var(--font-sans); color: #5a6877; } .tcity dd { margin: 1px 0 0; font: 800 16px/1.2 var(--font-display); color: #16202c; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (min-width: 640px) { .tmap button { font-size: 13px; } }
+@media (min-width: 1024px) and (min-height: 700px) { .tmap button { font-size: 15px; padding: 4px 9px; } }

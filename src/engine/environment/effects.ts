@@ -18,6 +18,9 @@ const blank = (): Puff => ({ x: 0, y: -50, z: 0, vx: 0, vy: 0, vz: 0, life: 0, m
 /** Dust, clods, hoof prints and rain. Every pool is fixed-size; nothing allocates while racing. */
 export class TrackEffects {
   public readonly group = new THREE.Group();
+  /** Velocity of the field, m/s. */
+  public readonly travel = new THREE.Vector3();
+  private readonly lastFocus = new THREE.Vector3(NaN, 0, 0);
   private readonly puffs: Puff[];
   private readonly clods: Puff[];
   private readonly puffMesh: THREE.Mesh;
@@ -27,7 +30,7 @@ export class TrackEffects {
   private readonly printMesh: THREE.Mesh;
   private readonly printDat: THREE.InstancedBufferAttribute;
   private readonly rainMesh: THREE.Mesh | null = null;
-  private readonly rainUniforms = { uTime: { value: 0 }, uAmount: { value: 0 } };
+  private readonly rainUniforms = { uTime: { value: 0 }, uAmount: { value: 0 }, uTravel: { value: this.travel } };
   private readonly lastBeat = new Map<string, number>();
   private readonly puffMat: THREE.ShaderMaterial;
   private puffCursor = 0;
@@ -45,7 +48,8 @@ export class TrackEffects {
   constructor(
     private readonly surface: SurfaceType,
     atmosphere: Atmosphere,
-    detail: number
+    detail: number,
+    light: { value: THREE.Color }
   ) {
     // Overcast, wet and floodlit air is cold enough to see a horse breathe
     this.cold = atmosphere.night || atmosphere.rain > 0;
@@ -61,7 +65,7 @@ export class TrackEffects {
     quad.setAttribute('iPos', this.puffPos);
     quad.setAttribute('iDat', this.puffDat);
     quad.instanceCount = puffCount;
-    const dust = surface === 'dirt' ? '#c2a27c' : surface === 'turf' ? '#a59a78' : '#8d8478';
+    const dust = surface === 'dirt' ? '#c2a27c' : surface === 'turf' ? '#d9dcd2' : '#8d8478';
     this.puffMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -69,9 +73,10 @@ export class TrackEffects {
       uniforms: THREE.UniformsUtils.merge([
         THREE.UniformsLib.fog,
         {
-          uColor: { value: new THREE.Color(dust).multiply(new THREE.Color(atmosphere.spriteLight)) },
-          uBreath: { value: new THREE.Color('#e9eef4').multiply(new THREE.Color(atmosphere.spriteLight)) },
-          uStrength: { value: surface === 'dirt' ? 0.5 : 0.16 },
+          uColor: { value: new THREE.Color(dust) },
+          uBreath: { value: new THREE.Color('#e9eef4') },
+          uStrength: { value: surface === 'dirt' ? 0.5 : 0.2 },
+          uLight: { value: null },
         },
       ]),
       vertexShader: /* glsl */ `
@@ -92,7 +97,7 @@ export class TrackEffects {
       fragmentShader: /* glsl */ `
         #include <common>
         #include <fog_pars_fragment>
-        uniform vec3 uColor, uBreath; uniform float uStrength; varying vec2 vP; varying float vA, vSeed, vBreath;
+        uniform vec3 uColor, uBreath, uLight; uniform float uStrength; varying vec2 vP; varying float vA, vSeed, vBreath;
         float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
           return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.0), f.x), f.y); }
@@ -101,12 +106,13 @@ export class TrackEffects {
           float cloud = n(vP * 2.1 + vSeed * 7.0) * 0.6 + n(vP * 4.7 - vSeed * 3.0) * 0.4;
           float a = smoothstep(1.0, 0.15, r + (0.5 - cloud) * 0.75) * vA * mix(uStrength, 0.55, vBreath);
           if (a < 0.004) discard;
-          gl_FragColor = vec4(mix(uColor, uBreath, vBreath) * (0.86 + 0.32 * cloud + 0.12 * vP.y), a);
+          gl_FragColor = vec4(mix(uColor, uBreath, vBreath) * uLight * (0.86 + 0.32 * cloud + 0.12 * vP.y), a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
           #include <fog_fragment>
         }`,
     });
+    this.puffMat.uniforms.uLight = light;
     this.puffMesh = new THREE.Mesh(quad, this.puffMat);
     this.puffMesh.frustumCulled = false;
     this.puffMesh.renderOrder = 20;
@@ -154,8 +160,8 @@ export class TrackEffects {
         polygonOffsetFactor: -3,
         polygonOffsetUnits: -3,
         uniforms: {
-          uDark: { value: new THREE.Color(surface === 'turf' ? '#1c1a0c' : '#2a1d12') },
-          uDeep: { value: surface === 'turf' ? 0.42 : 0.62 },
+          uDark: { value: new THREE.Color(surface === 'turf' ? '#141d0a' : '#2a1d12') },
+          uDeep: { value: surface === 'turf' ? 0.2 : 0.62 },
         },
         vertexShader: /* glsl */ `
           attribute vec4 iDat; varying vec2 vP; varying float vFar;
@@ -172,7 +178,7 @@ export class TrackEffects {
             float r = length(vP * vec2(0.95, 1.0));
             float hole = 1.0 - smoothstep(0.45, 0.78, r);
             float rim = smoothstep(0.66, 0.82, r) * (1.0 - smoothstep(0.82, 1.0, r)) * step(vP.x, 0.2);
-            gl_FragColor = vec4(mix(uDark, vec3(0.75, 0.62, 0.45), rim), (hole * uDeep + rim * 0.22) * vFar);
+            gl_FragColor = vec4(mix(uDark, vec3(0.75, 0.62, 0.45), rim), (hole * uDeep + rim * uDeep * 0.35) * vFar);
           }`,
       })
     );
@@ -196,15 +202,17 @@ export class TrackEffects {
           depthWrite: false,
           uniforms: this.rainUniforms,
           vertexShader: /* glsl */ `
-            attribute vec3 iRnd; uniform float uTime, uAmount; varying float vA;
+            attribute vec3 iRnd; uniform float uTime, uAmount; uniform vec3 uTravel; varying float vA;
             void main() {
               vec3 box = vec3(26.0, 13.0, 26.0);
               vec3 v = vec3(1.6, -11.5 - iRnd.x * 3.0, 0.8);
               vec3 p = mod(iRnd * box + v * uTime - cameraPosition, box) - box * 0.5 + cameraPosition;
-              vec3 up = -normalize(v) * 0.42;
+              // What the eye sees is the drop's path past the moving lens
+              vec3 up = -(v - uTravel) * 0.034;
               vec3 toCam = normalize(cameraPosition - p);
               vec3 side = normalize(cross(up, toCam)) * 0.011;
-              vA = step(iRnd.z, uAmount) * position.y;
+              // A drop right at the lens would cross the picture as a white bar
+              vA = step(iRnd.z, uAmount) * position.y * smoothstep(0.9, 2.4, distance(p, cameraPosition));
               gl_Position = projectionMatrix * viewMatrix * vec4(p + side * position.x + up * position.y, 1.0);
             }`,
           fragmentShader: `varying float vA; void main() { if (vA < 0.01) discard; gl_FragColor = vec4(0.82, 0.87, 0.93, vA * 0.38); }`,
@@ -226,6 +234,11 @@ export class TrackEffects {
 
   update(dt: number, time: number, horses: HorseSimState[], focus: THREE.Vector3, rain: number, wetness: number) {
     const dusty = Math.max(0, 1 - wetness * 1.1);
+    // Wet turf throws up a pale spray instead of dust
+    const spray = this.surface === 'dirt' ? 0 : Math.min(1, wetness * 1.3);
+    const jump = this.lastFocus.distanceToSquared(focus);
+    if (dt > 0.001 && jump < 9) this.travel.lerp(this.p.subVectors(focus, this.lastFocus).divideScalar(dt), Math.min(1, dt * 6));
+    this.lastFocus.copy(focus);
     for (const h of horses) {
       if ((this.cold || h.finished) && time > (this.nextBreath.get(h.id) ?? 0) && Math.hypot(h.worldX - focus.x, h.worldZ - focus.z) < 30) {
         this.nextBreath.set(h.id, time + (h.speedKmh > 30 ? 0.42 : 1.15) * (0.9 + Math.random() * 0.2));
@@ -265,14 +278,14 @@ export class TrackEffects {
         );
         this.clodCursor = (this.clodCursor + 1) % this.clods.length;
       }
-      if (dusty > 0.05 && Math.random() < (this.surface === 'dirt' ? 1 : 0.5)) {
+      if (Math.max(dusty, spray) > 0.05 && Math.random() < (this.surface === 'dirt' ? 1 : 0.5 + 0.4 * spray)) {
         const drag = h.speedMs * 0.3;
         this.spawn(
           this.puffs, this.puffCursor, x - fx * 0.2, h.worldY + 0.12, z - fz * 0.2,
           fx * drag + (Math.random() - 0.5) * 1.1, 0.5 + Math.random() * 0.8, fz * drag + (Math.random() - 0.5) * 1.1,
           1.1 + Math.random() * 1.1, (0.3 + Math.random() * 0.25) * (0.6 + 0.4 * effort)
         );
-        this.puffs[this.puffCursor].heavy = dusty;
+        this.puffs[this.puffCursor].heavy = Math.max(dusty, spray);
         this.puffCursor = (this.puffCursor + 1) % this.puffs.length;
       }
     }

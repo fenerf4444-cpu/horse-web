@@ -240,7 +240,7 @@ export const TrainingCenterScreen: React.FC<TrainingCenterScreenProps> = ({
   };
 
   return (
-    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg flex flex-col p-3 sm:p-5 overflow-x-hidden overflow-y-auto lg:overflow-hidden">
+    <div className="anim-screen-enter w-full min-h-[100dvh] lg:h-[100dvh] clay-screen-bg flex flex-col p-3 sm:p-5 overflow-x-clip lg:overflow-hidden">
       <div className="max-w-5xl w-full lg:h-full mx-auto flex flex-col gap-3 sm:gap-4 lg:min-h-0">
         <header className="shrink-0 flex flex-wrap items-center justify-between gap-3 pb-2">
           <div className="flex items-center gap-3 min-w-0">

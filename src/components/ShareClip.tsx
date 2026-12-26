@@ -1,0 +1,88 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Download, Share2, X } from 'lucide-react';
+import { ClipCaption, clipFormat } from '../engine/FinishClip';
+import { OnBack } from '../utils/backStack';
+import { IS_APP, saveFile, shareFile } from '../utils/platform';
+
+export interface FilmMaker {
+  make: (canvas: HTMLCanvasElement, caption: ClipCaption, onProgress: (done: number) => void) => Promise<Blob | null>;
+  cancel: () => void;
+}
+
+interface ShareClipProps {
+  film: FilmMaker;
+  caption: ClipCaption;
+  onClose: () => void;
+}
+
+/** Films the last 400 metres, plays the result back and hands it to the phone's share sheet. */
+export const ShareClip: React.FC<ShareClipProps> = ({ film, caption, onClose }) => {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [done, setDone] = useState(0);
+  const [clip, setClip] = useState<Blob | null>(null);
+  const [problem, setProblem] = useState<string | null>(clipFormat() ? null : 'Bu telefonun tarayıcısı video kaydedemiyor. Chrome’u güncellersen çalışır.');
+  const [note, setNote] = useState<string | null>(null);
+  const latest = useRef({ film, caption, onClose });
+  latest.current = { film, caption, onClose };
+
+  useEffect(() => {
+    if (!canvas.current || !clipFormat()) return;
+    let gone = false;
+    const { film, caption } = latest.current;
+    // One turn later, so that a mount that is undone at once never starts a film
+    const begin = window.setTimeout(() => {
+      film
+        .make(canvas.current!, caption, (d) => !gone && setDone(Math.round(d * 100)))
+        .then((blob) => {
+          if (gone) return;
+          if (blob) setClip(blob);
+          else setProblem('Video hazırlanamadı. Yarışın kaydı bulunamadı.');
+        })
+        .catch(() => !gone && setProblem('Video hazırlanamadı. Tekrar dener misin?'));
+    });
+    return () => {
+      gone = true;
+      window.clearTimeout(begin);
+      film.cancel();
+    };
+  }, []);
+
+  const url = useMemo(() => (clip ? URL.createObjectURL(clip) : null), [clip]);
+  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
+
+  const fileName = `horsefun-son-400.${clip?.type.includes('mp4') ? 'mp4' : 'webm'}`;
+  const share = async () => {
+    if (!clip) return;
+    const how = await shareFile(clip, fileName, 'horsefun', `${caption.raceName}, son 400 metre. horsefun: https://playhorsefun.pages.dev`);
+    if (how === 'saved') setNote('Bu tarayıcı doğrudan paylaşamıyor, video indirildi.');
+  };
+
+  return (
+    <div className="prz-film" role="dialog" aria-label="Son 400 metre videosu">
+      <OnBack run={onClose} />
+      <header>
+        <h2>{problem ? 'Video olmadı' : clip ? 'Videon hazır' : 'Son 400 metre çekiliyor'}</h2>
+        <button type="button" aria-label="Kapat" onClick={onClose}><X /></button>
+      </header>
+      <div className="prz-film-stage">
+        {problem ? <p>{problem}</p> : url ? <video src={url} controls autoPlay loop playsInline /> : <canvas ref={canvas} />}
+      </div>
+      <footer>
+        {clip ? (
+          <>
+            {note && <p role="status">{note}</p>}
+            <button type="button" className="prz-big" onClick={() => void share()}><Share2 /> Instagram, Facebook, X’te paylaş</button>
+            {!IS_APP && <button type="button" className="prz-big white" onClick={() => { saveFile(clip, fileName); setNote('Video indirildi.'); }}><Download /> Telefona kaydet</button>}
+          </>
+        ) : problem ? (
+          <button type="button" className="prz-big white" onClick={onClose}>Sonuca dön</button>
+        ) : (
+          <>
+            <div className="prz-bar" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${done}%` }} /></div>
+            <p>Yarış yeniden oynarken logolu videon çekiliyor. Bu ekranı açık tut.</p>
+          </>
+        )}
+      </footer>
+    </div>
+  );
+};

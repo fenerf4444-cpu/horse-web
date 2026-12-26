@@ -17,7 +17,8 @@ export default defineConfig(() => {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
-          if (error) {
+          // The Android app has no use for a second copy of every asset.
+          if (error || process.env.APP_BUILD) {
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');
