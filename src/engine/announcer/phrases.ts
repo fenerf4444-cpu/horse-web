@@ -12,7 +12,7 @@ export const ANNOUNCER_LANGUAGES: { id: AnnouncerLanguage; label: string }[] = [
  * Several wordings of one piece take turns.
  */
 export const PHRASES = {
-  parade: { tr: ['Atlarımız pistte.'], en: ['The runners are out on the track.'], ku: ['Hespên me li ser pistê ne.'] },
+  parade: { tr: ['Canlı yayındayız. Atlar pistte.'], en: ['We are live. The runners are on the track.'], ku: ['Em zindî ne. Hesp li ser pistê ne.'] },
   // One remark for every horse, meant to raise a smile: how it runs, how good it is, who sits on it
   front_runner: { tr: ['Önde koşmayı sever. Trafikten nefret eder.'], en: ['Loves to run in front. Hates traffic.'], ku: ['Ji pêşiyê hez dike. Ji qerebalixê na.'] },
   balanced: { tr: ['Ne önde ne arkada, tam ortada. Diplomat gibi.'], en: ['Never first, never last, always in the middle. A born diplomat.'], ku: ['Ne li pêş e, ne li paş e, li navê ye. Wek dîplomatekî.'] },
@@ -31,33 +31,51 @@ export const PHRASES = {
     ku: ['Siwarê wî pir aram e. Hesp ne aram e, hevdu temam dikin.', 'Siwar derket ser terazûyê, terazûyê pê nehesiya.', 'Siwar axaftina serkeftinê ji niha ve amade kiriye.'],
   },
   yours: { tr: ['Bu da senin atın. Baskı yok, sadece herkes sana bakıyor.'], en: ['And this one is yours. No pressure, everybody is only watching you.'], ku: ['Ev jî hespê te ye. Netirse, tenê her kes li te dinêre.'] },
-  gates: { tr: ['Atlar start makinesinde, nefesler tutuldu.'], en: ['They are in the gates. Not a sound.'], ku: ['Hesp li ber dergehê ne, her kes bêdeng e.'] },
-  start: { tr: ['Ve start verildi!'], en: ["And they're off!"], ku: ['Û dest pê kir!'] },
+  gates: { tr: ['Atlar start makinesinde.'], en: ['They are in the gates.'], ku: ['Hesp li ber dergehê ne.'] },
+  start: { tr: ['Ve yarış başladı.'], en: ['And they are off.'], ku: ['Û pêşbazî dest pê kir.'] },
 
-  first: { tr: ['Önde', 'Başı çeken'], en: ['In front,', 'Leading them,'], ku: ['Li pêş', 'Pêşeng'] },
-  second: { tr: ['İkinci sırada', 'Hemen arkasında'], en: ['In second,', 'Right behind,'], ku: ['Duyem', 'Li dû wî'] },
-  third: { tr: ['Üçüncü sırada'], en: ['In third,'], ku: ['Sêyem'] },
-  fourth: { tr: ['Dördüncü sırada'], en: ['In fourth,'], ku: ['Çarem'] },
-  from_back: { tr: ['Geriden gelen'], en: ['From the back comes'], ku: ['Ji paş ve tê'] },
-  new_leader: { tr: ['Liderlik değişti! Öne geçen', 'Bakın kim öne çıktı!'], en: ['We have a new leader!', 'Look who takes over!'], ku: ['Pêşeng guherî!', 'Binêrin kî derket pêş!'] },
-  moves: { tr: ['atağa kalktı!', 'sıraları bir bir geçiyor!'], en: ['is on the move!', 'is passing them one by one!'], ku: ['êrîş dike!', 'yek bi yek derbas dike!'] },
-  blocked: { tr: ['kendine yer arıyor.'], en: ['is looking for room.'], ku: ['li rê digere.'] },
-  clear: { tr: ['farkı açıyor!'], en: ['is drawing clear!'], ku: ['ji wan dûr dikeve!'] },
+  first: { tr: ['Önde,', 'Lider,'], en: ['In front,', 'The leader,'], ku: ['Li pêş,', 'Pêşeng,'] },
+  second: { tr: ['İkinci,', 'Arkasında,'], en: ['In second,', 'Behind,'], ku: ['Duyem,', 'Li dû wî,'] },
+  third: { tr: ['Üçüncü,'], en: ['In third,'], ku: ['Sêyem,'] },
+  fourth: { tr: ['Dördüncü,'], en: ['In fourth,'], ku: ['Çarem,'] },
+  from_back: { tr: ['Geride,'], en: ['Further back,'], ku: ['Li paş,'] },
+  new_leader: { tr: ['Liderlik değişti.', 'Yeni lider,'], en: ['The lead has changed.', 'A new leader,'], ku: ['Pêşeng guherî.', 'Pêşengê nû,'] },
+  moves: { tr: ['atakta', 'yükseliyor'], en: ['is on the move', 'is moving up'], ku: ['êrîş dike', 'pêş ve tê'] },
+  blocked: { tr: ['yer arıyor'], en: ['is looking for room'], ku: ['li rê digere'] },
+  clear: { tr: ['farkı açıyor', 'uzaklaşıyor'], en: ['is drawing clear', 'is getting away'], ku: ['ji wan dûr dikeve', 'ferqê zêde dike'] },
   with: { tr: ['ile'], en: ['and'], ku: ['û'] },
-  level: { tr: ['başa baş!', 'omuz omuza!'], en: ['neck and neck!', 'shoulder to shoulder!'], ku: ['serî bi serî!', 'mil bi mil!'] },
+  level: { tr: ['başa baş', 'omuz omuza'], en: ['neck and neck', 'side by side'], ku: ['serî bi serî', 'mil bi mil'] },
+
+  // A word on the race as a whole, while nothing changes
+  bunched: { tr: ['Grup birbirine çok yakın.', 'Aralarında fark yok.'], en: ['They are tightly bunched.', 'Nothing between them.'], ku: ['Hemû nêzî hev in.', 'Di navbera wan de ferq tune.'] },
+  strung: { tr: ['Grup açıldı.'], en: ['The field is strung out.'], ku: ['Kom ji hev vebû.'] },
+  steady: { tr: ['Tempo sakin.', 'Herkes gücünü saklıyor.'], en: ['The pace is steady.', 'Everyone is saving something.'], ku: ['Lez aram e.', 'Her kes hêza xwe diparêze.'] },
+  bend: { tr: ['Viraja giriyorlar.'], en: ['Into the bend they go.'], ku: ['Dikevin zivirokê.'] },
+  straight: { tr: ['Ve son düzlük.'], en: ['And into the straight.'], ku: ['Û rêya dawî.'] },
+
+  // The drive to the line is told by what the horses do to each other, not by the order they are in
+  closing: { tr: ['yaklaşıyor', 'farkı eritiyor'], en: ['is closing', 'is eating up the gap'], ku: ['nêzîk dibe', 'ferqê kêm dike'] },
+  outside: { tr: ['dıştan geliyor'], en: ['comes on the outside'], ku: ['ji derve tê'] },
+  inside: { tr: ['içeriden geliyor'], en: ['comes on the inside'], ku: ['ji hundir tê'] },
+  holds: { tr: ['direniyor', 'bırakmıyor'], en: ['is holding on', 'will not give in'], ku: ['li ber xwe dide', 'bernade'] },
+  fades: { tr: ['geriliyor', 'yoruldu'], en: ['is fading', 'is tiring'], ku: ['li paş dimîne', 'westiya'] },
+  shrinking: { tr: ['Fark kapanıyor.', 'Fark eriyor.'], en: ['The gap is closing.', 'The gap is melting.'], ku: ['Ferq kêm dibe.', 'Ferq dihele.'] },
+  open_race: { tr: ['Yarış hâlâ açık.', 'Her şey olabilir.'], en: ['It is still wide open.', 'Anything can happen.'], ku: ['Pêşbazî hê vekirî ye.', 'Her tişt dikare bibe.'] },
+  crowd: { tr: ['Tribünler ayakta.', 'Nefesler tutuldu.'], en: ['The stands are on their feet.', 'Nobody is breathing.'], ku: ['Temaşevan li ser piyan in.', 'Bêhna her kesî sekinî.'] },
+  line: { tr: ['Çizgi göründü.', 'Son adımlar.'], en: ['The line is in sight.', 'The last few strides.'], ku: ['Xet xuya bû.', 'Gavên dawî.'] },
 
   m1000: { tr: ['Son bin metre.'], en: ['One thousand to go.'], ku: ['Hezar metre ma.'] },
-  m600: { tr: ['Son altı yüz metre, tempo yükseliyor.'], en: ['Six hundred to go, and the pace is on.'], ku: ['Şeş sed metre ma, lez zêde dibe.'] },
-  m400: { tr: ['Son dört yüz metre!'], en: ['Four hundred to go!'], ku: ['Çar sed metre ma!'] },
-  m200: { tr: ['Son iki yüz!'], en: ['Two hundred to go!'], ku: ['Du sed ma!'] },
+  m600: { tr: ['Son altı yüz metre.'], en: ['Six hundred to go.'], ku: ['Şeş sed metre ma.'] },
+  m400: { tr: ['Son dört yüz metre.'], en: ['Four hundred to go.'], ku: ['Çar sed metre ma.'] },
+  m200: { tr: ['Son iki yüz metre.'], en: ['Two hundred to go.'], ku: ['Du sed metre ma.'] },
   m100: { tr: ['Son yüz metre!'], en: ['The last hundred!'], ku: ['Sed metreyên dawî!'] },
 
-  photo: { tr: ['Fotofiniş! Burun buruna geçtiler!'], en: ['Photo finish! Nose to nose on the line!'], ku: ['Fotofînîş! Poz bi poz derbas bûn!'] },
-  won: { tr: ['Ve bitiş! Kazanan'], en: ['At the line! The winner is'], ku: ['Û dawî! Serketî'] },
-  place1: { tr: ['Birinci'], en: ['First,'], ku: ['Yekem'] },
-  place2: { tr: ['İkinci'], en: ['Second,'], ku: ['Duyem'] },
-  place3: { tr: ['Üçüncü'], en: ['Third,'], ku: ['Sêyem'] },
-  place4: { tr: ['Dördüncü'], en: ['Fourth,'], ku: ['Çarem'] },
+  photo: { tr: ['Fotofiniş! Burun buruna!'], en: ['Photo finish! Nose to nose!'], ku: ['Fotofînîş! Poz bi poz!'] },
+  won: { tr: ['Ve kazanan,'], en: ['And the winner,'], ku: ['Û serketî,'] },
+  place1: { tr: ['Birinci,'], en: ['First,'], ku: ['Yekem,'] },
+  place2: { tr: ['İkinci,'], en: ['Second,'], ku: ['Duyem,'] },
+  place3: { tr: ['Üçüncü,'], en: ['Third,'], ku: ['Sêyem,'] },
+  place4: { tr: ['Dördüncü,'], en: ['Fourth,'], ku: ['Çarem,'] },
 
   // The last word on the race; which one is said depends on how it was run
   v_photo: {
@@ -103,11 +121,11 @@ export const PHRASES = {
 } satisfies Record<string, Record<AnnouncerLanguage, string[]>>;
 
 export type PhraseId = keyof typeof PHRASES;
-/** How a clip is spoken: before the race and between events, or with the race on. */
+/** How a clip is spoken: composed, or with the race coming to its end. He never shouts. */
 export type Tone = 'calm' | 'hot';
-const CALM = new Set<PhraseId>(['parade', 'front_runner', 'balanced', 'stalker', 'closer', 'jockey', 'yours', 'gates', 'm1000']);
-const BOTH = new Set<PhraseId>(['first', 'second', 'third', 'fourth', 'from_back', 'with', 'place1', 'place2', 'place3', 'place4']);
-export const TONES = (id: PhraseId): readonly Tone[] => (BOTH.has(id) ? ['calm', 'hot'] : CALM.has(id) || /^[rv]_/.test(id) ? ['calm'] : ['hot']);
+const HOT_ONLY = new Set<PhraseId>(['closing', 'outside', 'inside', 'holds', 'fades', 'shrinking', 'open_race', 'crowd', 'line', 'straight', 'm400', 'm200', 'm100', 'photo', 'won']);
+const BOTH = new Set<PhraseId>(['first', 'second', 'third', 'fourth', 'from_back', 'new_leader', 'moves', 'blocked', 'clear', 'with', 'level']);
+export const TONES = (id: PhraseId): readonly Tone[] => (BOTH.has(id) ? ['calm', 'hot'] : HOT_ONLY.has(id) ? ['hot'] : ['calm']);
 
 export const HIGHEST_NUMBER = 24;
 const NUMBER_WORDS: Record<AnnouncerLanguage, string[]> = {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, Pause } from 'lucide-react';
+import { Clapperboard, Drone, Eye, LucideIcon, Pause, Rotate3d, Tv, Video } from 'lucide-react';
 import { GameSettings } from '../types/game';
 import { formatRaceTime } from '../utils/timeFormat';
 import { ParadeCard } from '../engine/Parade';
@@ -21,6 +21,8 @@ interface LiveRaceHudProps {
 const CAMERA_NAMES: Record<string, string> = {
   director: 'Yönetmen', follow: 'Takip', sprint: 'Takip', drone: 'Dron', jockey: 'Jokey gözü', tv: 'TV yayını', orbit360: '360°', photofinish: 'Foto finiş',
 };
+/** The button shows the camera that is on, so a glance tells which one it is. */
+const CAMERA_ICONS: Record<string, LucideIcon> = { director: Clapperboard, follow: Video, sprint: Video, jockey: Eye, tv: Tv, drone: Drone, orbit360: Rotate3d };
 const LIVE_CAMERAS = ['director', 'follow', 'jockey', 'tv', 'drone'] as const;
 
 /** What the tempo gauge is telling the rider, in a few words. */
@@ -234,6 +236,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
     fn();
   };
   const drive = () => (countdown ? ctl()?.triggerStartGate() : ctl()?.triggerRhythm());
+  const CameraIcon = CAMERA_ICONS[hud.cameraMode] ?? Video;
   const nextCamera = () => {
     const i = LIVE_CAMERAS.indexOf(hud.cameraMode as (typeof LIVE_CAMERAS)[number]);
     ctl()?.setCameraMode(LIVE_CAMERAS[(i + 1) % LIVE_CAMERAS.length]);
@@ -287,7 +290,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
         <TrackMap outline={hud.minimapOutline} finish={hud.minimapFinish} distance={hud.distanceMeters} runners={hud.runners} rivalId={hud.dare?.kind === 'beat' ? hud.dare.rivalId : undefined}>
           <b className="lrh-remain">{done ? 'Finiş' : `${hud.remainingMeters} m`}</b>
         </TrackMap>
-        <button type="button" className="lrh-icon" onClick={nextCamera} aria-label="Kamerayı değiştir"><Camera size={19} /></button>
+        <button type="button" className="lrh-icon" onClick={nextCamera} aria-label={`Kamerayı değiştir. Şimdi: ${CAMERA_NAMES[hud.cameraMode] ?? hud.cameraMode}`}><CameraIcon key={hud.cameraMode} size={21} /></button>
         <button type="button" className="lrh-icon" onClick={onPause} aria-label="Duraklat"><Pause size={19} /></button>
       </header>
 
@@ -303,7 +306,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
         </ol>
       )}
 
-      {camLabel && <div className="lrh-cam">{camLabel}</div>}
+      {camLabel && <div className="lrh-cam"><CameraIcon size={18} aria-hidden="true" />{camLabel}</div>}
       {tutorialStep && !cinematic && !countdown && <p className="lrh-tip">{tutorialStep}</p>}
       {hud.cinematic === 'overtake' && <div className="lrh-pass">{hud.duelTitle}</div>}
       {pop && !cinematic && !hud.signature?.byPlayer && <div key={`p${pop.id}`} className={`lrh-pop lrh-${pop.tone}`}>{pop.text}</div>}

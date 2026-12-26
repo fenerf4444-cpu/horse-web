@@ -19,8 +19,10 @@ interface Call {
   rank: number;
   /** One clause is always finished; between two of them the race may take the word. */
   clauses: Piece[][];
-  /** Something has just happened: said with a raised voice however early in the race. */
+  /** The race is decided: tense however little is left to run. */
   excited?: boolean;
+  /** Told composedly although the race is at its hottest. */
+  composed?: boolean;
   /** Checked before every clause: a call the race has overtaken is dropped. */
   holds?: (now: RaceMoment) => boolean;
 }
@@ -32,13 +34,18 @@ const FINISH = 4;
 const LENGTH_METERS = 2.4;
 const MARKS: [number, PhraseId][] = [[100, 'm100'], [200, 'm200'], [400, 'm400'], [600, 'm600'], [1000, 'm1000']];
 /** Breath between two pieces and between a number and its name, in seconds. */
-const BREATH = 0.07;
+const BREATH = 0.05;
 const NO_BREATH = 0.01;
+/** Between two sentences of one call. */
+const PAUSE = 0.35;
 /** The routine goes through the field in this order. */
 const FRONT = 0;
 const CHASERS = 1;
-const BACK = 2;
-/** Above this the caller raises his voice. */
+const COLOUR = 2;
+const BACK = 3;
+/** From here on the drive to the line is told. */
+const STRETCH = 400;
+/** Above this the caller grows tense. */
 const HOT = 0.42;
 
 /**
@@ -66,16 +73,18 @@ export class Announcer {
   private leaders = new Set<string>();
   private passed = new Set<PhraseId>();
   private pending: Call | null = null;
-  private trail: { at: number; ranks: Map<string, number> }[] = [];
+  private trail: { at: number; ranks: Map<string, number>; gaps: Map<string, number> }[] = [];
   private lastMove = new Map<string, number>();
   private ranksAt400: Map<string, number> | null = null;
+  private bending = false;
   private begun = false;
   private home = false;
   private placed = false;
   /** Which part of the field the next routine line is about. */
   private round = 0;
-  private lastLevel = -99;
-  private lastClear = -99;
+  private byNumber = false;
+  /** When each kind of remark was last made, some of them per horse. */
+  private readonly saidAt = new Map<string, number>();
   private lastMover = -99;
 
   constructor(private readonly voice: Voice) {}
@@ -95,7 +104,7 @@ export class Announcer {
   /** Before the start, one horse at a time, with a remark on it if there is time for one. */
   introduce(h: HorseSimState, first: boolean, remark: PhraseId | null) {
     if (!this.enabled) return;
-    this.begin({ rank: START, clauses: [...(first ? [[this.say('parade')]] : []), [this.the(h.id)], ...(remark ? [[this.say(remark)]] : [])] });
+    this.begin({ rank: START, clauses: [...(first ? [[this.say('parade')]] : []), [this.the(h.id, true)], ...(remark ? [[this.say(remark)]] : [])] });
   }
 
   atTheGates() {
@@ -145,7 +154,7 @@ export class Announcer {
   private speakNext(now: RaceMoment) {
     const call = this.call!;
     const heat = this.heat(now);
-    if (this.step === 0) this.hot = !!call.excited || heat >= HOT;
+    if (this.step === 0) this.hot = !call.composed && (!!call.excited || heat >= HOT);
     for (;;) {
       if (this.clips.length === 0) {
         if (this.clause.length === 0) {
@@ -155,14 +164,14 @@ export class Announcer {
         this.clips = this.clause.shift()?.(now) ?? [];
         continue;
       }
-      const length = this.voice.play(this.clips.shift()!, 1 + heat * 0.06);
+      const length = this.voice.play(this.clips.shift()!, 1 + heat * 0.05);
       if (length === 0) continue;
-      this.left = length + (this.clips.length ? NO_BREATH : BREATH);
+      this.left = length + (this.clips.length ? NO_BREATH : this.clause.length ? BREATH : PAUSE - heat * 0.2);
       return;
     }
     this.call = null;
     this.onSpeaking?.(false);
-    this.rest = 1.5 - heat * 1.2;
+    this.rest = 2 - heat * 1.5;
   }
 
   /** The recording of these words in the tone of the moment, or in the other one if there is no such. */
@@ -188,11 +197,13 @@ export class Announcer {
     };
   }
 
-  /** "Yedi numara Karay". A horse whose name has not been recorded goes by its number. */
-  private horse(h: HorseSimState, justName = false): string[] {
+  /** In full, "Yedi numara Karay", where the horses are presented; otherwise its number and its name take turns. */
+  private horse(h: HorseSimState, full = false): string[] {
     const name = this.toned((tone) => clipOfName(h.profile.name, tone));
-    if (justName && name.length) return name;
-    return [...this.toned((tone) => clipOfNumber(h.saddleNumber ?? h.gateNumber + 1, tone)), ...name];
+    const number = this.toned((tone) => clipOfNumber(h.saddleNumber ?? h.gateNumber + 1, tone));
+    if (full) return [...number, ...name];
+    this.byNumber = !this.byNumber;
+    return this.byNumber || !name.length ? number : name;
   }
 
   /** Whoever lies in this place when it is said. */
@@ -204,8 +215,8 @@ export class Announcer {
       return h ? this.horse(h) : [];
     };
   }
-  private the(id: string): Piece {
-    return (now) => this.horse(now.horses.find((h) => h.id === id)!);
+  private the(id: string, full = false): Piece {
+    return (now) => this.horse(now.horses.find((h) => h.id === id)!, full);
   }
 
   // ---- watching
@@ -218,7 +229,7 @@ export class Announcer {
     if (!this.begun) {
       this.begun = true;
       this.rest = 0.6;
-      this.pending = { rank: START, excited: true, clauses: [[this.say('start')]] };
+      this.pending = { rank: START, clauses: [[this.say('start')]] };
     }
     if (now.phase === 'cooldown' || leader.finished) return this.watchFinish(now, field);
 
@@ -228,7 +239,7 @@ export class Announcer {
       if (this.challengerFor > 0.35) {
         this.leaderId = leader.id;
         const id = leader.id;
-        this.pending = { rank: EVENT, excited: true, clauses: [[this.say('new_leader'), this.the(id)]], holds: (n) => order(n)[0].id === id };
+        this.pending = { rank: EVENT, clauses: [[this.say('new_leader'), this.the(id)]], holds: (n) => order(n)[0].id === id };
         // The leader has just been named: go on with those behind
         this.round = CHASERS;
       }
@@ -246,9 +257,18 @@ export class Announcer {
       this.rest = 0;
     }
 
+    const bending = Math.abs(leader.curvature) > 0.002;
+    if (bending !== this.bending && now.raceTimeSec > 8) {
+      this.bending = bending;
+      if (!this.pending && remaining > 150) {
+        if (bending) this.pending = { rank: EVENT, clauses: [[this.say('bend')]] };
+        else if (remaining < 600) this.pending = { rank: EVENT, excited: true, clauses: [[this.say('straight')]] };
+      }
+    }
+
     const last = this.trail[this.trail.length - 1];
     if (!last || now.raceTimeSec - last.at >= 1) {
-      this.trail.push({ at: now.raceTimeSec, ranks: new Map(now.horses.map((h) => [h.id, h.rank])) });
+      this.trail.push({ at: now.raceTimeSec, ranks: new Map(now.horses.map((h) => [h.id, h.rank])), gaps: new Map(now.horses.map((h) => [h.id, leader.distance - h.distance])) });
       if (this.trail.length > 6) this.trail.shift();
     }
   }
@@ -258,14 +278,14 @@ export class Announcer {
     if (!this.home) {
       this.home = true;
       const tight = second && winner.distance - second.distance < 0.7;
-      this.pending = { rank: FINISH, clauses: tight ? [[this.say('photo')]] : [[this.say('won'), this.the(winner.id)]] };
+      this.pending = { rank: FINISH, excited: true, clauses: tight ? [[this.say('photo')]] : [[this.say('won'), this.the(winner.id, true)]] };
       return;
     }
     const places = Math.min(4, field.length);
     if (this.placed || field.filter((h) => h.finished).length < places || this.call || this.pending) return;
     this.placed = true;
     const ids = (['place1', 'place2', 'place3', 'place4'] as const).slice(0, places);
-    this.pending = { rank: FINISH, clauses: [...ids.map((id, i) => [this.say(id), this.the(field[i].id)]), [this.say(this.verdict(now, field))]] };
+    this.pending = { rank: FINISH, composed: true, clauses: [...ids.map((id, i) => [this.say(id), this.the(field[i].id, true)]), [this.say(this.verdict(now, field))]] };
   }
 
   /** What there is to say about the race once it is over. */
@@ -296,27 +316,26 @@ export class Announcer {
       return (x.id === a.id && y.id === b.id) || (x.id === b.id && y.id === a.id);
     };
 
-    // Down to the wire there is no time for sentences: only the names of those in it
-    if (remaining < 130) {
-      const close = b && gap < 3 ? [0, 1] : [0];
-      return { rank: ROUTINE, clauses: close.map((i) => [(n: RaceMoment) => this.horse(order(n)[i], true)]) };
-    }
-    if (gap < 1.5 && remaining < 700 && now.raceTimeSec - this.lastLevel > 9) {
-      this.lastLevel = now.raceTimeSec;
+    if (remaining < STRETCH) return this.stretch(now, field, remaining);
+    if (gap < 1.2 && remaining < 700 && this.fresh(now, 'level', 10)) {
       this.round = CHASERS;
-      return { rank: ROUTINE, clauses: [[this.the(a.id), this.say('with'), this.the(b.id)], [this.say('level')]], holds: stillTop };
+      return { rank: ROUTINE, clauses: [[this.the(a.id), this.say('with'), this.the(b.id), this.say('level')]], holds: stillTop };
     }
     const mover = this.mover(now);
-    if (mover) return { rank: ROUTINE, excited: true, clauses: [[this.the(mover.id), this.say('moves')]] };
-    if (gap > 3 * LENGTH_METERS && remaining < 900 && now.raceTimeSec - this.lastClear > 13) {
-      this.lastClear = now.raceTimeSec;
+    if (mover) return { rank: ROUTINE, clauses: [[this.the(mover.id), this.say('moves')]] };
+    if (gap > 3 * LENGTH_METERS && remaining < 900 && this.fresh(now, 'clear', 14)) {
       this.round = CHASERS;
-      return { rank: ROUTINE, excited: true, clauses: [[this.the(a.id), this.say('clear')]], holds: (n) => order(n)[0].id === a.id };
+      return { rank: ROUTINE, clauses: [[this.the(a.id), this.say('clear')]], holds: (n) => order(n)[0].id === a.id };
     }
 
     const part = this.round;
-    this.round = (part + 1) % 3;
-    if (part === BACK && remaining > 250) {
+    this.round = (part + 1) % 4;
+    if (part === COLOUR && remaining > 700) {
+      const spread = a.distance - field[field.length - 1].distance;
+      const id: PhraseId = spread < 11 ? 'bunched' : spread > 26 ? 'strung' : 'steady';
+      if (this.fresh(now, id, 25)) return { rank: ROUTINE, clauses: [[this.say(id)]] };
+    }
+    if (part === BACK) {
       // The player's own horse is not forgotten when it runs behind the first four
       const own = field.find((h) => h.isPlayer);
       if (own && own.rank > 4 && own.blockedAhead) return { rank: ROUTINE, clauses: [[this.the(own.id), this.say('blocked')]] };
@@ -331,6 +350,44 @@ export class Announcer {
       clauses: places.filter(([rank]) => rank <= field.length).map(([rank, id]) => [this.say(id), this.at(rank)]),
       holds: (n) => there(n) === start,
     };
+  }
+
+  /** Whether this has not been said for so many seconds; from now on it has. */
+  private fresh(now: RaceMoment, what: string, seconds: number): boolean {
+    if (now.raceTimeSec - (this.saidAt.get(what) ?? -99) < seconds) return false;
+    this.saidAt.set(what, now.raceTimeSec);
+    return true;
+  }
+
+  /** The last furlongs as a story: who comes, who holds on, who tires. The order itself is hardly mentioned. */
+  private stretch(now: RaceMoment, field: HorseSimState[], remaining: number): Call | null {
+    const [a, b, c] = field;
+    const gap = a.distance - b.distance;
+    const then = this.trail[Math.max(0, this.trail.length - 4)];
+    const line = (...pieces: Piece[]): Call => ({ rank: ROUTINE, excited: true, clauses: [pieces] });
+    const behind = (h: HorseSimState) => a.distance - h.distance;
+    /** Metres won back from the leader within the last three seconds. */
+    const won = (h: HorseSimState) => (then?.gaps.get(h.id) ?? 0) - behind(h);
+
+    const chaser = field
+      .slice(1, 6)
+      .filter((h) => behind(h) < 9 && won(h) > 0.5)
+      .sort((x, y) => won(y) - behind(y) * 0.15 - (won(x) - behind(x) * 0.15))[0];
+    if (chaser && this.fresh(now, `chaser ${chaser.id}`, 6)) {
+      const beside = chaser.lane - a.lane;
+      const way: PhraseId = beside > 1.3 && this.fresh(now, 'outside', 9) ? 'outside' : beside < -1.3 && this.fresh(now, 'inside', 9) ? 'inside' : 'closing';
+      return line(this.the(chaser.id), this.say(way));
+    }
+    if (gap < 1 && this.fresh(now, 'level', 7)) return line(this.the(a.id), this.say('with'), this.the(b.id), this.say('level'));
+    if (remaining < 130 && this.fresh(now, 'line', 99)) return line(this.say('line'));
+    if (gap < 3 && won(b) > 0.2 && this.fresh(now, 'shrinking', 9)) return line(this.say('shrinking'));
+    if (gap < 3 && this.fresh(now, 'holds', 9)) return line(this.the(a.id), this.say('holds'));
+    if (gap > 2 * LENGTH_METERS && won(b) < 0.3 && this.fresh(now, 'clear', 14)) return line(this.the(a.id), this.say('clear'));
+    const tired = field.slice(1, 7).find((h) => (then?.ranks.get(h.id) ?? 9) <= 3 && won(h) < -1);
+    if (tired && this.fresh(now, 'fades', 8)) return line(this.the(tired.id), this.say('fades'));
+    if (c && behind(c) < 5 && this.fresh(now, 'open', 99)) return line(this.say('open_race'));
+    if (this.fresh(now, 'crowd', 14)) return line(this.say('crowd'));
+    return null;
   }
 
   /** A horse that has passed at least two others within the last seconds. */

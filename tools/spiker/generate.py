@@ -22,9 +22,11 @@ TRIES = int(os.environ.get('TRIES', '6'))
 # How well the words must come back. Names are not in a recogniser's dictionary.
 ENOUGH = {'phrase': 0.9, 'number': 0.94, 'name': 0.6}
 STYLE = {
-    'calm': 'confident sports radio announcer, warm, lively, clear',
-    'hot': 'shouting, extremely excited sports announcer, very fast, climax of a horse race',
+    'calm': 'calm television sports commentator, natural, warm',
+    'hot': 'television sports commentator, tense and excited, quick, not shouting',
 }
+# How far above the pitch of the reference voice a clip may lie: a broadcaster, not a market crier
+PITCH = {'calm': 1.4, 'hot': 1.8}
 NUMBERS = {
     'tr': 'bir iki üç dört beş altı yedi sekiz dokuz on'.split(),
     'en': 'one two three four five six seven eight nine ten'.split(),
@@ -45,6 +47,14 @@ def letters(text, lang):
         text = re.sub(r'\d+', lambda m: whole.get(m[0], m[0]), text)
     text = unicodedata.normalize('NFD', text)
     return ''.join(c for c in text if c.isalnum())
+
+
+def pitch(wav, sr):
+    import librosa, numpy as np
+    y = librosa.resample(wav, orig_sr=sr, target_sr=16000) if sr != 16000 else wav
+    f0, loud = librosa.yin(y, fmin=60, fmax=500, sr=16000), librosa.feature.rms(y=y)[0]
+    n = min(len(f0), len(loud))
+    return float(np.median(f0[:n][loud[:n] > loud.max() * 0.25]))
 
 
 def trimmed(wav, sr):
@@ -86,6 +96,7 @@ def speak(lang, jobs, out):
     # No recogniser here knows Kurmanji; those clips are only checked for length
     hears = None if lang == 'ku' else WhisperModel(WHISPER, device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4)
     voice = str(HERE / 'ref' / f"{'en' if lang == 'en' else 'tr'}.mp3")
+    speaker = pitch(librosa.load(voice, sr=16000)[0], 16000)
     log = open(out / 'heard.tsv', 'a')
     began = time.time()
     for job in todo:
@@ -111,6 +122,8 @@ def speak(lang, jobs, out):
                 score = SequenceMatcher(None, want, letters(heard, lang)).ratio()
             if not fits:
                 score -= 0.5
+            if seconds > 0.1:
+                score -= max(0, pitch(wav, sr) / speaker - PITCH[job['tone']])
             if best is None or score > best[0]:
                 best = (score, wav, heard, seconds, seed)
             if score >= ENOUGH[job['kind']]:

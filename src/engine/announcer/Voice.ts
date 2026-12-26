@@ -6,7 +6,7 @@ type Index = Record<string, [number, number, number]>;
 const PACKS = 'spiker/';
 /** Names from the live programme change every day; tools/spiker speaks them on GitHub and leaves them on this branch. */
 const DAILY_NAMES = 'https://raw.githubusercontent.com/fenerf4444-cpu/horse-web/spiker-names/';
-const LOUDNESS = 1.15;
+const LOUDNESS = 0.72;
 
 /** Kurdish and Turkish are one and the same speaker, so they share the names. */
 const namesOf = (lang: AnnouncerLanguage) => (lang === 'en' ? 'en' : 'tr');
