@@ -27,7 +27,7 @@ export function createGround(params: {
   surface: SurfaceType;
   loadTexture: (url: string, srgb: boolean) => THREE.Texture;
   dryField: number;
-  /** 1 in daylight; floodlights leave less of the green. */
+  /** 1 in daylight; floodlights and rain clouds leave less of the green. */
   lush: number;
   apronFrom: number;
   apronTo: number;
@@ -182,8 +182,10 @@ export function createGround(params: {
           turf *= mix(0.84, 1.15, mow) * mix(vec3(1.0), vec3(1.04, 1.06, 0.92), raceTurf);
           // Well-watered racing turf: deep green, also under a low yellow sun
           turf *= mix(vec3(0.84, 0.84, 0.80), vec3(0.82, 0.86, 0.84), raceTurf) * uLush;
-          float straw = smoothstep(0.45, 0.85, n3 * 0.6 + n1 * 0.4) * uDry * 0.45 * (1.0 - raceTurf);
+          float straw = smoothstep(0.45, 0.85, n3 * 0.6 + n1 * 0.4) * uDry * 0.20 * (1.0 - raceTurf);
           turf = mix(turf, vec3(0.36, 0.30, 0.17) * (0.6 + turf.g * 2.2), straw);
+          // Racing turf is watered and rolled: it holds its green even under an orange sky
+          turf *= mix(vec3(0.66, 0.92, 0.66), vec3(0.80, 0.98, 0.78), raceTurf);
           vec2 tn = textureGrad(tTurfN, p * 0.42, dx * 0.42, dy * 0.42).xy * 2.0 - 1.0;
 
           // ---- harrowed sand --------------------------------------------------------------------------
@@ -243,7 +245,7 @@ export function createGround(params: {
           turf = mix(turf, vec3(0.115, 0.078, 0.045) * (0.7 + 0.6 * crumb), divot * 0.45);
 
           vec3 col = mix(turf, dirt, isDirt);
-          vec2 nn = mix(tn * vec2(0.9, -0.9) + pit * 0.7 * raceTurf, dn * vec2(1.0, -1.0) + pit, isDirt);
+          vec2 nn = mix(tn * vec2(0.9, -0.9) + pit * 0.32 * raceTurf, dn * vec2(1.0, -1.0) + pit, isDirt);
           // worn strip along the running rail
           float rail = exp(-pow((lat + uHalfW + 0.2) / 0.5, 2.0)) + exp(-pow((lat - uHalfW - 0.2) / 0.5, 2.0));
           col *= 1.0 - 0.22 * rail;

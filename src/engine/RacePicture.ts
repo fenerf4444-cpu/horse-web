@@ -123,6 +123,9 @@ export class RacePicture {
         // Real film light keeps the greens and yellows quiet; only the strong reds stay strong
         col = mix(vec3(l), col, 0.84 + 0.30 * smoothstep(0.02, 0.22, col.r - max(col.g, col.b))
           + 0.45 * smoothstep(0.08, 0.45, col.r - col.b) * smoothstep(0.45, 0.8, l));
+        // Grass keeps its own colour when low light turns everything else to honey
+        float grass = smoothstep(0.0, 0.07, col.g - col.b) * smoothstep(-0.10, -0.01, col.g - col.r) * (1.0 - smoothstep(0.03, 0.12, col.g - col.r)) * (1.0 - smoothstep(0.42, 0.62, l));
+        col = mix(col, vec3(l) + (col - vec3(l)) * 1.18 + l * vec3(-0.17, 0.085, -0.03), grass * 0.45);
         col = mix(col, col * col * (3.0 - 2.0 * col), 0.30);
         col *= 1.0 - 0.34 * smoothstep(0.35, 1.05, length((uv - 0.5) * vec2(min(uAspect, 1.5), 1.05)));
         gl_FragColor = vec4(col, 1.0);

@@ -211,7 +211,8 @@ export class TrackEffects {
               vec3 up = -(v - uTravel) * 0.034;
               vec3 toCam = normalize(cameraPosition - p);
               vec3 side = normalize(cross(up, toCam)) * 0.011;
-              vA = step(iRnd.z, uAmount) * position.y;
+              // A drop right at the lens would cross the picture as a white bar
+              vA = step(iRnd.z, uAmount) * position.y * smoothstep(0.9, 2.4, distance(p, cameraPosition));
               gl_Position = projectionMatrix * viewMatrix * vec4(p + side * position.x + up * position.y, 1.0);
             }`,
           fragmentShader: `varying float vA; void main() { if (vA < 0.01) discard; gl_FragColor = vec4(0.82, 0.87, 0.93, vA * 0.38); }`,

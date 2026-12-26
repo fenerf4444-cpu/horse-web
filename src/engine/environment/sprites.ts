@@ -289,7 +289,9 @@ export function createCrowd(params: {
         if (t.a < 0.45) discard;
         vec3 m = t.rgb / max(t.a, 0.5);
         vec3 c = m.r * vShirt + m.g * vPants + m.b * vSkin + vec3(0.012);
-        gl_FragColor = vec4(c * uLight * vShade * 1.5, 1.0);
+        // Under the roof a full stand reads as one dusky mass with a few bright coats in it, not as confetti
+        c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.62) * mix(0.72, 1.0, smoothstep(0.15, 0.6, vUv.y * 2.0 - floor(vUv.y * 2.0)));
+        gl_FragColor = vec4(c * uLight * vShade * vShade * 1.02, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>

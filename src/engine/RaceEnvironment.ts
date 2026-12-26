@@ -131,7 +131,7 @@ export function buildRaceEnvironment(params: {
   const stand = createGrandstand({ track, material: concrete, glass: glass.material, night: atm.night });
   const dry = { metropolis: 0.35, steppe: 1, coastal: 0.5, mediterranean: 0.8, highland: 0.3, arena: 0.6 }[hippo.environmentTheme];
   const ground = createGround({
-    track, surface, loadTexture, dryField: dry, lush: atm.night ? 0.6 : 1, apronFrom: stand.from, apronTo: stand.to,
+    track, surface, loadTexture, dryField: dry, lush: atm.night ? 0.6 : 1 - 0.14 * Math.min(1, atm.rain), apronFrom: stand.from, apronTo: stand.to,
   });
   const boards = createBoards(track);
   const posts = createPosts(track, paint);
