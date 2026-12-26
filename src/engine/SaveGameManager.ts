@@ -95,7 +95,7 @@ export function createDefaultSettings(): GameSettings {
     masterVolume: 0.75,
     crowdVolume: 0.72,
     commentaryEnabled: true,
-    commentaryVoiceEnabled: false,
+    announcerLanguage: 'tr',
     leftHandedMobile: false,
     joystickSensitivity: 1.0,
     vibrationEnabled: true,

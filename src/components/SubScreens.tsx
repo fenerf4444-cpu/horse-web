@@ -1,3 +1,4 @@
+import { ANNOUNCER_LANGUAGES } from '../engine/announcer/phrases';
 import { courseFor } from '../data/tracks';
 import React, { useEffect, useState } from 'react';
 import { showPrivacyChoices, useAds } from '../utils/ads';
@@ -2357,9 +2358,9 @@ export const SettingsAndQAScreen: React.FC<{
                   <span>Oynanış & Yayın Seçenekleri</span>
                 </div>
                 {[
-                  ['commentaryEnabled', 'Canlı Yarış Anlatım Altyazısı'],
+                  ['commentaryEnabled', 'Yarış spikeri (sesli anlatım)'],
                   ['banterEnabled', 'Atların ve Jokeylerin Laf Atması'],
-                  ['cinematicOvertakes', 'Sinematik geçişler (açılış, laf atma, bitiş)'],
+                  ['cinematicOvertakes', 'Sinematikler (açılış, at tanıtımı, laf atma, bitiş)'],
                   ['leftHandedMobile', 'Mobil Solak Kontrol Düzeni'],
                   ['vibrationEnabled', 'Mobil Dokunsal Titreşim'],
                   ['autoAdvanceCareer', 'Kariyer Sonraki Yarış Hızlı Geçişi'],
@@ -2377,6 +2378,23 @@ export const SettingsAndQAScreen: React.FC<{
                     />
                   </label>
                 ))}
+                <div role="radiogroup" aria-label="Spikerin dili" className="clay-card-soft min-h-[44px] flex items-center justify-between gap-2 p-1.5 pl-3 rounded-2xl">
+                  <span className="font-bold text-slate-800">Spiker dili</span>
+                  <span className="flex gap-1">
+                    {ANNOUNCER_LANGUAGES.map((l) => (
+                      <button
+                        key={l.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={settings.announcerLanguage === l.id}
+                        onClick={() => onUpdateSettings({ ...settings, commentaryEnabled: true, announcerLanguage: l.id })}
+                        className={`min-h-[44px] px-3 rounded-xl font-extrabold ${settings.announcerLanguage === l.id ? 'bg-amber-400 text-slate-900' : 'text-slate-700'}`}
+                      >
+                        {l.label}
+                      </button>
+                    ))}
+                  </span>
+                </div>
                 {privacyChoices && (
                   <button
                     type="button"

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Pause } from 'lucide-react';
-import { CommentaryEvent, GameSettings } from '../types/game';
+import { GameSettings } from '../types/game';
 import { formatRaceTime } from '../utils/timeFormat';
+import { ParadeCard } from '../engine/Parade';
 import { HudSnapshot, RaceControllerHandle } from './RaceCanvas3D';
 import { RideEvent, WHIP_LIMIT } from '../engine/riding';
 import { IS_APP } from '../utils/platform';
@@ -10,7 +11,6 @@ import './liveRaceHud.css';
 
 interface LiveRaceHudProps {
   hud: HudSnapshot;
-  commentary: CommentaryEvent | null;
   settings: GameSettings;
   controllerRef: React.MutableRefObject<RaceControllerHandle | null>;
   onPause: () => void;
@@ -87,8 +87,25 @@ function underSystemBars(): boolean {
   return window.innerHeight >= Math.max(screen.height, 1) - 2 || (window.innerWidth > window.innerHeight && window.innerWidth >= Math.max(screen.width, screen.height) - 2);
 }
 
+/** Who is cantering past the stands, and how good it is today. */
+const HorseCard: React.FC<{ card: ParadeCard }> = ({ card }) => (
+  <div className={`lrh-card ${card.isPlayer ? 'mine' : ''}`}>
+    <header>
+      <i style={{ background: card.colors[0] }}><b style={{ background: card.colors[1] }} /><em>{card.number}</em></i>
+      <div><strong>{card.name}</strong><span>{card.jockey}{card.isPlayer ? ', senin atın' : ''}</span></div>
+      <p><b>{card.rating}</b><span>{card.best ? 'En yüksek puan' : 'Yarış puanı'}</span></p>
+    </header>
+    <ul>
+      {card.skills.map((k) => (
+        <li key={k.label}><span>{k.label}</span><i><b style={{ width: `${k.value}%` }} /></i><em>{k.value}</em></li>
+      ))}
+    </ul>
+    <small>{card.place} / {card.total}. Sonraki at için ekrana dokun</small>
+  </div>
+);
+
 export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
-  hud, commentary, settings, controllerRef, onPause, onOpenResults, tutorialStep,
+  hud, settings, controllerRef, onPause, onOpenResults, tutorialStep,
 }) => {
   const ctl = () => controllerRef.current;
   const [pop, setPop] = useState<{ id: number; text: string; tone: string } | null>(null);
@@ -171,10 +188,12 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
     return (
       <div className="lrh lrh-intro">
         <div className="lrh-bars" />
-        <div className="lrh-title">
-          <strong>{hud.introTitle}</strong>
-          <span>{hud.distanceMeters} metre, {hud.totalRunners} at</span>
-        </div>
+        {hud.parade ? <HorseCard card={hud.parade} key={hud.parade.number} /> : (
+          <div className="lrh-title">
+            <strong>{hud.introTitle}</strong>
+            <span>{hud.distanceMeters} metre, {hud.totalRunners} at</span>
+          </div>
+        )}
         <button type="button" className="lrh-skip" onClick={() => ctl()?.skipIntro()}>Geç</button>
       </div>
     );
@@ -285,9 +304,6 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
       )}
 
       {camLabel && <div className="lrh-cam">{camLabel}</div>}
-      {commentary && !camLabel && settings.commentaryEnabled && !done && !cinematic && (
-        <p className="lrh-comment" key={commentary.text}>{commentary.text}</p>
-      )}
       {tutorialStep && !cinematic && !countdown && <p className="lrh-tip">{tutorialStep}</p>}
       {hud.cinematic === 'overtake' && <div className="lrh-pass">{hud.duelTitle}</div>}
       {pop && !cinematic && !hud.signature?.byPlayer && <div key={`p${pop.id}`} className={`lrh-pop lrh-${pop.tone}`}>{pop.text}</div>}

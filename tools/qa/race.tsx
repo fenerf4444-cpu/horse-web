@@ -13,8 +13,9 @@ import { ReplayHud as ReplayState } from '../../src/engine/ReplayStage';
 import { HudSnapshot, RaceCanvas3D, RaceControllerHandle } from '../../src/components/RaceCanvas3D';
 import { HIPPODROMES, HORSES, JOCKEYS } from '../../src/data/roster';
 import { createDefaultSettings } from '../../src/engine/SaveGameManager';
+import { clipCaption } from '../../src/engine/raceNewspaper';
 import { PostRaceModal } from '../../src/components/PostRaceModal';
-import { CommentaryEvent, PhotoFinishEntry, RaceResultSummary } from '../../src/types/game';
+import { PhotoFinishEntry, RaceResultSummary } from '../../src/types/game';
 
 const q = new URLSearchParams(location.search);
 const w = window as unknown as Record<string, any>;
@@ -47,7 +48,6 @@ const settings = { ...createDefaultSettings(), adaptiveResolution: false, graphi
 
 function App() {
   const [hud, setHud] = useState<HudSnapshot | null>(null);
-  const [com, setCom] = useState<CommentaryEvent | null>(null);
   const [tape, setTape] = useState<ReplayState | null>(null);
   const [result, setResult] = useState<{ s: RaceResultSummary; photo: PhotoFinishEntry } | null>(null);
   const ctl = useRef<RaceControllerHandle | null>(null);
@@ -55,11 +55,12 @@ function App() {
   w.hud = hud;
   return (
     <div className="relative w-full h-[100dvh] overflow-hidden">
-      <RaceCanvas3D raceConfig={cfg} settings={settings} controllerRef={ctl} onHudUpdate={(h) => { w.hud = h; setHud(h); }} onReplayUpdate={(r) => { w.tape = r; setTape(r); }} onCommentary={setCom}
+      <RaceCanvas3D raceConfig={cfg} settings={settings} controllerRef={ctl} onHudUpdate={(h) => { w.hud = h; setHud(h); }} onReplayUpdate={(r) => { w.tape = r; setTape(r); }}
         onRaceFinished={(s, photo) => { w.result = s; if (q.has('results')) setResult({ s, photo }); }} onPauseToggle={() => {}} />
-      {hud?.phase === 'replay' && tape && <ReplayHud state={tape} title={cfg.raceName} controls={() => ctl.current?.replay ?? null} canChooseScope onExit={() => {}} />}
-      {hud && hud.phase !== 'replay' && <LiveRaceHud hud={hud} commentary={com} settings={settings} controllerRef={ctl} onPause={() => {}} onOpenResults={() => {}} />}
-      {result && <PostRaceModal summary={result.s} photoEntry={result.photo} hasNextStage={false} onNextStage={() => {}} onRetry={() => {}} onWatchReplay={() => {}} onSaveReplay10s={() => true} film={{ make: (cv, cap, on) => ctl.current!.filmFinish(cv, cap, on), cancel: () => ctl.current?.cancelFilm() }} onUpgradeHorse={() => {}} onMainMenu={() => {}} onDoublePrize={q.has('ads') ? async () => true : undefined} />}
+      {hud?.phase === 'replay' && tape && <ReplayHud state={tape} title={cfg.raceName} controls={() => ctl.current?.replay ?? null} canChooseScope onExit={() => {}}
+        share={result ? { film: { make: (cv, cap, on, cut) => ctl.current!.filmRace(cv, cap, on, cut), cancel: () => ctl.current?.cancelFilm() }, caption: clipCaption(result.s, result.photo) } : undefined} />}
+      {hud && hud.phase !== 'replay' && <LiveRaceHud hud={hud} settings={settings} controllerRef={ctl} onPause={() => {}} onOpenResults={() => {}} />}
+      {result && <PostRaceModal summary={result.s} photoEntry={result.photo} hasNextStage={false} onNextStage={() => {}} onRetry={() => {}} onWatchReplay={() => {}} onSaveReplay10s={() => true} film={{ make: (cv, cap, on, cut) => ctl.current!.filmRace(cv, cap, on, cut), cancel: () => ctl.current?.cancelFilm() }} onUpgradeHorse={() => {}} onMainMenu={() => {}} onDoublePrize={q.has('ads') ? async () => true : undefined} />}
     </div>
   );
 }

@@ -1,8 +1,13 @@
 import { ReplayFrame } from '../types/game';
 import { RaceView } from './RaceView';
 
-/** `clip` is the last 400 metres, the part that is worth sharing. */
-export type ReplayScope = 'finish' | 'full' | 'clip';
+/** `clip` is the last 400 metres, `cut` the stretch the viewer picked; both are for filming. */
+export type ReplayScope = 'finish' | 'full' | 'clip' | 'cut';
+/** A stretch of the full tape, both ends from 0 to 1. */
+export interface ReplayCut {
+  from: number;
+  to: number;
+}
 const CLIP_METERS = 400;
 
 /** Recorded frames per second; the view fills in the rest. */
@@ -33,11 +38,11 @@ export class ReplayPlayer {
     return f.horses.find((h) => h.id === this.playerId);
   }
 
-  start(scope: ReplayScope) {
+  start(scope: ReplayScope, cut?: ReplayCut) {
     this.scope = scope;
     const f = this.frames;
     const bend = f.findIndex((x) => x.leaderRemainingMeters <= (scope === 'clip' ? CLIP_METERS : this.lastBend));
-    this.from = scope === 'full' ? 0 : Math.max(0, bend);
+    this.from = scope === 'full' || scope === 'cut' ? 0 : Math.max(0, bend);
     const last = f.length - 1;
     let home = f.findIndex((x) => x.leaderRemainingMeters <= 0);
     if (home < 0) home = last;
@@ -45,6 +50,7 @@ export class ReplayPlayer {
     const own = f.findIndex((x) => (this.playerIn(x)?.distance ?? 0) >= this.totalMeters);
     home = Math.max(home, own);
     this.to = Math.max(this.from + 1, Math.min(last, home + Math.round(AFTER_FINISH_SEC * REPLAY_HZ)));
+    if (cut) [this.from, this.to] = [cut.from * this.to, Math.max(cut.from * this.to + 1, cut.to * this.to)];
     this.restart();
   }
 
@@ -64,6 +70,20 @@ export class ReplayPlayer {
     const rem = Math.min(toPost(lead), toPost(this.playerIn(now)?.distance));
     const near = Math.max(0, Math.min(1, (70 - rem) / 55));
     return 1 - 0.78 * near * near * (3 - 2 * near);
+  }
+
+  /** Race seconds on the stretch being shown. */
+  get seconds(): number {
+    return (this.to - this.from) / REPLAY_HZ;
+  }
+
+  /** Shows the full tape without moving from the present picture. */
+  widen(): { at: number; seconds: number } {
+    const at = this.cursor;
+    this.start('full');
+    this.cursor = Math.min(this.to, at);
+    this.paused = true;
+    return { at: this.progress, seconds: this.seconds };
   }
 
   get progress(): number {

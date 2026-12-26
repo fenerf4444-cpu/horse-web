@@ -1,0 +1,103 @@
+# Teaches the race caller the horses of today's and tomorrow's live races. The clips go to the branch spiker-names,
+# where the game fetches them; a horse whose name is not there yet is called by its number.
+name: Spiker
+on:
+  schedule:
+    - cron: '20 17 * * *'
+    - cron: '20 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/spiker/**', '.github/workflows/spiker.yml']
+  pull_request:
+    paths: ['tools/spiker/**', '.github/workflows/spiker.yml']
+permissions:
+  contents: write
+concurrency:
+  group: spiker
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with: { ref: spiker-names, path: known }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: mkdir -p known && npx tsx tools/spiker/daily.ts list known 10 shards
+      - uses: actions/upload-artifact@v4
+        with: { name: shards, path: shards, retention-days: 2 }
+  speak:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        # A pull request only tries out whether it still works
+        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[0]' || '[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]') }}
+    env:
+      BUDGET: ${{ github.event_name == 'pull_request' && 60 || 1800 }}
+      TRIES: '3'
+      WHISPER: small
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: shards, path: shards }
+      - id: work
+        run: if [ "$(cat shards/${{ matrix.shard }}.tr.json shards/${{ matrix.shard }}.en.json)" != '[][]' ]; then echo any=1 >> "$GITHUB_OUTPUT"; fi
+      - if: steps.work.outputs.any
+        uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - if: steps.work.outputs.any
+        uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: spiker-voxcpm2-small }
+      - if: steps.work.outputs.any
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get install -y -q ffmpeg
+          pip install -q torch torchaudio torchcodec --index-url https://download.pytorch.org/whl/cpu
+          pip install -q voxcpm==2.0.3 faster-whisper soundfile librosa
+      - if: steps.work.outputs.any
+        run: |
+          for v in tr en; do
+            python tools/spiker/generate.py speak $v shards/${{ matrix.shard }}.$v.json clips/$v
+            python tools/spiker/generate.py files clips/$v shards/${{ matrix.shard }}.$v.json spoken/$v
+          done
+      - if: steps.work.outputs.any
+        uses: actions/upload-artifact@v4
+        with: { name: 'spoken-${{ matrix.shard }}', path: spoken, retention-days: 2 }
+  store:
+    needs: [list, speak]
+    if: always() && needs.list.result == 'success' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with: { ref: spiker-names, path: known }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { name: shards, path: shards }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'spoken-*', path: spoken, merge-multiple: true }
+      - run: |
+          mkdir -p known store
+          cp -r known/tr known/en store/ 2>/dev/null || true
+          cp -r spoken/. store/ 2>/dev/null || true
+          cp shards/seen.json store/seen.json
+          npx tsx tools/spiker/daily.ts keep store
+          cd store
+          # One commit without a past: old clips are not worth keeping in the history
+          git init -q -b spiker-names
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add .
+          git commit -q -m "Names of the coming races"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" spiker-names

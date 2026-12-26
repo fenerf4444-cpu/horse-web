@@ -201,7 +201,7 @@ export function parseHorseAgeAndCoat(
   return { age, coat };
 }
 
-function findKnownTurkishHippodromeId(nameOrKey: string): string | null {
+export function findKnownTurkishHippodromeId(nameOrKey: string): string | null {
   const low = nameOrKey.toLocaleLowerCase('tr-TR');
   if (low.includes('istanbul') || low.includes('veliefendi')) return 'veliefendi';
   if (low.includes('izmir') || low.includes('şirinyer') || low.includes('sirinyer')) return 'sirinyer';
@@ -554,7 +554,7 @@ function strSeed(str: string): number {
   return Math.abs(h) + 1;
 }
 
-const FALLBACK_HORSE_NAMES_ING = [
+export const FALLBACK_HORSE_NAMES_ING = [
   'Bozkır Fırtınası', 'Anadolu Kartalı', 'Demir Tayfun', 'Marmara Rüzgârı',
   'Kuzey Yıldızı', 'Altın Şah', 'Büyük Kaptan', 'Süper Kuyruk', 'Gölge Prens',
   'Mavi Şimşek', 'Hızlı Gölge', 'Gazi Yolu', 'Doruk Bey', 'Zümrüt Han',
@@ -563,7 +563,7 @@ const FALLBACK_HORSE_NAMES_ING = [
   'İstanbul Beyi', 'Güneş Kral',
 ];
 
-const FALLBACK_HORSE_NAMES_ARAP = [
+export const FALLBACK_HORSE_NAMES_ARAP = [
   'Turbo Soylu', 'Hızlı Tay', 'Güneydoğu Beyi', 'Asil Berk', 'Kara Şah',
   'Urfa Rüzgârı', 'Beyaz Kaya', 'Fırat Yıldızı', 'Dicle Akını', 'Kafkas Han',
   'Çöl Kaplanı', 'Arap Fırtınası', 'Yalçınkaya', 'Bozdağ', 'Demirhanlı',

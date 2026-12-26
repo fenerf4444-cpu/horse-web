@@ -18,6 +18,8 @@ export type CinematicShot =
   | { kind: 'overtake'; subject: HorseSimState; rival: HorseSimState; variant: number; speaker: () => HorseSimState | null }
   | { kind: 'break'; subject: HorseSimState; origin: THREE.Vector3; headingRad: number }
   | { kind: 'home'; subject: HorseSimState }
+  /** One horse at a time cantering past the stands. */
+  | { kind: 'parade'; subject: HorseSimState }
   | { kind: 'grandstand'; focus: THREE.Vector3; headingRad: number }
   | { kind: 'gates'; focus: THREE.Vector3; headingRad: number; span: number }
   | { kind: 'wire'; focus: THREE.Vector3; headingRad: number; halfWidth: number; subject: HorseSimState };
@@ -174,7 +176,7 @@ export class CameraDirector {
     if (this.queued && (this.queued.wait -= dt) <= 0) this.startShot(this.queued.shot, this.queued.seconds);
     if (!this.shot) return false;
     this.shotTime += dt;
-    if (!this.outroWiped && this.shot.kind !== 'grandstand' && this.shotLength - this.shotTime < WIPE_LEAD) {
+    if (!this.outroWiped && this.shot.kind !== 'grandstand' && this.shot.kind !== 'parade' && this.shotLength - this.shotTime < WIPE_LEAD) {
       this.outroWiped = true;
       this.wipeSeq += 1;
     }
@@ -239,6 +241,16 @@ export class CameraDirector {
       _desiredLook.copy(s.focus).addScaledVector(_forward, -46).addScaledVector(_right, halfTrack + 6);
       _desiredLook.y = 7;
       fov = portrait ? 62 : 48;
+    } else if (s.kind === 'parade') {
+      // From the infield, a little ahead of the horse, so the stands stand behind it
+      const a = s.subject;
+      _forward.set(Math.cos(a.headingRad), 0, Math.sin(a.headingRad));
+      _right.set(-Math.sin(a.headingRad), 0, Math.cos(a.headingRad));
+      const past = Math.min(1, this.shotTime / 7);
+      _desiredPos.set(a.worldX, a.worldY + 1.35, a.worldZ).addScaledVector(_forward, 4.4 - past * 2.8).addScaledVector(_right, -(portrait ? 5.2 : 4.7));
+      // The card lies over the lower part of an upright phone and beside the horse on a wide screen
+      _desiredLook.set(a.worldX, a.worldY + (portrait ? 0.55 : 1.25), a.worldZ).addScaledVector(_forward, portrait ? 0.35 : -1.1);
+      fov = portrait ? 56 : 40;
     } else if (s.kind === 'gates') {
       _forward.set(Math.cos(s.headingRad), 0, Math.sin(s.headingRad));
       _right.set(-Math.sin(s.headingRad), 0, Math.cos(s.headingRad));
@@ -269,7 +281,7 @@ export class CameraDirector {
       this.currentPos.copy(_desiredPos);
       this.currentLook.copy(_desiredLook);
     } else {
-      if ('subject' in s) this.carry(s.subject, s.kind === 'overtake' || s.kind === 'home');
+      if ('subject' in s) this.carry(s.subject, s.kind === 'overtake' || s.kind === 'home' || s.kind === 'parade');
       const k = 1 - Math.exp(-(s.kind === 'overtake' ? 7 : 14) * dt);
       this.currentPos.lerp(_desiredPos, k);
       this.currentLook.lerp(_desiredLook, k);

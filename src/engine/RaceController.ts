@@ -1,39 +1,30 @@
 import { buzz } from '../utils/haptics';
 import { Camera, Vector3 } from 'three';
 import {
-  CommentaryEvent,
   GameSettings,
   HorseSimState,
   PlayerInputState,
-  RaceResultSummary,
 } from '../types/game';
-import {
-  CommentaryEngine,
-  SpatialAudioEngine,
-} from './AudioEngine';
+import { Announcer } from './announcer/Announcer';
+import { Voice } from './announcer/Voice';
+import { SpatialAudioEngine } from './AudioEngine';
 import { CameraDirector } from './CameraDirector';
 import { RaceSimulationEngine } from './RaceSimulationEngine';
 
 const _dir = new Vector3();
 
-/**
- * RaceController: Central race runtime orchestrator binding physics simulation,
- * speed-layered gallop audio, CrowdAtmosphere (rising last-400m stadium cheers),
- * and CommentaryEngine (preloaded + frequent situational Turkish announcements).
- */
+/** Runs the race for one frame at a time: the simulation, everything that is heard of it and the race caller. */
 export class RaceController {
   public readonly sim: RaceSimulationEngine;
   public readonly audio: SpatialAudioEngine;
-  public readonly commentary: CommentaryEngine;
+  public readonly announcer: Announcer;
+  private readonly voice: Voice;
 
   private gateBellPlayed = false;
   private lastRhythmSeq = 0;
   private lastSprintSeq = 0;
   private lastReinSeq = 0;
   private lastContactSeq = 0;
-  private lastWeatherSeq = 0;
-  private lastPhotoProxSeq = 0;
-  private preloadTriggered = false;
   private resultsSilenced = false;
   private playerBreathCounter = 0;
   private prevPlayerLean = 0.58;
@@ -44,25 +35,19 @@ export class RaceController {
     sim: RaceSimulationEngine;
     audio: SpatialAudioEngine;
     settings: GameSettings;
-    onCommentary: (ev: CommentaryEvent) => void;
-    onVoiceError?: (msg: string | null) => void;
   }) {
     this.sim = params.sim;
     this.audio = params.audio;
-    this.commentary = new CommentaryEngine();
-    this.commentary.attachAudioEngine(this.audio);
-    this.commentary.enabled = params.settings.commentaryEnabled;
-    this.commentary.voiceEnabled = false;
-    this.commentary.onCommentary = params.onCommentary;
-    this.commentary.onSpeakingChange = (speaking) => this.audio.setCommentaryDucking(speaking);
-    this.commentary.onVoiceError = params.onVoiceError;
+    this.voice = new Voice(() => this.audio.getVoiceOutput());
+    this.announcer = new Announcer(this.voice);
+    this.announcer.onSpeaking = (on) => this.audio.setCommentaryDucking(on);
   }
 
   public syncSettings(settings: GameSettings, muted: boolean) {
     this.audio.setVolumes(settings.masterVolume, settings.crowdVolume, muted);
-    this.commentary.enabled = settings.commentaryEnabled;
-    this.commentary.voiceEnabled = false;
-    void this.preloadTriggered;
+    this.announcer.enabled = settings.commentaryEnabled;
+    this.announcer.language = settings.announcerLanguage;
+    if (settings.commentaryEnabled) void this.voice.load(settings.announcerLanguage, this.sim.horses.map((h) => h.profile.name));
   }
 
   public stepFixed(
@@ -72,26 +57,18 @@ export class RaceController {
   ) {
     this.sim.step(dt, input);
 
-    // 1. Gate bell + Start Gate Reflex launch commentary
+    // 1. Gate bell
     if (this.sim.events.gateOpened && !this.gateBellPlayed) {
       this.gateBellPlayed = true;
       this.audio.playGateBell();
-      this.commentary.notifyStartGateReflex(
-        this.sim.events.gateReflexQuality,
-        this.sim.getPlayerHorse(),
-        this.sim.getLeader(),
-        this.sim.raceTimeSec
-      );
     }
 
-    // 2. Rhythm cues & commentary
+    // 2. Rhythm cues
     if (this.sim.events.playerRhythmFeedback.seq !== this.lastRhythmSeq) {
       this.lastRhythmSeq = this.sim.events.playerRhythmFeedback.seq;
       const q = this.sim.events.playerRhythmFeedback.quality;
       if (q !== 'none') {
         this.audio.playRhythmCue(q);
-        const pHorse = this.sim.getPlayerHorse();
-        this.commentary.notifyPlayerRhythm(q, pHorse.rhythm.streak, pHorse, this.sim.raceTimeSec);
       }
     }
 
@@ -117,7 +94,7 @@ export class RaceController {
       this.audio.playReinCue();
     }
 
-    // 3. Sprint whoosh, whip crack, saddle creak, snort, jockey drive cue & commentary
+    // 3. Sprint whoosh, whip crack, saddle creak, snort, jockey drive cue
     if (this.sim.events.playerSprintSeq !== this.lastSprintSeq) {
       this.lastSprintSeq = this.sim.events.playerSprintSeq;
       this.audio.playWhipCrack(1.0);
@@ -126,14 +103,6 @@ export class RaceController {
       this.audio.playHorseSnort(0.92, 0);
       this.audio.playHorseCall('neigh', 1.45);
       camDirector.triggerShake(0.11, 0.22);
-      const pHorse = this.sim.getPlayerHorse();
-      const leader = this.sim.getLeader();
-      this.commentary.notifyPlayerSprint(
-        pHorse,
-        Math.max(0, this.sim.config.distanceMeters - pHorse.distance),
-        this.sim.raceTimeSec,
-        Math.max(0, leader.distance - pHorse.distance)
-      );
       buzz('whip');
     }
 
@@ -154,88 +123,14 @@ export class RaceController {
       buzz('bump');
     }
 
-    // 5. Dynamic weather shift announcements
-    if (this.sim.events.weatherEvent.seq !== this.lastWeatherSeq) {
-      this.lastWeatherSeq = this.sim.events.weatherEvent.seq;
-      const we = this.sim.events.weatherEvent;
-      if (we.type && we.label) {
-        this.commentary.notifyWeatherShift(
-          we.type,
-          we.label,
-          this.sim.getLeader().profile.name,
-          this.sim.raceTimeSec
-        );
-      }
-    }
-
-    // 5b. Sync speaker emotional context (rank gaps & sprint density) before granular cues
     if (!this.resultsSilenced) {
-      if (
-        this.sim.events.dramaticPhotoEvents.length > 0 ||
-        this.sim.events.photoFinishProximity.seq !== this.lastPhotoProxSeq ||
-        this.sim.events.rankChanges.length > 0 ||
-        this.sim.events.sprintIntensityEvents.length > 0 ||
-        this.sim.events.duelShiftEvents.length > 0
-      ) {
-        const sortedHorses = [...this.sim.horses].sort((a, b) => a.rank - b.rank);
-        const leaderH = sortedHorses[0];
-        const secondH = sortedHorses[1] ?? leaderH;
-        const pH = this.sim.getPlayerHorse();
-        const activeSprinters = this.sim.horses.reduce(
-          (acc, h) => acc + (h.sprint.activeBoostRemaining > 0.08 ? 1 : 0),
-          0
-        );
-        let playerClosest = Math.max(0, leaderH.distance - pH.distance);
-        for (const h of this.sim.horses) {
-          if (h.id === pH.id) continue;
-          playerClosest = Math.min(playerClosest, Math.abs(h.distance - pH.distance));
-        }
-        this.commentary.updateEmotionalContext({
-          gap12Meters: Math.max(0, leaderH.distance - secondH.distance),
-          playerGapMeters: Math.max(0, leaderH.distance - pH.distance),
-          playerClosestGapMeters: playerClosest,
-          activeSprinters,
-          remainingMeters: Math.max(0, this.sim.config.distanceMeters - leaderH.distance),
-          distanceMeters: this.sim.config.distanceMeters,
-          isFinished: this.sim.phase === 'cooldown',
-        });
-      }
-
-      if (this.sim.events.dramaticPhotoEvents.length > 0) {
-        for (const dp of this.sim.events.dramaticPhotoEvents) {
-          this.commentary.notifyDramaticPhotoMoment(dp, this.sim.raceTimeSec);
-        }
-      } else if (this.sim.events.photoFinishProximity.seq !== this.lastPhotoProxSeq) {
-        this.lastPhotoProxSeq = this.sim.events.photoFinishProximity.seq;
-        this.commentary.notifyPhotoFinishProximity(
-          this.sim.events.photoFinishProximity,
-          this.sim.raceTimeSec
-        );
-      }
-      if (this.sim.events.rankChanges.length > 0) {
-        const leader = this.sim.getLeader();
-        for (const rc of this.sim.events.rankChanges) {
-          this.commentary.notifyRankChange(rc, leader, this.sim.raceTimeSec);
-        }
-      }
-      if (this.sim.events.sprintIntensityEvents.length > 0) {
-        for (const si of this.sim.events.sprintIntensityEvents) {
-          this.commentary.notifySprintIntensity(si, this.sim.raceTimeSec);
-        }
-      }
       if (this.sim.events.aiSprintEvents.length > 0) {
         const playerRef = this.sim.getPlayerHorse();
         for (const sp of this.sim.events.aiSprintEvents) {
-          this.commentary.notifyAiSprint(sp, this.sim.raceTimeSec);
           const aiHorse = this.sim.horses.find((h) => h.id === sp.horseId);
           if (aiHorse && Math.abs(aiHorse.distance - playerRef.distance) < 8) {
             this.audio.playWhipCrack(0.32);
           }
-        }
-      }
-      if (this.sim.events.duelShiftEvents.length > 0) {
-        for (const ds of this.sim.events.duelShiftEvents) {
-          this.commentary.notifyDuelShift(ds, this.sim.raceTimeSec);
         }
       }
 
@@ -254,7 +149,7 @@ export class RaceController {
     }
   }
 
-  public updateFrameAtmosphereAndCommentary(camDirector?: CameraDirector, cameraPos?: { x: number; y: number; z: number }) {
+  public updateFrame(dt: number, camDirector?: CameraDirector, cameraPos?: { x: number; y: number; z: number }) {
     if (this.resultsSilenced) return;
     const player = this.sim.getPlayerHorse();
     const leader = this.sim.getLeader();
@@ -312,15 +207,13 @@ export class RaceController {
       thrill: camDirector?.thrill ?? 0,
     });
 
-    if (this.sim.phase === 'racing' || this.sim.phase === 'cooldown') {
-      this.commentary.update({
-        raceTimeSec: this.sim.raceTimeSec,
-        distanceMeters: this.sim.config.distanceMeters,
-        horses: this.sim.horses,
-        player,
-        isFinished: this.sim.phase === 'cooldown' || player.finished || this.sim.horses.some((h) => h.finished),
-      });
-    }
+    this.announcer.update(dt, {
+      horses: this.sim.horses,
+      distanceMeters: this.sim.config.distanceMeters,
+      phase: this.sim.phase,
+      raceTimeSec: this.sim.raceTimeSec,
+      wet: this.sim.dynamicWeather.trackWetness > 0.4,
+    });
   }
 
   /** Only the hooves are heard while a replay runs. */
@@ -330,31 +223,15 @@ export class RaceController {
     this.audio.updateGallop(field, this.sim.config.surface, this.sim.dynamicWeather.trackWetness > 0.25);
   }
 
-  public notifyFinish() {
-    if (this.resultsSilenced) return;
-    this.commentary.update({
-      raceTimeSec: this.sim.raceTimeSec,
-      distanceMeters: this.sim.config.distanceMeters,
-      horses: this.sim.horses,
-      player: this.sim.getPlayerHorse(),
-      isFinished: true,
-    });
-  }
-
-  public notifyPostRaceSummary(summary: RaceResultSummary) {
-    if (this.resultsSilenced) return;
-    this.commentary.notifyPostRaceAnalysis(summary);
-  }
-
   public silenceCommentaryAndSfx() {
     this.resultsSilenced = true;
-    this.commentary.reset();
+    this.announcer.reset();
     this.audio.stopAll();
   }
 
   public dispose() {
     this.resultsSilenced = true;
     this.audio.stopAll();
-    this.commentary.reset();
+    this.announcer.reset();
   }
 }

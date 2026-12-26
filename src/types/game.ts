@@ -1,3 +1,4 @@
+import type { AnnouncerLanguage } from '../engine/announcer/phrases';
 export type SurfaceType = 'turf' | 'dirt' | 'synthetic';
 
 export type WeatherType =
@@ -481,8 +482,9 @@ export interface GameSettings {
   reducedCameraMotion: boolean;
   masterVolume: number; // 0 - 1
   crowdVolume: number; // 0 - 1
+  /** The race caller. He is only heard, never written out. */
   commentaryEnabled: boolean;
-  commentaryVoiceEnabled: boolean;
+  announcerLanguage: AnnouncerLanguage;
   leftHandedMobile: boolean;
   joystickSensitivity: number; // 0.5 - 1.8
   vibrationEnabled: boolean;
@@ -854,11 +856,3 @@ export interface ScenarioDef {
     | 'photo_finish_win';
 }
 
-export interface CommentaryEvent {
-  id: string;
-  text: string;
-  priority: number; // 1 (ambient) to 10 (photo finish/win)
-  intensity: number; // 0 - 1
-  timestamp: number;
-  validUntilRaceDist?: number;
-}

@@ -1,7 +1,7 @@
 import { setHaptics } from './utils/haptics';
 import { breakBetweenRaces, countRace, startAds, useAds, watchForReward } from './utils/ads';
 import { connectPhone, IS_APP, leaveApp } from './utils/platform';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { inOwnColours } from './engine/silkImage';
 import { OnBack, useRootBack } from './utils/backStack';
 import {
@@ -10,6 +10,7 @@ import {
   Camera,
   Check,
   Clapperboard,
+  Mic,
   ChevronLeft,
   ChevronRight,
   Coins,
@@ -43,6 +44,8 @@ import {
   RaceControllerHandle,
 } from './components/RaceCanvas3D';
 import { LiveRaceHud } from './components/LiveRaceHud';
+import { FilmMaker } from './components/ShareClip';
+import { clipCaption } from './engine/raceNewspaper';
 import { ReplayHud } from './components/ReplayHud';
 import { ReplayHud as ReplayState } from './engine/ReplayStage';
 import { PostRaceModal } from './components/PostRaceModal';
@@ -94,7 +97,6 @@ import {
 import {
   CareerSaveData,
   CareerStage,
-  CommentaryEvent,
   CosmeticGearItem,
   CosmeticGearSlot,
   GameSettings,
@@ -175,7 +177,6 @@ const INITIAL_HUD: HudSnapshot = {
   runners: [],
   weatherEventType: null,
   weatherEventLabel: null,
-  voiceError: null,
   startGate: {
     cursor: 8,
     locked: false,
@@ -222,7 +223,6 @@ export default function App() {
   const [raceRunKey, setRaceRunKey] = useState(0);
 
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
-  const [commentary, setCommentary] = useState<CommentaryEvent | null>(null);
   const [paused, setPaused] = useState(false);
   const [raceResult, setRaceResult] = useState<{
     summary: RaceResultSummary;
@@ -297,18 +297,6 @@ export default function App() {
       window.removeEventListener('keydown', unlock, { capture: true });
     };
   }, [screen, introDone, resultsModalOpen, inReplay, filming, ads.playing, settings.masterVolume]);
-
-  useEffect(() => {
-    if (hud.phase === 'cooldown' || hud.phase === 'replay' || resultsModalOpen) {
-      if (commentary) setCommentary(null);
-      return;
-    }
-    if (!commentary) return;
-    const timer = window.setTimeout(() => {
-      setCommentary(null);
-    }, 3400);
-    return () => window.clearTimeout(timer);
-  }, [commentary, hud.phase, resultsModalOpen]);
 
   useEffect(() => {
     if (screen !== 'hub' || dailyBonusOpen) return;
@@ -405,7 +393,6 @@ export default function App() {
       setResultsModalOpen(false);
       setInReplay(false);
       setPaused(false);
-      setCommentary(null);
       setHud(INITIAL_HUD);
       setRaceRunKey((k) => k + 1);
       setScreen('racing');
@@ -845,7 +832,6 @@ export default function App() {
     if (!loaded) return;
     setActiveSavedReplay(loaded);
     setSavedReplayKey((k) => k + 1);
-    setCommentary(null);
     setPaused(false);
     setReplayState(null);
     setScreen('saved_replay');
@@ -913,6 +899,21 @@ export default function App() {
     setResultsModalOpen(true);
     menuMusicEngine.unlock();
   }, []);
+
+  const film = useMemo<FilmMaker>(
+    () => ({
+      make: async (canvas, caption, onProgress, cut) => {
+        setFilming(true);
+        try {
+          return (await controllerRef.current?.filmRace(canvas, caption, onProgress, cut)) ?? null;
+        } finally {
+          setFilming(false);
+        }
+      },
+      cancel: () => controllerRef.current?.cancelFilm(),
+    }),
+    []
+  );
 
   const togglePause = useCallback(() => {
     if (resultsModalOpen || inReplay || hud.phase === 'cooldown') return;
@@ -2212,7 +2213,6 @@ export default function App() {
           controllerRef={controllerRef}
           onHudUpdate={setHud}
           onReplayUpdate={setReplayState}
-          onCommentary={setCommentary}
           onRaceFinished={() => {}}
           onPauseToggle={() => {}}
         />
@@ -2260,7 +2260,6 @@ export default function App() {
           controllerRef={controllerRef}
           onHudUpdate={setHud}
           onReplayUpdate={setReplayState}
-          onCommentary={setCommentary}
           onRaceFinished={handleRaceFinished}
           onPauseToggle={togglePause}
           tutorialHook={isTutorialRace ? handleTutorialHook : undefined}
@@ -2274,13 +2273,13 @@ export default function App() {
             title={activeRaceConfig?.raceName ?? ''}
             controls={() => controllerRef.current?.replay ?? null}
             canChooseScope
+            share={raceResult ? { film, caption: clipCaption(raceResult.summary, raceResult.photoEntry) } : undefined}
             onExit={leaveReplay}
           />
         )
       ) : (
         <LiveRaceHud
           hud={hud}
-          commentary={commentary}
           settings={settings}
           controllerRef={controllerRef}
           onPause={togglePause}
@@ -2348,6 +2347,15 @@ export default function App() {
               <span>{settings.cinematicOvertakes ? 'Açık' : 'Gizli'}</span>
             </button>
             <button
+              role="switch"
+              aria-checked={settings.commentaryEnabled}
+              onClick={() => updateSettings({ ...settings, commentaryEnabled: !settings.commentaryEnabled })}
+              className="min-h-[46px] w-full py-2.5 px-4 clay-card-soft clay-press font-extrabold text-xs text-slate-800 flex items-center justify-between gap-2 whitespace-nowrap"
+            >
+              <span className="flex items-center gap-2"><Mic className="w-4 h-4" /> Yarış spikeri</span>
+              <span>{settings.commentaryEnabled ? 'Açık' : 'Kapalı'}</span>
+            </button>
+            <button
               onClick={leaveRace}
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
             >
@@ -2394,17 +2402,7 @@ export default function App() {
             setInReplay(true);
             controllerRef.current?.startReplay(scope);
           }}
-          film={{
-            make: async (canvas, caption, onProgress) => {
-              setFilming(true);
-              try {
-                return (await controllerRef.current?.filmFinish(canvas, caption, onProgress)) ?? null;
-              } finally {
-                setFilming(false);
-              }
-            },
-            cancel: () => controllerRef.current?.cancelFilm(),
-          }}
+          film={film}
           onUpgradeHorse={() => setScreen('stable')}
           onDoublePrize={ads.rewardReady && !isTutorialRace ? earnTokens : undefined}
           onBackToTjkProgram={

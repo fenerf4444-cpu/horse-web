@@ -35,7 +35,25 @@
 .rph-row button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.14); font-size: 16px; white-space: nowrap; touch-action: pan-x; }
 .rph-row button[aria-pressed='true'] { background: var(--gold); color: #14181d; }
 .rph-row button.scope { background: #1c5f94; }
+.rph-hint { position: absolute; z-index: 24; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); margin: auto; width: max-content; padding: 8px 16px; border-radius: 10px; background: rgba(9, 20, 33, 0.72); color: #fff; font: 700 17px/1.2 var(--font-display); pointer-events: none; opacity: 0; animation: rph-hint 3.2s 0.4s; }
+.rph-hint.stay { opacity: 1; animation: none; }
+@keyframes rph-hint { 0%, 100% { opacity: 0; } 10%, 80% { opacity: 1; } }
+.rph .rph-cut { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 0 14px; border-radius: 12px; background: #1c5f94; font-size: 18px; }
+.rph-make { display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 0 14px; }
+.rph-make button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 18px; border-radius: 12px; background: rgba(255, 255, 255, 0.16); font-size: 19px; }
+.rph .rph-make .go { background: var(--gold); color: #14181d; font-weight: 800; }
+/* Two sliders on one track; only their handles take the finger */
+.rph-trim { position: relative; height: 48px; margin: 0 14px; }
+.rph-trim::before, .rph-trim i { content: ''; position: absolute; top: 8px; bottom: 8px; left: 12px; right: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.2); }
+.rph-trim i { left: calc(12px + (100% - 24px) * var(--from)); right: calc(12px + (100% - 24px) * (1 - var(--to))); background: rgba(255, 197, 46, 0.38); border-block: 3px solid var(--gold); }
+.rph-trim::after { content: ''; position: absolute; top: 4px; bottom: 4px; left: calc(11px + (100% - 24px) * var(--now)); width: 2px; background: #fff; }
+.rph .rph-trim input { position: absolute; inset: 0; width: 100%; height: 48px; margin: 0; pointer-events: none; }
+.rph .rph-trim input::-webkit-slider-runnable-track { height: 48px; background: none; }
+.rph .rph-trim input::-moz-range-track { height: 48px; background: none; }
+.rph .rph-trim input::-webkit-slider-thumb { pointer-events: auto; width: 24px; height: 48px; margin: 0; border-radius: 7px; background: var(--gold); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+.rph .rph-trim input::-moz-range-thumb { pointer-events: auto; width: 24px; height: 48px; border-radius: 7px; background: var(--gold); }
 @media (orientation: landscape) and (max-height: 520px) {
   .rph footer { grid-template-columns: auto 1fr; gap: 4px 0; padding-top: 24px; } .rph-time { order: 1; gap: 14px; } .rph-transport { order: 3; gap: 5px; } .rph input[type='range'] { order: 2; }
   .rph-transport button, .rph-transport button.play { width: 44px; height: 44px; } .rph-row { order: 4; min-width: 0; } .rph-row + .rph-row { grid-column: 1 / -1; order: 5; }
+  .rph .rph-cut { order: 6; grid-column: 1 / -1; min-height: 40px; } .rph-trim { order: 2; } .rph-make { order: 3; } .rph-make button { min-height: 44px; }
 }

@@ -21,7 +21,8 @@ const blank = (): SmoothState => ({
 export class RaceView {
   readonly horses: HorseSimState[];
   private readonly before: SmoothState[];
-  private replaying = false;
+  /** The views carry more than `live` writes, left there by a replay or by the parade. */
+  private borrowed = false;
 
   constructor(private readonly source: readonly HorseSimState[]) {
     this.horses = source.map((h) => Object.create(h) as HorseSimState);
@@ -45,16 +46,22 @@ export class RaceView {
 
   /** `t` runs from 0, the marked state, to 1, the current one. */
   live(t: number) {
-    if (this.replaying) {
-      this.replaying = false;
+    if (this.borrowed) {
+      this.borrowed = false;
       for (const v of this.horses) for (const k of Object.keys(v)) delete (v as unknown as Record<string, unknown>)[k];
     }
     this.source.forEach((h, i) => this.blend(this.horses[i], this.before[i], h, t));
   }
 
+  /** Lets somebody pose the views until the next `live`. */
+  borrow(pose: () => void) {
+    this.borrowed = true;
+    pose();
+  }
+
   /** Shows a moment between two recorded frames. */
   replay(a: ReplayFrame, b: ReplayFrame, t: number, totalMeters: number) {
-    this.replaying = true;
+    this.borrowed = true;
     this.horses.forEach((v, i) => {
       const from = a.horses[i];
       const to = b.horses[i] ?? from;
