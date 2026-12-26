@@ -83,6 +83,8 @@ export interface HorseAnimParams {
   gogglesUp?: boolean;
   /** Past the post: the rider stands up and lets the horse run out. */
   finished?: boolean;
+  /** The picture is taken through this rider's eyes: arms out over the neck, nothing of the body in the way. */
+  ownEyes?: boolean;
   /** Reaching out to the rider alongside: size 0..1, sign = side (+ right). */
   jockeyGreet?: number;
 }
@@ -292,9 +294,9 @@ function writeMatrices(s: RigState, hideHead: boolean) {
     e[12] -= e[0] * b.x + e[4] * b.y + e[8] * b.z;
     e[13] -= e[1] * b.x + e[5] * b.y + e[9] * b.z;
     e[14] -= e[2] * b.x + e[6] * b.y + e[10] * b.z;
-    if (hideHead && (i === head || i === t.index.jgog)) {
+    if (hideHead && (i === head || i === t.index.jgog || i === t.index.jpel || i === t.index.jsp || i === t.index.jch || i === t.index.jnk)) {
       e.fill(0);
-      e[12] = s.pos[i].x;
+      e[12] = s.pos[i].x - 0.4;
       e[13] = s.pos[i].y;
       e[14] = s.pos[i].z;
       e[15] = 1;
@@ -344,7 +346,7 @@ function poseReins(s: RigState, dt: number) {
     const mid = s.pos[ix[`rm${side}`]].addVectors(grip, _v).multiplyScalar(0.5);
     mid.y -= slack;
     // Lies along the side of the neck instead of running through it
-    mid.z = 0.2 * sd;
+    mid.z = Math.max(0.2, Math.abs(grip.z) * 0.72) * sd;
   }
   const rest = _v.addVectors(gl, gr).multiplyScalar(0.5).add(_v2.set(0.07, -0.30, 0.20));
   if (!s.init || s.loop.distanceToSquared(rest) > 0.5) s.loop.copy(rest);
@@ -487,8 +489,10 @@ export function buildHorseRig(
       return mesh;
     };
 
-    const clothHex = gear.saddle_pad?.primaryColor ?? jockey.silkPrimary;
-    const clothTrim = gear.saddle_pad?.accentColor ?? '#f4f4f0';
+    // Race cloths are black with a white number; only the player's own pad brings its colours
+    const pad = _options?.isPlayer ? gear.saddle_pad : undefined;
+    const clothHex = pad?.primaryColor ?? '#0c0d10';
+    const clothTrim = pad?.accentColor ?? '#f4f4f0';
     const bridleHex = gear.bridle?.primaryColor ?? '#17110d';
     state.meshes.body = add('body0', createCoatMaterial(horse, u), true);
     const jockeyMat = createJockeyMaterial(jockey, u);
@@ -644,11 +648,14 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   for (const c of t.channels) {
     const raw = sampleKeys(c.keys, frame);
     // Upper mean bias keeps short strides under the body instead of frozen mid-reach
-    const a = c.isLeg ? c.mean * lerp(0.75, 1, reach) + (raw - c.mean) * reach : raw * torsoAmp;
+    let a = c.isLeg ? c.mean * lerp(0.75, 1, reach) + (raw - c.mean) * reach : raw * torsoAmp;
+    if (p.ownEyes && (c.bone === ix.neck1 || c.bone === ix.neck2 || c.bone === ix.neck3)) a *= 0.5;
     pitch[c.bone] += a * s.move;
   }
   // Racing outline: neck lowers and stretches as effort rises; checked rein lifts the head
-  const stretch = s.move * (0.10 + 0.16 * s.sprint + 0.10 * s.duel + 0.10 * s.whipKick + 0.08 * s.fatigue - 0.26 * s.rein - (p.carriage ?? 0));
+  let stretch = s.move * (0.10 + 0.16 * s.sprint + 0.10 * s.duel + 0.10 * s.whipKick + 0.08 * s.fatigue - 0.26 * s.rein - (p.carriage ?? 0));
+  // Between a rider's own hands the neck stays in the picture, whatever the effort
+  if (p.ownEyes) stretch = lerp(stretch, s.move * 0.24, 0.75);
   pitch[ix.neck1] -= stretch * 0.75;
   pitch[ix.neck2] -= stretch;
   pitch[ix.neck3] -= stretch * 0.9;
@@ -658,6 +665,13 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     pitch[ix.neck3] += s.talk * 0.06 * Math.sin(time * 8.5);
   }
   const look = s.lookH + (1 - s.move) * 0.22 * Math.sin(time * 0.55 + s.seed * 3);
+  if (p.ownEyes) {
+    // Neck up in the bridle, so the ears stand in the picture the way a rider sees them
+    pitch[ix.neck1] += 0.09 * s.move;
+    pitch[ix.neck2] += 0.08 * s.move;
+    pitch[ix.neck3] += 0.02 * s.move;
+    pitch[ix.head] -= 0.05 * s.move;
+  }
   yaw[ix.neck1] = look * 0.22;
   yaw[ix.neck2] = look * 0.5;
   yaw[ix.neck3] = look * 0.78;
@@ -854,6 +868,16 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     _target.y += 0.062 + 0.012 * drive * beat + s.rein * 0.05 * (1 - stand) + upright * 0.03 + stand * 0.05;
     if (s.swapT < 1) _target.z -= sd * 0.06 * Math.sin(Math.PI * s.swapT);
     _target.z += 0.022 * sd;
+    if (p.ownEyes) {
+      // Hands either side of the crest, giving and taking with the neck; one closes up when the horse is steered
+      s.pos[ua].set(0.30 + 0.03 * drive * beat, 1.90 + s.bodyY * 0.4, 0.36 * sd);
+      const take = clamp(lateral * sd, -1, 1);
+      _target.set(
+        0.79 + 0.05 * s.move * Math.sin(swing) + 0.03 * s.sprint - 0.09 * s.rein - 0.035 * take,
+        1.79 + 0.022 * s.move * Math.sin(swing + 1.1 + 0.25 * sd) + 0.03 * s.rein,
+        (0.30 + 0.03 * s.rein + 0.02 * Math.max(0, take)) * sd
+      );
+    }
     let handZ = 0;
     let handX = 0;
     let free = 0;
@@ -911,8 +935,10 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   poseReins(s, dt);
 
   if (s.meshes.whipL && s.meshes.whipR) {
-    s.meshes.whipL.visible = s.whipSide < 0 && s.lod < 2;
-    s.meshes.whipR.visible = s.whipSide > 0 && s.lod < 2;
+    // Through the rider's own eyes the stick only comes into the picture when it is raised
+    const inUse = !p.ownEyes || s.whipT < 1;
+    s.meshes.whipL.visible = s.whipSide < 0 && s.lod < 2 && inUse;
+    s.meshes.whipR.visible = s.whipSide > 0 && s.lod < 2 && inUse;
   }
 
   // Bank the whole pair around the ground contact line

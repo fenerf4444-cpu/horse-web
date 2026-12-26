@@ -103,6 +103,7 @@ export class FieldRigs {
         jockeySurprise: talk?.jockeySurprise,
         horseTongue: h.ride.burnout && !h.finished ? 1 : talk?.horseTongue,
         finished: h.finished,
+        ownEyes: h.id === p.eyesOf,
         jockeyGreet: h.jockeyGreet,
       });
     }

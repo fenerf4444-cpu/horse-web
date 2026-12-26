@@ -53,6 +53,8 @@ export class CameraDirector {
   private currentPos = new THREE.Vector3();
   private currentLook = new THREE.Vector3();
   private currentFov = 54;
+  /** Lean of the horse under the rider, so the eyes stay over the neck through a bend. */
+  private seatRoll = 0;
   private currentRoll = 0;
   private initialized = false;
   private lastActiveMode: CameraMode | null = null;
@@ -617,43 +619,42 @@ export class CameraDirector {
       posDamp = 12;
       lookDamp = 14;
     } else if (activeMode === 'jockey') {
-      // Pro Broadcast Helmet-Cam POV: visor-stabilized over the withers, showing neck crest,
-      // tossing mane, pricked ears, dynamic curve banking, and high-speed sprint tuck.
-      const fwdAnchor = player.isCheckingRein
-        ? 0.5
-        : isSprinting
-          ? 0.72
-          : 0.6 + player.jockeyLean * 0.1;
-      const eyeHeight = player.isCheckingRein
-        ? 2.5
-        : isSprinting
-          ? 2.32
-          : 2.44 - player.jockeyLean * 0.12;
+      // Through the rider's goggles: over the crest, between the ears, both fists on the reins in the picture.
+      const portrait = camAspect < 0.85;
+      const crouch = THREE.MathUtils.clamp(player.jockeyLean, 0, 1);
+      const { legLength = 1, bodyLength = 1 } = player.profile.morphology;
+      const forward = ((player.isCheckingRein ? 0.33 : 0.4 + crouch * 0.04) + (isSprinting ? 0.03 : 0)) * THREE.MathUtils.lerp(1, bodyLength, 0.7);
+      const eyeHeight = ((player.isCheckingRein ? 2.2 : 2.14 - crouch * 0.03) - (isSprinting ? 0.03 : 0)) * THREE.MathUtils.lerp(1, legLength, 0.7);
 
+      // The gallop goes through the whole rider: a drop into each landing, a surge with each push, a sway from lead to lead
       const strideRad = player.stridePhase * Math.PI * 2;
-      const motionScale = this.reducedMotion ? 0.22 : 1.0;
-      const gallopBob = Math.sin(strideRad) * (isSprinting ? 0.026 : 0.034) * motionScale;
-      const gallopSurge = Math.cos(strideRad) * (isSprinting ? 0.020 : 0.014) * motionScale;
-      const lateralSway = Math.sin(strideRad * 0.5) * 0.012 * motionScale;
+      const motionScale = (this.reducedMotion ? 0.2 : 1.0) * THREE.MathUtils.smoothstep(player.speedKmh, 8, 48);
+      const drop = (Math.sin(strideRad) * 0.036 + Math.sin(strideRad * 2 + 0.7) * 0.011) * motionScale;
+      const surge = Math.cos(strideRad) * 0.022 * motionScale;
+      const sway = Math.sin(strideRad * 0.5) * 0.016 * motionScale;
+
+      const bank = Math.atan((player.speedMs * player.speedMs * player.curvature) / 9.81) * 0.62;
+      const lean = THREE.MathUtils.clamp(player.lateralVelocity, -4, 4) * 0.035 - THREE.MathUtils.clamp(bank, -0.22, 0.22);
+      this.seatRoll = this.lastActiveMode === 'jockey' ? THREE.MathUtils.damp(this.seatRoll, lean, 5, dt) : lean;
 
       _desiredPos
         .set(player.worldX, player.worldY, player.worldZ)
-        .addScaledVector(_forward, fwdAnchor + gallopSurge)
-        .addScaledVector(_right, lateralSway);
-      _desiredPos.y += eyeHeight + gallopBob;
+        .addScaledVector(_forward, forward + surge)
+        .addScaledVector(_right, sway + Math.sin(this.seatRoll) * eyeHeight);
+      _desiredPos.y += eyeHeight * Math.cos(this.seatRoll) + drop;
 
-      // Subtle corner apex anticipation + jockey left/right glance (zero heap allocation)
-      const apexAnticipation = -player.curvature * 12.0;
-      const lookAngle = h + player.jockeyLookYaw * 1.15 + apexAnticipation;
-      // Replay controls cover the lower part of the picture: look further down so the horse's head stays in it.
-      const lookPitchDrop = isReplay ? -3.9 : isSprinting ? -1.05 : -0.88;
+      const apexAnticipation = -player.curvature * 5.0;
+      const lookAngle = h + player.jockeyLookYaw * 1.15 + apexAnticipation + Math.sin(strideRad * 0.5 + 0.6) * 0.004 * motionScale;
+      // Eyes on the horses ahead; the nod of the head lags a little behind the seat
+      const nod = Math.sin(strideRad - 0.9) * 0.16 * motionScale;
+      const lookPitchDrop = (portrait ? -4.6 : isReplay ? -3.9 : -2.95) + nod;
       _jockeyLookOffset.set(Math.cos(lookAngle) * 18.5, lookPitchDrop, Math.sin(lookAngle) * 18.5);
       _desiredLook.copy(_desiredPos).add(_jockeyLookOffset);
 
       targetRoll = this.reducedMotion
         ? 0
-        : THREE.MathUtils.clamp(-player.curvature * 16.0 - player.lateralVelocity * 0.032, -0.14, 0.14);
-      targetFov = 62 + portraitFovBoost * 0.8 + speedFrac * 5.0 + (isSprinting ? 6.0 : 0) + boost * 9;
+        : THREE.MathUtils.clamp(-player.curvature * 16.0 - player.lateralVelocity * 0.032, -0.14, 0.14) + sway * 0.35;
+      targetFov = (portrait ? 74 : 60) + speedFrac * 3.0 + (isSprinting ? 5.0 : 0) + boost * 8;
       posDamp = 32;
       lookDamp = 26;
     } else if (activeMode === 'tv') {

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import skyDayUrl from '../../assets/race/sky_day.jpg?url';
-import skyDuskUrl from '../../assets/race/sky_dusk.jpg?url';
 import skyNightUrl from '../../assets/race/sky_night.jpg?url';
 import skyOvercastUrl from '../../assets/race/sky_overcast.jpg?url';
-import skySunsetUrl from '../../assets/race/sky_sunset.jpg?url';
+import skyGoldUrl from '../../assets/race/sky_gold.jpg?url';
+import skyStormUrl from '../../assets/race/sky_storm.jpg?url';
 import { WeatherType } from '../../types/game';
 
 export interface Atmosphere {
@@ -16,6 +16,8 @@ export interface Atmosphere {
   sunColor: THREE.ColorRepresentation;
   sunIntensity: number;
   envIntensity: number;
+  /** Soft light from the whole sky, in its own colour; without it a plain hemisphere is used. */
+  skyFill?: number;
   bounce: THREE.ColorRepresentation;
   fogColor: THREE.ColorRepresentation;
   fogDensity: number;
@@ -27,6 +29,8 @@ export interface Atmosphere {
   rain: number;
   wind: number;
   night: boolean;
+  /** What the sky looks like at the off, when the weather turns during the race. */
+  opening?: Atmosphere;
 }
 
 const deg = THREE.MathUtils.degToRad;
@@ -56,24 +60,49 @@ const CLEAR: Atmosphere = {
   night: false,
 };
 
+/** Low sun straight down the home stretch, a little to the infield side: the field runs home into the light. */
+const GOLD: Atmosphere = {
+  ...CLEAR,
+  skyUrl: skyGoldUrl,
+  skySunU: 0.7041,
+  sunAzimuth: deg(-15),
+  sunElevation: deg(13),
+  sunColor: '#ffc07a',
+  skyFill: 1.5,
+  sunIntensity: 5.2,
+  envIntensity: 0.95,
+  bounce: '#77703c',
+  fogColor: '#c99a66',
+  fogDensity: 0.00165,
+  exposure: 1.04,
+  spriteLight: '#ffd7a0',
+  shadowStrength: 0.85,
+  wind: 1.2,
+};
+
+/** The same clouds an hour earlier: slate blue, with one tear of light on the horizon. */
+const STORM: Atmosphere = {
+  ...GOLD,
+  skyUrl: skyStormUrl,
+  sunColor: '#c3cfe6',
+  skyFill: 6.5,
+  sunIntensity: 1.15,
+  envIntensity: 1.35,
+  bounce: '#4f5c46',
+  fogColor: '#566171',
+  fogDensity: 0.0024,
+  exposure: 1.08,
+  spriteLight: '#9aa6b4',
+  shadowStrength: 0.5,
+  wetness: 1,
+  rain: 0.85,
+  wind: 1.9,
+};
+
 export function getAtmosphere(weather: WeatherType): Atmosphere {
   switch (weather) {
     case 'sunset':
-      return {
-        ...CLEAR,
-        skyUrl: skySunsetUrl,
-        skySunU: 0.601,
-        skyGain: '#ffe9d2',
-        sunAzimuth: deg(-62),
-        sunElevation: deg(15),
-        sunColor: '#ffc081',
-        sunIntensity: 4.3,
-        envIntensity: 0.6,
-        bounce: '#8a6c4c',
-        fogColor: '#d9b795',
-        fogDensity: 0.0017,
-        spriteLight: '#ffdcb6',
-      };
+      return GOLD;
     case 'night':
       return {
         ...CLEAR,
@@ -93,43 +122,10 @@ export function getAtmosphere(weather: WeatherType): Atmosphere {
         night: true,
       };
     case 'heavy_rain':
-      return {
-        ...CLEAR,
-        skyUrl: skyOvercastUrl,
-        skySunU: 0.58,
-        skyGain: '#8b929c',
-        sunElevation: deg(60),
-        sunColor: '#dfe8f2',
-        sunIntensity: 1.5,
-        envIntensity: 1.35,
-        bounce: '#6a6c62',
-        fogColor: '#7c8591',
-        fogDensity: 0.0042,
-        exposure: 1.18,
-        spriteLight: '#a9b3bd',
-        shadowStrength: 0.4,
-        wetness: 1,
-        rain: 1,
-        wind: 1.9,
-      };
+      return { ...STORM, opening: { ...STORM, rain: 1, fogDensity: 0.0036, sunIntensity: 0.9 }, rain: 1, fogDensity: 0.0032 };
     case 'light_rain':
-      return {
-        ...CLEAR,
-        skyUrl: skyOvercastUrl,
-        skySunU: 0.58,
-        skyGain: '#b4bac2',
-        sunElevation: deg(52),
-        sunColor: '#eef2f6',
-        sunIntensity: 1.5,
-        envIntensity: 0.95,
-        fogColor: '#98a0ab',
-        fogDensity: 0.0026,
-        spriteLight: '#c3cad2',
-        shadowStrength: 0.5,
-        wetness: 0.7,
-        rain: 0.45,
-        wind: 1.3,
-      };
+      // The storm blows itself out during the race and the field comes home in gold on wet turf
+      return { ...GOLD, wetness: 0.55, rain: 0.06, opening: STORM };
     case 'foggy':
       return {
         ...CLEAR,
@@ -146,32 +142,9 @@ export function getAtmosphere(weather: WeatherType): Atmosphere {
         shadowStrength: 0.5,
       };
     case 'overcast':
-      return {
-        ...CLEAR,
-        skyUrl: skyOvercastUrl,
-        skySunU: 0.58,
-        sunElevation: deg(46),
-        sunColor: '#fff6ea',
-        sunIntensity: 2.0,
-        envIntensity: 0.95,
-        fogColor: '#aab2bd',
-        fogDensity: 0.0019,
-        spriteLight: '#dcdfe0',
-        shadowStrength: 0.6,
-      };
+      return { ...GOLD, wetness: 0.12, sunIntensity: 3.6, opening: { ...STORM, rain: 0, wetness: 0.3 } };
     case 'windy':
-      return {
-        ...CLEAR,
-        skyUrl: skyDuskUrl,
-        skySunU: 0.6,
-        sunElevation: deg(24),
-        sunColor: '#ffd9a0',
-        sunIntensity: 4.3,
-        fogColor: '#cfc9bd',
-        fogDensity: 0.0015,
-        spriteLight: '#ffeccd',
-        wind: 2,
-      };
+      return { ...GOLD, wind: 2.2, opening: { ...GOLD, wind: 2.2, sunIntensity: 3.4, exposure: 0.96 } };
     case 'partly_cloudy':
       return { ...CLEAR, sunElevation: deg(38), sunIntensity: 3.7 };
     case 'sunny':
@@ -185,14 +158,74 @@ export function sunDirection(a: Atmosphere, target = new THREE.Vector3()): THREE
   return target.set(Math.cos(a.sunAzimuth) * c, Math.sin(a.sunElevation), Math.sin(a.sunAzimuth) * c);
 }
 
+const _a = new THREE.Color();
+const _b = new THREE.Color();
+
+/** The weather at this moment of the race. Everything that is lit by the sky reads its colours from here. */
+export class SkyMood {
+  /** 0 = as at the off, 1 = as at the finish. */
+  readonly mix = { value: 0 };
+  readonly fog: THREE.Color;
+  readonly sprite: { value: THREE.Color };
+  readonly crowd: { value: THREE.Color };
+  readonly sun = new THREE.Color();
+  sunIntensity = 0;
+  envIntensity = 0;
+  skyFill = 0;
+  fogDensity = 0;
+  exposure = 1;
+  shadowStrength = 1;
+  wetness = 0;
+  rain = 0;
+  wind = 1;
+
+  constructor(private readonly end: Atmosphere) {
+    this.fog = new THREE.Color(end.fogColor);
+    this.sprite = { value: new THREE.Color(end.spriteLight) };
+    this.crowd = { value: new THREE.Color() };
+    this.set(0);
+  }
+
+  set(progress: number) {
+    const b = this.end;
+    const a = b.opening ?? b;
+    const t = THREE.MathUtils.smoothstep(progress, 0.08, 0.72);
+    this.mix.value = t;
+    const num = (k: 'sunIntensity' | 'envIntensity' | 'fogDensity' | 'exposure' | 'shadowStrength' | 'wetness' | 'rain' | 'wind') => a[k] + (b[k] - a[k]) * t;
+    const col = (out: THREE.Color, k: 'fogColor' | 'spriteLight' | 'sunColor') => out.copy(_a.set(a[k])).lerp(_b.set(b[k]), t);
+    col(this.fog, 'fogColor');
+    col(this.sprite.value, 'spriteLight');
+    col(this.sun, 'sunColor');
+    if (b.night) this.crowd.value.set('#a9b2c8');
+    else this.crowd.value.copy(this.sprite.value);
+    this.sunIntensity = num('sunIntensity');
+    this.envIntensity = num('envIntensity');
+    this.skyFill = (a.skyFill ?? 0) + ((b.skyFill ?? 0) - (a.skyFill ?? 0)) * t;
+    this.fogDensity = num('fogDensity');
+    this.exposure = num('exposure');
+    this.shadowStrength = num('shadowStrength');
+    this.wetness = num('wetness');
+    this.rain = num('rain');
+    this.wind = num('wind');
+  }
+}
+
 /** Panorama files hold elevations +90° .. -5.6° (544 of 1024 rows). */
 const SKY_V_SPAN = 544 / 1024;
 
-export function createSkyDome(a: Atmosphere, tex: THREE.Texture, boostForReflections = false): THREE.Mesh {
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.generateMipmaps = false;
-  tex.minFilter = THREE.LinearFilter;
+export function createSkyDome(
+  a: Atmosphere,
+  tex: THREE.Texture,
+  boostForReflections = false,
+  /** Second sky and how far it has taken over, for weather that turns. */
+  turning?: { opening: THREE.Texture; mood: SkyMood }
+): THREE.Mesh {
+  for (const t of turning ? [tex, turning.opening] : [tex]) {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.RepeatWrapping;
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+  }
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -201,8 +234,10 @@ export function createSkyDome(a: Atmosphere, tex: THREE.Texture, boostForReflect
     toneMapped: false,
     uniforms: {
       tSky: { value: tex },
+      tOpening: { value: turning?.opening ?? tex },
+      uMix: turning?.mood.mix ?? { value: 1 },
       uTurn: { value: a.skySunU - (a.sunAzimuth / (Math.PI * 2) + 0.5) },
-      uFog: { value: new THREE.Color(a.fogColor) },
+      uFog: { value: turning?.mood.fog ?? new THREE.Color(a.fogColor) },
       uGround: { value: new THREE.Color(a.bounce) },
       uGain: { value: new THREE.Color(a.skyGain) },
       uHaze: { value: THREE.MathUtils.clamp(a.fogDensity * 60, 0.05, 0.45) },
@@ -216,13 +251,14 @@ export function createSkyDome(a: Atmosphere, tex: THREE.Texture, boostForReflect
         gl_Position = p.xyww;
       }`,
     fragmentShader: /* glsl */ `
-      uniform sampler2D tSky; uniform float uTurn, uBoost, uHaze; uniform vec3 uFog, uGround, uGain;
+      uniform sampler2D tSky, tOpening; uniform float uMix, uTurn, uBoost, uHaze; uniform vec3 uFog, uGround, uGain;
       varying vec3 vDir;
       void main() {
         vec3 d = normalize(vDir);
         float u = atan(d.z, d.x) / 6.2831853 + 0.5 + uTurn;
         float v = acos(clamp(d.y, -1.0, 1.0)) / 3.14159265 / ${SKY_V_SPAN.toFixed(5)};
-        vec3 c = textureLod(tSky, vec2(u, 1.0 - min(v, 0.93)), 0.0).rgb * uGain;
+        vec2 at = vec2(u, 1.0 - min(v, 0.93));
+        vec3 c = mix(textureLod(tOpening, at, 0.0).rgb, textureLod(tSky, at, 0.0).rgb, uMix) * uGain;
         c = mix(uFog, c, smoothstep(0.0, uHaze, d.y));
         if (uBoost > 0.5) {
           float l = dot(c, vec3(0.3333));

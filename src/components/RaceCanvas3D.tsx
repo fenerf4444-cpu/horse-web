@@ -8,6 +8,7 @@ import { CameraDirector } from '../engine/CameraDirector';
 import { WindStreaks } from '../engine/environment/windStreaks';
 import { RideEvent } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
+import { RacePicture } from '../engine/RacePicture';
 import { whipWorthIt } from '../engine/pacing';
 import { RaceController } from '../engine/RaceController';
 import { makeDare, RaceDare, settleDare } from '../engine/raceDare';
@@ -38,6 +39,7 @@ import {
   RaceResultSummary,
   SavedRaceReplay,
   StartGateState,
+  WeatherType,
 } from '../types/game';
 
 export interface PhotoReveal {
@@ -186,13 +188,15 @@ const CAMERA_CYCLE: CameraMode[] = ['director', 'follow', 'drone', 'jockey', 'tv
 const INTRO_SECONDS = 5.2;
 const CAMERA_KEY = 'horsetjk_camera';
 const PHOTO_SECONDS = 5;
-/** The camera the player chose last time; the broadcast director otherwise. */
+/** Film light for the plain daytime skies. Only the picture changes: going and race stay as the real weather made them. */
+const FILM_SKY: Partial<Record<WeatherType, WeatherType>> = { sunny: 'sunset', partly_cloudy: 'overcast' };
+/** The camera the player chose last time; the rider's own eyes otherwise. */
 function readCamera(): CameraMode {
   try {
     const saved = localStorage.getItem(CAMERA_KEY);
-    return saved === 'follow' || saved === 'jockey' || saved === 'drone' ? saved : 'director';
+    return saved === 'follow' || saved === 'director' || saved === 'drone' ? saved : 'jockey';
   } catch {
-    return 'director';
+    return 'jockey';
   }
 }
 const _viewPoint = new THREE.Vector3();
@@ -317,6 +321,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     container.appendChild(renderer.domElement);
 
     let isContextLost = renderer.getContext().isContextLost();
+    const skyOf = (weather: WeatherType) => (settingsRef.current.cinematicSky === false ? weather : (FILM_SKY[weather] ?? weather));
+    const picture = isSoftwareGl || effectiveQuality === 'low' ? null : new RacePicture(renderer);
 
     // -------------------- SAVED REPLAY --------------------
     if (savedReplay && savedReplay.frames.length > 0) {
@@ -331,7 +337,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         renderer,
         track,
         surface: savedReplay.surface,
-        weather: savedReplay.weather,
+        weather: skyOf(savedReplay.weather),
         isSoftwareGl,
         quality: effectiveQuality,
       });
@@ -389,6 +395,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         stage.frame(dt);
         rigs.draw(camera);
         renderer.render(sceneBundle.scene, camera);
+        picture?.develop(camera, { sunDir: sceneBundle.sunDir, sunColor: sceneBundle.mood.sun, sunStrength: sceneBundle.sunShine(), drops: 0, rush: 0, time: now / 1000 });
         if (now - lastHudEmit > 60) {
           lastHudEmit = now;
           callbacksRef.current.onReplayUpdate?.(stage.hud());
@@ -414,6 +421,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         window.removeEventListener('orientationchange', onResizeSaved);
         renderer.domElement.removeEventListener('webglcontextlost', onSavedContextLost);
         rigs.dispose();
+        picture?.dispose();
         sceneBundle.dispose();
         renderer.dispose();
         renderer.domElement.remove();
@@ -438,7 +446,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       renderer,
       track: sim.track,
       surface: raceConfig.surface,
-      weather: raceConfig.weather,
+      weather: skyOf(raceConfig.weather),
       isSoftwareGl,
       quality: effectiveQuality,
     });
@@ -683,6 +691,11 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let disposed = false;
     let lastTime = performance.now();
     let accumulator = 0;
+    /** Water on the rider's goggles, building up and drying off slowly. */
+    let lensRain = 0;
+    /** The big screen shows the race itself where the graphics card has room for a second picture. */
+    const liveScreen = !isSoftwareGl && !isCompactGpu && !isConstrainedCaps && (effectiveQuality === 'high' || effectiveQuality === 'ultra');
+    let screenTick = 0;
     let elapsedTotal = 0;
     /** Race time as shown, including slow motion. */
     let clock = 0;
@@ -1273,7 +1286,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             camDirector.kick(1);
           }
           const airborne = settingsRef.current.reducedCameraMotion || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.thrill;
-          streaks.update(dt * timeScale, airborne, player.speedMs, camera.aspect);
+          streaks.update(dt * timeScale, airborne * (camDirector.pov ? 0.2 : 1), player.speedMs, camera.aspect);
           raceController.updateFrameAtmosphereAndCommentary(camDirector, camera.position);
 
           camera.updateMatrixWorld();
@@ -1320,7 +1333,18 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         return;
       }
       rigs.draw(camera);
+      if (liveScreen && !replayRef.current && sim.phase === 'racing' && ++screenTick % 5 === 0) sceneBundle.broadcast(sim.getLeader(), camera);
       renderer.render(sceneBundle.scene, camera);
+      const seenByRider = camDirector.pov && !replayRef.current;
+      lensRain += ((seenByRider ? sceneBundle.rainfall() : 0) - lensRain) * (seenByRider ? 0.03 : 1);
+      picture?.develop(camera, {
+        sunDir: sceneBundle.sunDir,
+        sunColor: sceneBundle.mood.sun,
+        sunStrength: sceneBundle.sunShine(),
+        drops: settingsRef.current.reducedCameraMotion ? 0 : lensRain,
+        rush: settingsRef.current.reducedCameraMotion || replayRef.current || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.thrill,
+        time: elapsedTotal,
+      });
       markOwnHorse();
 
       // Emit HUD snapshot at ~22 Hz
@@ -1559,6 +1583,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       rigs.dispose();
       replayRef.current = null;
       streaks.dispose();
+      picture?.dispose();
       sceneBundle.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {

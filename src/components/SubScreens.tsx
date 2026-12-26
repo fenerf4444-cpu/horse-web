@@ -2230,6 +2230,18 @@ export const SettingsAndQAScreen: React.FC<{
               </label>
 
               <label className="flex flex-col gap-1.5">
+                <span className="font-extrabold text-slate-700">Yarış Işığı</span>
+                <select
+                  value={settings.cinematicSky === false ? 'real' : 'film'}
+                  onChange={(e) => onUpdateSettings({ ...settings, cinematicSky: e.target.value === 'film' })}
+                  className="min-h-[42px] px-3 py-2 rounded-xl bg-white border-2 border-sky-200 text-slate-900 font-bold shadow-sm"
+                >
+                  <option value="film">Film gibi (fırtına ve gün batımı)</option>
+                  <option value="real">Gerçek hava (güneşli gün, bulutlu gün)</option>
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1.5">
                 <span className="font-extrabold text-slate-700">Renk Körlüğü Erişilebilirlik Paleti</span>
                 <select
                   value={settings.colorBlindPalette ?? 'none'}

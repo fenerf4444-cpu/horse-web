@@ -219,9 +219,11 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   // Which way the breath is going, and how fast.
   const flowing = pulling ? 'fill' : pace && racing && (pace.stretch || pace.effort > pace.high || hud.isSprinting) ? 'burn' : 'hold';
   const strikes = ride?.strikes ?? 0;
+  // Through the rider's eyes the hands and the neck belong at the bottom of the picture: the gauges slim down.
+  const pov = racing && !cinematic && (hud.cameraMode === 'jockey' || hud.onAir === 'jockey');
 
   return (
-    <div className={`lrh ${settings.leftHandedMobile ? 'lrh-left' : ''} ${cinematic ? 'lrh-cine' : ''} ${settings.hudTextScale === 'large' ? 'lrh-large' : ''}`}>
+    <div className={`lrh ${settings.leftHandedMobile ? 'lrh-left' : ''} ${cinematic ? 'lrh-cine' : ''} ${pov ? 'lrh-pov' : ''} ${settings.hudTextScale === 'large' ? 'lrh-large' : ''}`}>
       <div className="lrh-bars" />
       {hud.cinematic === 'home' && <div className="lrh-pass">Son 400 metre!</div>}
       {!!hud.flashSeq && <div className="lrh-flash" />}

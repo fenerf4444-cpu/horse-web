@@ -89,6 +89,7 @@ export function createInitialCareerSave(
 export function createDefaultSettings(): GameSettings {
   return {
     graphicsQuality: 'high',
+    cinematicSky: true,
     adaptiveResolution: true,
     reducedCameraMotion: false,
     masterVolume: 0.75,

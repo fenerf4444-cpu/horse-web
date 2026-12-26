@@ -218,14 +218,14 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         roughnessFactor = mix(roughnessFactor, .55, hoof);
         if (mouthPart > .5) roughnessFactor = .24;`,
       normal: /* glsl */ `
-        float hgt = (fur * .0007 + n2 * .0008) * (1. - smoothstep(3., 9., length(vViewPosition)));
+        float hgt = (fur * .0007 + n2 * .0008) * (1. - smoothstep(3., 9., length(vViewPosition))) * smoothstep(.7, 2.2, length(vViewPosition));
         hgt -= fold * .0085 + ribs * .0013;
         // veins stand out on the shoulder, belly and face of a horse in work
         vec3 vq = b * vec3(8.3, 7.1, 6.) + vec3(n1, hrsNoise(b * 9. + 7.), 0.) * 1.3;
         float vn = hrsNoise(vq) * .6 + hrsNoise(vq.yxz * 1.9 + vec3(vq.y, -vq.x, 3.) * .7) * .4;
         float vein = 1. - smoothstep(.0, .035, abs(vn - .5));
         float veinArea = smoothstep(1.3, 1.42, b.x) * .6 + exp(-pow((b.x - .5) * 3.6, 2.)) * smoothstep(.85, 1.05, b.y) * .8 + exp(-pow((b.y - .93) * 9., 2.)) * .5;
-        hgt += vein * .0006 * clamp(veinArea, 0., 1.);
+        hgt += vein * .0006 * smoothstep(.7, 2.2, length(vViewPosition)) * clamp(veinArea, 0., 1.);
         float vd = length(vViewPosition);
         // Where the flank folds in full stretch the skinned normal can turn inwards: bend it back towards the eye
         float away = dot(normal, normalize(vViewPosition));
@@ -364,7 +364,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
           c = out_ < 10. ? vec3(.008) : out_ < 26. ? mix(vec3(.16, .085, .035), vec3(.05, .025, .012), smoothstep(19., 26., out_)) : vec3(.66, .62, .58);
         } else if (part == 11) c = vec3(.70, .66, .56) * (.62 + .38 * smoothstep(.0, .22, abs(fract(z * 128.) - .5)));
         c *= mix(.42, 1.0, smoothstep(.08, .9, ao));
-        float splat = uDirt * smoothstep(.62, .78, hrsNoise(b * 55.)) * (part == 7 ? .2 : 1.) * smoothstep(-.2, .5, b.x);
+        float splat = uDirt * smoothstep(.62, .78, hrsNoise(b * 55.)) * smoothstep(1., 2.6, length(vViewPosition)) * (part == 7 ? .2 : 1.) * smoothstep(-.2, .5, b.x);
         c = mix(c, vec3(.23, .165, .10), splat * .7);
         c *= 1. - .22 * uWet * step(float(part), 2.5);
         diffuseColor.rgb = c;`,
@@ -386,17 +386,22 @@ export function createLeatherMaterial(accentHex: string, bridleHex: string, u: R
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   patch(
     mat,
-    'hrs-leather-1',
+    'hrs-leather-2',
     { ...u, uAccent: { value: new THREE.Color(accentHex) }, uBridle: { value: new THREE.Color(bridleHex) } },
     {
       fragDecl: 'uniform vec3 uAccent, uBridle;',
       color: /* glsl */ `
         int part = int(vData.x + .5); vec3 c = uBridle;
         if (part == 1) c = vec3(.82, .82, .80); else if (part == 2) c = uAccent; else if (part == 3) c = vec3(.75, .76, .78); else if (part == 4) c = vec3(.010, .006, .005);
+        // From the saddle nothing hangs between the hands, and the brass on the reins catches the light
+        bool own = part == 0 && length(vViewPosition) < 1.7;
+        if (own && vBind.x > .73 && vBind.x < .778 && vBind.y > 1.34 && vBind.y < 1.6 && abs(vBind.z) < .16) discard;
+        bool brass = part == 0 && abs(vBind.x - 1.02) < .013 && abs(vBind.z) > .10 && abs(vBind.z) < .24;
+        if (brass) c = vec3(.83, .58, .24);
         c *= .8 + .35 * hrsNoise(vBind * 80.);
         diffuseColor.rgb = c;`,
-      rough: 'roughnessFactor = part == 4 ? .04 : part == 3 ? .22 : part == 1 ? .8 : .46;\n',
-      normal: 'if (part == 3) metalnessFactor = .9;',
+      rough: 'roughnessFactor = part == 4 ? .04 : part == 3 || brass ? .22 : part == 1 ? .8 : .46;\n',
+      normal: 'if (part == 3 || brass) metalnessFactor = .9;',
     }
   );
   return mat;
@@ -559,6 +564,7 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
     roughness: 0.46,
     side: THREE.DoubleSide,
     alphaTest: 0.34,
+    alphaToCoverage: true,
     envMapIntensity: 0.7,
   });
   patch(
@@ -571,11 +577,19 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         float k = r * r;
         float gust = sin(uTime * (9. + rnd) + rnd * 3. - r * 4.) ;
         vec3 mv = vec3(-.075, .070, .0) * (1. - tail) + vec3(-.05, .05, 0.) * tail;
+        // Seen from the saddle the mane lies along the crest instead of whipping at the lens
+        float lens = distance((modelMatrix * vec4(position, 1.)).xyz, cameraPosition);
+        k *= mix(.22, 1., smoothstep(1.0, 2.4, lens));
         transformed += k * uSpeed * (mv * (1.0 + .35 * gust) + vec3(0., .022 * sin(6.2832 * uPhase + rnd), .030 * gust));
         transformed += k * (1. - uSpeed) * vec3(.006 * sin(uTime * 1.3 + rnd), 0., .010 * sin(uTime * 1.1 + rnd));`,
       fragDecl: 'uniform vec3 uHair;',
       color: /* glsl */ `
         float lum = diffuseColor.r; float r = vData.x / 255.;
+        // Up close every card splits into single hairs
+        float lensNear = 1. - smoothstep(.9, 2.6, length(vViewPosition));
+        float hairs = hrsNoise(vec3(vMapUv.x * 210., vMapUv.y * 3.5, 1.)) * .65 + hrsNoise(vec3(vMapUv.x * 520., vMapUv.y * 5., 7.)) * .35;
+        diffuseColor.a *= mix(1., smoothstep(.30, .60, hairs) * 1.3 * smoothstep(0., .10, r), lensNear);
+        lum *= mix(1., .55 + .9 * hairs, lensNear);
         diffuseColor.rgb = uHair * (.45 + 1.1 * lum) * (.6 + .5 * r) + vec3(.010, .007, .005) * lum;`,
       // Cards borrow the body's normal so hair shades as one mass instead of flat strips
       normal: 'normal = normalize(vNormal);',

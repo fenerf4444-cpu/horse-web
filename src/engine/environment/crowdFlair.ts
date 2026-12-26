@@ -20,7 +20,7 @@ export function createCrowdFlair(params: {
   seats: SeatSpot[];
   silks: [string, string][];
   atmosphere: Atmosphere;
-  uniforms: { uTime: { value: number } };
+  uniforms: { uTime: { value: number }; uCrowdLight: { value: THREE.Color } };
   detail: number;
 }): CrowdFlair {
   const { track, seats, silks, atmosphere } = params;
@@ -35,7 +35,7 @@ export function createCrowdFlair(params: {
   const c = new THREE.Color();
 
   // ---------------------------------------------------------------- flags
-  const holders = pick(Math.round(520 * params.detail));
+  const holders = pick(Math.round(150 * params.detail));
   const cloth = new THREE.PlaneGeometry(1, 1, 5, 1).translate(0.5, 0.5, 0);
   const flags = new THREE.InstancedBufferGeometry();
   flags.setIndex(cloth.index);
@@ -105,6 +105,7 @@ export function createCrowdFlair(params: {
   });
   flagMat.uniforms.uTime = uTime;
   flagMat.uniforms.uMood = uMood;
+  flagMat.uniforms.uLight = params.uniforms.uCrowdLight;
 
   // ---------------------------------------------------------------- camera flashes
   const shooters = pick(Math.round(260 * params.detail));

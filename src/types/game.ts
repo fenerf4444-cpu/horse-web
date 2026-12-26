@@ -469,6 +469,8 @@ export interface KeyBindingConfig {
 
 export interface GameSettings {
   graphicsQuality: GraphicsQuality;
+  /** Film light: day races run out of a storm or into a sunset. Off = the sky of the real weather. */
+  cinematicSky?: boolean;
   adaptiveResolution: boolean;
   reducedCameraMotion: boolean;
   masterVolume: number; // 0 - 1
