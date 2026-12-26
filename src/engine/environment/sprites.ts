@@ -7,6 +7,8 @@ import { Atmosphere } from './atmosphere';
 import { hashString, seededRandom } from './meshBuilder';
 import { SeatSpot } from './structures';
 
+const _grey = new THREE.Color();
+
 /** Quad standing on the ground, x -0.5..0.5, y 0..1. */
 function standingQuad(): THREE.InstancedBufferGeometry {
   const g = new THREE.InstancedBufferGeometry();
@@ -44,7 +46,7 @@ export function createTrees(params: {
   track: TrackGeometryEngine;
   atmosphere: Atmosphere;
   loadTexture: (url: string, srgb: boolean) => THREE.Texture;
-  uniforms: { uTime: { value: number }; uWind: { value: number } };
+  uniforms: { uTime: { value: number }; uWind: { value: number }; uLight: { value: THREE.Color } };
   density: number;
 }): THREE.Group {
   const { track, atmosphere, density } = params;
@@ -61,13 +63,32 @@ export function createTrees(params: {
   };
   const standFrom = 0;
   const standTo = track.straightLength;
-  const n = Math.round(560 * density);
+  const n = Math.round(260 * density);
   for (let i = 0; i < n; i++) {
     const s = rnd() * track.lapLength;
     const home = s > standFrom && s < standTo;
     const lat = home ? halfW + 70 + rnd() * 60 : halfW + 17 + Math.pow(rnd(), 1.6) * 90;
     const p = track.sampleCenterline(s);
     add(p.x + p.normalX * lat, p.z + p.normalZ * lat, kinds[Math.floor(rnd() * kinds.length)], home ? 1.3 : 1);
+  }
+  // Woods all round: a dense edge a few rows deep, so the course runs through a clearing
+  const wood = ['broad', 'pine', 'broad', 'young', kinds[0], 'broad'];
+  const rows = density > 0.9 ? 4 : density > 0.6 ? 3 : 2;
+  for (let row = 0; row < rows; row++) {
+    for (let s = 0; s < track.lapLength; s += (4.6 + row * 1.6) / Math.max(0.6, density)) {
+      const p = track.sampleCenterline(s);
+      const behindStand = p.isHomeStraight && s > track.straightLength * 0.1;
+      const o = halfW + (behindStand ? 74 : 15) + row * 7.5 + rnd() * 7;
+      add(p.x + p.normalX * o, p.z + p.normalZ * o, wood[Math.floor(rnd() * wood.length)], (behindStand ? 1.15 : 0.82) + row * 0.13);
+      if (row === 0 && !behindStand) add(p.x + p.normalX * (o - 5), p.z + p.normalZ * (o - 5), 'bush', 1.15);
+    }
+  }
+  // and a wood in the middle of the oval, between the stretches
+  const inner = track.turnRadius - halfW - 46;
+  for (let k = 0; k < 230 * density; k++) {
+    const x = (rnd() - 0.5) * (track.straightLength * 0.9);
+    const z = -inner * (0.05 + 0.8 * rnd());
+    if (inner > 10) add(x, z, wood[Math.floor(rnd() * wood.length)], 0.8);
   }
   // clumps in the infield and a clipped hedge line along the inner course
   for (let c = 0; c < 16; c++) {
@@ -133,6 +154,7 @@ export function createTrees(params: {
   mat.uniforms.tMap.value = params.loadTexture(treesUrl, true);
   mat.uniforms.uTime = params.uniforms.uTime;
   mat.uniforms.uWind = params.uniforms.uWind;
+  mat.uniforms.uLight = params.uniforms.uLight;
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
 
@@ -188,7 +210,7 @@ export function createCrowd(params: {
   accent: [string, string];
   atmosphere: Atmosphere;
   loadTexture: (url: string, srgb: boolean) => THREE.Texture;
-  uniforms: { uTime: { value: number } };
+  uniforms: { uTime: { value: number }; uCrowdLight: { value: THREE.Color } };
   limit: number;
 }): Crowd {
   const { seats, atmosphere } = params;
@@ -209,7 +231,8 @@ export function createCrowd(params: {
     pos.push(s.x, s.y, s.z);
     const a = s.standing ? calm[Math.floor(rnd() * calm.length)] : sit[Math.floor(rnd() * sit.length)];
     dat.push(a, stand[Math.floor(rnd() * stand.length)], rnd(), s.shade);
-    c.set(palette[Math.floor(rnd() * palette.length)]);
+    // Race-day clothes: mostly dark coats, a shirt here and there
+    c.set(palette[Math.floor(rnd() * palette.length)]).lerp(_grey.setScalar((c.r + c.g + c.b) / 3), 0.35).multiplyScalar(0.45 + 0.45 * rnd());
     shirt.push(c.r, c.g, c.b);
     c.set(lowers[Math.floor(rnd() * lowers.length)]);
     pants.push(c.r, c.g, c.b);
@@ -266,13 +289,16 @@ export function createCrowd(params: {
         if (t.a < 0.45) discard;
         vec3 m = t.rgb / max(t.a, 0.5);
         vec3 c = m.r * vShirt + m.g * vPants + m.b * vSkin + vec3(0.012);
-        gl_FragColor = vec4(c * uLight * vShade * 1.5, 1.0);
+        // Under the roof a full stand reads as one dusky mass with a few bright coats in it, not as confetti
+        c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.62) * mix(0.72, 1.0, smoothstep(0.15, 0.6, vUv.y * 2.0 - floor(vUv.y * 2.0)));
+        gl_FragColor = vec4(c * uLight * vShade * vShade * 1.02, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
       }`,
   });
   mat.uniforms.tMap.value = params.loadTexture(crowdUrl, false);
+  mat.uniforms.uLight = params.uniforms.uCrowdLight;
   mat.uniforms.uTime = params.uniforms.uTime;
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
@@ -285,7 +311,7 @@ export function createGrass(params: {
   atmosphere: Atmosphere;
   count: number;
   apron: [number, number];
-  uniforms: { uTime: { value: number }; uWind: { value: number } };
+  uniforms: { uTime: { value: number }; uWind: { value: number }; uLight: { value: THREE.Color } };
 }): THREE.Mesh {
   const { track, atmosphere } = params;
   const canvas = document.createElement('canvas');
@@ -360,7 +386,7 @@ export function createGrass(params: {
       void main() {
         vec4 t = texture2D(tMap, vUv);
         if (t.a < 0.4) discard;
-        vec3 c = mix(vec3(0.12, 0.17, 0.045), vec3(0.20, 0.22, 0.08), vV) * (0.45 + 1.05 * vUv.y) * (0.6 + t.r * 0.6);
+        vec3 c = mix(vec3(0.055, 0.15, 0.03), vec3(0.11, 0.20, 0.05), vV) * (0.45 + 1.05 * vUv.y) * (0.6 + t.r * 0.6);
         gl_FragColor = vec4(c * uLight * 1.45, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -370,6 +396,7 @@ export function createGrass(params: {
   mat.uniforms.tMap.value = tex;
   mat.uniforms.uTime = params.uniforms.uTime;
   mat.uniforms.uWind = params.uniforms.uWind;
+  mat.uniforms.uLight = params.uniforms.uLight;
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
   mesh.userData.texture = tex;

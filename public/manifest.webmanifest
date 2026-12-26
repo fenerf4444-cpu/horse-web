@@ -1,8 +1,8 @@
 {
-  "name": "horsetjk: 3D At Yarışı",
-  "short_name": "horsetjk",
+  "name": "horsefun: 3D At Yarışı",
+  "short_name": "horsefun",
   "lang": "tr",
-  "description": "3D at yarışı: atını seç, tempoyu yakala, rakiplerini laf atarak geç ve fotofinişte kazan. Telefonda ücretsiz oyna.",
+  "description": "Yarış ciddi, keyfi bol: atını seç, rakibine laf at, son düzlükte tozu dumana kat. Telefonda ücretsiz 3D at yarışı.",
   "start_url": "/",
   "display": "fullscreen",
   "background_color": "#0b1b2d",

@@ -1,3 +1,4 @@
+import { shortHorse, shortPerson } from './names';
 import {
   AchievementDef,
   CareerStage,
@@ -14,7 +15,7 @@ import {
   WeatherType,
 } from '../types/game';
 
-export const HORSES: HorseProfile[] = [
+const STABLE: HorseProfile[] = [
   {
     id: 'bold_pilot',
     name: 'Bold Pilot',
@@ -436,8 +437,9 @@ export const HORSES: HorseProfile[] = [
     },
   },
 ];
+export const HORSES: HorseProfile[] = STABLE.map((h) => ({ ...h, name: shortHorse(h.name) }));
 
-export const JOCKEYS: JockeyProfile[] = [
+const RIDERS: JockeyProfile[] = [
   {
     id: 'halis_karatas',
     name: 'Halis Karataş',
@@ -715,6 +717,7 @@ export const JOCKEYS: JockeyProfile[] = [
     },
   },
 ];
+export const JOCKEYS: JockeyProfile[] = RIDERS.map((j) => ({ ...j, name: shortPerson(j.name) }));
 
 export const HIPPODROMES: HippodromeConfig[] = [
   {
@@ -1103,7 +1106,7 @@ export const CAREER_STAGES: CareerStage[] = [
     weather: 'night',
     aiDifficulty: 1.0,
     purseXpBonus: 145,
-    trophyName: 'horsetjk Enternasyonal G1 Tacı',
+    trophyName: 'horsefun Enternasyonal G1 Tacı',
     description: '2600 metrelik görkemli Boğaziçi Arenası Enternasyonal G1 finali. Ülkenin ve dünyanın en iyilerine karşı zafer!',
     raceCategory: 'enternasyonal',
     categoryCode: 'INT G1',
@@ -1142,7 +1145,7 @@ export const SCENARIOS: ScenarioDef[] = [
   {
     id: 'beat_favorite',
     title: 'Favoriyi Devir',
-    description: 'Formunun zirvesindeki Karayel ve Bold Pilot ikilisini 1800m sentetikte mağlup et.',
+    description: `Formunun zirvesindeki ${shortHorse('Karayel')} ve ${shortHorse('Bold Pilot')} ikilisini 1800m sentetikte mağlup et.`,
     hippodromeId: 'antalya',
     distanceMeters: 1800,
     surface: 'synthetic',

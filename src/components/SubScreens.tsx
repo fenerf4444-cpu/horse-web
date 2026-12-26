@@ -1223,7 +1223,7 @@ export const HistoryAndRecordsScreen: React.FC<{
                             <span className="truncate">{h.raceName}</span>
                             {h.mode === 'tjk_live' && (
                               <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 font-mono text-[9.5px] font-extrabold text-emerald-800 shrink-0">
-                                TJK
+                                Canlı
                               </span>
                             )}
                             {h.isFavorite && (
@@ -2230,6 +2230,18 @@ export const SettingsAndQAScreen: React.FC<{
               </label>
 
               <label className="flex flex-col gap-1.5">
+                <span className="font-extrabold text-slate-700">Yarış Işığı</span>
+                <select
+                  value={settings.cinematicSky === false ? 'real' : 'film'}
+                  onChange={(e) => onUpdateSettings({ ...settings, cinematicSky: e.target.value === 'film' })}
+                  className="min-h-[42px] px-3 py-2 rounded-xl bg-white border-2 border-sky-200 text-slate-900 font-bold shadow-sm"
+                >
+                  <option value="film">Film gibi (fırtına ve gün batımı)</option>
+                  <option value="real">Gerçek hava (güneşli gün, bulutlu gün)</option>
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1.5">
                 <span className="font-extrabold text-slate-700">Renk Körlüğü Erişilebilirlik Paleti</span>
                 <select
                   value={settings.colorBlindPalette ?? 'none'}
@@ -2345,7 +2357,7 @@ export const SettingsAndQAScreen: React.FC<{
                 {[
                   ['commentaryEnabled', 'Canlı Yarış Anlatım Altyazısı'],
                   ['banterEnabled', 'Atların ve Jokeylerin Laf Atması'],
-                  ['cinematicOvertakes', 'Geçişlerde Sinematik Ağır Çekim'],
+                  ['cinematicOvertakes', 'Sinematik geçişler (açılış, laf atma, bitiş)'],
                   ['leftHandedMobile', 'Mobil Solak Kontrol Düzeni'],
                   ['vibrationEnabled', 'Mobil Dokunsal Titreşim'],
                   ['autoAdvanceCareer', 'Kariyer Sonraki Yarış Hızlı Geçişi'],
@@ -2363,6 +2375,9 @@ export const SettingsAndQAScreen: React.FC<{
                     />
                   </label>
                 ))}
+                <p className="text-[13px] font-medium text-slate-600 leading-snug">
+                  horsefun bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur. Program ve AGF bilgileri TJK’nin herkese açık bülteninden, harita Natural Earth’ten alınır.
+                </p>
               </div>
 
               <div className="flex-1 min-h-0 clay-card p-4 flex flex-col justify-between gap-2.5 text-xs lg:overflow-hidden">

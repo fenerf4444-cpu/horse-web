@@ -142,7 +142,7 @@ export async function printFrontPage(page: FrontPage, summary: RaceResultSummary
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
   g.font = `900 104px ${serif}`;
-  g.fillText('horsetjk Gazetesi', W / 2, 118, W - 80);
+  g.fillText('horsefun Gazetesi', W / 2, 118, W - 80);
   const rule = (y: number, h: number) => g.fillRect(40, y, W - 80, h);
   rule(144, 6);
   rule(154, 2);

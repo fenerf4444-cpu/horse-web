@@ -11,6 +11,7 @@ for s in legs hd asm mouth jockey tack export; do python3 $s.py; done
 python3 people.py
 # Çevre: src/assets/race/
 for s in dl trees crowd turf envpack; do python3 $s.py; done
+python3 storm_sky.py   # fırtına ve gün batımı: aynı bulutlar, iki ışık
 ```
 
 `hd.py` ve `trees.py`, `dl.py` tarafından indirilen dosyaları kullanır; ilk seferde önce `dl.py` çalıştırın. Ara dosyalar `RACE_WORK` klasörüne yazılır (varsayılan `/tmp/race-work`).

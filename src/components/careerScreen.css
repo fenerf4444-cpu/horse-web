@@ -38,9 +38,9 @@
 .cs-rival { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 6px 12px 6px 6px; border-radius: 16px; background: #e9f0fb; }
 .cs-rival img { width: 62px; height: 62px; flex: none; transform: scaleX(-1); } .cs-rival p { margin: 0; font-size: 14px; line-height: 1.35; }
 .cs-fit { margin: 10px 0 0; font-size: 14.5px; font-weight: 700; } .cs-fit.ok { color: #0b6b3b; } .cs-fit.warn { color: #a83210; }
-.cs-go { display: grid; gap: 10px; margin-top: 14px; }
-.cs-go button { min-height: 58px; font: italic 900 25px/1.05 var(--font-display); }
-.cs-go button + button { min-height: 54px; font-size: 20px; } .cs-go small { display: block; font: 700 13.5px/1.3 var(--font-sans); }
+.cs-go { position: sticky; bottom: -16px; z-index: 2; display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; margin: 8px -16px -16px; padding: 10px 16px 16px; border-radius: 0 0 22px 22px; background: linear-gradient(rgba(255, 255, 255, 0), #fff 14px); }
+.cs-go button { min-height: 62px; padding: 6px 8px; font: italic 900 25px/1.05 var(--font-display); }
+.cs-go button + button { font-size: 19px; } .cs-go small { display: block; font: 700 12.5px/1.25 var(--font-sans); }
 
 .cs-road { list-style: none; margin: 16px 12px 0; padding: 0; }
 .cs-road li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; font-size: 16px; font-weight: 700; }
@@ -78,6 +78,10 @@
 .ss section { position: relative; margin: 0 12px max(16px, env(safe-area-inset-bottom)); padding: 18px 18px 14px; border-radius: 24px; background: #fffaf0; box-shadow: 0 12px 34px rgba(9, 20, 40, 0.4); width: auto; }
 .ss h2 { font-size: 26px; line-height: 1; } .ss h2 small { margin-left: 9px; font: 700 14px/1 var(--font-sans); color: #8a4a0c; }
 .ss section p { margin: 9px 0 14px; min-height: 5.6em; font-size: 18.5px; line-height: 1.4; font-weight: 600; animation: ss-text 200ms ease-out; }
+.ss.dark { background: linear-gradient(rgba(20, 6, 14, 0.72), rgba(40, 8, 20, 0.35) 45%, rgba(12, 4, 10, 0.75)); } .ss.dark h2 small { color: #9b1c2e; }
+.ss-ask { display: grid; gap: 10px; } .ss-ask button { min-height: 60px; padding: 10px 16px; border: 0; border-radius: 18px; background: #ffdf9c; color: #3f1e00; text-align: left; font: 800 18px/1.2 var(--font-sans); }
+.ss-ask small { display: block; margin-top: 3px; font: 600 14px/1.3 var(--font-sans); color: #6d3f0c; } .ss-ask button:disabled { opacity: 0.5; } .ss [hidden] { display: none; }
+.cs-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.3; font-weight: 700; } .cs-facts li { padding: 5px 11px; border-radius: 14px; background: #fff1d0; color: #5a2c00; } .cs-facts .bad { background: #fbdcd6; color: #8a1f0d; }
 .ss footer { display: flex; align-items: center; justify-content: space-between; } .ss footer span { display: flex; gap: 6px; }
 .ss footer i { width: 9px; height: 9px; border-radius: 50%; background: #dccfb6; } .ss footer .on { background: #b45309; }
 .ss footer button { min-height: 50px; min-width: 126px; font: italic 900 21px/1 var(--font-display); }
@@ -88,10 +92,11 @@
   .cs-stage { grid-area: stage; height: 100%; min-height: 0; } .cs-horses { grid-area: horses; padding-bottom: 12px; }
   .cs-chapter { grid-area: chapter; overflow-y: auto; margin: 0 14px 14px; } .cs-road, .cs-note { display: none; }
   .cs-market { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ss-who { margin-left: 34vw; }
   .ss section { width: min(860px, calc(100% - 24px)); justify-self: center; } .ss section p { min-height: 2.8em; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .ss-who { width: 56dvh; margin-left: 6vw; } .ss-who.right { margin-right: 6vw; } .ss-who.horse { width: 46dvh; }
+  .ss-who { width: 56dvh; margin-left: 40vw; } .ss-ask { grid-template-columns: 1fr 1fr; } .ss section:has(.ss-ask) p { min-height: 0; margin-bottom: 10px; } .ss-who.right { margin-right: 6vw; } .ss-who.horse { width: 46dvh; }
   .cs-prize > img { display: none; } .cs-prize ul { margin: 10px 0 12px; } .cs-horses button { height: 66px; } .cs-horses img { width: 56px; height: 56px; } .cs-title h2 { font-size: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { .ss-who, .ss section p { animation: none; } }

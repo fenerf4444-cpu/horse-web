@@ -1,3 +1,4 @@
+import { IS_APP, shareFromApp } from '../utils/platform';
 import React, { useCallback, useEffect, useState } from 'react';
 import { NewspaperTab } from './NewspaperTab';
 import { OnBack } from '../utils/backStack';
@@ -179,6 +180,12 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
       setShareFeedback('İndirildi ✓');
       window.setTimeout(() => setShareFeedback(null), 2200);
     };
+
+    if (IS_APP) {
+      // Closing the share sheet without choosing anything also lands here, and needs no message.
+      await shareFromApp(dataUrl, fileName, summary.raceName, text).catch(() => {});
+      return;
+    }
 
     try {
       const res = await fetch(dataUrl);
@@ -382,7 +389,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
 
         {/* TAB CONTENT STAGE */}
         <div key={activeTab} className="anim-tab-panel flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
-          {activeTab === 'paper' && <NewspaperTab summary={summary} photoEntry={photoEntry} onShare={(url, name) => void shareImage(url, name, `horsetjk Gazetesi: ${leader?.horseName ?? ''}`)} />}
+          {activeTab === 'paper' && <NewspaperTab summary={summary} photoEntry={photoEntry} onShare={(url, name) => void shareImage(url, name, `horsefun Gazetesi: ${leader?.horseName ?? ''}`)} />}
           {activeTab === 'stats' && (
             <div className="lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-2.5">
               {/* Left 7 Cols: KPI Telemetry + Dual Charts + Broadcast Grade */}
@@ -583,7 +590,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                       onClick={() => selectTab('standings')}
                       className="font-extrabold text-amber-700 hover:text-amber-600 shrink-0 ml-2"
                     >
-                      {summary.standings.length} At & TJK Algo →
+                      {summary.standings.length} At & Tahmin →
                     </button>
                   </div>
                 </div>
@@ -743,7 +750,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                 <span className="font-extrabold text-slate-900 flex items-center gap-1.5">
                   <ListOrdered className="w-4 h-4 text-amber-500" />
                   {standingsView === 'official' && officialTjkResults.length > 0
-                    ? `Gerçek TJK Resmi Koşu Sonucu (${officialTjkResults.length} Safkan)`
+                    ? `Resmî Koşu Sonucu (${officialTjkResults.length} Safkan)`
                     : `Resmi ${summary.standings.length} Safkan Yarış Sıralaması`}
                 </span>
                 <div className="flex items-center gap-2">
@@ -765,7 +772,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                           standingsView === 'official' ? 'clay-btn-emerald' : 'text-slate-600'
                         }`}
                       >
-                        Gerçek TJK Sonucu
+                        Resmî Sonuç
                       </button>
                     </div>
                   )}
@@ -830,7 +837,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                                             ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                                             : 'bg-slate-200/80 text-slate-700 border-slate-300/70'
                                       }`}
-                                      title={`TJK Algoritması Tahmini: ${rowAlgoRank}. Sıra`}
+                                      title={`Oyunun tahmini: ${rowAlgoRank}. Sıra`}
                                     >
                                       Algo {rowAlgoRank}.
                                     </span>
@@ -898,7 +905,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                                           ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                                           : 'bg-slate-200/80 text-slate-700 border-slate-300/70'
                                     }`}
-                                    title={`TJK Algoritması Tahmini: ${st.algoRank}. Sıra`}
+                                    title={`Oyunun tahmini: ${st.algoRank}. Sıra`}
                                   >
                                     Algo {st.algoRank}.
                                   </span>
@@ -1113,7 +1120,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
               >
                 <Flag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span className="sm:hidden">Program</span>
-                <span className="hidden sm:inline">TJK Programına Dön</span>
+                <span className="hidden sm:inline">Programa Dön</span>
               </button>
             ) : (
               <button

@@ -14,6 +14,8 @@ export interface GroundUniforms {
   uWet: { value: number };
   /** x = length of ground already run over, y = arc position of the leader, z = mean lateral, w = spread. */
   uPack: { value: THREE.Vector4 };
+  /** Ground covered while the shutter is open, in metres: smears the grain along the gallop. */
+  uMotion: { value: THREE.Vector2 };
 }
 
 /**
@@ -25,6 +27,8 @@ export function createGround(params: {
   surface: SurfaceType;
   loadTexture: (url: string, srgb: boolean) => THREE.Texture;
   dryField: number;
+  /** 1 in daylight; floodlights and rain clouds leave less of the green. */
+  lush: number;
   apronFrom: number;
   apronTo: number;
 }): { mesh: THREE.Mesh; uniforms: GroundUniforms } {
@@ -80,6 +84,7 @@ export function createGround(params: {
   const uniforms = {
     uWet: { value: 0 },
     uPack: { value: new THREE.Vector4(-10, 0, 0, 1) },
+    uMotion: { value: new THREE.Vector2() },
     tTurf: { value: loadTexture(turfColorUrl, true) },
     tTurfN: { value: loadTexture(turfNormalUrl, false) },
     tDirt: { value: loadTexture(dirtColorUrl, true) },
@@ -91,6 +96,7 @@ export function createGround(params: {
     uFinish: { value: track.finishArcS },
     uApron: { value: new THREE.Vector2(params.apronFrom, params.apronTo) },
     uDry: { value: params.dryField },
+    uLush: { value: params.lush },
     uLap: { value: track.lapLength },
   };
 
@@ -113,7 +119,7 @@ export function createGround(params: {
         '#include <common>',
         /* glsl */ `#include <common>
         uniform sampler2D tTurf, tTurfN, tDirt, tDirtN, tConcrete;
-        uniform float uWet, uHalfW, uSurface, uFinish, uDry, uLap; uniform vec2 uInner, uApron; uniform vec4 uPack;
+        uniform float uWet, uHalfW, uSurface, uFinish, uDry, uLush, uLap; uniform vec2 uInner, uApron; uniform vec4 uPack; uniform vec2 uMotion;
         varying vec2 vTrack; varying vec3 vWPos;
         float gHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float gNoise(vec2 p) {
@@ -153,13 +159,15 @@ export function createGround(params: {
           float lat = vTrack.x, s = vTrack.y;
           vec2 p = vWPos.xz, dx = dFdx(p), dy = dFdy(p);
           float px = max(length(dx), length(dy));
+          float still = 1.0 - 0.75 * smoothstep(0.01, 0.08, length(uMotion));
+          if (dot(dx, uMotion) * dot(dx, uMotion) > dot(dy, uMotion) * dot(dy, uMotion)) dx += uMotion * sign(dot(dx, uMotion)); else dy += uMotion * sign(dot(dy, uMotion));
           float n1 = gNoise(p * 0.11), n2 = gNoise(p * 0.9), n3 = gNoise(p * 0.021);
           float edge = (gNoise(p * 2.3) - 0.5) * 0.35 + (n2 - 0.5) * 0.3;
           float w = 0.05 + px;
           float course = gBand(lat, -uHalfW, uHalfW, 0.02 + px);
           float courseSoft = gBand(lat + edge * step(uHalfW - 1.2, abs(lat)), -uHalfW - 0.25, uHalfW + 0.25, w);
           float inner = gBand(lat + edge, uInner.x, uInner.y, w);
-          float isDirt = uSurface < 0.5 ? inner : courseSoft;
+          float isDirt = uSurface < 0.5 ? 0.0 : courseSoft;
           float apron = smoothstep(uHalfW + 2.4 - px, uHalfW + 2.6 + px, lat) * step(lat, uHalfW + 46.0)
             * gBand(s, uApron.x, uApron.y, 0.2 + px);
 
@@ -172,13 +180,20 @@ export function createGround(params: {
           float mow = mix(0.5 + 0.5 * sin(p.x * 0.16) * sin(p.y * 0.16), abs(mowS - mowL * 0.45), raceTurf);
           turf = mix(vec3(dot(turf, vec3(0.3, 0.6, 0.1))), turf, 0.86) * 0.78;
           turf *= mix(0.84, 1.15, mow) * mix(vec3(1.0), vec3(1.04, 1.06, 0.92), raceTurf);
-          float straw = smoothstep(0.45, 0.85, n3 * 0.6 + n1 * 0.4) * uDry * (1.0 - raceTurf);
+          // Well-watered racing turf: deep green, also under a low yellow sun
+          turf *= mix(vec3(0.84, 0.84, 0.80), vec3(0.82, 0.86, 0.84), raceTurf) * uLush;
+          float straw = smoothstep(0.45, 0.85, n3 * 0.6 + n1 * 0.4) * uDry * 0.20 * (1.0 - raceTurf);
           turf = mix(turf, vec3(0.36, 0.30, 0.17) * (0.6 + turf.g * 2.2), straw);
+          // Racing turf is watered and rolled: it holds its green even under an orange sky
+          turf *= mix(vec3(0.66, 0.92, 0.66), vec3(0.80, 0.98, 0.78), raceTurf);
           vec2 tn = textureGrad(tTurfN, p * 0.42, dx * 0.42, dy * 0.42).xy * 2.0 - 1.0;
 
           // ---- harrowed sand --------------------------------------------------------------------------
-          float ran = (1.0 - smoothstep(uPack.x - 1.5, uPack.x + 1.5, mod(uPack.y - s, uLap)))
-            * exp(-pow((lat - uPack.z) / max(1.5, uPack.w), 2.0));
+          // Behind the leader the trodden look grows over a whole field's length, in patches, so no edge ever crosses the track
+          float since = mod(uPack.y - s, uLap);
+          float patchy = (gNoise(p * 0.23) * 0.6 + gNoise(p * 0.71) * 0.4 - 0.5);
+          float ran = smoothstep(0.0, 26.0, since + patchy * 22.0) * (1.0 - smoothstep(uPack.x - 34.0, uPack.x, since + patchy * 16.0))
+            * exp(-pow((lat + patchy * 3.0 - uPack.z) / max(1.5, uPack.w), 2.0));
           vec3 da = textureGrad(tDirt, p * 0.36, dx * 0.36, dy * 0.36).rgb;
           vec3 db = textureGrad(tDirt, p.yx * 0.071, dx.yx * 0.071, dy.yx * 0.071).rgb;
           vec3 dirt = da * mix(vec3(1.0), db * 3.6, 0.5) * mix(vec3(1.05, 0.98, 0.88), vec3(0.86, 0.84, 0.82), step(1.5, uSurface));
@@ -186,24 +201,34 @@ export function createGround(params: {
           float wob = (gNoise(vec2(s * 0.09, floor(lat / 2.6))) - 0.5) * 0.9;
           float hx = (lat + wob + (gNoise(vec2(lat * 3.0, s * 0.35)) - 0.5) * 0.09) * 28.0;
           float ridgeFade = clamp(1.0 - px * 6.5, 0.0, 1.0) * (1.0 - ran * 0.85) * (uSurface > 1.5 ? 0.25 : 1.0);
+          // The harrow never bites evenly: its rows fade out and come back, and loose sand lies over them.
+          float bite = smoothstep(0.32, 0.68, gNoise(vec2(lat * 0.55, s * 0.16)) * 0.6 + gNoise(p * 1.7) * 0.4);
+          ridgeFade *= 0.12 + 0.88 * bite;
           float ridge = sin(hx) * (0.6 + 0.8 * gNoise(vec2(lat * 5.0, s * 1.3)));
           float passBand = smoothstep(0.75, 1.0, abs(sin(lat * 1.208)));
           dirt *= 1.0 + 0.075 * ridge * ridgeFade - 0.12 * passBand * (1.0 - ran);
           float churn = gNoise(p * 5.2) * 0.6 + gNoise(p * 11.0) * 0.4;
           dirt *= 1.0 - ran * (0.10 + 0.34 * smoothstep(0.62, 0.3, churn));
           // Loose crumbs and pebbles the photo texture is too soft to show up close.
-          float near = clamp(1.0 - px * 55.0, 0.0, 1.0);
+          float near = clamp(1.0 - px * 55.0, 0.0, 1.0) * still;
           float crumb = gNoise(p * 46.0) * 0.6 + gNoise(p * 97.0) * 0.4;
           dirt *= 1.0 + (crumb - 0.5) * 0.42 * near;
           dirt = mix(dirt, dirt * 1.75 + 0.02, step(0.985, gHash(floor(p * 34.0))) * near * 0.7);
+          // Clods the size of a fist, lighter on their dry tops, with shade in the hollows between them.
+          float mid = clamp(1.0 - px * 14.0, 0.0, 1.0);
+          float clod = gNoise(p * 8.5 + n2 * 2.0) * 0.5 + gNoise(mat2(0.8, 0.6, -0.6, 0.8) * p * 14.0) * 0.5;
+          dirt *= 1.0 + (clod - 0.5) * (0.34 + 0.5 * ran) * mid;
+          float dry = smoothstep(0.42, 0.74, gNoise(p * 0.37 + 4.0) * 0.55 + gNoise(p * 2.9) * 0.45);
+          dirt = mix(dirt, vec3(dot(dirt, vec3(0.4, 0.5, 0.1))) * vec3(1.42, 1.12, 0.80), dry * (0.38 + 0.2 * smoothstep(0.5, 0.7, clod) * mid) * (1.0 - uWet));
           // Damp patches left by the water cart.
           dirt *= 1.0 - 0.16 * smoothstep(0.45, 0.75, gNoise(vec2(s * 0.05, lat * 0.45)) * 0.7 + n2 * 0.3);
           float trod = clamp(ran * 0.75 + (uSurface > 1.5 ? 0.0 : 0.10), 0.0, 1.0) * max(course, courseSoft);
-          vec3 hoof = px < 0.05 ? gHoof(p * 2.5, trod * mix(0.7, 0.4, raceTurf)) * (1.0 - smoothstep(0.02, 0.05, px)) : vec3(0.0);
+          vec3 hoof = px < 0.05 ? gHoof(p * 2.5, trod * mix(0.7, 0.2, raceTurf)) * (1.0 - smoothstep(0.02, 0.05, px)) : vec3(0.0);
           dirt *= 1.0 - hoof.z * 0.30;
           vec2 dn = textureGrad(tDirtN, p * 0.36, dx * 0.36, dy * 0.36).xy * 2.0 - 1.0;
           dn *= 1.5 + ran * 1.6;
           dn += vec2(gNoise(p * 46.0 + vec2(0.35, 0.0)) - gNoise(p * 46.0), gNoise(p * 46.0) - gNoise(p * 46.0 + vec2(0.0, 0.35))) * 0.9 * near;
+          dn += vec2(gNoise(p * 8.5 + n2 * 2.0 + vec2(0.3, 0.0)) - gNoise(p * 8.5 + n2 * 2.0), gNoise(p * 8.5 + n2 * 2.0) - gNoise(p * 8.5 + n2 * 2.0 + vec2(0.0, 0.3))) * (0.9 + 1.4 * ran) * mid;
           vec2 pit = vec2(hoof.x, -hoof.y) * 0.85;
 
           // ---- paving ---------------------------------------------------------------------------------
@@ -215,12 +240,12 @@ export function createGround(params: {
           float blade = gNoise(p * vec2(31.0, 38.0)) * 0.55 + gNoise(p * 79.0) * 0.45;
           turf *= 1.0 + (blade - 0.5) * 0.5 * near;
           float scuff = raceTurf * trod;
-          turf = mix(turf, vec3(dot(turf, vec3(0.3, 0.6, 0.1))) * vec3(1.02, 0.92, 0.62), scuff * 0.35 * smoothstep(0.35, 0.7, churn));
+          turf = mix(turf, vec3(dot(turf, vec3(0.3, 0.6, 0.1))) * vec3(1.02, 0.92, 0.62), scuff * 0.18 * smoothstep(0.35, 0.7, churn));
           float divot = hoof.z * raceTurf * smoothstep(0.35, 0.75, gNoise(p * 7.0) + 0.15);
-          turf = mix(turf, vec3(0.115, 0.078, 0.045) * (0.7 + 0.6 * crumb), divot * 0.85);
+          turf = mix(turf, vec3(0.115, 0.078, 0.045) * (0.7 + 0.6 * crumb), divot * 0.45);
 
           vec3 col = mix(turf, dirt, isDirt);
-          vec2 nn = mix(tn * vec2(0.9, -0.9) + pit * 0.7 * raceTurf, dn * vec2(1.0, -1.0) + pit, isDirt);
+          vec2 nn = mix(tn * vec2(0.9, -0.9) + pit * 0.32 * raceTurf, dn * vec2(1.0, -1.0) + pit, isDirt);
           // worn strip along the running rail
           float rail = exp(-pow((lat + uHalfW + 0.2) / 0.5, 2.0)) + exp(-pow((lat - uHalfW - 0.2) / 0.5, 2.0));
           col *= 1.0 - 0.22 * rail;
@@ -230,16 +255,17 @@ export function createGround(params: {
           float line = 1.0 - smoothstep(0.11, 0.13 + px, abs(s - uFinish));
           col = mix(col, vec3(0.86) * (0.75 + 0.35 * n2), line * course * 0.85);
 
-          float puddle = smoothstep(0.58, 0.72, gNoise(p * vec2(0.55, 0.5) + 7.0) * 0.7 + n1 * 0.3) * uWet * max(isDirt, apron * 0.8);
-          col *= mix(1.0, mix(0.62, 0.46, isDirt), uWet);
-          col = mix(col, col * 0.55, puddle);
+          float puddle = smoothstep(0.58, 0.72, gNoise(p * vec2(0.55, 0.5) + 7.0) * 0.7 + n1 * 0.3) * uWet * max(max(isDirt, apron * 0.8), raceTurf * 0.7);
+          // Rain takes the yellow out of the grass and deepens it
+          col *= mix(vec3(1.0), mix(vec3(0.78, 0.60, 0.86), vec3(0.46), isDirt), uWet);
+          col = mix(col, col * 0.62, puddle);
           gRough = mix(mix(0.93, 0.98, isDirt), 0.55 - 0.1 * isDirt, uWet);
-          gRough = mix(gRough, 0.07, puddle);
+          gRough = mix(gRough, mix(0.2, 0.07, max(isDirt, apron)), puddle);
           nn *= (1.0 - puddle) / (1.0 + px * 9.0);
           vec2 across = vec2(0.0);
           { vec2 g1 = vec2(dFdx(lat), dFdy(lat)); float det = dx.x * dy.y - dx.y * dy.x;
             if (abs(det) > 1e-12) across = vec2(g1.x * dy.y - g1.y * dx.y, g1.y * dx.x - g1.x * dy.x) / det; }
-          nn += across * cos(hx) * -0.15 * ridgeFade * isDirt * (1.0 - apron) * (1.0 - puddle);
+          nn += across * cos(hx) * -0.11 * ridgeFade * isDirt * (1.0 - apron) * (1.0 - puddle);
           gN = normalize(vec3(nn.x, 1.0, nn.y));
           diffuseColor.rgb = col;
         }`

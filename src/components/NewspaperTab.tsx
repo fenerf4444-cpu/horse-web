@@ -33,7 +33,7 @@ export const NewspaperTab: React.FC<NewspaperTabProps> = ({ summary, photoEntry,
       <button
         type="button"
         disabled={!url}
-        onClick={() => url && onShare(url, 'horsetjk-gazetesi.jpg')}
+        onClick={() => url && onShare(url, 'horsefun-gazetesi.jpg')}
         className="shrink-0 min-h-[46px] px-5 clay-btn-amber clay-press font-extrabold text-sm flex items-center gap-2 whitespace-nowrap"
       >
         <Share2 className="w-4 h-4" /> Gazeteyi paylaş

@@ -1,4 +1,4 @@
-/** Dev-only: every story speaker in turn, `?who=cemal|elif|nevzat`. */
+/** Dev-only: every story speaker in turn, `?who=cemal|elif|nevzat|riza|defne`. */
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../src/index.css';

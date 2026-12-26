@@ -1,122 +1,94 @@
-"""Builds the horsetjk logo files from the game's own runner.
+"""Builds public/brand/horsefun.svg: the two words of the name, with a horseshoe for the u of "fun".
 
-silhouette.jpg is a cut-out of the 3D horse and jockey (tools/qa/rig.html, `mask: true`).
-Usage: pip install opencv-python-headless numpy fonttools
-       python3 tools/logo/build.py path/to/barlow-condensed-latin-900-italic.woff
+Usage: pip install fonttools brotli
+       python3 tools/logo/build.py node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2
 """
+import math
 import os
 import sys
 
-import cv2
-import numpy as np
 from fontTools.misc.transform import Transform
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(HERE, '..', '..')
-NAVY, GOLD, WHITE = '#0b1b2d', '#ffc52e', '#ffffff'
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+NAVY = '#0b1b2d'
 
 
-def trace(mask, scale, dx, dy, detail=1.6, smallest=150):
-    """Smooth closed curves around a mask, as one even-odd SVG path."""
-    contours, _ = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
-    out = []
-    for c in contours:
-        if cv2.contourArea(c) < smallest:
-            continue
-        p = cv2.approxPolyDP(c, detail, True)[:, 0].astype(float) * scale + [dx, dy]
-        n = len(p)
-        d = f'M{p[0][0]:.1f} {p[0][1]:.1f}'
-        for i in range(n):
-            a, b, e, f = p[i - 1], p[i], p[(i + 1) % n], p[(i + 2) % n]
-            v1, v2, v3 = b - a, e - b, f - e
-
-            def corner(u, v):
-                return np.dot(u, v) < 0.55 * np.linalg.norm(u) * np.linalg.norm(v)
-
-            reach = np.linalg.norm(v2) / 3
-            t1 = v2 if corner(v1, v2) else e - a
-            t2 = v2 if corner(v2, v3) else f - b
-            c1 = b + t1 / np.linalg.norm(t1) * reach
-            c2 = e - t2 / np.linalg.norm(t2) * reach
-            d += f'C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {e[0]:.1f} {e[1]:.1f}'
-        out.append(d + 'Z')
-    return ''.join(out)
+def num(v):
+    return f'{v:.1f}'.rstrip('0').rstrip('.')
 
 
-def runner():
-    img = cv2.imread(os.path.join(HERE, 'silhouette.jpg'), 0)
-    mask = (cv2.GaussianBlur(img, (0, 0), 2.2) < 128).astype(np.uint8) * 255
-    k = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r))
-    body = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k(9))
-    # Whiskers of the tail and mane become one clean brush stroke.
-    body = cv2.morphologyEx(body, cv2.MORPH_CLOSE, k(17))
-    x, y, w, h = cv2.boundingRect(body)
-    return body[y:y + h, x:x + w]
-
-
-def word(font, text, size, x, y):
-    glyphs = font.getGlyphSet()
-    cmap = font.getBestCmap()
-    s = size / font['head'].unitsPerEm
-    d = ''
+def word(font, text, size, x, y, own=None):
+    """Outlines of the text and where it ends; `own` draws a letter itself: letter -> function(x, y, scale)."""
+    glyphs, cmap, s, d = font.getGlyphSet(), font.getBestCmap(), size / font['head'].unitsPerEm, ''
     for ch in text:
         g = glyphs[cmap[ord(ch)]]
-        pen = SVGPathPen(glyphs, lambda v: f'{v:.1f}'.rstrip('0').rstrip('.'))
-        g.draw(TransformPen(pen, Transform(s, 0, 0, -s, x, y)))
-        d += pen.getCommands()
+        if own and ch in own:
+            d += own[ch](x, y, s)
+        else:
+            pen = SVGPathPen(glyphs, num)
+            g.draw(TransformPen(pen, Transform(s, 0, 0, -s, x, y)))
+            d += pen.getCommands()
         x += g.width * s
     return d, x
 
 
-def svg(w, h, body, title='horsetjk'):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{title}">{body}</svg>\n'
+def horseshoe(font):
+    glyphs = font.getGlyphSet()
+    box = BoundsPen(glyphs)
+    glyphs[font.getBestCmap()[ord('u')]].draw(box)
+    x0, _, x1, top = box.bounds
+    lean = math.tan(math.radians(-font['post'].italicAngle))
+    left, width = x0 + 6, x1 - x0 - top * lean - 6
 
+    def draw(x, y, s):
+        def at(u, v):
+            """u across and v up, in shares of the letter's own width and height."""
+            return x + (left + u * width + v * top * lean) * s, y - v * top * s
 
-def write(path, text):
-    with open(os.path.join(ROOT, path), 'w') as f:
-        f.write(text)
+        def p(*points):
+            return ' '.join(f'{num(a)} {num(b)}' for a, b in (at(*q) for q in points))
+
+        d = (f'M{p((.07, 1.0))}L{p((.37, 1.0))}L{p((.37, .90))}L{p((.335, .88))}'
+             f'C{p((.27, .62), (.29, .27), (.5, .27))}C{p((.71, .27), (.73, .62), (.665, .88))}'
+             f'L{p((.63, .90))}L{p((.63, 1.0))}L{p((.93, 1.0))}'
+             f'C{p((1.10, .56), (1.02, -.03), (.5, -.03))}C{p((-.02, -.03), (-.10, .56), (.07, 1.0))}Z')
+        return d
+
+    def nails(x, y, s):
+        d = ''
+        for u, v, turn in ((.13, .74, 4), (.125, .50, -4), (.21, .26, -36), (.87, .74, -4), (.875, .50, 4), (.79, .26, 36)):
+            cx, cy = x + (left + u * width + v * top * lean) * s, y - v * top * s
+            d += f'<rect x="-5" y="-13" width="10" height="26" rx="4" transform="translate({num(cx)} {num(cy)}) rotate({turn + 5})"/>'
+        return d
+
+    return draw, nails
 
 
 def main():
     font = TTFont(sys.argv[1])
-    body = runner()
-    h, w = body.shape
-    # Rider: everything above the withers line, lifted off the horse by a thin gap.
-    split = np.zeros_like(body)
-    poly = np.array([[0.462, 0.0], [0.73, 0.0], [0.73, 0.105], [0.70, 0.172], [0.60, 0.175], [0.49, 0.19], [0.462, 0.17]])
-    cv2.fillPoly(split, [(poly * [w, h]).astype(np.int32)], 255)
-    rider = cv2.bitwise_and(body, split)
-    gap = cv2.dilate(rider, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
-    horse = cv2.bitwise_and(body, cv2.bitwise_not(gap))
-
-    def mark(scale, x, y, horse_fill, rider_fill):
-        return (f'<path fill="{horse_fill}" fill-rule="evenodd" d="{trace(horse, scale, x, y)}"/>'
-                f'<path fill="{rider_fill}" fill-rule="evenodd" d="{trace(rider, scale, x, y)}"/>')
-
-    # Lockup: runner galloping over the word, speed lines trailing from its tail.
-    size = 330
-    d1, x = word(font, 'horse', size, 20, 560)
-    d2, end = word(font, 'tjk', size, x, 560)
-    W = int(end + 22)
-    s = 470 / w
-    rx = W - 470 - 40
-    lines = ''.join(f'<path fill="{GOLD}" d="M{a} {y}H{b}l-{t * 0.25:.1f} {t}H{a - t * 0.25:.1f}z"/>'
-                    for a, b, y, t in ((40, rx - 14, 214, 13), (130, rx + 26, 247, 9), (250, rx + 8, 276, 6)))
-    lock = lines + mark(s, rx, 14, GOLD, WHITE) + f'<path fill="{WHITE}" d="{d1}"/><path fill="{GOLD}" d="{d2}"/>'
-    # The descender of the j is the lowest point.
-    write('public/brand/horsetjk.svg', svg(W, 640, lock))
-
-    # App icon: head, neck and rider only, so it still reads at 32 px.
-    sc = 900 / w
-    icon = (f'<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15508a"/><stop offset="1" stop-color="{NAVY}"/></linearGradient>'
-            f'<clipPath id="c"><rect width="512" height="512" RADIUS/></clipPath></defs><g clip-path="url(#c)"><rect width="512" height="512" fill="url(#g)"/>'
-            f'{mark(sc, 474 - 900, 122, GOLD, WHITE)}</g>')
-    write('public/brand/icon.svg', svg(512, 512, icon.replace('RADIUS', 'rx="112"')))
-    write('public/brand/icon-maskable.svg', svg(512, 512, icon.replace(' RADIUS', '')))
+    top, end = word(font, 'horse', 330, 60, 330)
+    shoe, nails = horseshoe(font)
+    low, low_end = word(font, 'fun', 430, 392, 650, {'u': shoe})
+    holes = nails(word(font, 'f', 430, 392, 650)[1], 650, 430 / font['head'].unitsPerEm)
+    lines = ''.join(f'M{a} {y}H{b}l{-t * .2:.1f} {t}H{a - t * .2:.1f}z' for a, b, y, t in ((70, 372, 452, 26), (150, 362, 502, 18), (232, 352, 544, 12)))
+    whole = top + low + lines
+    W, H = int(max(end, low_end) + 60), 730
+    body = (
+        '<defs>'
+        '<linearGradient id="w" x1="0" y1="90" x2="0" y2="335" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#cfe2f7"/></linearGradient>'
+        '<linearGradient id="y" x1="0" y1="350" x2="0" y2="660" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#ffc52e"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient>'
+        '</defs>'
+        f'<g transform="rotate(-4 {W / 2:.0f} {H / 2:.0f})">'
+        f'<path fill="{NAVY}" stroke="{NAVY}" stroke-width="40" stroke-linejoin="round" d="{whole}"/>'
+        f'<path transform="translate(0 16)" fill="{NAVY}" stroke="{NAVY}" stroke-width="40" stroke-linejoin="round" d="{whole}"/>'
+        f'<path transform="translate(0 11)" fill="#5f86b3" d="{top}"/><path transform="translate(0 13)" fill="#b4460c" d="{low}{lines}"/>'
+        f'<path fill="url(#w)" d="{top}"/><path fill="url(#y)" d="{low}{lines}"/><g fill="#8a3408">{holes}</g></g>')
+    with open(os.path.join(ROOT, 'public/brand/horsefun.svg'), 'w') as f:
+        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 78 {W - 36} {H - 60}" role="img" aria-label="horsefun">{body}</svg>\n')
 
 
 main()

@@ -1,3 +1,4 @@
+import { apiUrl } from '../utils/platform';
 import * as THREE from 'three';
 import { JockeyProfile } from '../types/game';
 
@@ -26,7 +27,7 @@ const ready = new Map<string, SilkImage>();
 export function silkIdOf(forma: string): string | null {
   return /\/formaftp\/(\d{1,8})\.jpg$/i.exec(forma.trim())?.[1] ?? null;
 }
-export const silkUrl = (id: string) => `/api/tjk/silk?id=${id}`;
+export const silkUrl = (id: string) => apiUrl(`/api/tjk/silk?id=${id}`);
 export const silkNow = (id: string | undefined): SilkImage | null => (id ? (ready.get(id) ?? null) : null);
 
 /** The drawing also decides the colours around the rider: saddle cloth, running order, speech bubbles. */

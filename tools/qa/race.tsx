@@ -5,6 +5,7 @@
 import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
+import '../../src/fonts';
 import '../../src/index.css';
 import { LiveRaceHud } from '../../src/components/LiveRaceHud';
 import { ReplayHud } from '../../src/components/ReplayHud';

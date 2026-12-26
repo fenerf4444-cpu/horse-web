@@ -1,0 +1,8 @@
+{
+  "appId": "com.horsefun.game",
+  "appName": "horsefun",
+  "webDir": "dist",
+  "backgroundColor": "#0b1b2d",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}
