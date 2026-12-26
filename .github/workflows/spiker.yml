@@ -12,7 +12,7 @@ on:
   pull_request:
     paths: ['tools/spiker/**', '.github/workflows/spiker.yml']
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: spiker
 jobs:
@@ -71,6 +71,9 @@ jobs:
         with: { name: 'spoken-${{ matrix.shard }}', path: spoken, retention-days: 2 }
   store:
     needs: [list, speak]
+    # The only job that may write, and it never runs for a pull request
+    permissions:
+      contents: write
     if: always() && needs.list.result == 'success' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
