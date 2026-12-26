@@ -29,9 +29,9 @@ Sonra **Actions > Android > Run workflow** ile imzalı `.aab` dosyasını al. S�
 
 ## 2. Play Console
 
-1. Geliştirici hesabını aç ve kimliğini doğrula.
+1. Geliştirici hesabında kimlik doğrulamasının tamamlandığını kontrol et.
 2. Yeni uygulama oluştur: dil Türkçe, tür oyun, ücretsiz.
-3. **Testing > Closed testing** altında `.aab` dosyasını yükle. Yeni açılan kişisel hesaplarda yayından önce en az 12 kişinin 14 gün boyunca kesintisiz test etmesi gerekir.
+3. **Testing > Closed testing** altında `.aab` dosyasını yükle. 13 Kasım 2023'ten sonra açılmış kişisel hesaplarda yayından önce en az 12 kişinin 14 gün boyunca kesintisiz test etmesi gerekir. Kuruluş hesaplarında ve daha eski kişisel hesaplarda bu adım yoktur, doğrudan **Production** altına yüklenir.
 4. Mağaza sayfasını, içerik derecelendirmesini ve veri güvenliği formunu aşağıdaki bilgilerle doldur.
 5. Test süresi bitince üretim erişimini iste.
 
