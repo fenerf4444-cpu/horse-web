@@ -35,9 +35,20 @@ const { id } = await call(api, { method: 'POST', headers });
 const { versionCode } = await call(`https://androidpublisher.googleapis.com/upload/${app}/${id}/bundles?uploadType=media`, {
   method: 'POST', headers: { ...headers, 'Content-Type': 'application/octet-stream' }, body: await readFile(file),
 });
-await call(`${api}/${id}/tracks/${track}`, {
-  method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' },
-  body: JSON.stringify({ track, releases: [{ status: 'completed', versionCodes: [String(versionCode)] }] }),
-});
-await call(`${api}/${id}:commit`, { method: 'POST', headers });
-console.log(`Version ${versionCode} sent to the ${track} track.`);
+const release = (status) =>
+  call(`${api}/${id}/tracks/${track}`, {
+    method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ track, releases: [{ status, versionCodes: [String(versionCode)] }] }),
+  });
+const commit = () => call(`${api}/${id}:commit`, { method: 'POST', headers });
+await release('completed');
+try {
+  await commit();
+  console.log(`Version ${versionCode} sent to the ${track} track.`);
+} catch (e) {
+  // Until the app has been published once, Google Play only takes drafts from outside the console.
+  if (!/draft app/i.test(e.message)) throw e;
+  await release('draft');
+  await commit();
+  console.log(`Version ${versionCode} is waiting as a draft on the ${track} track. Send it for review in the Play Console.`);
+}

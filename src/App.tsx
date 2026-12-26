@@ -1061,7 +1061,7 @@ export default function App() {
                   className="min-h-[52px] px-6 py-3 clay-btn-emerald clay-press font-display-turf text-xl font-black tracking-wide flex items-center gap-2 whitespace-nowrap shrink-0"
                 >
                   <Radio className="w-5 h-5" />
-                  <span>TJKx CANLI YARIŞ</span>
+                  <span>TJ CANLI YARIŞ</span>
                 </button>
 
                 <div className="flex items-center gap-2.5">
@@ -1129,7 +1129,7 @@ export default function App() {
 
     const navTabs: { id: ScreenId; label: string }[] = [
       { id: 'career', label: 'Kariyer' },
-      { id: 'tjk_live', label: 'TJKx Canlı' },
+      { id: 'tjk_live', label: 'TJ Canlı' },
       { id: 'calendar', label: 'Türkiye Haritası' },
       { id: 'stable', label: 'Ahır' },
       { id: 'gear_shop', label: 'Mağaza' },
@@ -1298,7 +1298,7 @@ export default function App() {
               className="min-h-[36px] px-2.5 py-1 clay-btn-emerald clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <Radio className="w-3.5 h-3.5" />
-              <span>TJKx Canlı</span>
+              <span>TJ Canlı</span>
             </button>
             <button
               type="button"
@@ -1908,7 +1908,7 @@ export default function App() {
                           className="col-span-2 min-h-[48px] px-3 py-2 clay-btn-emerald clay-press text-xs font-black flex items-center justify-center gap-2 whitespace-nowrap"
                         >
                           <Radio className="w-4 h-4 shrink-0" />
-                          <span>TJKx CANLI YARIŞ MODU (GÜNLÜK PROGRAM)</span>
+                          <span>TJ CANLI YARIŞ MODU (GÜNLÜK PROGRAM)</span>
                         </button>
                         <button
                           onClick={() => {
@@ -2331,7 +2331,7 @@ export default function App() {
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <Home className="w-4 h-4" />{' '}
-              {activeRaceConfig?.mode === 'tjk_live' ? 'TJKx Programına Dön' : 'Yarıştan Çık (Ana Menü)'}
+              {activeRaceConfig?.mode === 'tjk_live' ? 'TJ Programına Dön' : 'Yarıştan Çık (Ana Menü)'}
             </button>
           </div>
         </div>

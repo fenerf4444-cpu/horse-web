@@ -1,4 +1,4 @@
-import { marked } from './names';
+import { shortHorse, shortPerson } from './names';
 import {
   AchievementDef,
   CareerStage,
@@ -437,7 +437,7 @@ const STABLE: HorseProfile[] = [
     },
   },
 ];
-export const HORSES: HorseProfile[] = STABLE.map((h) => ({ ...h, name: marked(h.name) }));
+export const HORSES: HorseProfile[] = STABLE.map((h) => ({ ...h, name: shortHorse(h.name) }));
 
 const RIDERS: JockeyProfile[] = [
   {
@@ -717,7 +717,7 @@ const RIDERS: JockeyProfile[] = [
     },
   },
 ];
-export const JOCKEYS: JockeyProfile[] = RIDERS.map((j) => ({ ...j, name: marked(j.name) }));
+export const JOCKEYS: JockeyProfile[] = RIDERS.map((j) => ({ ...j, name: shortPerson(j.name) }));
 
 export const HIPPODROMES: HippodromeConfig[] = [
   {
@@ -1145,7 +1145,7 @@ export const SCENARIOS: ScenarioDef[] = [
   {
     id: 'beat_favorite',
     title: 'Favoriyi Devir',
-    description: 'Formunun zirvesindeki Karayelx ve Bold Pilotx ikilisini 1800m sentetikte mağlup et.',
+    description: `Formunun zirvesindeki ${shortHorse('Karayel')} ve ${shortHorse('Bold Pilot')} ikilisini 1800m sentetikte mağlup et.`,
     hippodromeId: 'antalya',
     distanceMeters: 1800,
     surface: 'synthetic',

@@ -202,8 +202,10 @@ function formOf(last6: string): { form: number; last: number } | null {
   return { form: runs.reduce((s, r, i) => s + placeScore(r.place) * weights[i], 0) / total, last: placeScore(runs[0].place) };
 }
 
-function estimateJockeyRating(jockeyName: string): number {
-  const upper = jockeyName.trim().replace(/x$/, '').toUpperCase();
+/** Judged on the full name, before it is shortened for the screen. */
+export function jockeyRating(jockeyName: string): number {
+  const upper = jockeyName.trim().toUpperCase();
+  if (!upper) return 80;
   if (TOP_JOCKEY_RATING[upper]) return TOP_JOCKEY_RATING[upper];
   for (const [k, v] of Object.entries(TOP_JOCKEY_RATING)) {
     if (upper.includes(k) || k.includes(upper)) return v;
@@ -440,7 +442,7 @@ export function computeTjkRaceField(
   const active = entries.filter((e) => !e.isScratched);
   if (active.length === 0) return [];
 
-  const rawList = active.map((h) => ({ horse: h, jock: estimateJockeyRating(h.jockeyName), form: formOf(h.last6) }));
+  const rawList = active.map((h) => ({ horse: h, jock: h.jockeyRating, form: formOf(h.last6) }));
 
   // 1. What the form book says, each figure measured against this field; an unknown figure counts as average
   const against = (values: (number | null)[]) => {
@@ -520,7 +522,7 @@ export function computeTjkRaceField(
             : 'Sınırlı';
     const hasOfficialSilk = Boolean(r.horse.silkText && r.horse.silkText.trim().length > 0);
     const dataProvenanceLabel: TjkComputedRunner['dataProvenanceLabel'] =
-      r.horse.dataProvenance === 'fallback_sim' ? 'Model Tahmini' : 'TJKx Bülteni';
+      r.horse.dataProvenance === 'fallback_sim' ? 'Model Tahmini' : 'TJ Bülteni';
 
     const gameHorse = buildGameHorseProfile(r.horse, raceSurface, raceDistance, power, style);
     const gameJockey = buildGameJockeyProfile(r.horse, r.jock);

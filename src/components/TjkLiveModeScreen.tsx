@@ -57,6 +57,7 @@ const Silk: React.FC<{ silk: TjkSilkSpec; image: string | null; number: number }
     return (
       <div className="tj-silk">
         <img src={silkUrl(image)} alt="" onError={() => setMissing(true)} />
+        <i />
         <b>{number}</b>
       </div>
     );
@@ -118,6 +119,7 @@ const Silk: React.FC<{ silk: TjkSilkSpec; image: string | null; number: number }
         </g>
         {/* Collar */}
         <path d="M26 18 Q32 23 38 18" fill="none" stroke={silk.accentColor} strokeWidth="2" />
+        <circle cx="32" cy="37" r="5.5" fill="#d0101c" stroke="#fff" strokeWidth="1.3" />
       </svg>
       <b>{number}</b>
     </div>
@@ -205,7 +207,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
     setStep('mount');
   };
 
-  const title = step === 'hippos' ? 'TJKx yarışları' : step === 'races' ? (program?.city ?? 'Koşular') : race ? `${program?.city} ${race.no}. koşu` : 'Koşu';
+  const title = step === 'hippos' ? 'TJ yarışları' : step === 'races' ? (program?.city ?? 'Koşular') : race ? `${program?.city} ${race.no}. koşu` : 'Koşu';
 
   return (
     <div className="tj clay-screen-bg">
@@ -240,7 +242,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
               <ChevronRight size={24} />
             </button>
           ))}
-          {hippodromes && !live && <p className="tj-note">TJKx bültenine ulaşılamadı. Oyunun kendi hazırladığı günlük program gösteriliyor.</p>}
+          {hippodromes && !live && <p className="tj-note">TJ bültenine ulaşılamadı. Oyunun kendi hazırladığı günlük program gösteriliyor.</p>}
         </main>
       )}
 
@@ -281,7 +283,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
           </nav>
 
           <div className="tj-hint">
-            <span>Atına dokun, yarış başlasın. {byAgf ? 'Yüzdeler TJKx’nin AGF oranları.' : 'AGF henüz açıklanmadı, yüzdeler son koşulara göre.'}</span>
+            <span>Atına dokun, yarış başlasın. {byAgf ? 'Yüzdeler TJ’nin AGF oranları.' : 'AGF henüz açıklanmadı, yüzdeler son koşulara göre.'}</span>
             <button type="button" className="clay-btn-cream clay-press" onClick={() => ride(race.runners[Math.floor(Math.random() * race.runners.length)], true)}>
               <Dice5 size={20} /> Rastgele
             </button>

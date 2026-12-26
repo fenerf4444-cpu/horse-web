@@ -590,7 +590,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                       onClick={() => selectTab('standings')}
                       className="font-extrabold text-amber-700 hover:text-amber-600 shrink-0 ml-2"
                     >
-                      {summary.standings.length} At & TJKx Algo →
+                      {summary.standings.length} At & TJ Algo →
                     </button>
                   </div>
                 </div>
@@ -750,7 +750,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                 <span className="font-extrabold text-slate-900 flex items-center gap-1.5">
                   <ListOrdered className="w-4 h-4 text-amber-500" />
                   {standingsView === 'official' && officialTjkResults.length > 0
-                    ? `TJKx Koşu Sonucu (${officialTjkResults.length} Safkan)`
+                    ? `TJ Koşu Sonucu (${officialTjkResults.length} Safkan)`
                     : `Resmi ${summary.standings.length} Safkan Yarış Sıralaması`}
                 </span>
                 <div className="flex items-center gap-2">
@@ -772,7 +772,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                           standingsView === 'official' ? 'clay-btn-emerald' : 'text-slate-600'
                         }`}
                       >
-                        TJKx Sonucu
+                        TJ Sonucu
                       </button>
                     </div>
                   )}
@@ -837,7 +837,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                                             ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                                             : 'bg-slate-200/80 text-slate-700 border-slate-300/70'
                                       }`}
-                                      title={`TJKx Algoritması Tahmini: ${rowAlgoRank}. Sıra`}
+                                      title={`TJ Algoritması Tahmini: ${rowAlgoRank}. Sıra`}
                                     >
                                       Algo {rowAlgoRank}.
                                     </span>
@@ -905,7 +905,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                                           ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                                           : 'bg-slate-200/80 text-slate-700 border-slate-300/70'
                                     }`}
-                                    title={`TJKx Algoritması Tahmini: ${st.algoRank}. Sıra`}
+                                    title={`TJ Algoritması Tahmini: ${st.algoRank}. Sıra`}
                                   >
                                     Algo {st.algoRank}.
                                   </span>
@@ -1120,7 +1120,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
               >
                 <Flag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span className="sm:hidden">Program</span>
-                <span className="hidden sm:inline">TJKx Programına Dön</span>
+                <span className="hidden sm:inline">TJ Programına Dön</span>
               </button>
             ) : (
               <button

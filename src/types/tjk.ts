@@ -33,6 +33,7 @@ export interface TjkHorseEntry {
   ganyan: number;
   startBox: number; // 1-based gate box from TJK
   jockeyName: string;
+  jockeyRating: number;
   trainerName: string;
   ownerName: string;
   silkText: string;
@@ -63,7 +64,7 @@ export interface TjkComputedRunner {
   missingFactors: string[];
   confidenceLabel: 'Yüksek' | 'Orta' | 'Sınırlı';
   hasOfficialSilk: boolean;
-  dataProvenanceLabel: 'TJKx Bülteni' | 'Model Tahmini';
+  dataProvenanceLabel: 'TJ Bülteni' | 'Model Tahmini';
   gameHorse: HorseProfile;
   gameJockey: JockeyProfile;
 }

@@ -1223,7 +1223,7 @@ export const HistoryAndRecordsScreen: React.FC<{
                             <span className="truncate">{h.raceName}</span>
                             {h.mode === 'tjk_live' && (
                               <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 font-mono text-[9.5px] font-extrabold text-emerald-800 shrink-0">
-                                TJKx
+                                TJ
                               </span>
                             )}
                             {h.isFavorite && (
