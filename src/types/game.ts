@@ -492,6 +492,10 @@ export interface GameSettings {
   reducedCameraMotion: boolean;
   masterVolume: number; // 0 - 1
   crowdVolume: number; // 0 - 1
+  /** Hooves, breath, whip and everything else on the course. */
+  raceVolume: number;
+  announcerVolume: number;
+  musicVolume: number;
   /** The race caller. He is only heard, never written out. */
   commentaryEnabled: boolean;
   announcerLanguage: AnnouncerLanguage;

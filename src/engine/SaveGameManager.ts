@@ -89,12 +89,16 @@ export function createInitialCareerSave(
 
 export function createDefaultSettings(): GameSettings {
   return {
-    graphicsQuality: 'high',
+    // The best there is; the picture gets lighter by itself on a phone that cannot keep up
+    graphicsQuality: 'ultra',
     cinematicSky: true,
     adaptiveResolution: true,
     reducedCameraMotion: false,
-    masterVolume: 0.75,
-    crowdVolume: 0.72,
+    masterVolume: 0.8,
+    crowdVolume: 0.7,
+    raceVolume: 0.9,
+    announcerVolume: 0.6,
+    musicVolume: 0.8,
     commentaryEnabled: true,
     announcerLanguage: 'tr',
     leftHandedMobile: false,
@@ -260,6 +264,8 @@ export function loadSettings(): GameSettings {
     return {
       ...defaults,
       ...parsed,
+      // Settings from before the sounds had levels of their own never chose this
+      graphicsQuality: parsed.raceVolume === undefined && parsed.graphicsQuality === 'high' ? defaults.graphicsQuality : (parsed.graphicsQuality ?? defaults.graphicsQuality),
       keyBindings: {
         ...DEFAULT_KEY_BINDINGS,
         ...(parsed.keyBindings ?? {}),

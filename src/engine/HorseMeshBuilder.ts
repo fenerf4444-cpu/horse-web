@@ -886,15 +886,18 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     _target.x += -0.075 + 0.105 * drive * beat + 0.045 * s.sprint * (1 - stand) - s.rein * 0.14 * (1 - stand) - stand * 0.13;
     _target.y += 0.062 + 0.012 * drive * beat + s.rein * 0.05 * (1 - stand) + upright * 0.03 + stand * 0.05;
     if (s.swapT < 1) _target.z -= sd * 0.06 * Math.sin(Math.PI * s.swapT);
-    _target.z += 0.022 * sd;
+    // Hands close together and well up the neck: a short rein
+    _target.x += 0.05 * (1 - stand);
+    _target.y += 0.02 * (1 - stand);
+    _target.z = lerp(_target.z * 0.62, _target.z + 0.022 * sd, stand);
     if (p.ownEyes) {
       // Hands either side of the crest, giving and taking with the neck; one closes up when the horse is steered
       s.pos[ua].set(0.30 + 0.03 * drive * beat, 1.90 + s.bodyY * 0.4, 0.36 * sd);
       const take = clamp(lateral * sd, -1, 1);
       _target.set(
-        0.75 + 0.05 * s.move * Math.sin(swing) + 0.03 * s.sprint - 0.09 * s.rein - 0.035 * take,
-        1.825 + 0.022 * s.move * Math.sin(swing + 1.1 + 0.25 * sd) + 0.03 * s.rein,
-        (0.265 + 0.03 * s.rein + 0.02 * Math.max(0, take)) * sd
+        0.83 + 0.05 * s.move * Math.sin(swing) + 0.03 * s.sprint - 0.09 * s.rein - 0.035 * take,
+        1.862 + 0.022 * s.move * Math.sin(swing + 1.1 + 0.25 * sd) + 0.03 * s.rein,
+        (0.185 + 0.03 * s.rein + 0.02 * Math.max(0, take)) * sd
       );
     }
     let handZ = 0;

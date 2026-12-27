@@ -18,6 +18,8 @@ export type CinematicShot =
   | { kind: 'overtake'; subject: HorseSimState; rival: HorseSimState; variant: number; speaker: () => HorseSimState | null }
   | { kind: 'break'; subject: HorseSimState; origin: THREE.Vector3; headingRad: number }
   | { kind: 'home'; subject: HorseSimState }
+  /** The winner pulling up, the rider standing in the stirrups. */
+  | { kind: 'winner'; subject: HorseSimState }
   /** One horse at a time cantering past the stands. */
   | { kind: 'parade'; subject: HorseSimState }
   | { kind: 'grandstand'; focus: THREE.Vector3; headingRad: number }
@@ -58,6 +60,10 @@ export class CameraDirector {
   /** Lean of the horse under the rider, so the eyes stay over the neck through a bend. */
   private seatRoll = 0;
   private currentRoll = 0;
+  /** Where the rider's eyes are, in radians to the right of straight on, and what they are after. */
+  private glance = 0;
+  private glanceTo = 0;
+  private glanceLeft = 2;
   private initialized = false;
   private lastActiveMode: CameraMode | null = null;
   private tvAngleTimer = 0;
@@ -115,6 +121,12 @@ export class CameraDirector {
     this.queued = null;
     if (!this.shot) return;
     this.shot = null;
+    this.cutPending = true;
+  }
+
+  /** The next picture is a new one: nothing glides over from the last. */
+  public cut() {
+    this.endShot();
     this.cutPending = true;
   }
 
@@ -258,6 +270,14 @@ export class CameraDirector {
       // The card lies over the lower part of an upright phone and beside the horse on a wide screen
       _desiredLook.set(a.worldX, a.worldY + (portrait ? 0.55 : 1.25), a.worldZ).addScaledVector(_forward, portrait ? 0.35 : -1.1);
       fov = portrait ? 56 : 40;
+    } else if (s.kind === 'winner') {
+      // Low in front of the horse and rising past its shoulder to the raised arm, the stands behind
+      const a = s.subject;
+      _forward.set(Math.cos(a.headingRad), 0, Math.sin(a.headingRad));
+      _right.set(-Math.sin(a.headingRad), 0, Math.cos(a.headingRad));
+      _desiredPos.set(a.worldX, a.worldY + 0.95 + ease * 0.75, a.worldZ).addScaledVector(_forward, 5.4 - ease * 2.2).addScaledVector(_right, -(portrait ? 2.6 : 3.1));
+      _desiredLook.set(a.worldX, a.worldY + (portrait ? 1.55 : 1.8) + ease * 0.12, a.worldZ).addScaledVector(_forward, 0.2);
+      fov = portrait ? 50 : 36;
     } else if (s.kind === 'gates') {
       _forward.set(Math.cos(s.headingRad), 0, Math.sin(s.headingRad));
       _right.set(-Math.sin(s.headingRad), 0, Math.cos(s.headingRad));
@@ -288,7 +308,7 @@ export class CameraDirector {
       this.currentPos.copy(_desiredPos);
       this.currentLook.copy(_desiredLook);
     } else {
-      if ('subject' in s) this.carry(s.subject, s.kind === 'overtake' || s.kind === 'home' || s.kind === 'parade');
+      if ('subject' in s) this.carry(s.subject, s.kind === 'overtake' || s.kind === 'home' || s.kind === 'parade' || s.kind === 'winner');
       const k = 1 - Math.exp(-(s.kind === 'overtake' ? 7 : 14) * dt);
       this.currentPos.lerp(_desiredPos, k);
       this.currentLook.lerp(_desiredLook, k);
@@ -450,6 +470,34 @@ export class CameraDirector {
     [this.angle, this.angleLeft] = next;
     this.angleLength = next[1];
     this.angleAge = 0;
+  }
+
+  /** A rider looks round: at the horse beside him, over his shoulder at the one coming, at the stands. Never when it matters. */
+  private look(dt: number, player: HorseSimState, remaining: number, field: readonly HorseSimState[], track: TrackGeometryEngine) {
+    this.glanceLeft -= dt;
+    const eyesFront =
+      this.reducedMotion || player.finished || player.distance < 60 || remaining < 90 || player.blockedAhead || Math.abs(player.lateralVelocity) > 0.7 || Math.abs(player.jockeyLookYaw) > 0.05;
+    if (eyesFront) {
+      this.glanceTo = 0;
+      this.glanceLeft = Math.max(this.glanceLeft, 1.2);
+    } else if (this.glanceLeft <= 0) {
+      if (this.glanceTo !== 0) {
+        this.glanceTo = 0;
+        this.glanceLeft = 2.2 + Math.random() * 2.4;
+      } else {
+        const lat = track.laneToLateralOffset(player.lane);
+        let beside: HorseSimState | null = null;
+        for (const o of field) {
+          const ahead = o.distance - player.distance;
+          if (o !== player && ahead > -2.6 && ahead < 5 && Math.abs(track.laneToLateralOffset(o.lane) - lat) < 7 && (!beside || Math.abs(ahead) < Math.abs(beside.distance - player.distance))) beside = o;
+        }
+        // The outer side is where the stands are
+        if (beside) this.glanceTo = (track.laneToLateralOffset(beside.lane) > lat ? 1 : -1) * (beside.distance > player.distance + 1 ? 0.5 : 0.8);
+        else this.glanceTo = Math.abs(player.curvature) < 0.001 && Math.random() < 0.7 ? 0.62 : -0.5;
+        this.glanceLeft = 0.9 + Math.random() * 0.5;
+      }
+    }
+    this.glance = THREE.MathUtils.damp(this.glance, this.glanceTo, this.glanceTo === 0 ? 5 : 4, dt);
   }
 
   public update(params: {
@@ -710,7 +758,7 @@ export class CameraDirector {
       const thrown = this.reducedMotion || isReplay ? 0 : THREE.MathUtils.clamp(this.gaining, -2, 4) * 0.022;
       const drop = (Math.sin(strideRad) * 0.027 + Math.sin(strideRad * 2 + 0.7) * 0.009) * motionScale;
       const surge = Math.cos(strideRad) * 0.022 * motionScale;
-      const sway = Math.sin(strideRad * 0.5) * 0.016 * motionScale;
+      const sway = Math.sin(strideRad * 0.5) * 0.024 * motionScale;
 
       const bank = Math.atan((player.speedMs * player.speedMs * player.curvature) / 9.81) * 0.62;
       const lean = THREE.MathUtils.clamp(player.lateralVelocity, -4, 4) * 0.035 - THREE.MathUtils.clamp(bank, -0.22, 0.22);
@@ -723,7 +771,8 @@ export class CameraDirector {
       _desiredPos.y += eyeHeight * Math.cos(this.seatRoll) + drop - boost * 0.05;
 
       const apexAnticipation = -player.curvature * 5.0;
-      const lookAngle = h + (player.jockeyLookYaw * 1.15 + apexAnticipation) * (portrait ? 0.4 : 0.8) + Math.sin(strideRad * 0.5 + 0.6) * 0.004 * motionScale;
+      this.look(dt, player, isReplay ? 0 : remaining, params.field ?? [], params.track);
+      const lookAngle = h + this.glance * (portrait ? 0.62 : 0.85) + (player.jockeyLookYaw * 1.15 + apexAnticipation) * (portrait ? 0.4 : 0.8) + Math.sin(strideRad * 0.5 + 0.6) * 0.004 * motionScale;
       // Eyes on the horses ahead; the nod of the head lags a little behind the seat
       const nod = Math.sin(strideRad - 0.9) * 0.2 * motionScale;
       const lookPitchDrop = (portrait ? -4.6 : isReplay ? -3.9 : -2.95) + nod;
@@ -732,7 +781,7 @@ export class CameraDirector {
 
       targetRoll = this.reducedMotion
         ? 0
-        : THREE.MathUtils.clamp(-player.curvature * 16.0 - player.lateralVelocity * 0.032, -0.14, 0.14) + sway * 0.35;
+        : THREE.MathUtils.clamp(-player.curvature * 16.0 - player.lateralVelocity * 0.032, -0.14, 0.14) + sway * 0.9 + this.glance * 0.05;
       targetFov = (portrait ? 74 : 60) + speedFrac * 3.0 + (isSprinting ? 5.0 : 0) + boost * 11;
       posDamp = 32;
       lookDamp = 26;

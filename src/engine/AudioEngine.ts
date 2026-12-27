@@ -1,6 +1,7 @@
 import { isPouring, isRaining } from '../data/weather';
 import {
   CameraMode,
+  GameSettings,
   DynamicWeatherEventType,
   HorseSimState,
   RaceResultSummary,
@@ -348,6 +349,8 @@ export class SpatialAudioEngine {
 
   private masterVolume = 0.75;
   private crowdVolume = 0.72;
+  private raceVolume = 0.9;
+  private announcerVolume = 0.6;
   private muted = false;
   private duckLevel = 1.0;
 
@@ -371,7 +374,7 @@ export class SpatialAudioEngine {
 
       // 1. Isolated SFX Master Bus (Hoof, Breath, Jockey, Crowd, Wind) -> Safety Limiter
       this.sfxMasterGain = this.ctx.createGain();
-      this.sfxMasterGain.gain.value = this.muted || this.pausedSilenced ? 0 : this.masterVolume * SFX_LEVEL;
+      this.sfxMasterGain.gain.value = this.muted || this.pausedSilenced ? 0 : this.sfxLevel;
 
       this.sfxLimiter = this.ctx.createDynamicsCompressor();
       this.sfxLimiter.threshold.value = -16;
@@ -427,7 +430,7 @@ export class SpatialAudioEngine {
       // 2. Isolated Broadcast Studio Voice Bus (Never squashed or crackled by SFX peaks!)
       this.voiceMasterGain = this.ctx.createGain();
       this.voiceMasterGain.gain.value =
-        this.muted || this.pausedSilenced ? 0 : Math.min(1.0, this.masterVolume * 1.15);
+        this.muted || this.pausedSilenced ? 0 : this.voiceLevel;
       this.voiceMasterGain.connect(this.ctx.destination);
 
       this.voiceBus = this.ctx.createGain();
@@ -530,11 +533,11 @@ export class SpatialAudioEngine {
     }
     const now = this.ctx.currentTime;
     if (this.sfxMasterGain) {
-      this.sfxMasterGain.gain.setTargetAtTime(this.muted ? 0 : this.masterVolume * SFX_LEVEL, now, 0.03);
+      this.sfxMasterGain.gain.setTargetAtTime(this.muted ? 0 : this.sfxLevel, now, 0.03);
     }
     if (this.voiceMasterGain) {
       this.voiceMasterGain.gain.setTargetAtTime(
-        this.muted ? 0 : Math.min(1.0, this.masterVolume * 1.15),
+        this.muted ? 0 : this.voiceLevel,
         now,
         0.03
       );
@@ -558,19 +561,29 @@ export class SpatialAudioEngine {
     return { ctx, destination: this.voiceBus };
   }
 
-  public setVolumes(master: number, crowd: number, muted: boolean) {
-    this.masterVolume = master;
-    this.crowdVolume = crowd;
+  private get sfxLevel(): number {
+    return this.masterVolume * this.raceVolume * SFX_LEVEL;
+  }
+
+  private get voiceLevel(): number {
+    return Math.min(1, this.masterVolume * this.announcerVolume * 1.35);
+  }
+
+  public setVolumes(levels: Pick<GameSettings, 'masterVolume' | 'crowdVolume' | 'raceVolume' | 'announcerVolume'>, muted: boolean) {
+    this.masterVolume = levels.masterVolume;
+    this.crowdVolume = levels.crowdVolume;
+    this.raceVolume = levels.raceVolume;
+    this.announcerVolume = levels.announcerVolume;
     this.muted = muted;
     this.pausedSilenced = false;
     if (this.ctx) {
       const now = this.ctx.currentTime;
       if (this.sfxMasterGain) {
-        this.sfxMasterGain.gain.setTargetAtTime(muted ? 0 : master * SFX_LEVEL, now, 0.04);
+        this.sfxMasterGain.gain.setTargetAtTime(muted ? 0 : this.sfxLevel, now, 0.04);
       }
       if (this.voiceMasterGain) {
         this.voiceMasterGain.gain.setTargetAtTime(
-          muted ? 0 : Math.min(1.0, master * 1.15),
+          muted ? 0 : this.voiceLevel,
           now,
           0.04
         );
@@ -1057,6 +1070,33 @@ export class SpatialAudioEngine {
         })
         .catch(() => {});
     }
+  }
+
+  /** Thunder rolling in from afar, a moment after its lightning. */
+  public playThunder(delay = 1.3) {
+    this.runWithRunningCtx(() => {
+      if (!this.ctx || !this.crowdBus || !this.noiseBuffer) return;
+      const t = this.ctx.currentTime + delay;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      src.loop = true;
+      const low = this.ctx.createBiquadFilter();
+      low.type = 'lowpass';
+      low.frequency.setValueAtTime(420, t);
+      low.frequency.exponentialRampToValueAtTime(70, t + 3.4);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.5, t + 0.12);
+      g.gain.linearRampToValueAtTime(0.16, t + 0.7);
+      g.gain.linearRampToValueAtTime(0.34, t + 1.1);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 3.8);
+      src.connect(low);
+      low.connect(g);
+      g.connect(this.crowdBus);
+      src.onended = () => g.disconnect();
+      src.start(t);
+      src.stop(t + 4);
+    });
   }
 
   public playGateBell() {

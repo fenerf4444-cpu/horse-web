@@ -47,6 +47,7 @@ import { LiveRaceHud } from './components/LiveRaceHud';
 import { FilmMaker } from './components/ShareClip';
 import { clipCaption } from './engine/raceNewspaper';
 import { ReplayHud } from './components/ReplayHud';
+import { SoundPanel } from './components/SoundPanel';
 import { ReplayHud as ReplayState } from './engine/ReplayStage';
 import { PostRaceModal } from './components/PostRaceModal';
 import { SelectionStudioScreen } from './components/SelectionStudioScreen';
@@ -238,6 +239,7 @@ export default function App() {
   /** The last 400 metres are being filmed for sharing, so no menu music over them. */
   const [filming, setFilming] = useState(false);
   const [replayState, setReplayState] = useState<ReplayState | null>(null);
+  const [quickSettings, setQuickSettings] = useState(false);
   const [transitionBanner, setTransitionBanner] = useState<string | null>(null);
   const [tjkResumeContext, setTjkResumeContext] = useState<{
     dateStr?: string;
@@ -249,6 +251,8 @@ export default function App() {
 
   const currentHorse = HORSES.find((h) => h.id === save.selectedHorseId) ?? HORSES[2];
   const currentJockey = JOCKEYS.find((j) => j.id === save.selectedJockeyId) ?? JOCKEYS[0];
+
+  const musicLevel = settings.masterVolume * settings.musicVolume;
 
   const navigateScreen = useCallback(
     (next: ScreenId, cue: 'nav' | 'confirm' | 'back' | 'tab' = 'nav') => {
@@ -272,7 +276,7 @@ export default function App() {
             : screen === 'stable' || screen === 'select_horse' || screen === 'select_jockey' || screen === 'gear_shop' || screen === 'career'
               ? 'stable'
               : 'hub';
-    menuMusicEngine.setState(musicActive, settings.masterVolume, mood);
+    menuMusicEngine.setState(musicActive, musicLevel, mood);
     setMusicRunning(menuMusicEngine.isRunning());
 
     const unlock = () => {
@@ -296,7 +300,7 @@ export default function App() {
       window.removeEventListener('click', unlock, { capture: true });
       window.removeEventListener('keydown', unlock, { capture: true });
     };
-  }, [screen, introDone, resultsModalOpen, inReplay, filming, ads.playing, settings.masterVolume]);
+  }, [screen, introDone, resultsModalOpen, inReplay, filming, ads.playing, musicLevel]);
 
   useEffect(() => {
     if (screen !== 'hub' || dailyBonusOpen) return;
@@ -997,7 +1001,7 @@ export default function App() {
 
         {!introDone && (
           <CinematicIntroOverlay
-            masterVolume={settings.masterVolume}
+            masterVolume={musicLevel}
             onComplete={() => {
               setIntroDone(true);
               setTitleRevealKey((k) => k + 1);
@@ -1007,6 +1011,30 @@ export default function App() {
           />
         )}
 
+        {introDone && quickSettings && (
+          <div className="absolute inset-0 z-30 bg-[#0d1c38]/75 flex items-center justify-center p-4" onClick={() => setQuickSettings(false)}>
+            <OnBack run={() => setQuickSettings(false)} />
+            <div className="anim-modal-enter w-full max-w-sm max-h-full overflow-y-auto clay-card p-5 flex flex-col gap-2.5" onClick={(e) => e.stopPropagation()}>
+              <h2 className="font-display-turf text-3xl font-black italic text-slate-900 text-center">Ayarlar</h2>
+              <SoundPanel settings={settings} onChange={updateSettings} />
+              <div role="radiogroup" aria-label="Görüntü kalitesi" className="clay-card-soft p-1.5 pl-3 rounded-2xl flex items-center justify-between gap-1 text-sm font-bold text-slate-800">
+                <span>Görüntü</span>
+                <span className="flex">
+                  {([['ultra', 'En iyi'], ['high', 'Yüksek'], ['medium', 'Orta'], ['low', 'Hafif']] as const).map(([id, label]) => (
+                    <button
+                      key={id} type="button" role="radio" aria-checked={settings.graphicsQuality === id}
+                      onClick={() => updateSettings({ ...settings, graphicsQuality: id })}
+                      className={`min-h-[44px] px-2 rounded-xl ${settings.graphicsQuality === id ? 'bg-amber-400 text-slate-900' : 'text-slate-700'}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </span>
+              </div>
+              <button type="button" onClick={() => setQuickSettings(false)} className="min-h-[50px] clay-cushion-amber font-extrabold text-base">Tamam</button>
+            </div>
+          </div>
+        )}
         {lastExitHint && <p className="exit-hint" role="status">Çıkmak için bir kez daha geri bas</p>}
         {introDone && (
           <div
@@ -1014,12 +1042,20 @@ export default function App() {
             className="relative z-10 h-full flex flex-col justify-between p-4 sm:p-10 lg:p-14 short:p-4 pointer-events-none"
           >
             {/* Top-right clay audio trigger when autoplay awaits first tap */}
-            <div className="flex justify-end pointer-events-auto">
-              {!musicRunning && settings.masterVolume > 0.01 && (
+            <div className="flex justify-end gap-2 pointer-events-auto">
+              <button
+                type="button"
+                onClick={() => { playUiSound('tab', settings.masterVolume, false); setQuickSettings(true); }}
+                className="min-h-[44px] px-4 py-2 clay-btn-cream clay-press text-sm font-extrabold flex items-center gap-2 whitespace-nowrap shrink-0"
+              >
+                <Settings className="w-4 h-4" />
+                <span>Ayarlar</span>
+              </button>
+              {!musicRunning && musicLevel > 0.01 && (
                 <button
                   type="button"
                   onClick={() => {
-                    menuMusicEngine.setState(true, settings.masterVolume, 'title');
+                    menuMusicEngine.setState(true, musicLevel, 'title');
                     menuMusicEngine.unlock();
                     window.setTimeout(() => setMusicRunning(menuMusicEngine.isRunning()), 80);
                   }}
@@ -1062,7 +1098,7 @@ export default function App() {
                 <button
                   onClick={() => {
                     unlockSharedAudioContext();
-                    menuMusicEngine.setState(true, settings.masterVolume, 'stable');
+                    menuMusicEngine.setState(true, musicLevel, 'stable');
                     menuMusicEngine.unlock();
                     setScreen('career');
                   }}
@@ -1075,7 +1111,7 @@ export default function App() {
                 <button
                   onClick={() => {
                     unlockSharedAudioContext();
-                    menuMusicEngine.setState(true, settings.masterVolume, 'map');
+                    menuMusicEngine.setState(true, musicLevel, 'map');
                     menuMusicEngine.unlock();
                     setScreen('tjk_live');
                   }}
@@ -1089,7 +1125,7 @@ export default function App() {
                   <button
                     onClick={() => {
                       unlockSharedAudioContext();
-                      menuMusicEngine.setState(true, settings.masterVolume, 'hub');
+                      menuMusicEngine.setState(true, musicLevel, 'hub');
                       menuMusicEngine.unlock();
                       setScreen('calendar');
                     }}
@@ -1102,7 +1138,7 @@ export default function App() {
                   <button
                     onClick={() => {
                       unlockSharedAudioContext();
-                      menuMusicEngine.setState(true, settings.masterVolume, 'hub');
+                      menuMusicEngine.setState(true, musicLevel, 'hub');
                       menuMusicEngine.unlock();
                       setScreen('hub');
                     }}
@@ -2312,7 +2348,7 @@ export default function App() {
 
       {paused && !resultsModalOpen && (
         <div className="absolute inset-0 z-30 bg-[#0d1c38]/75 flex items-center justify-center p-4">
-          <div className="anim-modal-enter w-full max-w-sm clay-card p-6 flex flex-col gap-3 text-center">
+          <div className="anim-modal-enter w-full max-w-sm max-h-full overflow-y-auto clay-card p-5 flex flex-col gap-2.5 text-center">
             <h2 className="font-display-turf text-3xl font-black italic text-slate-900">
               Yarış Duraklatıldı
             </h2>
@@ -2346,15 +2382,7 @@ export default function App() {
               <span className="flex items-center gap-2"><Clapperboard className="w-4 h-4" /> Sinematik geçişler</span>
               <span>{settings.cinematicOvertakes ? 'Açık' : 'Gizli'}</span>
             </button>
-            <button
-              role="switch"
-              aria-checked={settings.commentaryEnabled}
-              onClick={() => updateSettings({ ...settings, commentaryEnabled: !settings.commentaryEnabled })}
-              className="min-h-[46px] w-full py-2.5 px-4 clay-card-soft clay-press font-extrabold text-xs text-slate-800 flex items-center justify-between gap-2 whitespace-nowrap"
-            >
-              <span className="flex items-center gap-2"><Mic className="w-4 h-4" /> Yarış spikeri</span>
-              <span>{settings.commentaryEnabled ? 'Açık' : 'Kapalı'}</span>
-            </button>
+            <SoundPanel settings={settings} onChange={updateSettings} />
             <button
               onClick={leaveRace}
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"

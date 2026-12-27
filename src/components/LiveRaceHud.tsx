@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Clapperboard, Drone, Eye, LucideIcon, Pause, Rotate3d, Tv, Video } from 'lucide-react';
+import { Clapperboard, Drone, Eye, LucideIcon, Pause, Rotate3d, Tv, Video, Volume2 } from 'lucide-react';
 import { GameSettings } from '../types/game';
 import { formatRaceTime } from '../utils/timeFormat';
 import { ParadeCard } from '../engine/Parade';
@@ -197,6 +197,26 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
           </div>
         )}
         <button type="button" className="lrh-skip" onClick={() => ctl()?.skipIntro()}>Geç</button>
+        <button type="button" className="lrh-skip lrh-sound" onClick={onPause}><Volume2 size={20} aria-hidden="true" />Ses</button>
+      </div>
+    );
+  }
+
+  if (hud.encore) {
+    const { step, winner } = hud.encore;
+    return (
+      <div className="lrh lrh-intro lrh-encore">
+        <div className="lrh-bars" />
+        {!!hud.wipeSeq && <div className="lrh-wipe" key={`w${hud.wipeSeq}`}><i /></div>}
+        {step === 'tape' ? (
+          <div className="lrh-again"><span>Tekrar</span><strong>{hud.encore.remaining > 0 ? `Son ${hud.encore.remaining} m` : 'Finiş'}</strong></div>
+        ) : (
+          <div className={`lrh-winner ${winner.isPlayer ? 'mine' : ''}`}>
+            <i style={{ background: winner.colors[0] }}><b style={{ background: winner.colors[1] }} /><em>{winner.number}</em></i>
+            <div><small>Kazanan</small><strong>{winner.name}</strong><span>{winner.jockey}, {winner.time}</span></div>
+          </div>
+        )}
+        <button type="button" className="lrh-skip" onClick={() => ctl()?.skipEncore()}>Geç</button>
       </div>
     );
   }
@@ -205,14 +225,20 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
     return (
       <div className="lrh lrh-photo" onPointerDown={() => ctl()?.skipPhoto()}>
         <div className="lrh-shot">
-          <img src={hud.photo.url} alt="Fotofiniş karesi" />
-          <i className="lrh-scan" />
-          <i className="lrh-wire" />
+          <div className="lrh-zoom" style={{ transformOrigin: `${hud.photo.noses[0]?.x ?? 50}% ${hud.photo.noses[0]?.y ?? 45}%` }}>
+            <img src={hud.photo.url} alt="Fotofiniş karesi" />
+            {hud.photo.noses.map((n, i) => (
+              <i key={n.place} className={`lrh-nose ${n.isPlayer ? 'me' : ''}`} style={{ left: `${n.x}%`, animationDelay: `${1.1 + i * 0.35}s` }}>
+                <b style={{ top: `${Math.max(4, n.y - 24 + i * 9)}%` }}>{n.number}</b>
+              </i>
+            ))}
+          </div>
           <strong>Fotofiniş</strong>
         </div>
+        <h3>Resmî sonuç</h3>
         <ol>
           {hud.photo.rows.map((r, i) => (
-            <li key={r.place} className={r.isPlayer ? 'me' : ''} style={{ animationDelay: `${1.5 + i * 0.32}s` }}>
+            <li key={r.place} className={r.isPlayer ? 'me' : ''} style={{ animationDelay: `${2.5 + i * 0.3}s` }}>
               <em>{r.place}</em>
               <i style={{ background: r.silk }} />
               <span>{r.name}</span>
@@ -220,7 +246,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
             </li>
           ))}
         </ol>
-        <button type="button" onClick={() => ctl()?.skipPhoto()}>Geç</button>
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => { ctl()?.skipEncore(); ctl()?.skipPhoto(); }}>Geç</button>
       </div>
     );
   }

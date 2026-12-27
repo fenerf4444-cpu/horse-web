@@ -45,7 +45,7 @@ export class RaceController {
   }
 
   public syncSettings(settings: GameSettings, muted: boolean) {
-    this.audio.setVolumes(settings.masterVolume, settings.crowdVolume, muted);
+    this.audio.setVolumes(settings, muted);
     this.announcer.enabled = settings.commentaryEnabled;
     this.announcer.language = settings.announcerLanguage;
     void this.prepareVoice(settings);
@@ -214,6 +214,11 @@ export class RaceController {
       thrill: camDirector?.thrill ?? 0,
     });
 
+    this.call(dt);
+  }
+
+  /** The caller goes on talking while the race itself stands still for the replay. */
+  public call(dt: number) {
     this.announcer.update(dt, {
       horses: this.sim.horses,
       distanceMeters: this.sim.config.distanceMeters,

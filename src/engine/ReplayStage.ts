@@ -49,6 +49,9 @@ const PROGRAMME: [number, CameraMode][] = [
 /** The same for the film of the last 400 metres, which is upright and wants the field in it. */
 const CLIP_PROGRAMME: [number, CameraMode][] = [[330, 'crane'], [250, 'front'], [180, 'low'], [110, 'rail'], [13, 'front']];
 
+/** The television replay: down in the grass, in the saddle, head on, and then the fixed lens on the post, empty until they come. */
+const LINE_PROGRAMME: [number, CameraMode][] = [[70, 'low'], [44, 'jockey'], [21, 'front']];
+
 interface StageParams {
   frames: readonly ReplayFrame[];
   horses: readonly HorseSimState[];
@@ -82,11 +85,11 @@ export class ReplayStage {
     this.p.director.endShot();
   }
 
-  start(scope: ReplayScope) {
+  start(scope: ReplayScope, focus: 'player' | 'leader' = 'player') {
     this.tape.start(scope);
     this.tape.autoSpeed = true;
     this.tape.speed = 1;
-    this.tape.focus = 'player';
+    this.tape.focus = focus;
     this.autoCamera = true;
     const d = this.p.director;
     d.endShot();
@@ -142,7 +145,8 @@ export class ReplayStage {
     const player = horses.find((h) => h.isPlayer) ?? leader;
     const subject = this.tape.focus === 'leader' ? leader : player;
     const remaining = this.tape.frame.leaderRemainingMeters;
-    if (this.autoCamera) director.mode = (this.filming && remaining < 400 ? CLIP_PROGRAMME : PROGRAMME).find(([m]) => remaining > m)?.[1] ?? 'photofinish';
+    const programme = this.tape.scope === 'line' ? LINE_PROGRAMME : this.filming && remaining < 400 ? CLIP_PROGRAMME : PROGRAMME;
+    if (this.autoCamera) director.mode = programme.find(([m]) => remaining > m)?.[1] ?? 'photofinish';
 
     // The finish-line lens stands behind the inner post, as the real one does; take the post out of its way.
     scene.photoInnerPostGroup.visible = director.mode !== 'photofinish';

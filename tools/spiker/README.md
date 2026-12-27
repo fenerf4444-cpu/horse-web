@@ -1,33 +1,36 @@
 # The race caller's voice
 
-The caller in `src/engine/announcer` puts his sentences together from recorded clips at the moment they are due.
-The clips are made here and packed into `public/spiker`:
+The caller in `src/engine/announcer` speaks whole recorded sentences; nothing is spliced together inside one, except that a
+horse is presented as "stall number" and then its name. `phrases.ts` holds every sentence with its tone: `calm`, `warm` or `hot`.
+
+`public/spiker/<lang>/` holds the packs of one language, each a `.pak`: the length of an index, the index as JSON, then the mp3s.
 
 | Pack | Holds |
 | --- | --- |
-| `tr`, `en`, `ku` | phrases and saddle numbers of one language |
-| `tr-names`, `en-names` | the horses of the game's own roster; Kurdish shares the Turkish ones, it is the same speaker |
+| `phrases` | everything that names no horse |
+| one per saddle number | the calls with that number |
+| one per horse of the game's roster | its full name and the calls with it |
 
-Horses of the live races change every day. `.github/workflows/spiker.yml` runs twice a day, speaks the names of today's
-and tomorrow's programme and keeps them on the branch `spiker-names`. The game fetches them from there; a horse without
-a clip is called by its number.
+`said.json` keeps the words and the tone of every recording, so only what is new or has changed is recorded.
+`heard-*.tsv` lists what a speech recogniser understood. No recogniser checks the Kurdish clips.
 
-## Making the clips again
+Horses of the live races change every day. `.github/workflows/spiker.yml` speaks the names of today's and tomorrow's
+programme and keeps them on the branch `spiker-names`. The game fetches them from there; a horse without a recording is
+called by its number. The workflow runs on a schedule only from the main branch.
 
-After a change to `phrases.ts` or to the roster:
+## Recording after a change to `phrases.ts` or the roster
+
+Write the languages (`tr`, `en`, `ku`) into `record.txt` and push it to a `claude/` branch. `.github/workflows/voices.yml` records
+in twenty machines side by side and commits the packs to the same branch. By hand:
 
 ```sh
-pip install voxcpm faster-whisper soundfile librosa
-for l in tr en ku; do
-  bun tools/spiker/jobs.ts $l > /tmp/$l.json
-  KURMANJI=/path/to/Anadil_Kurmanji_TTS python tools/spiker/generate.py speak $l /tmp/$l.json /tmp/clips/$l
-  python tools/spiker/generate.py pack /tmp/clips/$l public/spiker/$l words
-done
-for l in tr en; do python tools/spiker/generate.py pack /tmp/clips/$l public/spiker/$l-names names; done
+pip install voxcpm faster-whisper soundfile
+bun tools/spiker/jobs.ts public/spiker 1 /tmp/jobs
+python tools/spiker/generate.py speak tr /tmp/jobs/0.tr.json /tmp/clips/tr
+python tools/spiker/generate.py pack /tmp/clips public/spiker
 ```
 
-A clip that is already there is kept, so delete the wav of a phrase whose words have changed.
-`heard.tsv` in each folder lists what a speech recogniser understood. No recogniser checks the Kurdish clips here.
+Kurdish needs `KURMANJI=/path/to/Anadil_Kurmanji_TTS`.
 
 ## Voices and licences
 

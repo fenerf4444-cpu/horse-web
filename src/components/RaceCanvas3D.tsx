@@ -49,6 +49,8 @@ import {
 
 export interface PhotoReveal {
   url: string;
+  /** Noses in the picture, in hundredths of its width and height. */
+  noses: { place: number; number: number; x: number; y: number; isPlayer: boolean }[];
   rows: { place: number; name: string; silk: string; isPlayer: boolean; gap: string }[];
 }
 
@@ -65,6 +67,8 @@ export interface HudSnapshot {
   /** Latest signature move of the player, or of a rival close enough to matter. */
   signature?: { seq: number; name: string; horse: string; byPlayer: boolean } | null;
   photo?: PhotoReveal | null;
+  /** The television replay after the finish: the last 100 metres, then the winner. */
+  encore?: { step: 'tape' | 'winner'; remaining: number; winner: { name: string; jockey: string; number: number; time: string; colors: [string, string]; isPlayer: boolean } } | null;
   /** Counts up on the winning nose, for the camera flash. */
   flashSeq?: number;
   /** Headline over the running close-up. */
@@ -180,6 +184,8 @@ export interface RaceControllerHandle {
   /** On to the next horse of the parade, or out of the opening. */
   tapIntro: () => void;
   skipPhoto: () => void;
+  /** Straight on to the horses pulling up. */
+  skipEncore: () => void;
 }
 
 interface RaceCanvas3DProps {
@@ -201,7 +207,8 @@ interface RaceCanvas3DProps {
 const CAMERA_CYCLE: CameraMode[] = ['director', 'follow', 'drone', 'jockey', 'tv', 'orbit360'];
 const INTRO_SECONDS = 5.2;
 const CAMERA_KEY = 'horsetjk_camera';
-const PHOTO_SECONDS = 5;
+const PHOTO_SECONDS = 6;
+const WINNER_SECONDS = 3.6;
 /** The camera the player chose last time; the rider's own eyes otherwise. */
 function readCamera(): CameraMode {
   try {
@@ -404,6 +411,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         skipIntro: nothing,
         tapIntro: nothing,
         skipPhoto: nothing,
+        skipEncore: nothing,
       };
 
       let frameId = 0;
@@ -604,17 +612,19 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let film: { clip: FinishClip; onProgress: (done: number) => void } | null = null;
     const startReplay = (scope: ReplayScope = 'finish') => {
       if (sim.replayFrames.length < 2) return;
-      stage ??= new ReplayStage({
-        frames: sim.replayFrames, horses: sim.horses, view, rigs, scene: sceneBundle, director: camDirector, camera, track: sim.track,
-        distanceMeters: raceConfig.distanceMeters, wetness: sim.dynamicWeather.trackWetness,
-        onFrame: (field) => raceController.updateReplayGallop(field, camera),
-      });
-      stage.start(scope);
+      ensureStage().start(scope);
       replayRef.current = stage;
       pausedRef.current = false;
       photo = null;
+      encore = null;
       audio.ensureStarted();
     };
+    const ensureStage = () =>
+      (stage ??= new ReplayStage({
+        frames: sim.replayFrames, horses: sim.horses, view, rigs, scene: sceneBundle, director: camDirector, camera, track: sim.track,
+        distanceMeters: raceConfig.distanceMeters, wetness: sim.dynamicWeather.trackWetness,
+        onFrame: (field) => raceController.updateReplayGallop(field, camera),
+      }));
     const stopReplay = () => {
       replayRef.current?.leave();
       replayRef.current = null;
@@ -750,7 +760,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       },
       toggleMute: () => {
         mutedRef.current = !mutedRef.current;
-        audio.setVolumes(settingsRef.current.masterVolume, settingsRef.current.crowdVolume, mutedRef.current);
+        audio.setVolumes(settingsRef.current, mutedRef.current);
         return mutedRef.current;
       },
       silenceCommentaryAndSfx: () => {
@@ -773,6 +783,13 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       },
       skipPhoto: () => {
         photoUntil = 0;
+      },
+      skipEncore: () => {
+        if (!encore) return;
+        if (encore === 'tape') endTape();
+        encore = null;
+        photo = null;
+        backToRunOut();
       },
     };
 
@@ -806,6 +823,31 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let photo: PhotoReveal | null = null;
     let photoShown = false;
     let photoUntil = 0;
+    let boltAge = 0;
+    let noses: PhotoReveal['noses'] = [];
+    /** What the television shows between the finish and the run-out. */
+    let encore: 'tape' | 'photo' | 'winner' | null = null;
+    let winnerUntil = 0;
+    const encoreOn = () => settingsRef.current.cinematicOvertakes && !settingsRef.current.reducedCameraMotion && !callbacksRef.current.tutorialHook && sim.replayFrames.length > 60;
+    const endTape = () => {
+      replayRef.current?.leave();
+      replayRef.current = null;
+      camDirector.cut();
+    };
+    const backToRunOut = () => {
+      camDirector.cut();
+      camDirector.mode = 'tv';
+      postFinishOrbitSwitched = false;
+      if (banterOn()) banter.finish(view.of(sim.getPlayerHorse()));
+    };
+    const showWinner = () => {
+      const first = view.of(sim.horses.find((h) => h.rank === 1) ?? sim.getLeader());
+      encore = 'winner';
+      winnerUntil = elapsedTotal + WINNER_SECONDS;
+      sim.salute();
+      camDirector.playShot({ kind: 'winner', subject: first }, WINNER_SECONDS + 0.1, true);
+      audio.playHorseCall('whinny');
+    };
     let signature: HudSnapshot['signature'] = null;
     let signatureUntil = 0;
     /** Breath spent per metre, smoothed over roughly a hundred metres. */
@@ -841,7 +883,19 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         ? { jockey: who.jockey.name, horse: who.profile.name, number: who.saddleNumber ?? who.gateNumber + 1, colors: [who.jockey.silkPrimary, who.jockey.sleeveColor ?? who.jockey.silkSecondary], isPlayer: who.isPlayer }
         : null;
     };
-    const banter = new BanterDirector(raceConfig.weather);
+    const encoreState = (): HudSnapshot['encore'] => {
+      if (encore !== 'tape' && encore !== 'winner') return null;
+      const h = sim.horses.find((o) => o.rank === 1) ?? sim.getLeader();
+      return {
+        step: encore,
+        remaining: replayRef.current?.hud().remaining ?? 0,
+        winner: {
+          name: h.profile.name, jockey: h.jockey.name, number: h.saddleNumber ?? h.gateNumber + 1, time: formatRaceTime(h.finishTimeSec ?? 0),
+          colors: [h.jockey.silkPrimary, h.jockey.sleeveColor ?? h.jockey.silkSecondary], isPlayer: h.isPlayer,
+        },
+      };
+    };
+    const banter = new BanterDirector(raceConfig.weather, sim.horses, raceConfig.distanceMeters);
     const bubbles = bubbleLayerRef.current ? new BanterBubbles(bubbleLayerRef.current) : null;
     banter.onLine = (line) => {
       const speaker = view.horses.find((h) => h.id === line.speakerId);
@@ -865,23 +919,45 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     /** Official picture with the margins, once the player is home and the race was theirs to win. */
     const updatePhoto = (player: HorseSimState) => {
       if (photo) {
-        if (elapsedTotal > photoUntil) photo = null;
+        if (elapsedTotal > photoUntil) {
+          photo = null;
+          if (encore) showWinner();
+        }
         return;
       }
-      if (photoShown || !player.finished || player.rank > 4 || !winnerWireSnapshotUrl) return;
+      if (encore === 'winner' && elapsedTotal > winnerUntil) {
+        encore = null;
+        backToRunOut();
+      }
+      if (photoShown || !player.finished || !winnerWireSnapshotUrl) return;
+      const taped = encoreOn();
+      if (!taped && player.rank > 4) return;
       if (playerHomeAt === 0) {
         playerHomeAt = elapsedTotal;
         if (player.rank === 1) audio.playHorseCall('whinny');
       }
       const home = sim.horses.filter((h) => h.finished).sort((a, b) => a.rank - b.rank);
       const waited = elapsedTotal - playerHomeAt;
-      if (waited < 1 || (home.length < 3 && waited < 1.9)) return;
+      if (taped ? waited < 2 : waited < 1 || (home.length < 3 && waited < 1.9)) return;
       photoShown = true;
+      if (taped) {
+        encore = 'tape';
+        bubbles?.clear();
+        ensureStage().start('line', player.rank <= 3 ? 'player' : 'leader');
+        replayRef.current = stage;
+        camDirector.cut();
+        return;
+      }
+      reveal(player);
+    };
+    const reveal = (player: HorseSimState) => {
+      const home = sim.horses.filter((h) => h.finished).sort((a, b) => a.rank - b.rank);
       camDirector.endShot();
       photoUntil = elapsedTotal + PHOTO_SECONDS;
       const first = home[0].finishTimeSec ?? 0;
       photo = {
-        url: winnerWireSnapshotUrl,
+        url: winnerWireSnapshotUrl!,
+        noses,
         rows: home.slice(0, Math.max(3, player.rank)).map((h) => ({
           place: h.rank,
           name: h.profile.name,
@@ -1100,6 +1176,19 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
 
         if (replayRef.current) {
           replayRef.current.frame(dt);
+          if (encore === 'tape') {
+            raceController.call(dt);
+            if (replayRef.current.tape.progress >= 1) {
+              endTape();
+              encore = 'photo';
+              wireFlashSeq += 1;
+              reveal(view.of(sim.getPlayerHorse()));
+            }
+          }
+        } else if (encore === 'photo') {
+          // The picture lies over everything; the race waits behind it
+          raceController.call(dt);
+          updatePhoto(view.of(sim.getPlayerHorse()));
         } else {
           // Live Race Fixed-Timestep Simulation
           introRef.current = introRemaining > 0;
@@ -1322,6 +1411,13 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               const out =
                 (camera.position.x - sceneBundle.finishLinePos.x) * nx + (camera.position.z - sceneBundle.finishLinePos.z) * nz;
               camera.near = Math.max(0.2, out - sim.track.config.trackWidth / 2 + 0.6);
+              camera.updateProjectionMatrix();
+              camera.updateMatrixWorld(true);
+              noses = field.flatMap((h) => {
+                const at = rigMap.get(h.id)?.noseAnchor.getWorldPosition(_markPos).project(camera);
+                if (!at || Math.abs(at.x) > 0.97 || Math.abs(at.y) > 1 || at.z > 1) return [];
+                return [{ place: h.rank, number: h.saddleNumber ?? h.gateNumber + 1, x: 50 + (mirrored ? -50 : 50) * at.x, y: 50 - 50 * at.y, isPlayer: h.isPlayer }];
+              }).sort((a, b) => a.place - b.place).slice(0, 4);
             });
 
             // Restore exact live positions & foreground inner post visibility
@@ -1372,8 +1468,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             if (!postFinishCamStarted) {
               postFinishCamStarted = true;
               camDirector.mode = 'tv';
-              if (banterOn()) banter.finish(player);
-            } else if (!postFinishOrbitSwitched && sim.cooldownTimer <= 6.8) {
+              if (banterOn() && !encoreOn()) banter.finish(player);
+            } else if (!postFinishOrbitSwitched && !encore && sim.cooldownTimer <= 6.8) {
               postFinishOrbitSwitched = true;
               if (camDirector.mode === 'tv' || camDirector.mode === 'follow' || camDirector.mode === 'sprint') {
                 camDirector.mode = 'orbit360';
@@ -1411,6 +1507,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           const airborne = settingsRef.current.reducedCameraMotion || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.thrill;
           streaks.update(dt * timeScale, airborne * (camDirector.pov ? 0.35 : 1), player.speedMs, camera.aspect);
           raceController.updateFrame(dt, camDirector, camera.position);
+          const sinceBolt = sceneBundle.lastBolt();
+          if (sinceBolt < boltAge) audio.playThunder(0.8 + Math.random());
+          boltAge = sinceBolt;
 
           camera.updateMatrixWorld();
           if (banterOn()) {
@@ -1428,7 +1527,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           } else bubbles?.clear();
 
           // Record and finalize standings seamlessly once cooldown finishes, WITHOUT cutting away from live 3D track!
-          if ((sim.postFinishReady || sim.phase === 'finished') && !resultDispatched && !photo) {
+          if ((sim.postFinishReady || sim.phase === 'finished') && !resultDispatched && !photo && !encore) {
             resultDispatched = true;
 
             if (
@@ -1547,7 +1646,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           overtakeStreak,
           lane: player.lane,
           laneCount: sim.track.config.laneCount,
-          phase: replayRef.current ? 'replay' : sim.phase,
+          encore: encoreState(),
+          phase: replayRef.current && !encore ? 'replay' : sim.phase,
           countdownSec: Math.max(0, sim.countdownTimer),
           cooldownRemainingSec:
             sim.phase === 'cooldown' ? Math.max(0, Math.round(sim.cooldownTimer * 10) / 10) : 0,
@@ -1622,7 +1722,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           scenarioCue,
         };
         callbacksRef.current.onHudUpdate(snap);
-        if (replayRef.current) callbacksRef.current.onReplayUpdate?.(replayRef.current.hud());
+        if (replayRef.current && !encore) callbacksRef.current.onReplayUpdate?.(replayRef.current.hud());
         else callbacksRef.current.tutorialHook?.(snap);
       }
 

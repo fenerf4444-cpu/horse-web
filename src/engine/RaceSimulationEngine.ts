@@ -205,6 +205,7 @@ export class RaceSimulationEngine {
   private friendId: string | null = null;
   private shakeTimer = 0;
   public postFinishReady = false;
+  private saluteFrom = -Infinity;
   public raceTimeSec = 0;
   public replayFrames: ReplayFrame[] = [];
   public telemetry: RaceTelemetryPoint[] = [];
@@ -1091,6 +1092,11 @@ export class RaceSimulationEngine {
     this.phase = 'finished';
   }
 
+  /** The winner stands up and salutes again, for the picture after the replay. */
+  public salute() {
+    this.saluteFrom = this.raceTimeSec;
+  }
+
   /**
    * The run-out. Horses are eased, not braked: they gallop on through the post, come back to a canter over several
    * seconds, the winner salutes and pats the horse, and a beaten rider comes alongside to shake hands.
@@ -1117,7 +1123,7 @@ export class RaceSimulationEngine {
       const close = !!second && winner.distance - second.distance < 0.6;
       const from = close ? 1.5 : 0.7;
       if (friend && shaking) h.jockeyGreet = friend.lane > h.lane ? 1 : -1;
-      else if (since > from && since < from + 3.1) h.jockeyCelebrate = 1;
+      else if ((since > from && since < from + 3.1) || this.raceTimeSec - this.saluteFrom < 3.4) h.jockeyCelebrate = 1;
       if (close && second && since < 1.4) h.jockeyLookYaw = second.lane > h.lane ? 0.7 : -0.7;
     } else if (winner) {
       // The beaten riders look across at who has won

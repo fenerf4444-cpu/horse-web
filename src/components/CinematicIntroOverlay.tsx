@@ -38,9 +38,16 @@ export const CinematicIntroOverlay: React.FC<CinematicIntroOverlayProps> = ({
   useEffect(() => {
     const vid = videoRef.current;
     if (vid) {
-      vid.play().catch(() => {
-        // Autoplay fallback handled by timer below
-      });
+      // The app may open with sound; a browser only after the first touch, and then the film starts silent
+      vid.muted = masterVolume <= 0.01;
+      vid.volume = Math.max(0.2, Math.min(1, masterVolume));
+      vid.play().then(
+        () => setAudioStarted(!vid.muted),
+        () => {
+          vid.muted = true;
+          vid.play().catch(() => {});
+        }
+      );
     }
 
     // 10.0s source video + safety margin
@@ -103,8 +110,6 @@ export const CinematicIntroOverlay: React.FC<CinematicIntroOverlayProps> = ({
         ref={videoRef}
         poster="./media/intro.jpg"
         src={INTRO_VIDEO_SRC}
-        autoPlay
-        muted
         playsInline
         preload="auto"
         onTimeUpdate={(e) => {

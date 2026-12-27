@@ -1,5 +1,7 @@
+import { Exchange, fill, HORSE_GATE, HORSE_PAIR, JOCKEY_AHEAD, LOSER, Mood, Remark, SOLO, Talk, WINNER } from '../data/banter';
 import { isDark, isRaining } from '../data/weather';
 import { HorseSimState, WeatherType } from '../types/game';
+import { raceRating } from './raceRating';
 
 export type BanterVoice = 'jockey' | 'horse';
 
@@ -31,188 +33,23 @@ export interface OvertakeMoment {
   byPlayer: boolean;
 }
 
-const JOCKEY_PASSING = [
-  'Selam! Finişte sana da yer tutarım!',
-  'Sinyal verdim, görmedin mi?',
-  'Pardon, hızlı şerit burası mıydı?',
-  'Rüzgâr mı esti? Yok yok, bendim!',
-  'Navigasyonun “geri dön” mü diyor?',
-  'Sen manzarayı izle, kupaya ben bakarım!',
-  'Toz seviyorsan arkamda kal!',
-  'El frenini indirmeyi unutmuşsun!',
-  'Finişten sana kartpostal atarım!',
-  'Sen çayı demle, ben kupayı alıp geliyorum!',
-  'Burası koşu mu, park yeri mi?',
-  'Kusura bakma, fırında böreğim var!',
-  'Yol ver, benim at tuvalete yetişecek!',
-  'Arkadan görünüşümü beğendin mi? Alış!',
-  'Bir an seni tabela sandım!',
-  'Acele etme, ödül törenine yetişirsin!',
-  'Atına söyle, bu koşu yürüyüş değil!',
-  'Üzülme, ikincilik de çok havalı!',
-  'Çekil aslanım, büyükler koşuyor!',
-  'Bu at mı, bahçe süsü mü?',
-  'Gaza bas gaza! Ha, sende gaz yokmuş!',
-  'Sana bakınca frenim tutuyor, bakmıyorum!',
-  'Kaplumbağa liginden mi geldin?',
-  'Hava atma, nefesin yetmez!',
-  'Dur, sana yürüteç getireyim!',
-  'Kupayı görürsen bana ait, dokunma!',
-  'O kırbaçla sinek mi kovalıyorsun?',
-  'Seninle yarışmak dinlenmek gibi!',
-  'Hey {rakip}, ayakkabın çözülmüş! Şaka şaka, güle güle!',
-  '{rakip}, bana çay söyle, birazdan dönmem!',
-  'Affedersin, finiş bu taraftan mıydı?',
-  'Atın el frenine basmış, bir bak istersen!',
-  'Bu geçiş ücretsizdi, bir dahaki paralı!',
-  'Kameraya gülümse, arka planda çıkacaksın!',
-  '{rakip}, yolun açık olsun! Arkası tamamen senin.',
-  'Sana yer ayırdım: tam arkamda!',
-  'Seninki koşuyor mu, düşünüyor mu?',
-  'Ben ineyim de sen de geç bari! Yok, inmem.',
-  'Bugün hava güzel, sen gez biraz!',
-  'Merak etme, sonucu sana anlatırım!',
-];
+/** Lines already used, across races, so nothing comes back before everything else has been heard. */
+const heard = new Map<unknown, number>();
+let tick = 0;
 
-const JOCKEY_REPLY = [
-  'Sen bekle, son düzlükte konuşuruz!',
-  'Benimki daha ısınıyor!',
-  'Hey, orası benim şeridimdi!',
-  'Yavaş git, ileride radar var!',
-  'Nal sesinden duyamadım, ne dedin?',
-  'Atım diyette, ondan ağır!',
-  'Kibarlıktan yol verdim, kibarlıktan!',
-  'Kask saçımı bozdu, moralim yok!',
-  'Bu lafı finişte de söyle bakalım!',
-  'Tamam ama selfie çekmeden geçme!',
-  'Çok konuşanın nefesi çabuk biter!',
-  'Lafla at yürümez, görürsün!',
-  'Dilin atından hızlı maşallah!',
-  'Gül gül, son gülen fotoğrafa çıkar!',
-  'Şov bitti mi? Ben başlıyorum!',
-  '{rakip}, o lafı turşu yap, kışa lazım olur!',
-  'Geç geç, trafik cezası sana gelsin!',
-  'Ben burada stratejik oyalanıyorum!',
-  'Git sen, kapıyı açık bırak!',
-  'Benim at mola hakkını kullanıyor!',
-  'Sırtındaki numarayı beğendim, okuyorum!',
-  'Dur kaçma, hesabı kim ödeyecek?',
-];
-
-const RIVAL_PASSING = [
-  'Günaydın! Koşu başladı, haberin var mı?',
-  'İleriden bir şey lazım mı?',
-  'Sağdan geliyorum, soldan üzülüyorsun!',
-  'Atın mola mı verdi?',
-  'Bu tozu sana hediye ediyorum!',
-  'Kenara çekil, paket servis geçiyor!',
-  'Seni aynada bile göremiyorum artık!',
-  'Bir çay içimi önden gidiyorum!',
-  'Yarış mı? Ben ısınma sanıyordum!',
-  'Sen acele etme, sonuncuya da alkış var!',
-  'Pes edersen söyle, el sallarım!',
-  'O at yem mi yiyor, uyku ilacı mı?',
-  '{rakip}, seni tribünden soruyorlar!',
-  'Atına kahve söyleyeyim mi?',
-  'Affedersin, dalmışım, seni geçmişim!',
-  'Senin tempoda ben kitap okuyorum!',
-  'Selam {rakip}! Güle güle {rakip}!',
-  'Tozlu yolların kralı sensin artık!',
-  'Bu virajı sana bırakıyorum, düzlük benim!',
-];
-
-const PLAYER_REPLY = [
-  'Keyfini çıkar, birazdan geliyorum!',
-  'Seni öne aldım, rüzgârı sen kes!',
-  'Planın bir parçası bu, planın!',
-  'Yer tut, yanına geleceğim!',
-  'Bol bol konuş, nefesin bitsin!',
-  'Sırtını iyi tanıyayım diye bıraktım!',
-  'Havan sönünce haber ver, pompam var!',
-  'Az sonra bu lafı sana yedireceğim!',
-  '{rakip}, fotofinişte görüşürüz!',
-  'Isınıyoruz daha, film başlamadı!',
-  'Kaç bakalım, ayak izlerini takip ediyorum!',
-  'Sen kaç, ben kovalamayı severim!',
-  'Not aldım, defterin kabardı {rakip}!',
-];
-
-const HORSE_CHAT: [string, string][] = [
-  ['Sabahki havuçtan sen de yedin mi?', 'Yedim, şu an roket yakıtı gibi yanıyor!'],
-  ['Üstümdeki hâlâ “deh” diyor.', 'Benimki dizginle gitar çalıyor!'],
-  ['Nallar yeni mi? Yakışmış!', 'Dört alana dört ödedim, kampanya yok!'],
-  ['Kuyruğunu yüzümden çeker misin?', 'O kuyruk değil, şampuan reklamı!'],
-  ['Finişte ne varmış?', 'Bir kova elma diyorlar. Çekil!'],
-  ['Ben buraya kilo vermeye geldim.', 'Belli, eyer bile terledi!'],
-  ['Sen terliyor musun?', 'Hayır, doğal parlaklık bu!'],
-  ['Bu virajı da mı döneceğiz?', 'Yok, düz gidip denize girelim!'],
-  ['Jokeyim kahvaltıda ne yedi biliyor musun?', 'Hissettim, benim nal bile düzleşti!'],
-  ['Kişnesem ayıp olur mu?', 'Kişne kişne, tribün bayılıyor!'],
-  ['Sen o meşhur at mısın?', 'İmza vermem, nal baskısı veririm!'],
-  ['Tozun hep bana geliyor!', 'O toz değil, yıldız tozu!'],
-  ['Yarıştan sonra ne yapıyorsun?', 'Ayakta uyuyacağım, her zamanki gibi.'],
-  ['Kaçıncıyız?', 'Saymayı bilmiyorum, ben atım!'],
-  ['Beni mi takip ediyorsun?', 'Sen önümde duruyorsun kardeşim!'],
-  ['Benim dedem de burada koşmuş.', 'Hâlâ bitirememiş mi?'],
-  ['Bak bende dil var, bııı!', 'Bende de var ama terbiyem de var!'],
-  ['Dilimi çıkarınca hızlanıyorum!', 'Rüzgâr tutuyordur, yelken gibi!'],
-  ['Senin jokey horluyor mu?', 'Hayır, o benim karnım!'],
-  ['Hangi burçsun?', 'Yem burcu, yükselenim saman!'],
-  ['Kaç beygir gücündesin?', 'Bir. Sayması kolay oluyor!'],
-  ['Benim nalım 46 numara.', 'Benimki dört ayrı numara, moda!'],
-  ['Şu tribündeki bana mı el salladı?', 'Yok, sinek kovaladı!'],
-  ['Dört nala mı gidiyoruz?', 'Ben beşinciyi arıyorum!'],
-  ['Sence neden hep sola dönüyoruz?', 'Sağa dönen eve gitmiş!'],
-  ['Selfie çekelim mi?', 'Parmağım yok, sen bas!'],
-  ['Yelen dökülüyor galiba.', 'O dökülme değil, aerodinamik!'],
-  ['Ben aslında dansçı olacaktım.', 'Belli, düz gidemiyorsun!'],
-];
-
-const HORSE_GATE = [
-  'Kapı açılınca ilk ben çıkarım!',
-  'Heyecandan nalım titriyor. Belki de acıktım.',
-  'Yanımdakiler çok ciddi. Hiç mi eğlenmiyorlar?',
-  'Kapı dar, göbeğimi içeri çektim. Çabuk aç!',
-  'Yandakine dil çıkardım, konsantrasyonu bitti.',
-  'Son kez soruyorum: havuç yanında mı?',
-];
-
-/** What the player's own horse mutters to its jockey, by situation. */
-const SOLO = {
-  flow: ['İşte bu tempo! Böyle akşama kadar koşarım.', 'Ritmi bulduk, müziği sen aç!', 'Nallarım kendi kendine koşuyor sanki.', 'Rüzgâr yeleme fön çekiyor, bozma!', 'Böyle gidersek terlemeden kazanırım.', 'Sen otur, manzarayı izle, bende bu iş.', 'Kalbim saat gibi, tık tık tık.', 'Bak ne kadar hızlıyım, dilim arkada kaldı!', 'Bu tempoda türkü söylenir, sen başla!', 'Nal sesim bugün çok formda, duyuyor musun?'],
-  lead: ['Önümde kimse yok. Manzara çok güzelmiş!', 'Liderlik bana yakıştı, değil mi?', 'Arkadan nal sesi geliyor, bakma ama.', 'Onlara el salla, ayıp olmasın.', 'Önde olmanın kötü yanı yok, düşündüm.', 'Tozu onlar yutsun, ben değil!', 'Arkadakilere dil çıkardım, görmediler. Bir daha!', 'Öndeyim diye söylemiyorum ama öndeyim!', 'Kırmızı halı nerede? Çime razıyım.'],
-  spent: ['Pilim bitti patron. Dizgini çek, nefes alayım!', 'Yıldızlar görüyorum, hem de gündüz!'],
-  sulk: ['Yeter ama! Davul muyum ben?', 'Küstüm, koşmuyorum. Üç saniye!', 'O kırbacı bir de sen tatsana!'],
-  boxed: ['Önüm duvar gibi! Beni dışarı çıkar.', 'Burada kaldık patron, bir boşluk bul!', 'Kuyruk seyretmeye gelmedim ben!', 'Trafik var, kornam da yok!', 'Şu öndeki sinyal vermeden durdu!', 'Asansöre sıkışmış gibiyiz!', 'Öndeki kuyruk burnuma giriyor, hapşıracağım!'],
-  tired: ['Baldırlarım yanıyor, biraz dizgin lütfen.', 'Bana bir kova su, acil!', 'Ben iyiyim. Yalan söyledim, değilim.', 'Bitiş direğini biri yaklaştırsa olmaz mı?', 'Dört ayağım var, dördü de yoruldu.', 'Dilim yere değecek, haberin olsun.', 'Nefesim önden gitti, ben yetişeceğim.', 'Bacaklarım toplantıda, birazdan döner.'],
-  back: ['Acele etme, onları son düzlükte yerim.', 'Arkadan hepsinin saçı görünüyor, komik!', 'Bırak kaçsınlar, planım var benim.', 'Son gülen iyi kişner.', 'Sabret, onların pili bitecek.', 'Sondan saymayı biliyor musun? Birinciyiz!', 'Buradan tüm yarış görünüyor, en iyi yer!'],
-  fast: ['Yavaş patron, bu gazla finişi göremem!', 'Biraz sakin, daha yolumuz var.', 'Gaz pedalı değil o, benim!'],
-  final: ['Son düzlük! Tribün bizi bekliyor!', 'Elma kovasını görüyorum, bas!', 'Şimdi tam zamanı, uçalım!', 'Kanat çıkardım sayılır, tutun!', 'Bugün akşam yemeği çifte porsiyon!', 'Finişi gördüm, el sallıyor!', 'Şimdi bas, yarın dinleniriz!', 'Kupa parladı, gözüm kamaştı!'],
-  calm: ['Sabahki havuç roket yakıtı gibi yanıyor.', 'Yarıştan sonra ayakta uyuyacağım, her zamanki gibi.', 'Benim dedem de burada koşmuş.', 'Kilo mu aldın sen? Eyer öyle diyor.', 'Bu çimen çok taze, bir ısırık alsam mı?', 'Eve dönünce kuyruğumu ördüreceğim.', 'Şu kuş bizimle yarışıyor galiba.', 'Sence zebralar formalı doğmuş at mı?', 'Bir at bara girmiş. Sonunu unuttum, ben de atım.', 'Kaskını beğendim. İçinde ne var?', 'Dün rüyamda sen beni taşıyordun.', 'Acaba nalburda indirim var mı?', 'Kişneyince yankı oldu, çok yakışıklıymışım.', 'Sana bir sır vereyim: pist yuvarlak.'],
-  rain: ['Fönüm bozuldu ya!', 'Çamur banyosu cilde iyi gelirmiş.', 'Bir şemsiye taksan bana, hayır demem.', 'Su birikintisinde kendimi gördüm, yakışıklı!'],
-  night: ['Bu saatte ahırda uyuyor olmam lazımdı.', 'Projektör en iyi tarafımı aldı mı?', 'Gece vardiyası zammını konuşalım mı?', 'Ay mı o, projektör mü? Kişnesem mi?'],
-} as const;
-
-const WINNER = ['Kupayı parlatın, geliyoruz!', 'Elma kovası bizde, dağılın!', 'Fotoğrafı sağdan çekin, iyi çıkıyorum!', 'Kupa benim, saman atımın!', 'Anne, televizyondayım!', 'Bugün herkese limonata benden!'];
-const LOSER = ['Atım “bu ısınmaydı” diyor!', 'Sayılmaz, güneş gözüme girdi!', 'Haftaya rövanş, çaylar benden!', 'Kazanmadık ama çok eğlendik!', 'Bizim at fotoğraf için yavaşladı!', 'Planımız buydu, gerçekten!'];
-
-class Deck<T> {
-  private queue: T[] = [];
-  private last?: T;
-  constructor(private readonly items: T[]) {}
-  draw(): T {
-    if (this.queue.length === 0) {
-      const last = this.last;
-      this.queue = [...this.items];
-      for (let i = this.queue.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [this.queue[i], this.queue[j]] = [this.queue[j], this.queue[i]];
-      }
-      if (this.queue.length > 1 && this.queue[this.queue.length - 1] === last) this.queue.reverse();
-    }
-    return (this.last = this.queue.pop() as T);
-  }
+/** Of all that is true at this moment, prefers what is about this moment, then what has been longest unheard. */
+function pick<T extends readonly unknown[]>(items: readonly T[], when: (item: T) => ((t: Talk) => boolean) | undefined, t: Talk): T {
+  const fits = items.filter((i) => when(i)?.(t) ?? true);
+  const pointed = fits.filter((i) => when(i));
+  const pool = pointed.length > 0 && Math.random() < 0.7 ? pointed : fits;
+  const oldest = Math.min(...pool.map((i) => heard.get(i) ?? 0));
+  const fresh = pool.filter((i) => (heard.get(i) ?? 0) === oldest);
+  const item = fresh[Math.floor(Math.random() * fresh.length)];
+  heard.set(item, ++tick);
+  return item;
 }
+const exchange = (items: Exchange[], t: Talk) => pick(items, (i) => i[2], t);
+const remark = (items: Remark[], t: Talk) => fill(pick(items, (i) => i[1], t)[0], t);
 
 /** Turkish genitive for a horse name: "Karayel" -> "Karayel'in". */
 export function genitive(name: string): string {
@@ -245,17 +82,6 @@ interface PassWatch {
  */
 export class BanterDirector {
   public onLine: (line: BanterLine) => void = () => {};
-  private readonly decks = {
-    passing: new Deck(JOCKEY_PASSING),
-    reply: new Deck(JOCKEY_REPLY),
-    rival: new Deck(RIVAL_PASSING),
-    playerReply: new Deck(PLAYER_REPLY),
-    chat: new Deck(HORSE_CHAT),
-    gate: new Deck(HORSE_GATE),
-    solo: Object.fromEntries(Object.entries(SOLO).map(([k, v]) => [k, new Deck<string>([...v])])) as Record<keyof typeof SOLO, Deck<string>>,
-    winner: new Deck(WINNER),
-    loser: new Deck(LOSER),
-  };
   private readonly queue: Scheduled[] = [];
   private readonly watch = new Map<string, PassWatch>();
   private readonly active: { until: number; voice: BanterVoice; speaker: HorseSimState; target: HorseSimState | null }[] = [];
@@ -271,7 +97,21 @@ export class BanterDirector {
   private gateChatDone = false;
   private finishDone = false;
 
-  constructor(private readonly weather: WeatherType) {}
+  private readonly placeBefore = new Map<string, number>();
+
+  constructor(private readonly weather: WeatherType, private readonly field: readonly HorseSimState[], private readonly distanceMeters: number) {}
+
+  private talk(me: HorseSimState, other: HorseSimState | null = null): Talk {
+    return {
+      me, other,
+      left: Math.max(0, this.distanceMeters - me.distance),
+      runners: this.field.length,
+      weather: this.weather,
+      outside: !!other && me.lane > other.lane,
+      gained: (this.placeBefore.get(me.id) ?? me.rank) - me.rank,
+      better: other ? raceRating(me) - raceRating(other) : 0,
+    };
+  }
 
   private get busy(): boolean {
     return this.queue.length > 0 || this.clock < this.quietUntil;
@@ -319,18 +159,13 @@ export class BanterDirector {
   duel(player: HorseSimState, rival: HorseSimState, playerAhead: boolean): number {
     if (this.clock < this.nextDuelAt || this.queue.some((q) => q.target)) return 0;
     this.queue.length = 0;
-    const horses = Math.random() < 0.55;
+    const horses = Math.random() < 0.5;
     const voice: BanterVoice = horses ? 'horse' : 'jockey';
-    let first = playerAhead ? player : rival;
-    let lines: [string, string];
-    if (horses) {
-      lines = this.decks.chat.draw();
-      first = player;
-    } else {
-      lines = playerAhead ? [this.decks.passing.draw(), this.decks.reply.draw()] : [this.decks.rival.draw(), this.decks.playerReply.draw()];
-    }
+    const first = horses || playerAhead ? player : rival;
     const second = first === player ? rival : player;
-    lines = [lines[0].replaceAll('{rakip}', second.jockey.name), lines[1].replaceAll('{rakip}', first.jockey.name)];
+    const [says, answer] = exchange(horses ? HORSE_PAIR : JOCKEY_AHEAD, this.talk(first, second));
+    // Both speak of the same metres, whoever asks
+    const lines = [fill(says, this.talk(first, second)), fill(answer, { ...this.talk(second, first), left: this.talk(first).left })];
     const start = 0.35;
     const turn = start + readingTime(lines[0]) + 0.15;
     this.say(start, voice, first, second, lines[0]);
@@ -377,14 +212,14 @@ export class BanterDirector {
   protest(h: HorseSimState, about: 'sulk' | 'spent') {
     if (this.queue.some((q) => q.target)) return;
     this.queue.length = 0;
-    this.say(0.1, 'horse', h, null, this.decks.solo[about].draw());
+    this.say(0.1, 'horse', h, null, remark(SOLO[about], this.talk(h)));
     this.nextSoloAt = this.clock + 9;
   }
 
   gateChat(player: HorseSimState) {
     if (this.gateChatDone) return;
     this.gateChatDone = true;
-    this.say(0.2, 'horse', player, null, this.decks.gate.draw());
+    this.say(0.2, 'horse', player, null, remark(HORSE_GATE, this.talk(player)));
     this.stickOut(player, this.clock + 1.2, 1.6);
   }
 
@@ -393,7 +228,15 @@ export class BanterDirector {
     this.finishDone = true;
     this.queue.length = 0;
     if (player.rank <= 3) this.stickOut(player, this.clock + 3.4, 4);
-    this.say(1.1, 'jockey', player, null, player.rank === 1 ? this.decks.winner.draw() : this.decks.loser.draw());
+    this.say(1.1, 'jockey', player, null, this.verdict(player));
+  }
+
+  private verdict(player: HorseSimState): string {
+    const time = (h?: HorseSimState) => h?.finishTimeSec ?? player.finishTimeSec ?? 0;
+    const other = this.field.find((h) => h.rank === (player.rank === 1 ? 2 : 1));
+    // The runner-up may still be on the way home: then its distance to the post tells
+    const lengths = other?.finished ? Math.abs(time(player) - time(other)) / 0.16 : Math.max(0, this.distanceMeters - (other?.distance ?? 0)) / 2.4;
+    return remark(player.rank === 1 ? WINNER : LOSER, { ...this.talk(player), better: lengths });
   }
 
   /** `dt` is wall time, so conversations keep their rhythm in slow motion. */
@@ -404,11 +247,12 @@ export class BanterDirector {
     fieldSize: number;
   }) {
     this.clock += dt;
+    if (params.racing && this.placeBefore.size === 0) for (const h of this.field) this.placeBefore.set(h.id, h.rank);
     for (let i = this.active.length - 1; i >= 0; i--) if (this.active[i].until < this.clock) this.active.splice(i, 1);
 
     if (params.racing && !this.busy && this.clock > this.nextSoloAt && params.remaining > 60) {
       const mood = this.mood(params.player, params.remaining, params.fieldSize);
-      const line = this.decks.solo[mood].draw();
+      const line = remark(SOLO[mood], this.talk(params.player));
       this.say(0, 'horse', params.player, null, line);
       if (mood === 'lead' || mood === 'spent' || /\b[dD]il/.test(line)) this.stickOut(params.player, this.clock + 0.8, 2.6);
       this.nextSoloAt = this.clock + 13 + Math.random() * 5;
@@ -433,7 +277,7 @@ export class BanterDirector {
     }
   }
 
-  private mood(h: HorseSimState, remaining: number, fieldSize: number): keyof typeof SOLO {
+  private mood(h: HorseSimState, remaining: number, fieldSize: number): Mood {
     if (h.ride.burnout) return 'spent';
     if (h.blockedAhead) return 'boxed';
     if (h.stamina < 22) return 'tired';

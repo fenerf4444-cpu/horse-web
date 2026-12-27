@@ -1,5 +1,5 @@
+import { SoundPanel } from './SoundPanel';
 import { WEATHER_NAMES } from '../data/weather';
-import { ANNOUNCER_LANGUAGES } from '../engine/announcer/phrases';
 import { courseFor } from '../data/tracks';
 import React, { useEffect, useState } from 'react';
 import { showPrivacyChoices, useAds } from '../utils/ads';
@@ -2288,7 +2288,7 @@ export const SettingsAndQAScreen: React.FC<{
 
               <label className="clay-card-soft flex flex-col gap-1.5 justify-center p-3 rounded-2xl">
                 <span className="font-extrabold text-slate-800">
-                  Ana Ses & Menü Müziği ({Math.round(settings.masterVolume * 100)}%)
+                  Genel ses ({Math.round(settings.masterVolume * 100)}%)
                 </span>
                 <input
                   type="range"
@@ -2303,27 +2303,11 @@ export const SettingsAndQAScreen: React.FC<{
                 />
               </label>
 
-              <label className="clay-card-soft flex flex-col gap-1.5 justify-center p-3 rounded-2xl">
-                <span className="font-extrabold text-slate-800">
-                  Tribün Atmosferi ({Math.round(settings.crowdVolume * 100)}%)
-                </span>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={settings.crowdVolume}
-                  onChange={(e) =>
-                    onUpdateSettings({ ...settings, crowdVolume: Number(e.target.value) })
-                  }
-                  className="accent-amber-500"
-                />
-              </label>
+              <SoundPanel settings={settings} onChange={onUpdateSettings} />
 
               {[
                 ['adaptiveResolution', 'Otomatik Çözünürlük Optimizasyonu'],
                 ['reducedCameraMotion', 'Jokey Kamerası Sallantı Azaltma'],
-                ['commentaryEnabled', 'Yarış spikeri (sesli anlatım)'],
               ].map(([key, label]) => (
                 <label
                   key={key}
@@ -2338,23 +2322,6 @@ export const SettingsAndQAScreen: React.FC<{
                   />
                 </label>
               ))}
-              <div role="radiogroup" aria-label="Spikerin dili" className="clay-card-soft min-h-[44px] flex items-center justify-between gap-2 p-1.5 pl-3 rounded-2xl">
-                <span className="font-extrabold text-slate-800">Spiker dili</span>
-                <span className="flex gap-1">
-                  {ANNOUNCER_LANGUAGES.map((l) => (
-                    <button
-                      key={l.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={settings.announcerLanguage === l.id}
-                      onClick={() => onUpdateSettings({ ...settings, commentaryEnabled: true, announcerLanguage: l.id })}
-                      className={`min-h-[44px] px-3 rounded-xl font-extrabold ${settings.announcerLanguage === l.id ? 'bg-amber-400 text-slate-900' : 'text-slate-700'}`}
-                    >
-                      {l.label}
-                    </button>
-                  ))}
-                </span>
-              </div>
             </div>
           )}
 
@@ -2395,7 +2362,7 @@ export const SettingsAndQAScreen: React.FC<{
                   </button>
                 )}
                 <p className="text-[13px] font-medium text-slate-600 leading-snug">
-                  horsefun bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur. Program ve AGF bilgileri TJK’nin herkese açık bülteninden, harita Natural Earth’ten alınır.
+                  horsefun bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur. Program ve AGF bilgileri TJK’nin herkese açık bülteninden, harita Natural Earth’ten alınır. Pistlerin biçimi © OpenStreetMap katkıcıları ve Copernicus Sentinel verilerinden çıkarıldı.
                 </p>
               </div>
 

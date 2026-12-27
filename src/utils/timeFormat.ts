@@ -39,11 +39,13 @@ export function formatRaceTimeSpoken(seconds: number): string {
 
 export function formatTurfMargin(gapSec: number): string {
   if (gapSec <= 0.001) return 'Birinci';
-  if (gapSec < 0.025) return 'Burun Farkı';
-  if (gapSec < 0.055) return 'Baş Farkı';
-  if (gapSec < 0.095) return 'Boyun Farkı';
-  if (gapSec < 0.165) return 'Yarım Boy';
-  if (gapSec < 0.245) return '3/4 Boy';
-  if (gapSec < 0.34) return '1 Boy';
-  return `${(gapSec / 0.27).toFixed(1)} Boy`;
+  // A horse's length goes by in about 0.16 seconds at racing speed
+  const lengths = gapSec / 0.16;
+  if (lengths < 0.08) return 'Burun Farkı';
+  if (lengths < 0.2) return 'Baş Farkı';
+  if (lengths < 0.38) return 'Boyun Farkı';
+  if (lengths < 0.63) return 'Yarım Boy';
+  if (lengths < 0.88) return '3/4 Boy';
+  const halves = Math.round(lengths * 2) / 2;
+  return `${String(halves).replace('.', ',')} Boy`;
 }

@@ -11,6 +11,7 @@ import { LiveRaceHud } from '../../src/components/LiveRaceHud';
 import { ReplayHud } from '../../src/components/ReplayHud';
 import { ReplayHud as ReplayState } from '../../src/engine/ReplayStage';
 import { HudSnapshot, RaceCanvas3D, RaceControllerHandle } from '../../src/components/RaceCanvas3D';
+import { courseFor } from '../../src/data/tracks';
 import { HIPPODROMES, HORSES, JOCKEYS } from '../../src/data/roster';
 import { createDefaultSettings } from '../../src/engine/SaveGameManager';
 import { clipCaption } from '../../src/engine/raceNewspaper';
@@ -34,7 +35,7 @@ let draw = true;
 for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced'] as const) {
   const orig = WebGL2RenderingContext.prototype[name] as (...a: unknown[]) => void;
   (WebGL2RenderingContext.prototype as any)[name] = function (...a: unknown[]) {
-    if (draw) orig.apply(this, a);
+    if (draw || (this.canvas as HTMLCanvasElement).width === 1280) orig.apply(this, a);
   };
 }
 
@@ -77,7 +78,7 @@ function autopilot(h: HudSnapshot) {
     if (beat < 0.08) { if (!drove) c.triggerRhythm(); drove = true; } else drove = false;
     c.setEasePace(!h.pace.stretch && h.pace.effort > h.pace.high);
   }
-  c.setJoystickSteer(h.blockedAhead ? (h.freeSide === 'left' ? -0.8 : 0.8) : h.lane > 2.2 ? -0.35 : 0);
+  c.setJoystickSteer(h.blockedAhead ? (h.freeSide === 'left' ? -0.8 : 0.8) : h.lane > 2.2 ? (courseFor(hippo, cfg.surface).clockwise ? 0.35 : -0.35) : 0);
   if (h.driveReady && !h.isSprinting && h.sprintCharges > 0 && c.beat() < 0.12) c.triggerSprint();
 }
 

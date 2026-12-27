@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createTrackLife } from './environment/trackLife';
+import { createRaceday } from './environment/raceday';
 import { JOCKEYS } from '../data/roster';
 import { createCrowdFlair } from './environment/crowdFlair';
 import { DynamicWeatherState, GraphicsQuality, HorseSimState, SurfaceType, WeatherType } from '../types/game';
@@ -135,6 +136,7 @@ export function buildRaceEnvironment(params: {
   const ground = createGround({
     track, surface, loadTexture, dryField: dry, lush: atm.night ? 0.6 : 1 - 0.14 * Math.min(1, atm.rain), apronFrom: stand.from, apronTo: stand.to,
   });
+  const raceday = createRaceday(track, paint, stand);
   const boards = createBoards(track);
   const posts = createPosts(track, paint);
   const gate = createStartGate(track, paint);
@@ -143,7 +145,7 @@ export function buildRaceEnvironment(params: {
   const horizon = createHorizon(track, hippo, atm.night);
   const flags = createFlags(track, wind);
   const courseFlags = createCourseFlags(track, paint, wind);
-  textures.push(boards.texture, video.texture, flags.texture, courseFlags.texture, ...posts.textures, ...gate.textures, ...lights.textures, ...horizon.textures);
+  textures.push(raceday.texture, boards.texture, video.texture, flags.texture, courseFlags.texture, ...posts.textures, ...gate.textures, ...lights.textures, ...horizon.textures);
   const crowd = createCrowd({
     seats: stand.seats,
     accent: hippo.adBoardColors,
@@ -162,7 +164,7 @@ export function buildRaceEnvironment(params: {
   });
   const trees = createTrees({ track, atmosphere: atm, loadTexture, uniforms: wind, density: detail });
   scene.add(
-    ground.mesh, createRails(track, paint), stand.group, boards.mesh, posts.group, posts.inner,
+    ground.mesh, raceday.group, createRails(track, paint), stand.group, boards.mesh, posts.group, posts.inner,
     gate.group, video.group, lights.group, horizon.group, flags.mesh, courseFlags.group, crowd.mesh, flair.group, trees
   );
   if (detail > 0.5 && !isSoftwareGl) {
