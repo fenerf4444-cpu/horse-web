@@ -1,0 +1,122 @@
+/**
+ * What the game and the room server (online/worker.ts) say to each other. Both sides import this file, so it may
+ * not import anything of the game itself.
+ *
+ * Every horse has exactly one owner: its rider's phone, or for the horses nobody rides the phone of one player, the
+ * "pacer". The owner simulates the horse and reports it a few times a second; everyone else carries the horse on from
+ * the last report. The server passes the reports on, keeps the clock and writes the official result.
+ */
+export const PROTOCOL = 1;
+
+export const FIELD_SIZE = 10;
+/** Open races leave at every full slot of this many seconds, so people who press the button around the same time meet. */
+export const SLOT_SECONDS = 120;
+/** Who arrives later than this before the start goes into the next race. */
+export const LAST_CALL_SECONDS = 8;
+/** Between "to the gates" and the gates opening: the phones load the course in this time. */
+export const LOADING_SECONDS = 14;
+export const NAME_LENGTH = 12;
+export const ROOM_CODE_LENGTH = 5;
+/** Letters and digits that cannot be mistaken for each other when a code is read out. */
+export const CODE_LETTERS = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
+
+export const HORSE_IDS = [
+  'bold_pilot', 'karayel', 'turbo', 'kafkasli', 'ribella', 'yavuzstar',
+  'hizlibatur', 'ayabakan', 'long_runner', 'piano_sonata', 'sahbatur', 'bosphorus_star',
+] as const;
+
+export interface OnlineCourse {
+  name: string;
+  hippodrome: string;
+  distance: number;
+  surface: 'turf' | 'dirt' | 'synthetic';
+  weather: 'sunny' | 'partly_cloudy' | 'sunset' | 'night' | 'overcast' | 'light_rain';
+}
+export const COURSES: readonly OnlineCourse[] = [
+  { name: 'İstanbul Sprint', hippodrome: 'veliefendi', distance: 1400, surface: 'turf', weather: 'sunny' },
+  { name: 'Ege Akşamı', hippodrome: 'sirinyer', distance: 1400, surface: 'dirt', weather: 'sunset' },
+  { name: 'Başkent Koşusu', hippodrome: 'ankara', distance: 1600, surface: 'turf', weather: 'partly_cloudy' },
+  { name: 'Çukurova Kumu', hippodrome: 'yesiloba', distance: 1300, surface: 'dirt', weather: 'sunny' },
+  { name: 'Boğaz Gecesi', hippodrome: 'veliefendi', distance: 1600, surface: 'synthetic', weather: 'night' },
+  { name: 'Uludağ Yağmuru', hippodrome: 'osmangazi', distance: 1400, surface: 'turf', weather: 'light_rain' },
+  { name: 'Akdeniz Sentetiği', hippodrome: 'antalya', distance: 1500, surface: 'synthetic', weather: 'sunset' },
+  { name: 'Kartepe Kumu', hippodrome: 'kartepe', distance: 1400, surface: 'dirt', weather: 'overcast' },
+];
+
+/** One horse as its owner sees it: [index in the field, metres run, metres per second over the ground, lane, lanes per second sideways, tempo 0-100, breath 0-100, flags, strikes so far]. */
+export type HorseReport = [number, number, number, number, number, number, number, number, number];
+export const SPRINTING = 1;
+export const REINED_IN = 2;
+
+export interface RoomPlayer {
+  seat: number;
+  name: string;
+  horse: string;
+  ready: boolean;
+}
+
+export interface FieldEntry {
+  horse: string;
+  /** The seat of the player who rides it; null when nobody does. */
+  seat: number | null;
+  name: string | null;
+}
+
+export interface RaceCard {
+  no: number;
+  seed: number;
+  course: number;
+  /** Server clock, milliseconds, when the gates open. */
+  startAt: number;
+  field: FieldEntry[];
+}
+
+export interface Placing {
+  index: number;
+  /** Seconds; null for a horse whose time was never reported. */
+  time: number | null;
+}
+
+export type ClientMessage =
+  | { t: 'hello'; v: number; key: string; name: string; horse: string }
+  | { t: 'pick'; horse: string }
+  | { t: 'ready'; on: boolean }
+  | { t: 'course'; course: number }
+  /** The owner of a friends' room sends everybody to the gates. */
+  | { t: 'start' }
+  | { t: 'clock'; c: number }
+  | { t: 's'; r: number; c: number; h: HorseReport[] }
+  | { t: 'home'; r: number; h: [number, number][] }
+  /** Out of the race, but still in the room. */
+  | { t: 'leave' };
+
+export type ServerMessage =
+  | { t: 'room'; you: number; open: boolean; /** What friends type in; for an open race the slot and table to come back to. */ code: string; owner: number; course: number; leavesAt: number | null; racing: boolean; players: RoomPlayer[] }
+  | { t: 'go'; now: number; pacer: number; gone: number[]; race: RaceCard }
+  | { t: 'clock'; c: number; now: number }
+  | { t: 's'; r: number; c: number; h: HorseReport[] }
+  | { t: 'pacer'; r: number; seat: number; /** Riders who have left; their horses run on with the pacer. */ gone: number[] }
+  | { t: 'home'; r: number; h: [number, number][] }
+  | { t: 'end'; r: number; order: Placing[] }
+  | { t: 'taken' }
+  | { t: 'refused'; why: 'full' | 'racing' | 'version' | 'unknown' | 'busy' };
+
+const fold = (s: string) =>
+  s.toLocaleLowerCase('tr-TR').replace(/[ıİ]/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o')
+    .replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's');
+const RUDE_ANYWHERE = ['orospu', 'yarrak', 'amcik', 'gotver', 'pezevenk', 'kahpe', 'fuck', 'bitch', 'nigger', 'nigga', 'hitler'];
+/** Rude only as a word of their own: "Klasik" and "Nazife" are fine. */
+const RUDE_WORDS = ['pic', 'sik', 'amk', 'aq', 'ibne', 'got', 'shit', 'cunt', 'nazi', 'porn', 'rape'];
+const isRude = (name: string) => {
+  const plain = fold(name);
+  return RUDE_ANYWHERE.some((r) => plain.replace(/[^a-z]/g, '').includes(r)) || plain.split(/[^a-z]+/).some((w) => RUDE_WORDS.includes(w));
+};
+
+/** The nickname as the others see it: letters, digits and single spaces, never empty and never foul. */
+export function cleanName(raw: unknown, seat: number): string {
+  const name = String(raw ?? '').normalize('NFC').replace(/[^\p{L}\p{N} ]/gu, '').replace(/ +/g, ' ').trim().slice(0, NAME_LENGTH).trim();
+  return !name || isRude(name) ? `Jokey ${seat + 1}` : name;
+}
+
+export const cleanCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, ROOM_CODE_LENGTH);
+export const isCode = (code: string) => code.length === ROOM_CODE_LENGTH && [...code].every((c) => CODE_LETTERS.includes(c));

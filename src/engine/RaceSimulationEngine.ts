@@ -39,6 +39,7 @@ import { createPace, distanceMisfit, driveReserve, selfPreservation, EFFORT_KMH,
 import {
   RideEvent, WHIP_LIMIT, againstNature, breathBack, createRide, driveStroke, foulsOf, judgeBeat, liftKmh, prizeShare, rideDrag, slipstream, strike, strikePower, updateRide,
 } from './riding';
+import type { RaceLink } from '../online/RaceLink';
 import { TjkComputedRunner, TjkRaceEntry, TjkSaveState } from '../types/tjk';
 
 export interface RaceConfig {
@@ -91,6 +92,8 @@ export interface RaceConfig {
     isPlayer: boolean;
   }[];
   jockeyRatingBefore?: number;
+  /** Set when other people ride in this race over the internet. */
+  online?: RaceLink;
   tjkMeta?: {
     dateStr: string;
     hippoKey: string;
@@ -906,6 +909,22 @@ export class RaceSimulationEngine {
   }
 
   public step(dt: number, playerInput: PlayerInputState) {
+    const link = this.config.online;
+    if (!link || this.phase === 'cooldown' || this.phase === 'finished') this.advance(dt, playerInput);
+    else {
+      // Online every phone runs by the clock of the room: a late one hurries, an early one waits a step
+      const due = link.stepsDue(this.phase, this.raceTimeSec);
+      if (due === 0) this.clearEvents();
+      for (let i = 1; i <= due; i++) {
+        const now = i === due ? playerInput : { ...playerInput, rhythmJustPressed: false, reinJustPressed: false, sprintJustPressed: false };
+        this.advance(dt, now);
+        if (this.phase !== 'racing') break;
+      }
+    }
+    link?.report(this.horses, this.raceTimeSec, this.phase);
+  }
+
+  private clearEvents() {
     this.events.hoofEvents.length = 0;
     this.events.signatureEvents.length = 0;
     this.events.rideEvents.length = 0;
@@ -914,9 +933,30 @@ export class RaceSimulationEngine {
     this.events.sprintIntensityEvents.length = 0;
     this.events.duelShiftEvents.length = 0;
     this.events.dramaticPhotoEvents.length = 0;
+  }
+
+  /** The horse is ridden on another phone and we have just heard from it. */
+  private isAway(h: HorseSimState): boolean {
+    return this.config.online?.isAway(h.index, this.raceTimeSec) ?? false;
+  }
+
+  /** Who the horses without a rider race against: the player, or online the nearest of all the people in the race. */
+  private riderNear(h: HorseSimState): HorseSimState {
+    const link = this.config.online;
+    let best = this.getPlayerHorse();
+    if (!link) return best;
+    for (const o of this.horses) {
+      if (link.isRider(o.index) && !o.finished && (best.finished || Math.abs(o.distance - h.distance) < Math.abs(best.distance - h.distance))) best = o;
+    }
+    return best;
+  }
+
+  private advance(dt: number, playerInput: PlayerInputState) {
+    this.clearEvents();
+    const link = this.config.online;
 
     if (this.phase === 'countdown') {
-      this.countdownTimer -= dt;
+      this.countdownTimer = link ? link.secondsToGates() : this.countdownTimer - dt;
       // Rapid-fill Start Gate Reflex bar (0 -> 100 repeating cleanly every ~0.83s, sweet-spot 78..90%)
       if (!this.startGate.locked) {
         const fillSpeed = 120;
@@ -975,7 +1015,7 @@ export class RaceSimulationEngine {
       for (const h of this.horses) {
         if (h.finished) {
           this.stepCooldownHorse(h, dt);
-        } else {
+        } else if (!this.isAway(h)) {
           this.processOpponentAI(h, dt);
           this.updateRhythmAndSprint(h, dt);
         }
@@ -984,7 +1024,8 @@ export class RaceSimulationEngine {
       this.evaluatePackRelations();
       for (const h of this.horses) {
         if (!h.finished) {
-          this.stepHorsePhysics(h, dt);
+          if (this.isAway(h)) link?.carry(h, this.raceTimeSec, dt, this.track.getCurvatureProgressRatio(h.distance, h.lane));
+          else this.stepHorsePhysics(h, dt);
         }
       }
       this.resolveCollisions(dt);
@@ -1017,7 +1058,8 @@ export class RaceSimulationEngine {
         continue;
       }
 
-      if (h.isPlayer) {
+      if (this.isAway(h)) continue;
+      if (h.isPlayer && !link?.autopilot) {
         this.processPlayerInput(h, playerInput, dt);
       } else {
         this.processOpponentAI(h, dt);
@@ -1033,7 +1075,8 @@ export class RaceSimulationEngine {
     // 4. Update Speed Physics, Stamina, Harmony, and Integration
     for (const h of this.horses) {
       if (h.finished) continue;
-      this.stepHorsePhysics(h, dt);
+      if (this.isAway(h)) link?.carry(h, this.raceTimeSec, dt, this.track.getCurvatureProgressRatio(h.distance, h.lane));
+      else this.stepHorsePhysics(h, dt);
     }
 
     // 5. Resolve Lane & Horse-to-Horse Contact Physics (no pass-through!)
@@ -1601,8 +1644,8 @@ export class RaceSimulationEngine {
    * in the straight only a rival that is being passed fights back, so the better ride still decides the race.
    */
   private rivalry(h: HorseSimState, dt: number): number {
-    if (h.isPlayer || this.phase !== 'racing' || this.raceTimeSec < 5) return 0;
-    const me = this.getPlayerHorse();
+    if (h.isPlayer || this.phase !== 'racing' || this.raceTimeSec < 5 || this.config.online?.isRider(h.index)) return 0;
+    const me = this.riderNear(h);
     if (me.finished) return 0;
     const gap = me.distance - h.distance;
     if (!h.pace.stretch) {
@@ -2269,11 +2312,17 @@ export class RaceSimulationEngine {
       h.finished = true;
       h.noseCrossTimeSec = exactTime;
       h.finishTimeSec = exactTime;
+      this.config.online?.crossed(h.index, exactTime);
       h.jockeyCelebrate = 0;
     }
   }
 
   private updateRankings() {
+    // The phone a horse is ridden on measures its time; ours was only an estimate
+    for (const h of this.horses) {
+      const told = h.finished ? this.config.online?.homeTime(h.index) : undefined;
+      if (told !== undefined) h.noseCrossTimeSec = h.finishTimeSec = told;
+    }
     const sorted = [...this.horses].sort((a, b) => {
       if (a.finished && b.finished) {
         return (a.noseCrossTimeSec ?? 9999) - (b.noseCrossTimeSec ?? 9999);
@@ -2525,6 +2574,7 @@ export class RaceSimulationEngine {
         h.finished = true;
         h.noseCrossTimeSec = this.raceTimeSec + rem / Math.max(10, h.speedMs);
         h.finishTimeSec = h.noseCrossTimeSec;
+        this.config.online?.crossed(h.index, h.noseCrossTimeSec);
       }
     }
     this.updateRankings();

@@ -34,6 +34,7 @@ import {
   User,
   Volume2,
   X,
+  Users,
 } from 'lucide-react';
 import { CinematicIntroOverlay } from './components/CinematicIntroOverlay';
 import { CAREER_STAGES, HIPPODROMES, HORSES, JOCKEYS, getRegionalRaces } from './data/roster';
@@ -114,6 +115,9 @@ import {
   WeatherType,
   StorySave,
 } from './types/game';
+import { invitedTo, OnlineResult, OnlineScreen } from './online/OnlineScreen';
+import { onlineRaceConfig } from './online/raceConfig';
+import { online } from './online/RoomClient';
 import { deleteRaceReplay10s, loadRaceReplay10s, saveRaceReplay10s } from './utils/replayStorage';
 
 type ScreenId =
@@ -131,6 +135,7 @@ type ScreenId =
   | 'stats'
   | 'free_race'
   | 'tjk_live'
+  | 'online'
   | 'photofinish'
   | 'gallery'
   | 'gear_shop'
@@ -199,10 +204,12 @@ const SURFACE_LABEL: Record<SurfaceType, string> = {
 export default function App() {
   const [save, setSave] = useState<CareerSaveData>(() => loadCareerSave() ?? createInitialCareerSave());
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
-  const [screen, setScreen] = useState<ScreenId>('title');
+  /** The room a friend's link leads to. */
+  const [invitation] = useState(invitedTo);
+  const [screen, setScreen] = useState<ScreenId>(() => (invitation ? 'online' : 'title'));
   const [pickingHorse, setPickingHorse] = useState(false);
   const ads = useAds();
-  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes);
+  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes || invitation !== null);
   const [lastExitHint, setLastExitHint] = useState(false);
   const [titleRevealKey, setTitleRevealKey] = useState(1);
   const [musicRunning, setMusicRunning] = useState(() => menuMusicEngine.isRunning());
@@ -403,6 +410,25 @@ export default function App() {
     },
     [save.jockeyRating]
   );
+
+  useEffect(() => {
+    // Friends may start the next race while we still look at the last result
+    online.onGo = (link, seat) => launchRace(onlineRaceConfig(link, seat));
+  }, [launchRace]);
+  useEffect(() => {
+    if (screen !== 'online' && screen !== 'racing') online.quit();
+  }, [screen]);
+  const backToRoom = useCallback(() => {
+    controllerRef.current?.silenceCommentaryAndSfx();
+    setRaceResult(null);
+    setResultsModalOpen(false);
+    setInReplay(false);
+    setPaused(false);
+    online.leaveRace();
+    // An open race has no room to go back to: on to the next one
+    if (online.view.room?.open !== false) online.quit();
+    setScreen('online');
+  }, []);
 
   const startCareerStage = useCallback(
     (
@@ -888,13 +914,14 @@ export default function App() {
   );
 
   const leaveRace = useCallback(() => {
+    if (activeRaceConfig?.online) return backToRoom();
     controllerRef.current?.silenceCommentaryAndSfx();
     setRaceResult(null);
     setResultsModalOpen(false);
     setInReplay(false);
     setPaused(false);
     setScreen(activeRaceConfig?.mode === 'tjk_live' ? 'tjk_live' : activeRaceConfig?.story ? 'career' : 'hub');
-  }, [activeRaceConfig]);
+  }, [activeRaceConfig, backToRoom]);
 
   const leaveReplay = useCallback(() => {
     controllerRef.current?.stopReplay();
@@ -923,10 +950,11 @@ export default function App() {
     if (resultsModalOpen || inReplay || hud.phase === 'cooldown') return;
     setPaused((p) => {
       const next = !p;
-      controllerRef.current?.setPaused(next);
+      // Online the others ride on, so only the menu opens
+      if (!activeRaceConfig?.online) controllerRef.current?.setPaused(next);
       return next;
     });
-  }, [resultsModalOpen, inReplay, hud.phase]);
+  }, [resultsModalOpen, inReplay, hud.phase, activeRaceConfig]);
 
   // ------------------ BACK BUTTON OF THE PHONE OR THE BROWSER ------------------
   useRootBack(
@@ -952,7 +980,7 @@ export default function App() {
         navigateScreen(stableBack, 'back');
         setStableBack('hub');
       } else {
-        navigateScreen(screen === 'hub' || screen === 'career' || screen === 'tjk_live' ? 'title' : 'hub', 'back');
+        navigateScreen(screen === 'hub' || screen === 'career' || screen === 'tjk_live' || screen === 'online' ? 'title' : 'hub', 'back');
       }
       return true;
     },
@@ -1119,6 +1147,19 @@ export default function App() {
                 >
                   <Radio className="w-5 h-5" />
                   <span>CANLI YARIŞ</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    unlockSharedAudioContext();
+                    menuMusicEngine.setState(true, musicLevel, 'hub');
+                    menuMusicEngine.unlock();
+                    setScreen('online');
+                  }}
+                  className="min-h-[52px] px-6 py-3 clay-btn-coral clay-press font-display-turf text-xl font-black tracking-wide flex items-center gap-2 whitespace-nowrap shrink-0"
+                >
+                  <Users className="w-5 h-5" />
+                  <span>ONLINE YARIŞ</span>
                 </button>
 
                 <div className="flex items-center gap-2.5">
@@ -2227,6 +2268,18 @@ export default function App() {
     );
   }
 
+  if (screen === 'online') {
+    return (
+      <OnlineScreen
+        horseId={save.selectedHorseId}
+        masterVolume={settings.masterVolume}
+        invitation={invitation}
+        onHorse={(id) => updateSave({ ...save, selectedHorseId: id })}
+        onBack={() => navigateScreen('title', 'back')}
+      />
+    );
+  }
+
   if (screen === 'settings') {
     return (
       <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
@@ -2350,7 +2403,7 @@ export default function App() {
         <div className="absolute inset-0 z-30 bg-[#0d1c38]/75 flex items-center justify-center p-4">
           <div className="anim-modal-enter w-full max-w-sm max-h-full overflow-y-auto clay-card p-5 flex flex-col gap-2.5 text-center">
             <h2 className="font-display-turf text-3xl font-black italic text-slate-900">
-              Yarış Duraklatıldı
+              {activeRaceConfig?.online ? 'Yarış sürüyor' : 'Yarış Duraklatıldı'}
             </h2>
             <p className="text-xs font-semibold text-slate-600">
               {activeRaceConfig?.raceName} · {activeRaceConfig?.hippodrome.name}
@@ -2361,18 +2414,20 @@ export default function App() {
             >
               <Play className="w-4 h-4 fill-current" /> Yarışa Devam Et
             </button>
-            <button
-              onClick={() =>
-                activeRaceConfig &&
-                launchRace(activeRaceConfig, {
-                  scenarioId: activeScenarioId,
-                  tutorial: isTutorialRace,
-                })
-              }
-              className="min-h-[46px] w-full py-2.5 clay-btn-sky clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
-            >
-              <RotateCcw className="w-4 h-4" /> Yarışı Yeniden Başlat
-            </button>
+            {!activeRaceConfig?.online && (
+              <button
+                onClick={() =>
+                  activeRaceConfig &&
+                  launchRace(activeRaceConfig, {
+                    scenarioId: activeScenarioId,
+                    tutorial: isTutorialRace,
+                  })
+                }
+                className="min-h-[46px] w-full py-2.5 clay-btn-sky clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
+              >
+                <RotateCcw className="w-4 h-4" /> Yarışı Yeniden Başlat
+              </button>
+            )}
             <button
               role="switch"
               aria-checked={settings.cinematicOvertakes}
@@ -2388,13 +2443,34 @@ export default function App() {
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <Home className="w-4 h-4" />{' '}
-              {activeRaceConfig?.mode === 'tjk_live' ? 'Programa Dön' : 'Yarıştan Çık (Ana Menü)'}
+              {activeRaceConfig?.online ? 'Yarışı Bırak' : activeRaceConfig?.mode === 'tjk_live' ? 'Programa Dön' : 'Yarıştan Çık (Ana Menü)'}
             </button>
           </div>
         </div>
       )}
 
-      {raceResult && resultsModalOpen && !inReplay && (
+      {activeRaceConfig?.online && hud.phase === 'countdown' && hud.countdownSec > 3 && (
+        <p className="ol-gates">Kapılar <b>{Math.ceil(hud.countdownSec)}</b> sn sonra açılıyor</p>
+      )}
+      {activeRaceConfig?.online && resultsModalOpen && !inReplay && (
+        <OnlineResult
+          onReplay={() => {
+            setInReplay(true);
+            controllerRef.current?.startReplay();
+          }}
+          onRoom={() => {
+            const again = online.view.room?.open !== false;
+            backToRoom();
+            if (again) online.join({ kind: 'open' }, online.nickname, save.selectedHorseId);
+          }}
+          onMenu={() => {
+            backToRoom();
+            setScreen('title');
+          }}
+        />
+      )}
+
+      {raceResult && resultsModalOpen && !inReplay && !activeRaceConfig?.online && (
         <PostRaceModal
           summary={raceResult.summary}
           photoEntry={raceResult.photoEntry}

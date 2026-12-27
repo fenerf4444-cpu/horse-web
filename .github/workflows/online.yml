@@ -1,0 +1,32 @@
+# Runs a whole online race against a room server started here, and against the live one.
+name: Online race
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['online/**', 'src/online/**', 'src/engine/RaceSimulationEngine.ts', 'tools/qa/online.ts', '.github/workflows/online.yml']
+permissions:
+  contents: read
+jobs:
+  race:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        server: ['ws://127.0.0.1:8788', 'wss://horsetjk-online.sinyal.workers.dev']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - if: startsWith(matrix.server, 'ws:')
+        working-directory: online
+        run: |
+          bun install --frozen-lockfile
+          bun run lint
+          bunx wrangler dev --port 8788 > /tmp/server.log 2>&1 &
+          timeout 60 bash -c 'until curl -sf http://127.0.0.1:8788/ > /dev/null; do sleep 1; done'
+      - run: bunx tsx tools/qa/online.ts
+        env:
+          ONLINE_SERVER: ${{ matrix.server }}
