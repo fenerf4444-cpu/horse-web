@@ -79,6 +79,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: 'spoken-*', path: spoken }
       - run: |
+          # Every sentence is recorded already, as after merging a branch that has the recordings
+          if ! ls -d spoken/*/ > /dev/null 2>&1; then echo 'Nothing new to record'; exit 0; fi
           sudo apt-get install -y -q ffmpeg
           mkdir -p clips
           for d in spoken/*/; do
