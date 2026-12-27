@@ -113,6 +113,7 @@ export class FieldRigs {
         horseTongue: h.ride.burnout && !h.finished ? 1 : talk?.horseTongue,
         finished: h.finished,
         spent: h.finished ? spentness(h) : 0,
+        urging: h.finished ? 0 : Math.min(1, Math.max(0, (h.pace.effort - 58) / 34)),
         ownEyes: h.id === p.eyesOf,
         jockeyGreet: h.jockeyGreet,
       });

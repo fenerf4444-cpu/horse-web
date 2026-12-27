@@ -45,7 +45,7 @@ const cfg: any = {
   surface: q.get('surface') ?? 'dirt', weather: q.get('weather') ?? 'sunny', playerHorse: HORSES[Number(q.get('horse') ?? 1)], playerJockey: JOCKEYS[0],
   opponentCount: Number(q.get('n') ?? 9), aiDifficulty: Number(q.get('ai') ?? 0.55), seed: Number(q.get('seed') ?? 7),
 };
-const settings = { ...createDefaultSettings(), adaptiveResolution: false, graphicsQuality: (q.get('q') ?? 'high') as any, announcerLanguage: (q.get('lang') ?? 'tr') as any, tempoControl: (q.get('tempo') ?? 'buttons') as any, steerControl: (q.get('steer') ?? 'buttons') as any };
+const settings = { ...createDefaultSettings(), adaptiveResolution: false, graphicsQuality: (q.get('q') ?? 'high') as any, announcerLanguage: (q.get('lang') ?? 'tr') as any, tempoControl: (q.get('tempo') ?? 'buttons') as any, steerControl: (q.get('steer') ?? 'buttons') as any, leftHandedMobile: q.has('left'), buttonScale: Number(q.get('size') ?? 1) };
 
 function App() {
   const [hud, setHud] = useState<HudSnapshot | null>(null);

@@ -261,3 +261,4 @@
 .lrh-left .lrh-ladder { right: auto; left: 0; } .lrh-left .lrh-pads:has(.lrh-ladder) .lrh-whip { right: auto; left: 98px; }
 .lrh-pads, .lrh-turn { zoom: var(--pad, 1); }
 @media (orientation: landscape) and (max-height: 520px) { .lrh-ladder button { height: 40px; } .lrh-pads:has(.lrh-ladder) { height: 170px; } .lrh .lrh-tempo.plain { order: 2; flex: 1 1 0; align-self: flex-end; } }
+@media (orientation: landscape) and (max-height: 520px) { .lrh-left:has(.lrh-ladder) .lrh-tower { margin-left: 205px; margin-top: -92px; } }

@@ -86,6 +86,8 @@ export interface HorseAnimParams {
   gogglesUp?: boolean;
   /** Past the post: the rider stands up and lets the horse run out. */
   finished?: boolean;
+  /** 0..1 how hard the rider drives with hands and shoulders. */
+  urging?: number;
   /** The picture is taken through this rider's eyes: arms out over the neck, nothing of the body in the way. */
   ownEyes?: boolean;
   /** Reaching out to the rider alongside: size 0..1, sign = side (+ right). */
@@ -207,6 +209,7 @@ interface RigState {
   move: number;
   speed: number;
   sprint: number;
+  urge: number;
   fatigue: number;
   rein: number;
   lean: number;
@@ -459,6 +462,7 @@ export function buildHorseRig(
     move: 0,
     speed: 0,
     sprint: 0,
+    urge: 0,
     fatigue: 0,
     rein: 0,
     lean: 0.5,
@@ -620,6 +624,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   s.speed = k(s.speed, moving ? p.speedKmh : 0, 8);
   const sprinting = p.animState === 'sprint' || p.animState === 'finish_drive' || (p.sprintRemaining ?? 0) > 0;
   s.sprint = k(s.sprint, moving && sprinting ? 1 : 0, 5);
+  s.urge = k(s.urge, moving ? clamp(p.urging ?? 0, 0, 1) : 0, 4);
   s.fatigue = k(s.fatigue, moving && (p.animState === 'fatigued' || (p.stamina ?? 100) < 22) ? 1 : 0, 2.5);
   s.rein = k(s.rein, p.isCheckingRein ? 1 : 0, 7);
   s.lean = k(s.lean, moving ? p.jockeyLean : 0.42, 5);
@@ -819,7 +824,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
 
   /* ================= JOCKEY ================= */
   const cel = s.celebrate;
-  const drive = s.move * clamp(0.35 + 0.75 * s.sprint + 0.3 * s.duel - 0.5 * s.rein, 0, 1.25) * (1 - cel) * (1 - s.stand);
+  const drive = s.move * clamp(0.3 + Math.max(0.8 * s.sprint, 0.85 * s.urge) + 0.3 * s.duel - 0.5 * s.rein, 0, 1.35) * (1 - cel) * (1 - s.stand);
   // A quick shove as the neck reaches out, a slower gather as it comes back
   const swing = TAU * (p.stridePhase + 0.12);
   const beat = Math.sin(swing + 0.45 * Math.cos(swing));
@@ -853,7 +858,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   // Nobody sits like a statue: the back gives with the stride and the chest heaves after the race
   const breath = s.stand * 0.022 * Math.sin(time * 5.2 + s.seed);
   const torso =
-    upright + horsePitch * 0.25 + cel * 0.34 + 0.10 * drive * beat + s.rein * 0.2 * (1 - stand) - 0.08 * s.sprint * (1 - cel) + stand * 0.5 + breath - greet * 0.06;
+    upright + horsePitch * 0.25 + cel * 0.34 + 0.12 * drive * beat + s.rein * 0.2 * (1 - stand) - 0.08 * s.sprint * (1 - cel) + stand * 0.5 + breath - greet * 0.06;
   const twist = s.whipT < 1 ? s.whipSide * Math.sin(Math.min(1, s.whipT * 1.7) * Math.PI) * 0.44 : 0;
   const tauntTwist = s.taunt * s.tauntSide * 0.32 + glance * 0.3 + s.greet * 0.34;
   const setJ = (name: string, pz: number, yw: number, rx = 0) => {
@@ -919,7 +924,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     const hd = ix[`jha${side}`];
     placeChild(s, ua);
     _target.subVectors(t.bind[hd], t.bind[neck]).applyQuaternion(s.rot[neck]).add(s.pos[neck]);
-    _target.x += -0.075 + 0.105 * drive * beat + 0.045 * s.sprint * (1 - stand) - s.rein * 0.14 * (1 - stand) - stand * 0.13;
+    _target.x += -0.075 + 0.125 * drive * beat + 0.045 * s.sprint * (1 - stand) - s.rein * 0.14 * (1 - stand) - stand * 0.13;
     _target.y += 0.062 + 0.012 * drive * beat + s.rein * 0.05 * (1 - stand) + upright * 0.03 + stand * 0.05;
     if (s.swapT < 1) _target.z -= sd * 0.06 * Math.sin(Math.PI * s.swapT);
     // Hands close together and well up the neck: a short rein
@@ -932,7 +937,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
       const take = clamp(lateral * sd, -1, 1);
       _target.set(
         // Riding a finish the hands punch up the neck with every stride; on a hold they come back to the chest
-        0.83 + 0.03 * s.move * Math.sin(swing) + 0.075 * drive * beat + 0.03 * s.sprint - 0.11 * s.rein - 0.035 * take,
+        0.83 + 0.03 * s.move * Math.sin(swing) + 0.07 * drive * beat + 0.03 * s.sprint - 0.11 * s.rein - 0.035 * take,
         1.862 + 0.018 * s.move * Math.sin(swing + 1.1 + 0.25 * sd) + 0.03 * drive * Math.sin(swing + 1.6) + 0.035 * s.rein,
         (0.185 + 0.03 * s.rein + 0.02 * Math.max(0, take)) * sd
       );
