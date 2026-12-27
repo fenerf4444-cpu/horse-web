@@ -1,3 +1,4 @@
+import type { HorseLook } from '../data/look';
 import type { DayForm } from '../engine/raceDay';
 import type { AnnouncerLanguage } from '../engine/announcer/phrases';
 export type SurfaceType = 'turf' | 'dirt' | 'synthetic';
@@ -123,6 +124,10 @@ export interface HorseProfile {
   morphology: HorseMorphology;
   visuals: HorseVisuals;
   defaultGear?: EquippedHorseGear;
+  /** Mane and forelock; natural when absent. */
+  look?: HorseLook;
+  /** Ridden by a person: its own saddle cloth is shown on every phone. */
+  ownCloth?: boolean;
 }
 
 export interface JockeySpecialty {
@@ -342,7 +347,10 @@ export interface TrackRecord {
   achievedAt: number;
 }
 
-export type CosmeticGearSlot = 'headgear' | 'bridle' | 'saddle_pad' | 'leg_wraps';
+export type CosmeticGearSlot = 'headgear' | 'bridle' | 'saddle_pad' | 'leg_wraps' | 'charm';
+
+/** Ornaments, modelled in src/engine/ManeStyles.ts. */
+export type CharmStyle = 'nazar' | 'plume' | 'garland' | 'collar' | 'bells';
 
 export type CosmeticStyleVariant =
   | 'ear_bonnet'
@@ -353,7 +361,8 @@ export type CosmeticStyleVariant =
   | 'pro_leather'
   | 'royal_trim'
   | 'wrap_classic'
-  | 'wrap_chevron';
+  | 'wrap_chevron'
+  | CharmStyle;
 
 export interface CosmeticGearItem {
   id: string;

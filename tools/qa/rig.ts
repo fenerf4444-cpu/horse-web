@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { inOwnColours, loadSilk } from '../../src/engine/silkImage';
+import { HorseLook, readLook } from '../../src/data/look';
+import type { EquippedHorseGear } from '../../src/types/game';
 import { HORSES, JOCKEYS } from '../../src/data/roster';
 import { buildHorseRig, updateHorseRigAnimation, preloadHorseGlbModel, HorseAnimParams } from '../../src/engine/HorseMeshBuilder';
 
@@ -26,7 +28,7 @@ floor.receiveShadow = true;
 scene.add(floor);
 const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
 
-type Shot = { horse?: number; jockey?: number; silk?: string; cam: [number, number, number]; look: [number, number, number]; fov?: number; settle?: number; seq?: number; mask?: boolean; cut?: boolean; hide?: string; portrait?: boolean; head?: boolean; p?: Partial<HorseAnimParams> };
+type Shot = { turnout?: Partial<HorseLook>; gear?: EquippedHorseGear; horse?: number; jockey?: number; silk?: string; cam: [number, number, number]; look: [number, number, number]; fov?: number; settle?: number; seq?: number; mask?: boolean; cut?: boolean; hide?: string; portrait?: boolean; head?: boolean; p?: Partial<HorseAnimParams> };
 (window as unknown as { shot: (s: Shot[]) => Promise<string> }).shot = async (shots) => {
   await preloadHorseGlbModel();
   const cv = document.createElement('canvas');
@@ -36,7 +38,7 @@ type Shot = { horse?: number; jockey?: number; silk?: string; cam: [number, numb
   const g = cv.getContext('2d')!;
   await Promise.all(shots.map((s) => s.silk && loadSilk(s.silk)));
   shots.forEach((s, i) => {
-    const rig = buildHorseRig(HORSES[s.horse ?? 0], inOwnColours({ ...JOCKEYS[s.jockey ?? 0], silkImage: s.silk }), (s.horse ?? 0) + 1);
+    const rig = buildHorseRig({ ...HORSES[s.horse ?? 0], look: s.turnout && readLook(s.turnout), ownCloth: true }, inOwnColours({ ...JOCKEYS[s.jockey ?? 0], silkImage: s.silk }), (s.horse ?? 0) + 1, 4, s.gear);
     scene.add(rig.root);
     if (s.p?.ownEyes) rig.jockeyHead.visible = !!s.head;
     const base: HorseAnimParams = { animState: 'cruise', stridePhase: 0, speedKmh: 60, curvature: 0, jockeyLean: 0.6, jockeyLookYaw: 0, jockeyCelebrate: 0, isWet: false, elapsedSec: 0, stamina: 70 };

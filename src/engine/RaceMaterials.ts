@@ -39,6 +39,8 @@ export interface RigUniforms {
   uFace: { value: number[] };
   /** 1 while the picture is taken through this rider's eyes: closer arms, separate hands. */
   uOwn: { value: number };
+  /** 1 paints the loose mane onto the neck; 0 for manes that are tied, braided or cut. */
+  uManePaint: { value: number };
 }
 
 export function createRigUniforms(): RigUniforms {
@@ -51,6 +53,7 @@ export function createRigUniforms(): RigUniforms {
     uDirt: { value: 0 },
     uFace: { value: [0, 0, 0, 0, 0] },
     uOwn: { value: 0 },
+    uManePaint: { value: 1 },
   };
 }
 
@@ -137,7 +140,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         float rib = exp(-dot((position - vec3(-.02,1.15,0.)) * vec3(3.4,3.,1.), (position - vec3(-.02,1.15,0.)) * vec3(3.4,3.,1.)));
         transformed += normal * (flex * .010 * uSpeed + rib * .007 * sin(6.2832 * uPhase + uTime * 1.6 * (1. - uSpeed)));`,
       fragDecl: /* glsl */ `
-        uniform vec3 uBase, uSecond, uDark, uMuzzle, uMane; uniform float uPoints, uBlaze, uDapple, uSeed; uniform vec4 uSocks;
+        uniform vec3 uBase, uSecond, uDark, uMuzzle, uMane; uniform float uPoints, uBlaze, uDapple, uSeed, uManePaint; uniform vec4 uSocks;
         float seg(vec2 p, vec2 a, vec2 b){ vec2 d = b - a; return distance(p, a + d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }
         float groove(vec2 p, vec2 a, vec2 b, float w){ float d = seg(p, a, b) / w; return exp(-d * d); }
         // Furrows between the big muscle groups, 0..1
@@ -209,7 +212,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         c *= mix(.36, 1.0, smoothstep(.10, .92, ao));
         // The mane lies over to the right in thick, wavy locks; the loose hair cards only fray its edge
         float along = (b.x - .46) / .70, over = b.z + .012;
-        float inMane = smoothstep(-.02, .05, along) * (1. - smoothstep(1.0, 1.05, along)) * smoothstep(1.36, 1.44, b.y);
+        float inMane = smoothstep(-.02, .05, along) * (1. - smoothstep(1.0, 1.05, along)) * smoothstep(1.36, 1.44, b.y) * uManePaint;
         float mane = 0., locks = 0.;
         if (inMane > .01) {
           float fall = max(0., over) + max(0., 1.0 - normalize(vBindN).y) * .10;
