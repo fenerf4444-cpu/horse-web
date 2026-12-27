@@ -13,6 +13,8 @@ const SERVER = process.env.ONLINE_SERVER ?? 'ws://127.0.0.1:8788';
 const NativeSocket = globalThis.WebSocket;
 /** A browser sends the address of its page along; the server lets nobody else in. */
 class PhoneSocket extends NativeSocket {
+  /** The line is dead, but nobody has told either end. */
+  dead = false;
   private live = { message: null as unknown, close: null as unknown };
   constructor(url: string) {
     super(url, { headers: { Origin: 'http://localhost' } } as never);
@@ -21,6 +23,7 @@ class PhoneSocket extends NativeSocket {
     let queue: Promise<unknown> = Promise.resolve();
     this.live.message = cb;
     super.onmessage = cb && ((e) => {
+      if (this.dead) return;
       const due = performance.now() + 40 + Math.random() * 60;
       queue = queue.then(() => sleep(Math.max(0, due - performance.now()))).then(() => this.live.message === cb && cb(e));
     });
@@ -30,7 +33,7 @@ class PhoneSocket extends NativeSocket {
     super.onclose = cb && ((e) => void setTimeout(() => this.live.close === cb && cb(e), 110));
   }
   override send(data: string) {
-    setTimeout(() => this.readyState === 1 && super.send(data), 40);
+    setTimeout(() => !this.dead && this.readyState === 1 && super.send(data), 40);
   }
 }
 globalThis.WebSocket = PhoneSocket as never;
@@ -227,7 +230,73 @@ async function main() {
   await until('the next table', () => next.client.view.status === 'lobby', 8000);
   check('whoever comes after the start gets a room of their own', next.client.view.room!.players.length === 1);
 }
-main().catch((e) => check(String(e), false)).then(async () => {
+/** Everything that goes wrong on real phones, in a second room at the same time. */
+async function rough() {
+  const code = newCode();
+  const socketOf = (r: Rider) => (r.client as unknown as { ws: PhoneSocket }).ws;
+  const host = new Rider('Hasan', 0);
+  host.client.join({ kind: 'friends', code, create: true }, 'Hasan', 'turbo');
+  await until('the room of the host', () => host.client.view.status === 'lobby', 5000);
+  // The host sends the code around in another app and loses the connection meanwhile
+  socketOf(host).close();
+  (host.client as unknown as { drop(): void }).drop();
+  await sleep(1000);
+  const guest = new Rider('Gül', 0);
+  guest.client.join({ kind: 'friends', code, create: false }, 'Gül', 'ribella');
+  await until('the guest', () => guest.client.view.status === 'lobby', 5000);
+  check('a room waits for its friends while the host is in another app', guest.client.view.room!.players.length === 1);
+  host.client.wake();
+  await until('the host again', () => guest.client.view.room!.players.length === 2, 5000);
+  await sleep(300);
+  check('the host is the owner again after coming back', host.client.view.room!.owner === host.client.view.room!.you && guest.client.view.room!.owner === host.client.view.room!.you);
+
+  const mute = new Rider('Mert', 0);
+  mute.client.join({ kind: 'friends', code, create: false }, 'Mert', 'kafkasli');
+  await until('the third rider', () => host.client.view.room!.players.length === 3, 5000);
+  host.client.start();
+  await until('the second race', () => [host, guest, mute].every((r) => r.client.view.race), 5000);
+  const card = host.client.view.race!.card;
+  const indexOf = (r: Rider) => card.field.findIndex((f) => f.seat === r.client.view.race!.seat);
+  await until('the gates of the second race', () => host.sim?.phase === 'racing' && guest.sim?.phase === 'racing', 20_000);
+
+  const late = new Rider('Lale', 0);
+  late.client.join({ kind: 'friends', code, create: false }, 'Lale', 'turbo');
+  await until('the late friend', () => late.client.view.status === 'lobby', 5000);
+  const waiting = late.client.view.room!;
+  check('a friend who comes during the race waits inside, on a free horse', waiting.racing && late.client.view.race === null && !card.field.some((f) => f.seat === waiting.you || (f.seat !== null && f.horse === waiting.players.find((p) => p.seat === waiting.you)!.horse)));
+
+  // The line of the guest dies without a word
+  await sleep(3000);
+  socketOf(guest).dead = true;
+  const died = performance.now();
+  await until('the notice of the dead line', () => socketOf(guest)?.dead === false && !guest.client.view.lost && guest.client.view.status === 'lobby', 25_000);
+  check('a dead line is noticed and made again', true, `${((performance.now() - died) / 1000).toFixed(1)} s`);
+  // A backlog arrives at once
+  const h = host.sim!.getPlayerHorse();
+  for (let i = 0; i < 90; i++) socketOf(host).send(JSON.stringify({ t: 's', r: card.no, c: host.sim!.raceTimeSec, h: [[indexOf(host), h.distance, h.speedMs, h.lane, 0, 50, 50, 0, 0]] }));
+  // Somebody tries to fly home
+  socketOf(host).send(JSON.stringify({ t: 'home', r: card.no, h: [[indexOf(host), host.sim!.raceTimeSec]] }));
+  await sleep(1500);
+  check('a backlog of reports does not throw a rider out', !host.client.view.lost && host.client.view.room!.players.some((p) => p.name === 'Hasan'));
+  check('nobody is home from far out on the course', !guest.client.view.race!.home.has(indexOf(host)));
+  // This phone is gone altogether, and its connection never closes
+  mute.frozen = true;
+  mute.sim = null;
+  socketOf(mute).dead = true;
+  (mute.client as unknown as { timers: Set<never>; broken(): void }).broken = () => {};
+
+  // The connection breaks shortly before the post and comes back after the result
+  await until('the last furlong', () => guest.sim!.getPlayerHorse().finished, 150_000);
+  (guest.client as unknown as { drop(): void }).drop();
+  await until('the second result', () => !!host.client.view.race?.order, 60_000);
+  const over = host.sim!.raceTimeSec;
+  check('a vanished phone does not hold up the result', over < 150, `${over.toFixed(0)} s`);
+  await sleep(1500);
+  guest.client.wake();
+  await until('the result for the one who was away', () => !!guest.client.view.race?.order, 6000);
+  check('who was away at the end gets the same result', JSON.stringify(guest.client.view.race!.order) === JSON.stringify(host.client.view.race!.order));
+}
+Promise.all([main(), rough()]).catch((e) => check(String(e), false)).then(async () => {
   for (const r of named) await league('leave', { key: r.key });
   if (named.length) check('who leaves the league is gone from it', (await league<LeagueTable>('table', { key: named[0].key, all: true })).me === null);
 }).catch((e) => check(String(e), false)).then(() => process.exit(failures.length ? 1 : 0));

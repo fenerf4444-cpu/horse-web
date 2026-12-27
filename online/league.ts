@@ -23,6 +23,7 @@ export class League extends DurableObject {
     this.sql.exec(`
       CREATE TABLE IF NOT EXISTS riders (id TEXT PRIMARY KEY, name TEXT NOT NULL, same TEXT NOT NULL UNIQUE);
       CREATE TABLE IF NOT EXISTS scores (season TEXT NOT NULL, rider TEXT NOT NULL, horse TEXT NOT NULL, points INTEGER NOT NULL, wins INTEGER NOT NULL, races INTEGER NOT NULL, PRIMARY KEY (season, rider));
+      CREATE TABLE IF NOT EXISTS counted (race TEXT PRIMARY KEY, at INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS ranking ON scores (season, points DESC, wins DESC);
     `);
   }
@@ -55,10 +56,16 @@ export class League extends DurableObject {
     return { name, taken };
   }
 
-  async award(scores: Score[]) {
-    const seasons = [seasonOf(Date.now()), ALL_TIME];
-    for (const s of scores) {
-      const id = await hash(s.key);
+  /** Counts a race once, even when the room is not sure its first message arrived and says it again. */
+  async award(race: string, scores: Score[]) {
+    const now = Date.now();
+    const seasons = [seasonOf(now), ALL_TIME];
+    const ids = await Promise.all(scores.map((s) => hash(s.key)));
+    // From here on nothing waits, so the race is written down completely or not at all
+    if (this.sql.exec('INSERT INTO counted (race, at) VALUES (?, ?) ON CONFLICT DO NOTHING', race, now).rowsWritten === 0) return;
+    this.sql.exec('DELETE FROM counted WHERE at < ?', now - 7 * 86_400_000);
+    for (const [i, s] of scores.entries()) {
+      const id = ids[i];
       if (!this.nameOf(id)) continue;
       for (const season of seasons) {
         this.sql.exec(

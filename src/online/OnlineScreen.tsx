@@ -13,12 +13,14 @@ import { useBack } from '../utils/backStack';
 import { cleanCode, COURSES, FIELD_SIZE, isCode, ROOM_CODE_LENGTH } from './protocol';
 import { myName } from './identity';
 import { LeagueScreen, NameCard, StandingCard } from './LeagueScreen';
-import { newCode, online, Room, Trouble } from './RoomClient';
+import { lastRoom, newCode, online, Room, Trouble } from './RoomClient';
 import './online.css';
 
 const SURFACES = { turf: 'çim', dirt: 'kum', synthetic: 'sentetik' };
 const TROUBLES: Record<Trouble, string> = {
   offline: 'Sunucuya bağlanılamadı. İnternetini kontrol edip yeniden dene.',
+  server: 'Yarış sunucusuna şu an ulaşılamıyor. İnternetin çalışıyorsa sorun sende değil, birkaç dakika sonra yeniden dene.',
+  closed: 'O yarış bitmiş, oda kapanmış. Yeni bir yarışa katılabilirsin.',
   full: 'Bu oda dolu. Bir yarışta en çok 10 kişi koşabilir.',
   version: 'Oyunun yeni sürümü çıkmış. Sayfayı yenile ya da uygulamayı güncelle.',
   unknown: 'Bu kodla açık bir oda yok. Kodu arkadaşından yeniden iste.',
@@ -50,6 +52,7 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, masterVolum
   const [named, setNamed] = useState(() => myName() !== '');
   const [table, setTable] = useState(false);
   const [code, setCode] = useState(invitation ?? '');
+  const back = lastRoom();
   const inside = view.status === 'lobby' && view.room !== null;
   const waiting = view.status === 'connecting';
   const leave = () => {
@@ -80,6 +83,13 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, masterVolum
       ) : (
         <main className="ol-main">
           {named && !waiting && <StandingCard onOpen={() => { playUiSound('tab', masterVolume, false); setTable(true); }} />}
+          {named && !waiting && back && (
+            <section className="ol-card">
+              <h2>Kaldığın yerden devam et</h2>
+              <p>{back.kind === 'friends' ? `${back.code} kodlu odadaydın.` : 'Bir açık yarıştaydın.'} Yarış sürüyorsa atının sırtına geri dönersin.</p>
+              <button type="button" className="ol-go clay-btn-sky clay-press" onClick={() => enter(back)}>{back.kind === 'friends' ? 'Odaya dön' : 'Yarışa dön'}</button>
+            </section>
+          )}
           {view.trouble && <p className="ol-trouble" role="alert">{TROUBLES[view.trouble]}</p>}
           {waiting ? (
             <p className="ol-wait" role="status">Odaya giriliyor. Odada yarış sürüyorsa bitmesi beklenir.</p>

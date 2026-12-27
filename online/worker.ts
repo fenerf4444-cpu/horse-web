@@ -9,7 +9,7 @@ import {
   COURSES, ClientMessage, FIELD_SIZE, HORSE_IDS, HorseReport, LAST_CALL_SECONDS, LOADING_SECONDS, PROTOCOL, Placing, RaceCard, ServerMessage, SLOT_SECONDS,
   cleanCode, cleanName, isCode,
 } from '../src/online/protocol';
-import { League } from './league';
+import { League, Score } from './league';
 
 export { League };
 
@@ -88,15 +88,23 @@ interface Seat {
 interface Race extends RaceCard {
   pacer: number;
   home: Record<number, number>;
-  /** Seats that have left the race for good. */
+  /** Seats whose horses run on without their rider: walked out, or not heard from for too long. */
   gone: number[];
+  /** Those of them who walked out themselves; the others may come back. */
+  left: number[];
   /** Who may come back into the race after a lost connection: the rider's key and seat. */
   riders: Record<string, number>;
   /** The seats that ride for the league; empty when there are too few of them. */
   league: number[];
   /** The race is ended by then at the latest. */
   deadline: number;
+  /** When a rider whose connection broke counts as gone. */
+  waitUntil: number | null;
+  /** When the race may end after riders were given up; the pacer first says how their horses fared. */
+  settleAt: number | null;
   ended: boolean;
+  /** Kept for riders who come back too late to have heard it. */
+  result: Extract<ServerMessage, { t: 'end' }> | null;
 }
 
 interface RoomState {
@@ -105,24 +113,42 @@ interface RoomState {
   course: number;
   /** The seat that may start a friends' room. */
   owner: number;
+  /** The key of the rider who made a friends' room; it is theirs again whenever they come back. */
+  founder: string;
   leavesAt: number | null;
   races: number;
   race: Race | null;
+  /** Since when nobody is here. */
+  emptyAt: number | null;
+  /** Points the league has not confirmed yet. */
+  owed: { id: string; scores: Score[] }[];
+  payAt: number;
+  payTries: number;
 }
 
+/** More than this in a second is not passed on: a phone coming out of a dead spot sends its backlog all at once. */
 const MAX_MESSAGES_PER_SECOND = 30;
+const FLOOD_PER_SECOND = 300;
 /** A pacer that says nothing for this long is replaced by the next rider heard from. */
 const PACER_SILENCE_MS = 2000;
 /** How long the race waits for a rider whose connection broke. */
 const COME_BACK_MS = 20_000;
+/** An empty room stays for a while: whoever sends the code around in another app has lost the connection by then. */
+const KEEP_FRIENDS_MS = 15 * 60_000;
+const KEEP_OPEN_MS = 3 * 60_000;
+const PAY_TRIES = 12;
 /** The fastest anyone can average, metres per second; a quicker time is not believed. */
 const FASTEST = 19.5;
 const SLOWEST = 9;
+/** No horse is faster than this at any moment, metres per second. */
+const TOP_SPEED = 25;
 
 export class Room extends DurableObject<Env> {
   private room: RoomState | null = null;
   /** Only needed while horses are running, and then the room is awake. */
   private readonly last = new Map<number, { at: number; report: HorseReport }>();
+  /** When each rider's phone last said something about the race. */
+  private readonly heard = new Map<number, number>();
   private pacerHeard = 0;
   private readonly rate = new WeakMap<WebSocket, { second: number; count: number }>();
 
@@ -130,7 +156,10 @@ export class Room extends DurableObject<Env> {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     void ctx.blockConcurrencyWhile(async () => {
-      this.room = (await ctx.storage.get<RoomState>('room')) ?? null;
+      const room = await ctx.storage.get<RoomState>('room');
+      // A room from before the last update of the server lacks what has been added since
+      this.room = room ? { ...room, founder: room.founder ?? '', emptyAt: room.emptyAt ?? null, owed: room.owed ?? [], payAt: room.payAt ?? 0, payTries: room.payTries ?? 0 } : null;
+      if (this.room?.race) this.room.race = { ...this.room.race, left: this.room.race.left ?? [], waitUntil: this.room.race.waitUntil ?? null, settleAt: this.room.race.settleAt ?? null, result: this.room.race.result ?? null };
     });
   }
 
@@ -147,13 +176,11 @@ export class Room extends DurableObject<Env> {
       }
       const leavesAt = q.has('leaves') ? Number(q.get('leaves')) : null;
       this.room = {
-        open: !!open, code, owner: 0, leavesAt, races: 0, race: null,
+        open: !!open, code, owner: 0, founder: '', leavesAt, races: 0, race: null, emptyAt: Date.now(), owed: [], payAt: 0, payTries: 0,
         course: leavesAt ? Math.round(leavesAt / 1000 / SLOT_SECONDS) % COURSES.length : 0,
       };
       this.save();
-      if (leavesAt) await this.ctx.storage.setAlarm(leavesAt);
-      // A friends' room nobody says hello to is swept away again
-      else await this.ctx.storage.setAlarm(Date.now() + 60_000);
+      this.plan();
     } else if (!open && q.has('new') && this.seats().length > 0) {
       this.refuse(server, 'busy');
     }
@@ -161,7 +188,8 @@ export class Room extends DurableObject<Env> {
   }
 
   override async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
-    if (typeof raw !== 'string' || raw.length > 4000 || this.tooFast(ws)) {
+    const rate = this.rateOf(ws);
+    if (typeof raw !== 'string' || raw.length > 4000 || rate > FLOOD_PER_SECOND) {
       ws.close(1008, 'too much');
       return;
     }
@@ -180,14 +208,15 @@ export class Room extends DurableObject<Env> {
     const race = room.race && !room.race.ended ? room.race : null;
     switch (m.t) {
       case 's':
-        if (race && m.r === race.no) this.passOn(ws, me, race, m);
+        if (race && m.r === race.no && rate <= MAX_MESSAGES_PER_SECOND) this.passOn(ws, me, race, m);
         break;
       case 'home':
         if (race && m.r === race.no && Array.isArray(m.h)) this.home(me, race, m.h);
         break;
       case 'leave':
-        if (race && race.field.some((f) => f.seat === me.seat) && !race.gone.includes(me.seat)) {
-          race.gone.push(me.seat);
+        if (race && race.field.some((f) => f.seat === me.seat) && !race.left.includes(me.seat)) {
+          race.left.push(me.seat);
+          if (!race.gone.includes(me.seat)) race.gone.push(me.seat);
           this.save();
           this.tellPacer(race);
           this.maybeEnd(race);
@@ -223,31 +252,76 @@ export class Room extends DurableObject<Env> {
     await this.left(ws);
   }
 
-  /** Time to leave, time to give up on a race, or time to clear an empty room away. */
+  /** Time to leave, to give up on a rider or a race, to pay the league again, or to clear an empty room away. */
   override async alarm() {
     const room = this.room;
     if (!room) return;
-    const race = room.race;
-    if (race && !race.ended) {
-      const here = this.seats().map((s) => s.seat);
-      const missing = race.field.flatMap((f) => (f.seat !== null && !here.includes(f.seat) && !race.gone.includes(f.seat) ? [f.seat] : []));
-      if (missing.length > 0 && here.length > 0 && Date.now() < race.deadline) {
-        race.gone.push(...missing);
-        this.save();
-        this.tellPacer(race);
-        // The pacer gets a moment to say how their horses fared
-        await this.ctx.storage.setAlarm(Date.now() + 1500);
-        return;
+    const now = Date.now();
+    if (room.owed.length > 0 && now >= room.payAt) await this.pay();
+    const race = this.running();
+    const nobody = this.seats().length === 0;
+    if (race) {
+      if (now >= race.deadline) this.end(race);
+      else if (race.waitUntil !== null && now >= race.waitUntil) {
+        race.waitUntil = null;
+        this.giveUp(race, this.missing(race));
+      } else if (race.settleAt !== null && now >= race.settleAt) {
+        race.settleAt = null;
+        this.maybeEnd(race);
       }
-      race.gone.push(...missing);
-      if (Date.now() >= race.deadline) this.end(race);
-      else this.maybeEnd(race);
-      if (!race.ended) {
-        this.save();
-        await this.ctx.storage.setAlarm(race.deadline);
-      } else if (here.length === 0) await this.clear();
-    } else if (this.seats().length === 0) await this.clear();
-    else if (room.open && !room.race) this.go();
+    } else if (room.open && !room.race && room.leavesAt !== null && now >= room.leavesAt && !nobody) this.go();
+    else if (nobody && now >= this.clearAt(room)) return this.clear();
+    this.save();
+    this.plan();
+  }
+
+  private running(): Race | null {
+    const race = this.room?.race;
+    return race && !race.ended ? race : null;
+  }
+
+  private clearAt(room: RoomState) {
+    if (room.owed.length > 0) return Infinity;
+    return (room.emptyAt ?? Date.now()) + (room.open ? KEEP_OPEN_MS : KEEP_FRIENDS_MS);
+  }
+
+  /** There is one alarm: it is set to whatever comes first. */
+  private plan() {
+    const room = this.room;
+    if (!room) return;
+    const race = this.running();
+    const due: number[] = [];
+    if (race) due.push(race.deadline, race.waitUntil ?? Infinity, race.settleAt ?? Infinity);
+    else if (this.seats().length === 0) due.push(this.clearAt(room));
+    else if (room.open && !room.race && room.leavesAt !== null) due.push(room.leavesAt);
+    if (room.owed.length > 0) due.push(room.payAt);
+    const next = Math.min(...due);
+    void (Number.isFinite(next) ? this.ctx.storage.setAlarm(next) : this.ctx.storage.deleteAlarm());
+  }
+
+  /** Riders of the race without a connection. */
+  private missing(race: Race) {
+    const here = this.seats().map((s) => s.seat);
+    return race.field.flatMap((f) => (f.seat !== null && !here.includes(f.seat) && !race.gone.includes(f.seat) ? [f.seat] : []));
+  }
+
+  /** The horses of these riders run on with the pacer. */
+  private giveUp(race: Race, seats: number[]) {
+    if (seats.length === 0) return;
+    race.gone.push(...seats);
+    if (this.seats().length === 0) return this.maybeEnd(race);
+    race.settleAt = Date.now() + 1500;
+    this.save();
+    this.tellPacer(race);
+    this.plan();
+  }
+
+  /** A rider given up on is back, unless the horse is home already. */
+  private backIn(race: Race, seat: number) {
+    if (!race.gone.includes(seat) || race.left.includes(seat) || !this.ridingStill(race, seat)) return;
+    race.gone = race.gone.filter((s) => s !== seat);
+    this.save();
+    this.tellPacer(race);
   }
 
   private async hello(ws: WebSocket, m: Extract<ClientMessage, { t: 'hello' }>) {
@@ -258,7 +332,8 @@ export class Room extends DurableObject<Env> {
     // Without the league the race goes on, it just does not count
     const who = await this.env.LEAGUE.getByName('league').rider(key, String(m.name ?? '').slice(0, 40)).catch(() => ({ name: null, taken: false }));
     if (this.room !== room || seatOf(ws) || ws.readyState !== WebSocket.OPEN) return;
-    const race = room.race && !room.race.ended ? room.race : null;
+    const race = this.running();
+    const last = room.race;
 
     // The same rider on a new connection takes the old seat again
     const before = this.sockets().find((s) => s !== ws && seatOf(s)?.key === key);
@@ -266,26 +341,42 @@ export class Room extends DurableObject<Env> {
     if (before) {
       before.serializeAttachment(null);
       before.close(1000, 'moved');
-    } else if (race) {
-      const seat = race.riders[key];
-      const entry = seat === undefined ? undefined : race.field.find((f) => f.seat === seat);
+    } else if (last && (race || room.open)) {
+      const seat = last.riders[key];
+      const entry = seat === undefined ? undefined : last.field.find((f) => f.seat === seat);
       if (entry) me = { key, seat: seat!, name: entry.name ?? '', horse: entry.horse, ready: false, league: who.name !== null };
     }
     if (me) {
       ws.serializeAttachment(me);
-      this.tell();
-      if (race && !race.gone.includes(me.seat)) this.send(ws, this.goMessage(race));
+      this.arrived(key, me.seat);
+      if (race) {
+        this.heard.set(me.seat, Date.now());
+        this.backIn(race, me.seat);
+        if (!race.gone.includes(me.seat)) this.send(ws, this.goMessage(race));
+      } else if (last?.result && last.riders[key] !== undefined) this.send(ws, last.result);
       return;
     }
-    if (race || (room.open && room.race)) return this.refuse(ws, 'racing');
+    if (room.open && last) return this.refuse(ws, 'racing');
 
-    const seats = this.seats();
-    if (seats.length >= FIELD_SIZE) return this.refuse(ws, 'full');
+    // Friends may come in while a race is on and wait inside; the riders' own seats and horses stay theirs
+    const seats = [...this.seats(), ...(race?.field.flatMap((f) => (f.seat === null ? [] : [{ seat: f.seat, horse: f.horse }])) ?? [])];
     const seat = firstFree(FIELD_SIZE, (i) => seats.some((s) => s.seat === i));
+    if (seat === null) return this.refuse(ws, 'full');
     const horse = isHorse(m.horse) && !seats.some((s) => s.horse === m.horse) ? m.horse : HORSE_IDS.find((h) => !seats.some((s) => s.horse === h))!;
-    if (seats.length === 0) room.owner = seat;
     ws.serializeAttachment({ key, seat, name: who.name ?? cleanName(who.taken ? '' : m.name, seat), horse, ready: false, league: who.name !== null } satisfies Seat);
+    this.arrived(key, seat);
+    if (last?.result && last.riders[key] !== undefined) this.send(ws, last.result);
+  }
+
+  private arrived(key: string, seat: number) {
+    const room = this.room!;
+    if (!room.founder) room.founder = key;
+    if (room.founder === key || this.seats().length === 1) room.owner = seat;
+    room.emptyAt = null;
+    const race = this.running();
+    if (race && this.missing(race).length === 0) race.waitUntil = null;
     this.save();
+    this.plan();
     this.tell();
   }
 
@@ -296,6 +387,7 @@ export class Room extends DurableObject<Env> {
     const taken = seats.map((s) => s.horse);
     const spare = shuffled(HORSE_IDS.filter((h) => !taken.includes(h))).slice(0, FIELD_SIZE - seats.length);
     this.last.clear();
+    this.heard.clear();
     room.races += 1;
     room.leavesAt = null;
     const startAt = Date.now() + LOADING_SECONDS * 1000;
@@ -313,11 +405,11 @@ export class Room extends DurableObject<Env> {
         ...spare.map((horse) => ({ horse, seat: null, name: null })),
       ]),
       pacer: Math.min(...seats.map((s) => s.seat)),
-      home: {}, gone: [], ended: false,
+      home: {}, gone: [], left: [], waitUntil: null, settleAt: null, ended: false, result: null,
     };
     this.pacerHeard = room.race.startAt;
     this.save();
-    void this.ctx.storage.setAlarm(room.race.deadline);
+    this.plan();
     this.broadcast(this.goMessage(room.race));
   }
 
@@ -329,17 +421,36 @@ export class Room extends DurableObject<Env> {
   private passOn(ws: WebSocket, me: Seat, race: Race, m: Extract<ClientMessage, { t: 's' }>) {
     if (!Array.isArray(m.h) || !Number.isFinite(m.c)) return;
     const now = Date.now();
+    this.heard.set(me.seat, now);
+    this.backIn(race, me.seat);
     if (me.seat === race.pacer) this.pacerHeard = now;
     else if (now - Math.max(this.pacerHeard, race.startAt) > PACER_SILENCE_MS && !race.gone.includes(me.seat) && this.ridingStill(race, me.seat)) {
       race.pacer = me.seat;
       this.pacerHeard = now;
       this.tellPacer(race);
     }
-    const h = m.h.slice(0, FIELD_SIZE).filter((x) => Array.isArray(x) && x.length === 9 && x.every(Number.isFinite) && this.owns(me, race, x[0]));
+    const h = m.h.slice(0, FIELD_SIZE).filter((x) => Array.isArray(x) && x.length === 9 && x.every(Number.isFinite) && this.owns(me, race, x[0]) && this.believable(race, x, m.c));
+    this.noticeSilence(race, now);
     if (h.length === 0) return;
     for (const report of h) this.last.set(report[0], { at: m.c, report });
     const text = JSON.stringify({ t: 's', r: race.no, c: m.c, h } satisfies ServerMessage);
-    for (const other of this.sockets()) if (other !== ws && seatOf(other)) safeSend(other, text);
+    for (const other of this.sockets()) {
+      const seat = other === ws ? undefined : seatOf(other)?.seat;
+      if (seat !== undefined && race.field.some((f) => f.seat === seat)) safeSend(other, text);
+    }
+  }
+
+  private believable(race: Race, [index, distance, speed]: HorseReport, at: number) {
+    if (at > (Date.now() - race.startAt) / 1000 + 2 || speed < 0 || speed > TOP_SPEED || distance < 0 || distance > at * TOP_SPEED + 10) return false;
+    const before = this.last.get(index);
+    return !before || at <= before.at || distance <= before.report[1] + (at - before.at) * TOP_SPEED + 60;
+  }
+
+  /** A phone can vanish without its connection ever closing; the others do not wait for it until the deadline. */
+  private noticeSilence(race: Race, now: number) {
+    if (now < race.startAt + COME_BACK_MS) return;
+    this.giveUp(race, race.field.flatMap(({ seat }) =>
+      seat !== null && !race.gone.includes(seat) && this.ridingStill(race, seat) && now - Math.max(this.heard.get(seat) ?? 0, race.startAt) > COME_BACK_MS ? [seat] : []));
   }
 
   private tellPacer(race: Race) {
@@ -366,6 +477,9 @@ export class Room extends DurableObject<Env> {
       if (!Array.isArray(pair)) continue;
       const [index, time] = pair;
       if (!Number.isFinite(time) || !this.owns(me, race, index) || race.home[index] !== undefined) continue;
+      // Nobody flies home from far out on the course
+      const seen = this.last.get(index);
+      if (seen && COURSES[race.course].distance - seen.report[1] > Math.max(0, time - seen.at) * TOP_SPEED + 60) continue;
       // The pacer may work out its last horses ahead of time, a rider's own finish has to have happened
       if (time < quickest || (race.field[index].seat === me.seat && time > elapsed + 1.5)) continue;
       race.home[index] = Math.round(time * 1000) / 1000;
@@ -402,15 +516,17 @@ export class Room extends DurableObject<Env> {
       previous = Math.max(previous + 0.02, due);
       order.push({ index, time: Number.isFinite(due) ? Math.round(previous * 1000) / 1000 : null });
     }
-    this.broadcast({ t: 'end', r: race.no, order, points: this.score(race, order) });
+    race.result = { t: 'end', r: race.no, order, points: this.score(race, order) };
+    this.broadcast(race.result);
     for (const ws of this.sockets()) {
       const s = seatOf(ws);
       if (s) ws.serializeAttachment({ ...s, ready: false });
     }
     this.last.clear();
     this.adoptOwner();
+    if (this.seats().length === 0) room.emptyAt ??= Date.now();
     this.save();
-    void this.ctx.storage.deleteAlarm();
+    this.plan();
     this.tell();
   }
 
@@ -424,8 +540,31 @@ export class Room extends DurableObject<Env> {
       return { index, points, won: points > 0 && place === 1, seat, horse: race.field[index].horse };
     });
     const keys = new Map(Object.entries(race.riders).map(([key, seat]) => [seat, key]));
-    this.ctx.waitUntil(this.env.LEAGUE.getByName('league').award(scores.map(({ seat, horse, points, won }) => ({ key: keys.get(seat)!, horse, points, won }))));
+    const room = this.room!;
+    room.owed.push({ id: `${this.ctx.id}-${race.no}-${race.startAt}`, scores: scores.map(({ seat, horse, points, won }) => ({ key: keys.get(seat)!, horse, points, won })) });
+    room.payAt = Date.now();
+    room.payTries = 0;
+    this.ctx.waitUntil(this.pay().then(() => this.plan()));
     return scores.map(({ index, points }) => [index, points]);
+  }
+
+  /** Hands the points in until the league has them; it counts every race once, however often it is told. */
+  private async pay() {
+    const room = this.room;
+    if (!room) return;
+    try {
+      while (room.owed.length > 0) {
+        const { id, scores } = room.owed[0];
+        await this.env.LEAGUE.getByName('league').award(id, scores);
+        room.owed = room.owed.filter((o) => o.id !== id);
+      }
+    } catch (error) {
+      console.error('league', error);
+      room.payTries += 1;
+      room.payAt = Date.now() + Math.min(3_600_000, 5000 * 2 ** room.payTries);
+      if (room.payTries >= PAY_TRIES) room.owed = [];
+    }
+    this.save();
   }
 
   private async left(ws: WebSocket) {
@@ -436,10 +575,12 @@ export class Room extends DurableObject<Env> {
       this.adoptOwner();
       this.tell();
     }
-    const race = this.room.race;
+    const race = this.running();
     // In a race the empty saddle is kept for a while: the rider may come back
-    if (race && !race.ended) await this.ctx.storage.setAlarm(Math.min(race.deadline, Date.now() + COME_BACK_MS));
-    else if (this.seats().length === 0) await this.clear();
+    if (race && this.missing(race).length > 0) race.waitUntil ??= Date.now() + COME_BACK_MS;
+    if (this.seats().length === 0) this.room.emptyAt ??= Date.now();
+    this.save();
+    this.plan();
   }
 
   private async clear() {
@@ -500,12 +641,13 @@ export class Room extends DurableObject<Env> {
     if (this.room) void this.ctx.storage.put('room', this.room);
   }
 
-  private tooFast(ws: WebSocket) {
+  /** Messages of this connection within the present second. */
+  private rateOf(ws: WebSocket) {
     const second = Math.floor(Date.now() / 1000);
     const r = this.rate.get(ws);
-    if (!r || r.second !== second) this.rate.set(ws, { second, count: 1 });
-    else if (++r.count > MAX_MESSAGES_PER_SECOND) return true;
-    return false;
+    if (r?.second === second) return ++r.count;
+    this.rate.set(ws, { second, count: 1 });
+    return 1;
   }
 }
 
@@ -522,7 +664,7 @@ function safeSend(ws: WebSocket, text: string) {
 
 function firstFree(n: number, taken: (i: number) => boolean) {
   for (let i = 0; i < n; i++) if (!taken(i)) return i;
-  return 0;
+  return null;
 }
 
 function shuffled<T>(list: readonly T[]): T[] {
