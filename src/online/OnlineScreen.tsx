@@ -9,17 +9,19 @@ import { playUiSound } from '../engine/AudioEngine';
 import { LEG_TYPES } from '../engine/pacing';
 import { IS_APP } from '../utils/platform';
 import { useBack } from '../utils/backStack';
-import { cleanCode, COURSES, FIELD_SIZE, isCode, NAME_LENGTH, ROOM_CODE_LENGTH } from './protocol';
+import { cleanCode, COURSES, FIELD_SIZE, isCode, ROOM_CODE_LENGTH } from './protocol';
+import { myName } from './identity';
+import { LeagueScreen, NameCard, StandingCard } from './LeagueScreen';
 import { newCode, online, Room, Trouble } from './RoomClient';
 import './online.css';
 
-const NAME_KEY = 'horsetjk_nickname';
 const SURFACES = { turf: 'çim', dirt: 'kum', synthetic: 'sentetik' };
 const TROUBLES: Record<Trouble, string> = {
   offline: 'Sunucuya bağlanılamadı. İnternetini kontrol edip yeniden dene.',
   full: 'Bu oda dolu. Bir yarışta en çok 10 kişi koşabilir.',
   version: 'Oyunun yeni sürümü çıkmış. Sayfayı yenile ya da uygulamayı güncelle.',
   unknown: 'Bu kodla açık bir oda yok. Kodu arkadaşından yeniden iste.',
+  elsewhere: 'Bu kullanıcı adıyla başka bir ekrandan girildi. Burada devam etmek için yeniden katıl.',
 };
 
 const inviteLink = (code: string) => `${IS_APP ? 'https://playhorsefun.pages.dev' : location.origin}/?oda=${code}`;
@@ -34,14 +36,6 @@ export function invitedTo(): string | null {
   return isCode(code) ? code : null;
 }
 
-function readName() {
-  try {
-    return localStorage.getItem(NAME_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
 interface OnlineScreenProps {
   horseId: string;
   masterVolume: number;
@@ -52,7 +46,8 @@ interface OnlineScreenProps {
 
 export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, masterVolume, invitation, onHorse, onBack }) => {
   const view = useSyncExternalStore(online.subscribe, online.snapshot);
-  const [name, setName] = useState(readName);
+  const [named, setNamed] = useState(() => myName() !== '');
+  const [table, setTable] = useState(false);
   const [code, setCode] = useState(invitation ?? '');
   const inside = view.status === 'lobby' && view.room !== null;
   const waiting = view.status === 'connecting';
@@ -61,40 +56,37 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, masterVolum
     online.quit();
   };
   useBack(inside || waiting, leave);
+  const ranking = table && !inside && !waiting;
+  useBack(ranking, () => setTable(false));
 
   const enter = (door: Parameters<typeof online.join>[0]) => {
     playUiSound('confirm', masterVolume, false);
-    try {
-      localStorage.setItem(NAME_KEY, name.trim());
-    } catch {
-      // Private browsing: the name is asked for again next time.
-    }
-    online.join(door, name, horseId);
+    online.join(door, myName(), horseId);
   };
 
   return (
     <div className="ol clay-screen-bg">
       <header className="ol-top">
-        <button type="button" className="clay-btn-cream clay-press" onClick={inside || waiting ? leave : onBack} aria-label={inside ? 'Odadan çık' : 'Geri'}>
+        <button type="button" className="clay-btn-cream clay-press" onClick={inside || waiting ? leave : ranking ? () => setTable(false) : onBack} aria-label={inside ? 'Odadan çık' : 'Geri'}>
           <ArrowLeft size={22} />
         </button>
-        <h1>{inside ? (view.room!.open ? 'Açık yarış' : 'Arkadaş odası') : 'Online yarış'}</h1>
+        <h1>{inside ? (view.room!.open ? 'Açık yarış' : 'Arkadaş odası') : ranking ? 'Lig' : 'Online yarış'}</h1>
       </header>
       {inside ? (
         <Lobby room={view.room!} lost={view.lost} taken={view.taken} masterVolume={masterVolume} onHorse={onHorse} />
+      ) : ranking ? (
+        <LeagueScreen onLeft={() => { setTable(false); setNamed(false); }} />
       ) : (
         <main className="ol-main">
-          <section className="ol-card">
-            <label className="ol-field">
-              <span>Takma adın</span>
-              <input value={name} maxLength={NAME_LENGTH} placeholder="Örneğin Rüzgâr" autoComplete="off" enterKeyHint="done" onChange={(e) => setName(e.target.value.replace(/[^\p{L}\p{N} ]/gu, ''))} />
-            </label>
-            <p className="ol-note">Yarıştaki herkes görür. Gerçek adını ve soyadını yazma.</p>
-          </section>
-
+          {named && !waiting && <StandingCard onOpen={() => { playUiSound('tab', masterVolume, false); setTable(true); }} />}
           {view.trouble && <p className="ol-trouble" role="alert">{TROUBLES[view.trouble]}</p>}
           {waiting ? (
             <p className="ol-wait" role="status">Odaya giriliyor. Odada yarış sürüyorsa bitmesi beklenir.</p>
+          ) : !named ? (
+            <>
+              {invitation && <p className="ol-wait">Bir odaya davetlisin. Önce kullanıcı adını al, sonra Katıl’a dokun.</p>}
+              <NameCard onNamed={() => setNamed(true)} />
+            </>
           ) : (
             <>
               <section className="ol-card">
@@ -257,16 +249,20 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; masterVolume: 
 export const OnlineResult: React.FC<{ onReplay: () => void; onRoom: () => void; onMenu: () => void }> = ({ onReplay, onRoom, onMenu }) => {
   const { race, room } = useSyncExternalStore(online.subscribe, online.snapshot);
   if (!race) return null;
-  const { card, seat, home, order } = race;
+  const { card, seat, home, order, points } = race;
   const rows = order ?? [...home].map(([index, time]) => ({ index, time })).sort((a, b) => a.time - b.time);
   const place = rows.findIndex((r) => card.field[r.index].seat === seat) + 1;
   const best = rows[0]?.time ?? 0;
   const riders = card.field.filter((f) => f.seat !== null).length;
+  const won = points?.get(card.field.findIndex((f) => f.seat === seat));
   return (
     <div className="ol-result">
       <div className="anim-modal-enter clay-card" role="dialog" aria-label="Yarış sonucu">
         <h2>{place === 1 ? 'Kazandın' : place > 1 ? `${place}. oldun` : 'Yarış bitti'}</h2>
         <p>{COURSES[card.course].name}. {order ? (riders > 1 ? `${riders} oyuncu koştu.` : 'Bu yarışta tek oyuncu sendin.') : 'Diğer atlar geliyor, sıra henüz kesin değil.'}</p>
+        {order && (won !== undefined
+          ? <p className={`ol-won ${won > 0 ? 'some' : ''}`}>{won > 0 ? <><b>+{won}</b> lig puanı</> : 'İlk dörde giremedin, lig puanı yok.'}</p>
+          : <p className="ol-won">Lig puanı için en az iki oyuncu gerekir.</p>)}
         <ol>
           {rows.map((r, i) => {
             const f = card.field[r.index];
@@ -275,6 +271,7 @@ export const OnlineResult: React.FC<{ onReplay: () => void; onRoom: () => void; 
               <li key={r.index} className={f.seat === seat ? 'me' : f.seat !== null ? 'rider' : ''}>
                 <em>{i + 1}</em>
                 <span><b>{f.name ?? horse}</b><small>{f.name ? horse : 'bilgisayar'}</small></span>
+                {(points?.get(r.index) ?? 0) > 0 && <strong>+{points!.get(r.index)}</strong>}
                 <i>{r.time === null ? 'geride' : i === 0 ? r.time.toFixed(2) : `+${(r.time - best).toFixed(2)}`}</i>
               </li>
             );

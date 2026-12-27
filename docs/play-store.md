@@ -65,7 +65,7 @@ Bir kez kurulur. Sonra `main` dalına giren her oyun değişikliği imzalanıp k
 ### Formlar
 
 - Gizlilik politikası: `https://playhorsefun.pages.dev/gizlilik.html` (site güncellendikten sonra açılır)
-- Veri güvenliği: veri toplanıyor ve üçüncü tarafla (Google AdMob) paylaşılıyor. Türler: yaklaşık konum (IP adresinden), uygulama etkileşimleri, kilitlenme günlükleri ve teşhis, cihaz ya da diğer kimlikler. Amaçlar: reklam, analiz, sahtekârlığı önleme. Online yarış için ayrıca "diğer kullanıcı içeriği" (takma ad) işaretlenir: isteğe bağlı, uygulama işlevi için, oda boşalınca silinir. Aktarım sırasında şifreli. Formdan önce Google'ın güncel listesi okunur: https://developers.google.com/admob/android/privacy/play-data-disclosure
+- Veri güvenliği: veri toplanıyor ve üçüncü tarafla (Google AdMob) paylaşılıyor. Türler: yaklaşık konum (IP adresinden), uygulama etkileşimleri, kilitlenme günlükleri ve teşhis, cihaz ya da diğer kimlikler. Amaçlar: reklam, analiz, sahtekârlığı önleme. Online yarış için ayrıca "kullanıcı kimlikleri" (kullanıcı adı) ve "uygulama etkileşimleri" (lig puanı) işaretlenir: isteğe bağlı, uygulama işlevi için, oyuncu silene kadar saklanır. Silme yolu: Online yarış, Lig, "Adımı ve puanlarımı sil". Aktarım sırasında şifreli. Formdan önce Google'ın güncel listesi okunur: https://developers.google.com/admob/android/privacy/play-data-disclosure
 - Reklam: var. Uygulama içi satın alma: yok.
 - Reklam kimliği beyanı: kullanılıyor, amaç reklam.
 - İçerik derecelendirmesi: at yarışı sporu; gerçek para ile kumar yok, oyunda bahis oynanmıyor. Canlı program ekranı resmî yüzdeleri (AGF) bilgi olarak gösterir; form sorarsa böyle yaz.

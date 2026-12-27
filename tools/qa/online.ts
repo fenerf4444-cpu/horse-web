@@ -4,6 +4,7 @@
  * `npx tsx tools/qa/online.ts` exits non-zero when the riders disagree about the race.
  */
 import { FIXED_DT, RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
+import { LeagueTable, pointsFor } from '../../src/online/league';
 import { newCode, RoomClient } from '../../src/online/RoomClient';
 import { onlineRaceConfig } from '../../src/online/raceConfig';
 import type { PlayerInputState } from '../../src/types/game';
@@ -49,7 +50,8 @@ async function until(what: string, test: () => boolean, ms: number) {
 }
 
 class Rider {
-  readonly client = new RoomClient(SERVER);
+  readonly key: string = crypto.randomUUID();
+  readonly client = new RoomClient(SERVER, () => this.key);
   sim: RaceSimulationEngine | null = null;
   frozen = false;
   private last = 0;
@@ -81,15 +83,33 @@ class Rider {
   }
 }
 
+async function league<T>(what: string, body: object): Promise<T> {
+  const answer = await fetch(`${SERVER.replace(/^ws/, 'http')}/league/${what}`, { method: 'POST', headers: { Origin: 'http://localhost' }, body: JSON.stringify(body) });
+  return (await answer.json()) as T;
+}
+const claim = (key: string, name: string) => league<{ name?: string; why?: string }>('name', { key, name });
+/** Riders with a username; they are taken out of the league again at the end, also on the live server. */
+const named: Rider[] = [];
+
 async function main() {
   const code = newCode();
   const ali = new Rider('Ali', -0.2);
   const oya = new Rider('Öykü', -0.1, 2500);
   const can = new Rider('Can', 0, 17_000);
   const eda = new Rider('Eda', 0.1);
+  const tag = newCode().slice(0, 4).toLowerCase();
+  const names = new Map([[ali, `Alış ${tag}`], [oya, `Öykü ${tag}`], [eda, `Eda ${tag}`]]);
+  for (const [r, name] of names) {
+    named.push(r);
+    const got = await claim(r.key, name);
+    check(`${r.name} gets a username`, got.name === name, got.name ?? got.why);
+  }
+  check('a username cannot be changed', (await claim(ali.key, 'Bambaska')).name === names.get(ali));
+  check('nobody gets the name of another, however it is written', (await claim(can.key, `ALIS${tag.toUpperCase()}`)).why === 'taken');
+  check('a foul or tiny name is refused', (await claim(can.key, 'orospu')).why === 'rude' && (await claim(can.key, 'x ')).why === 'short');
   ali.client.join({ kind: 'friends', code, create: true }, 'Ali', 'karayel');
   await until('the room', () => ali.client.view.status === 'lobby', 5000);
-  for (const r of [oya, can, eda]) r.client.join({ kind: 'friends', code, create: false }, r.name, 'karayel');
+  for (const r of [oya, can, eda]) r.client.join({ kind: 'friends', code, create: false }, r === can ? names.get(ali)! : r.name, 'karayel');
   await until('everybody in the room', () => [ali, oya, can, eda].every((r) => r.client.view.room?.players.length === 4), 5000);
   const seated = ali.client.view.room!.players;
   check('everyone has a horse of their own', new Set(seated.map((p) => p.horse)).size === 4, seated.map((p) => `${p.name}:${p.horse}`).join(' '));
@@ -99,7 +119,7 @@ async function main() {
   ali.client.course(3);
   await until('the choices', () => can.client.view.room!.course === 3 && can.client.view.room!.players.some((p) => p.horse === 'ribella'), 3000);
 
-  const lost = new RoomClient(SERVER);
+  const lost = new RoomClient(SERVER, () => crypto.randomUUID());
   lost.join({ kind: 'friends', code: code.startsWith('A') ? 'BBBBB' : 'AAAAA', create: false }, 'Kayıp', 'turbo');
   await until('the unknown room', () => lost.view.trouble === 'unknown', 5000);
   check('a wrong code is said to be wrong', true);
@@ -172,7 +192,21 @@ async function main() {
   const official = ali.client.view.race!.order!;
   console.log(official.map((p, i) => `${i + 1}. ${card.field[p.index].name ?? card.field[p.index].horse} ${p.time?.toFixed(2) ?? '-'}`).join('\n'));
   check('every horse has a time, in the order of the places', official.every((p, i) => p.time !== null && (i === 0 || p.time >= official[i - 1].time!)));
-  await sleep(10_000);
+  const placeOf = (r: Rider) => official.findIndex((p) => card.field[p.index].seat === r.client.view.race!.seat) + 1;
+  check('riders are called by their username, and nobody borrows one', seated.some((p) => p.name === names.get(ali)) && seated.filter((p) => p.name === names.get(ali)).length === 1 && seated.some((p) => /^Jokey \d+$/.test(p.name)));
+  await sleep(1500);
+  for (const r of [ali, oya]) {
+    const place = placeOf(r);
+    const { me } = await league<LeagueTable>('table', { key: r.key });
+    check(`${r.name} gets the points of place ${place}`, me?.points === pointsFor(place) && me.races === 1 && me.wins === (place === 1 ? 1 : 0), `${me?.points}`);
+    check(`${r.name} is told so after the race`, r.client.view.race!.points?.get(card.field.findIndex((f) => f.name === names.get(r))) === pointsFor(place));
+  }
+  const quit = await league<LeagueTable>('table', { key: eda.key, all: true });
+  check('who leaves the race gets nothing', quit.me?.points === 0 && quit.me.races === 1);
+  check('a rider without a username is not in the league', (await league<LeagueTable>('table', { key: can.key })).me === null && official.length === 10);
+  const table = await league<LeagueTable>('table', { key: ali.key });
+  check('the table runs from most points to fewest', table.top.every((r, i) => i === 0 || r.points <= table.top[i - 1].points) && table.riders >= 3);
+  await sleep(8500);
   for (const r of [ali, oya, can]) {
     const me = r.sim!.getPlayerHorse();
     const place = official.findIndex((p) => p.index === me.index) + 1;
@@ -193,4 +227,7 @@ async function main() {
   await until('the next table', () => next.client.view.status === 'lobby', 8000);
   check('whoever comes after the start gets a room of their own', next.client.view.room!.players.length === 1);
 }
-main().catch((e) => check(String(e), false)).then(() => process.exit(failures.length ? 1 : 0));
+main().catch((e) => check(String(e), false)).then(async () => {
+  for (const r of named) await league('leave', { key: r.key });
+  if (named.length) check('who leaves the league is gone from it', (await league<LeagueTable>('table', { key: named[0].key, all: true })).me === null);
+}).catch((e) => check(String(e), false)).then(() => process.exit(failures.length ? 1 : 0));

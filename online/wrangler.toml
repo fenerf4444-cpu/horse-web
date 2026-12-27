@@ -7,7 +7,15 @@ compatibility_date = "2025-12-01"
 name = "ROOMS"
 class_name = "Room"
 
+[[durable_objects.bindings]]
+name = "LEAGUE"
+class_name = "League"
+
 # SQLite-backed classes are the ones the free plan allows
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["League"]

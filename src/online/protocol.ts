@@ -97,7 +97,7 @@ export type ServerMessage =
   | { t: 's'; r: number; c: number; h: HorseReport[] }
   | { t: 'pacer'; r: number; seat: number; /** Riders who have left; their horses run on with the pacer. */ gone: number[] }
   | { t: 'home'; r: number; h: [number, number][] }
-  | { t: 'end'; r: number; order: Placing[] }
+  | { t: 'end'; r: number; order: Placing[]; /** League points by index in the field; absent when the race does not count. */ points?: [number, number][] }
   | { t: 'taken' }
   | { t: 'refused'; why: 'full' | 'racing' | 'version' | 'unknown' | 'busy' };
 
@@ -107,7 +107,7 @@ const fold = (s: string) =>
 const RUDE_ANYWHERE = ['orospu', 'yarrak', 'amcik', 'gotver', 'pezevenk', 'kahpe', 'fuck', 'bitch', 'nigger', 'nigga', 'hitler'];
 /** Rude only as a word of their own: "Klasik" and "Nazife" are fine. */
 const RUDE_WORDS = ['pic', 'sik', 'amk', 'aq', 'ibne', 'got', 'shit', 'cunt', 'nazi', 'porn', 'rape'];
-const isRude = (name: string) => {
+export const isRude = (name: string) => {
   const plain = fold(name);
   return RUDE_ANYWHERE.some((r) => plain.replace(/[^a-z]/g, '').includes(r)) || plain.split(/[^a-z]+/).some((w) => RUDE_WORDS.includes(w));
 };

@@ -15,6 +15,10 @@ Deneme: sunucu açıkken depo kökünde `npx tsx tools/qa/online.ts`. Dört oyun
 
 `protocol.ts` içindeki bir mesajın biçimi değişirse `PROTOCOL` artırılır, sunucu yeniden kurulur. Eski sürümü açık olanlara güncelleme mesajı çıkar.
 
+## Lig
+
+`league.ts` tek bir Durable Object'tir: kullanıcı adları ve puanlar onun SQLite tablosunda durur. Kurallar (10, 6, 4, 2 puan; en az iki adlı oyuncu; ay Türkiye saatiyle değişir) `../src/online/league.ts` içindedir. Oyuncuyu telefonundaki 16 karakterlik kod tanıtır, sunucu yalnızca kodun özetini saklar. Uygunsuz bir adı silmek için Cloudflare panelinden `riders` ve `scores` tablolarındaki satırı silmek yeter.
+
 ## Ücretsiz planın taşıdığı yük
 
 Cloudflare Workers Free, 27 Aralık 2026 tarihli [fiyat sayfası](https://developers.cloudflare.com/durable-objects/platform/pricing/): Durable Objects için günde 100.000 istek ve 13.000 GB-sn. Gelen 20 WebSocket mesajı 1 istek sayılır, giden mesaj sayılmaz. Sınır hesaptaki bütün Worker'lar için ortaktır, gece yarısı (UTC) sıfırlanır.

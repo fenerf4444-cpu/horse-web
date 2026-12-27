@@ -4,13 +4,18 @@
  * reports on and writes down who came home when. See online/README.md for how to deploy it and what the free plan carries.
  */
 import { DurableObject } from 'cloudflare:workers';
+import { KEY_LENGTH, LEAGUE_RIDERS, pointsFor } from '../src/online/league';
 import {
   COURSES, ClientMessage, FIELD_SIZE, HORSE_IDS, HorseReport, LAST_CALL_SECONDS, LOADING_SECONDS, PROTOCOL, Placing, RaceCard, ServerMessage, SLOT_SECONDS,
   cleanCode, cleanName, isCode,
 } from '../src/online/protocol';
+import { League } from './league';
+
+export { League };
 
 interface Env {
   ROOMS: DurableObjectNamespace<Room>;
+  LEAGUE: DurableObjectNamespace<League>;
 }
 
 const ORIGINS = [/^https:\/\/([a-z0-9-]+\.)?(horsetjk|playhorsefun)\.pages\.dev$/, /^https?:\/\/localhost(:\d+)?$/, /^https?:\/\/127\.0\.0\.1(:\d+)?$/, /^capacitor:\/\/localhost$/];
@@ -18,8 +23,11 @@ const ORIGINS = [/^https:\/\/([a-z0-9-]+\.)?(horsetjk|playhorsefun)\.pages\.dev$
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    const origin = request.headers.get('Origin') ?? '';
+    const known = ORIGINS.some((o) => o.test(origin));
+    if (known && request.method === 'POST' && url.pathname.startsWith('/league/')) return league(request, env, url.pathname.slice(8), origin);
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('horsetjk online', { status: url.pathname === '/' ? 200 : 426 });
-    if (!ORIGINS.some((o) => o.test(request.headers.get('Origin') ?? ''))) return new Response('Origin not allowed', { status: 403 });
+    if (!known) return new Response('Origin not allowed', { status: 403 });
 
     const params = new URLSearchParams();
     let name: string;
@@ -43,6 +51,29 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
+/** Usernames and the table. The key travels in the body, so it never ends up in an address or a log. */
+async function league(request: Request, env: Env, what: string, origin: string): Promise<Response> {
+  const answer = (body: unknown, status = 200) =>
+    Response.json(body, { status, headers: { 'Access-Control-Allow-Origin': origin, Vary: 'Origin', 'Cache-Control': 'no-store' } });
+  const text = await request.text();
+  let ask: { key?: unknown; name?: unknown; all?: unknown };
+  try {
+    ask = text.length < 500 ? JSON.parse(text) ?? {} : {};
+  } catch {
+    ask = {};
+  }
+  const key = String(ask.key ?? '');
+  if (key.length < KEY_LENGTH || key.length > 64) return answer({ why: 'key' }, 400);
+  const book = env.LEAGUE.getByName('league');
+  if (what === 'name') return answer(await book.claim(key, ask.name, request.headers.get('CF-Connecting-IP') ?? ''));
+  if (what === 'table') return answer(await book.table(key, ask.all === true));
+  if (what === 'leave') {
+    await book.leave(key);
+    return answer({});
+  }
+  return answer({ why: 'path' }, 404);
+}
+
 /** Kept with the connection, so it survives the room falling asleep. */
 interface Seat {
   key: string;
@@ -50,6 +81,8 @@ interface Seat {
   name: string;
   horse: string;
   ready: boolean;
+  /** Has a username, so races count for the league. */
+  league?: boolean;
 }
 
 interface Race extends RaceCard {
@@ -59,6 +92,8 @@ interface Race extends RaceCard {
   gone: number[];
   /** Who may come back into the race after a lost connection: the rider's key and seat. */
   riders: Record<string, number>;
+  /** The seats that ride for the league; empty when there are too few of them. */
+  league: number[];
   /** The race is ended by then at the latest. */
   deadline: number;
   ended: boolean;
@@ -215,11 +250,14 @@ export class Room extends DurableObject<Env> {
     else if (room.open && !room.race) this.go();
   }
 
-  private hello(ws: WebSocket, m: Extract<ClientMessage, { t: 'hello' }>) {
+  private async hello(ws: WebSocket, m: Extract<ClientMessage, { t: 'hello' }>) {
     const room = this.room!;
     if (m.v !== PROTOCOL) return this.refuse(ws, 'version');
     const key = String(m.key ?? '').slice(0, 64);
-    if (key.length < 16 || seatOf(ws)) return;
+    if (key.length < KEY_LENGTH || seatOf(ws)) return;
+    // Without the league the race goes on, it just does not count
+    const who = await this.env.LEAGUE.getByName('league').rider(key, String(m.name ?? '').slice(0, 40)).catch(() => ({ name: null, taken: false }));
+    if (this.room !== room || seatOf(ws) || ws.readyState !== WebSocket.OPEN) return;
     const race = room.race && !room.race.ended ? room.race : null;
 
     // The same rider on a new connection takes the old seat again
@@ -231,7 +269,7 @@ export class Room extends DurableObject<Env> {
     } else if (race) {
       const seat = race.riders[key];
       const entry = seat === undefined ? undefined : race.field.find((f) => f.seat === seat);
-      if (entry) me = { key, seat: seat!, name: entry.name ?? '', horse: entry.horse, ready: false };
+      if (entry) me = { key, seat: seat!, name: entry.name ?? '', horse: entry.horse, ready: false, league: who.name !== null };
     }
     if (me) {
       ws.serializeAttachment(me);
@@ -246,7 +284,7 @@ export class Room extends DurableObject<Env> {
     const seat = firstFree(FIELD_SIZE, (i) => seats.some((s) => s.seat === i));
     const horse = isHorse(m.horse) && !seats.some((s) => s.horse === m.horse) ? m.horse : HORSE_IDS.find((h) => !seats.some((s) => s.horse === h))!;
     if (seats.length === 0) room.owner = seat;
-    ws.serializeAttachment({ key, seat, name: cleanName(m.name, seat), horse, ready: false } satisfies Seat);
+    ws.serializeAttachment({ key, seat, name: who.name ?? cleanName(who.taken ? '' : m.name, seat), horse, ready: false, league: who.name !== null } satisfies Seat);
     this.save();
     this.tell();
   }
@@ -261,6 +299,7 @@ export class Room extends DurableObject<Env> {
     room.races += 1;
     room.leavesAt = null;
     const startAt = Date.now() + LOADING_SECONDS * 1000;
+    const league = seats.filter((s) => s.league).map((s) => s.seat);
     room.race = {
       no: room.races,
       seed: 1 + Math.floor(Math.random() * 1_000_000),
@@ -268,6 +307,7 @@ export class Room extends DurableObject<Env> {
       startAt,
       deadline: startAt + (COURSES[room.course].distance / SLOWEST + 30) * 1000,
       riders: Object.fromEntries(seats.map((s) => [s.key, s.seat])),
+      league: league.length >= LEAGUE_RIDERS ? league : [],
       field: shuffled([
         ...seats.map((s) => ({ horse: s.horse, seat: s.seat as number | null, name: s.name as string | null })),
         ...spare.map((horse) => ({ horse, seat: null, name: null })),
@@ -362,7 +402,7 @@ export class Room extends DurableObject<Env> {
       previous = Math.max(previous + 0.02, due);
       order.push({ index, time: Number.isFinite(due) ? Math.round(previous * 1000) / 1000 : null });
     }
-    this.broadcast({ t: 'end', r: race.no, order });
+    this.broadcast({ t: 'end', r: race.no, order, points: this.score(race, order) });
     for (const ws of this.sockets()) {
       const s = seatOf(ws);
       if (s) ws.serializeAttachment({ ...s, ready: false });
@@ -372,6 +412,20 @@ export class Room extends DurableObject<Env> {
     this.save();
     void this.ctx.storage.deleteAlarm();
     this.tell();
+  }
+
+  /** Points go to whoever rode the race to the end; who left gets a race without points. */
+  private score(race: Race, order: Placing[]): [number, number][] | undefined {
+    if (race.league.length === 0) return undefined;
+    const scores = race.league.map((seat) => {
+      const place = order.findIndex((p) => race.field[p.index].seat === seat) + 1;
+      const { index } = order[place - 1];
+      const points = race.gone.includes(seat) || race.home[index] === undefined ? 0 : pointsFor(place);
+      return { index, points, won: points > 0 && place === 1, seat, horse: race.field[index].horse };
+    });
+    const keys = new Map(Object.entries(race.riders).map(([key, seat]) => [seat, key]));
+    this.ctx.waitUntil(this.env.LEAGUE.getByName('league').award(scores.map(({ seat, horse, points, won }) => ({ key: keys.get(seat)!, horse, points, won }))));
+    return scores.map(({ index, points }) => [index, points]);
   }
 
   private async left(ws: WebSocket) {

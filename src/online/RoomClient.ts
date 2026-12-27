@@ -1,13 +1,13 @@
 import { ClientMessage, CODE_LETTERS, Placing, PROTOCOL, RaceCard, ROOM_CODE_LENGTH, ServerMessage } from './protocol';
+import { riderKey, SERVER } from './identity';
 import { RaceLink } from './RaceLink';
 
-const SERVER = import.meta.env?.VITE_ONLINE_SERVER ?? 'wss://horsetjk-online.sinyal.workers.dev';
 const PING_MS = 25_000;
 const TABLES = 6;
 const RETRIES = 7;
 
 export type Room = Extract<ServerMessage, { t: 'room' }>;
-export type Trouble = 'offline' | 'full' | 'version' | 'unknown';
+export type Trouble = 'offline' | 'full' | 'version' | 'unknown' | 'elsewhere';
 
 export interface RoomView {
   status: 'idle' | 'connecting' | 'lobby' | 'broken';
@@ -18,7 +18,7 @@ export interface RoomView {
   /** Counts up each time somebody else was quicker with the horse asked for. */
   taken: number;
   /** The race being run or the last one, with the official order once it is known. */
-  race: { card: RaceCard; seat: number; home: Map<number, number>; order: Placing[] | null } | null;
+  race: { card: RaceCard; seat: number; home: Map<number, number>; order: Placing[] | null; /** League points by index, once known; undefined when the race does not count. */ points?: Map<number, number> } | null;
 }
 
 const EMPTY: RoomView = { status: 'idle', lost: false, room: null, trouble: null, taken: 0, race: null };
@@ -33,7 +33,6 @@ export class RoomClient {
   /** A race starts now. */
   onGo: (link: RaceLink, seat: number) => void = () => {};
   private readonly listeners = new Set<() => void>();
-  private readonly key: string = crypto.randomUUID();
   private ws: WebSocket | null = null;
   private door: Door = { kind: 'open' };
   private who = { name: '', horse: '' };
@@ -44,7 +43,7 @@ export class RoomClient {
   private bestTrip = Infinity;
   private timers: number[] = [];
 
-  constructor(private readonly server: string = SERVER) {}
+  constructor(private readonly server: string = SERVER, private readonly key: () => string = riderKey) {}
 
   readonly subscribe = (cb: () => void) => {
     this.listeners.add(cb);
@@ -126,7 +125,7 @@ export class RoomClient {
     // A phone that changes from Wi-Fi to mobile data can leave a connection hanging without an error
     this.after(8000, () => ws.readyState === WebSocket.CONNECTING && this.broken());
     ws.onopen = () => {
-      this.send({ t: 'hello', v: PROTOCOL, key: this.key, ...this.who });
+      this.send({ t: 'hello', v: PROTOCOL, key: this.key(), ...this.who });
       this.bestTrip = Infinity;
       for (let i = 0; i < 6; i++) this.after(i * 350, () => this.send({ t: 'clock', c: performance.now() }));
       const ping = () => {
@@ -136,7 +135,12 @@ export class RoomClient {
       this.after(PING_MS, ping);
     };
     ws.onmessage = (e) => e.data !== 'pong' && this.hear(JSON.parse(e.data as string) as ServerMessage);
-    ws.onclose = () => this.broken();
+    ws.onclose = (e) => {
+      if (e.reason !== 'moved') return this.broken();
+      // The same rider has come in from another window; fighting over the seat would throw both out
+      this.drop();
+      this.set({ status: 'broken', trouble: 'elsewhere', lost: false, room: null });
+    };
   }
 
   private after(ms: number, run: () => void) {
@@ -192,7 +196,7 @@ export class RoomClient {
         if (race?.card.no === m.r) this.set({ race: { ...race, home: new Map([...race.home, ...m.h]) } });
         break;
       case 'end':
-        if (race?.card.no === m.r) this.set({ race: { ...race, order: m.order } });
+        if (race?.card.no === m.r) this.set({ race: { ...race, order: m.order, points: m.points && new Map(m.points) } });
         break;
       case 'taken':
         this.set({ taken: this.view.taken + 1 });
