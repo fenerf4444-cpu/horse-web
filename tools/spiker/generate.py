@@ -127,6 +127,9 @@ def speak(lang, jobs, out):
                 # Told what horse to expect, the recogniser spells its name the way we do
                 heard = ' '.join(s.text for s in hears.transcribe(y, language=lang, beam_size=5, hotwords=job.get('name'))[0])
                 score = SequenceMatcher(None, want, letters(heard, lang)).ratio()
+                # Now and then he opens with an "uh" or swallows the first sound; then he has another go
+                if letters(heard, lang)[:2] != want[:2]:
+                    score -= 0.25
             if not fits:
                 score -= 0.5
             if seconds > 0.1:
