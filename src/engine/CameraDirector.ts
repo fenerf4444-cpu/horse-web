@@ -18,8 +18,8 @@ export type CinematicShot =
   | { kind: 'overtake'; subject: HorseSimState; rival: HorseSimState; variant: number; speaker: () => HorseSimState | null }
   | { kind: 'break'; subject: HorseSimState; origin: THREE.Vector3; headingRad: number }
   | { kind: 'home'; subject: HorseSimState }
-  /** The winner pulling up, the rider standing in the stirrups. */
-  | { kind: 'winner'; subject: HorseSimState }
+  /** The winner pulling up, the rider standing in the stirrups; `railAt` metres inside of it runs the rail. */
+  | { kind: 'winner'; subject: HorseSimState; railAt: number }
   /** One horse at a time cantering past the stands. */
   | { kind: 'parade'; subject: HorseSimState }
   | { kind: 'grandstand'; focus: THREE.Vector3; headingRad: number }
@@ -275,7 +275,7 @@ export class CameraDirector {
       const a = s.subject;
       _forward.set(Math.cos(a.headingRad), 0, Math.sin(a.headingRad));
       _right.set(-Math.sin(a.headingRad), 0, Math.cos(a.headingRad));
-      _desiredPos.set(a.worldX, a.worldY + 0.95 + ease * 0.75, a.worldZ).addScaledVector(_forward, 5.4 - ease * 2.2).addScaledVector(_right, -(portrait ? 2.6 : 3.1));
+      _desiredPos.set(a.worldX, a.worldY + 0.95 + ease * 0.75, a.worldZ).addScaledVector(_forward, 5.4 - ease * 1.9).addScaledVector(_right, -Math.max(0.5, Math.min(portrait ? 2.6 : 3.1, s.railAt - 0.5)));
       _desiredLook.set(a.worldX, a.worldY + (portrait ? 1.55 : 1.8) + ease * 0.12, a.worldZ).addScaledVector(_forward, 0.2);
       fov = portrait ? 50 : 36;
     } else if (s.kind === 'gates') {

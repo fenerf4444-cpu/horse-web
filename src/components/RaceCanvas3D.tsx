@@ -845,7 +845,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       encore = 'winner';
       winnerUntil = elapsedTotal + WINNER_SECONDS;
       sim.salute();
-      camDirector.playShot({ kind: 'winner', subject: first }, WINNER_SECONDS + 0.1, true);
+      camDirector.playShot({ kind: 'winner', subject: first, railAt: sim.track.laneToLateralOffset(first.lane) + sim.track.config.trackWidth / 2 }, WINNER_SECONDS + 0.1, true);
       audio.playHorseCall('whinny');
     };
     let signature: HudSnapshot['signature'] = null;

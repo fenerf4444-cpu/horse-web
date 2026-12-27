@@ -1194,7 +1194,7 @@ export class SpatialAudioEngine {
   /** Wooden tick of a stroke in time, a step higher for every one in a row; a dull one when it is not. */
   public playStroke(quality: 'perfect' | 'good' | 'miss', combo: number) {
     if (!this.ctx || !this.sfxMasterGain || this.muted || this.pausedSilenced || this.ctx.state !== 'running') return;
-    const base = quality === 'perfect' ? 392 * Math.pow(2, [0, 2, 4, 7, 9][Math.min(4, combo - 1)] / 12) : quality === 'good' ? 330 : 130;
+    const base = quality === 'perfect' ? 392 * Math.pow(2, [0, 2, 4, 7, 9][Math.max(0, Math.min(4, combo - 1))] / 12) : quality === 'good' ? 330 : 130;
     this.thump(base, base * 0.98, quality === 'miss' ? 0.05 : 0.045, quality === 'perfect' ? 0.14 : 0.08, 0.008, 'triangle');
   }
 

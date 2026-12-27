@@ -457,7 +457,7 @@ export function createPosts(track: TrackGeometryEngine, material: THREE.Material
     m.box(x, h + 0.08, z, w * 1.12, 0.16, w, '#d9b13b');
     return [x, z] as const;
   };
-  const cell: [number, number, number, number] = [0.875, 0, 1, 0.5];
+  const cell: [number, number, number, number] = track.config.clockwise ? [1, 0, 0.875, 0.5] : [0.875, 0, 1, 0.5];
   const roundel = (m: MeshBuilder, x: number, y: number, z: number, rad: number, off: number) => {
     m.quad([x - off, y - rad, z - rad], [x - off, y - rad, z + rad], [x - off, y + rad, z + rad], [x - off, y + rad, z - rad], '#ffffff', 1, cell);
     m.quad([x + off, y - rad, z + rad], [x + off, y - rad, z - rad], [x + off, y + rad, z - rad], [x + off, y + rad, z + rad], '#ffffff', 1, cell);
