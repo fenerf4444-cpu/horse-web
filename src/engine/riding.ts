@@ -1,4 +1,4 @@
-import { HorseSimState, RideState } from '../types/game';
+import { HorseSimState, RideState, RunningStyle } from '../types/game';
 
 /**
  * What the jockey's hands do to the horse: drive in time with the stride, hold it together to get
@@ -26,8 +26,11 @@ export type RideEvent =
   /** Leaned a rival out of the way, or is being leaned on. */
   | 'barged' | 'crowded';
 
-export function createRide(): RideState {
-  return { beat: 0, beatSec: 0.85, combo: 0, lift: 0, temper: 0, balk: 0, burnout: false, emptySec: 0, rein: 0, cover: 0, tactic: 0 };
+export function createRide(plan: RunningStyle): RideState {
+  return {
+    beat: 0, beatSec: 0.85, combo: 0, lift: 0, temper: 0, balk: 0, burnout: false, emptySec: 0, rein: 0, cover: 0, tactic: 0,
+    plan, advice: { step: 'cruise', why: 'there' }, adviceFor: 0, way: 0, trust: 0,
+  };
 }
 
 /** How well a touch right now matches the stride. */
@@ -117,12 +120,12 @@ export function slipstream(ahead: number, lanesApart: number): number {
 }
 
 /**
- * How far the ride goes against the horse's nature: positive when a front runner is kept too far back,
- * negative when a closer is sent on too soon. A right-minded ride is 0.
+ * How far the ride has strayed from the plan: positive when a horse meant to be in front is too far back,
+ * negative when one meant to wait has gone on too soon. A ride to plan is 0.
  */
 export function againstNature(h: HorseSimState, leadDistance: number, field: number): number {
   const gap = leadDistance - h.distance;
-  switch (h.profile.style) {
+  switch (h.ride.plan) {
     case 'front_runner': return Math.max(0, Math.min(1, (gap - 9) / 12));
     case 'stalker': return Math.max(0, Math.min(1, (gap - 18) / 14));
     case 'closer': return h.rank === 1 ? -1 : h.rank <= Math.max(2, field * 0.25) ? -0.55 : 0;

@@ -1,5 +1,8 @@
 import * as THREE from 'three';
-import skyDayUrl from '../../assets/race/sky_day.jpg?url';
+import skyBreezyUrl from '../../assets/race/sky_breezy.webp?url';
+import skyCirrusUrl from '../../assets/race/sky_cirrus.webp?url';
+import skyCumulusUrl from '../../assets/race/sky_cumulus.webp?url';
+import skyDayUrl from '../../assets/race/sky_day.webp?url';
 import skyOvercastUrl from '../../assets/race/sky_overcast.jpg?url';
 import skyGreyUrl from '../../assets/race/sky_grey.jpg?url';
 import skyRedUrl from '../../assets/race/sky_red.jpg?url';
@@ -65,6 +68,47 @@ const CLEAR: Atmosphere = {
   rain: 0,
   wind: 1,
   night: false,
+};
+
+/** Blue noon with towers of white cloud. */
+const CUMULUS: Atmosphere = {
+  ...CLEAR,
+  skyUrl: skyCumulusUrl,
+  skySunU: 0.6003,
+  sunElevation: deg(40),
+  sunColor: '#fff0d6',
+  sunIntensity: 4.3,
+  envIntensity: 0.7,
+  fogColor: '#c3d3dd',
+};
+
+/** Clouds driven over a deep blue sky, the sun lower and warmer. */
+const BREEZY: Atmosphere = {
+  ...CLEAR,
+  skyUrl: skyBreezyUrl,
+  skySunU: 0.6375,
+  sunAzimuth: deg(-58),
+  sunElevation: deg(24),
+  sunColor: '#ffe3b8',
+  sunIntensity: 4.2,
+  envIntensity: 0.72,
+  fogColor: '#bccfe2',
+  wind: 1.9,
+};
+
+/** A fine morning: ice clouds high up, long soft shadows. */
+const MORNING: Atmosphere = {
+  ...CLEAR,
+  skyUrl: skyCirrusUrl,
+  skySunU: 0.6389,
+  sunAzimuth: deg(-128),
+  sunElevation: deg(19),
+  sunColor: '#ffdcae',
+  sunIntensity: 4,
+  envIntensity: 0.72,
+  fogColor: '#c6cddd',
+  fogDensity: 0.0015,
+  wind: 0.7,
 };
 
 /** Low sun straight down the home stretch, a little to the infield side: the field runs home into the light. */
@@ -142,9 +186,13 @@ const GREY: Atmosphere = {
 };
 
 /** Skies a race can be run under. */
-export type SkyLook = 'gold' | 'crimson' | 'grey' | 'storm-gold' | 'storm-crimson' | 'grey-crimson';
+export type SkyLook = 'blue' | 'cumulus' | 'breezy' | 'morning' | 'gold' | 'crimson' | 'grey' | 'storm-gold' | 'storm-crimson' | 'grey-crimson';
 
 const LOOKS: Record<SkyLook, Atmosphere> = {
+  blue: CLEAR,
+  cumulus: CUMULUS,
+  breezy: BREEZY,
+  morning: MORNING,
   gold: { ...GOLD, opening: { ...GOLD, sunIntensity: 4.2 } },
   crimson: { ...CRIMSON, opening: { ...GOLD, sunIntensity: 4.4 } },
   grey: GREY,
@@ -155,11 +203,11 @@ const LOOKS: Record<SkyLook, Atmosphere> = {
 
 /** Which skies suit the weather of the day. Nothing here claims rain on a dry day or the other way round. */
 const SKIES: Partial<Record<WeatherType, SkyLook[]>> = {
-  sunny: ['gold', 'crimson'],
+  sunny: ['blue', 'cumulus', 'gold', 'morning', 'breezy'],
   sunset: ['crimson', 'gold'],
-  partly_cloudy: ['storm-gold', 'grey-crimson', 'storm-crimson'],
+  partly_cloudy: ['cumulus', 'breezy', 'blue', 'storm-gold'],
   overcast: ['grey', 'storm-crimson', 'grey-crimson'],
-  windy: ['gold', 'storm-crimson'],
+  windy: ['breezy', 'gold', 'storm-crimson'],
   light_rain: ['storm-gold', 'storm-crimson'],
 };
 
@@ -189,14 +237,14 @@ const NIGHT: Atmosphere = {
   skyAzimuth: deg(-15),
   sunAzimuth: deg(-100),
   sunElevation: deg(58),
-  sunColor: '#e8f0ff',
-  sunIntensity: 2.9,
-  envIntensity: 0.55,
-  bounce: '#20262c',
+  sunColor: '#fff6e4',
+  sunIntensity: 3.7,
+  envIntensity: 0.6,
+  bounce: '#2c3230',
   fogColor: '#141c30',
   fogDensity: 0.0021,
   exposure: 1.12,
-  spriteLight: '#6f7f9f',
+  spriteLight: '#b3bfa6',
   shadowStrength: 0.75,
   night: true,
 };
@@ -208,7 +256,7 @@ function plainAtmosphere(weather: WeatherType): Atmosphere {
     case 'night':
       return NIGHT;
     case 'night_rain':
-      return { ...NIGHT, wetness: 0.8, rain: 0.7, wind: 1.6, fogColor: '#1a2233', fogDensity: 0.0034, sunIntensity: 2.4, exposure: 1.16 };
+      return { ...NIGHT, skyGain: '#6a7078', wetness: 0.85, rain: 0.7, wind: 1.6, fogColor: '#1a2233', fogDensity: 0.0034, sunIntensity: 3.3, exposure: 1.14 };
     case 'snow':
       return { ...GREY, skyGain: '#f2f5f8', fogColor: '#c3cad1', fogDensity: 0.0052, spriteLight: '#d3dade', wetness: 0.3, rain: 0.85, snow: true, wind: 1.2, exposure: 1.06 };
     case 'thunderstorm':
@@ -236,9 +284,9 @@ function plainAtmosphere(weather: WeatherType): Atmosphere {
     case 'overcast':
       return { ...GOLD, wetness: 0.12, sunIntensity: 3.6, opening: { ...STORM, rain: 0, wetness: 0.3 } };
     case 'windy':
-      return { ...GOLD, wind: 2.2, opening: { ...GOLD, wind: 2.2, sunIntensity: 3.4, exposure: 0.96 } };
+      return { ...BREEZY, wind: 2.3 };
     case 'partly_cloudy':
-      return { ...CLEAR, sunElevation: deg(38), sunIntensity: 3.7 };
+      return CUMULUS;
     case 'sunny':
     default:
       return CLEAR;
@@ -257,6 +305,8 @@ const _b = new THREE.Color();
 export class SkyMood {
   /** 0 = as at the off, 1 = as at the finish. */
   readonly mix = { value: 0 };
+  /** How far the wind has carried the clouds since the off, in turns of the sky. */
+  readonly drift = { value: 0 };
   readonly fog: THREE.Color;
   readonly sprite: { value: THREE.Color };
   readonly crowd: { value: THREE.Color };
@@ -328,6 +378,7 @@ export function createSkyDome(
       tSky: { value: tex },
       tOpening: { value: turning?.opening ?? tex },
       uMix: turning?.mood.mix ?? { value: 1 },
+      uDrift: turning?.mood.drift ?? { value: 0 },
       uTurn: { value: a.skySunU - ((a.skyAzimuth ?? a.sunAzimuth) / (Math.PI * 2) + 0.5) },
       uFog: { value: turning?.mood.fog ?? new THREE.Color(a.fogColor) },
       uGround: { value: new THREE.Color(a.bounce) },
@@ -343,11 +394,11 @@ export function createSkyDome(
         gl_Position = p.xyww;
       }`,
     fragmentShader: /* glsl */ `
-      uniform sampler2D tSky, tOpening; uniform float uMix, uTurn, uBoost, uHaze; uniform vec3 uFog, uGround, uGain;
+      uniform sampler2D tSky, tOpening; uniform float uMix, uTurn, uBoost, uHaze, uDrift; uniform vec3 uFog, uGround, uGain;
       varying vec3 vDir;
       void main() {
         vec3 d = normalize(vDir);
-        float u = atan(d.z, d.x) / 6.2831853 + 0.5 + uTurn;
+        float u = atan(d.z, d.x) / 6.2831853 + 0.5 + uTurn + uDrift;
         float v = acos(clamp(d.y, -1.0, 1.0)) / 3.14159265 / ${SKY_V_SPAN.toFixed(5)};
         vec2 at = vec2(u, 1.0 - min(v, 0.93));
         vec3 c = mix(textureLod(tOpening, at, 0.0).rgb, textureLod(tSky, at, 0.0).rgb, uMix) * uGain;

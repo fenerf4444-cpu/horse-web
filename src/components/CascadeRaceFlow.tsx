@@ -147,7 +147,6 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
     season,
     kuraSeed,
     stakesTier,
-    tacticalBriefing: 'balanced',
     opponentCount: 9,
   });
 

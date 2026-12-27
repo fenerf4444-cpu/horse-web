@@ -1,9 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { HORSES, JOCKEYS } from '../data/roster';
 import { signatureOf } from '../data/signatures';
 import { playUiSound } from '../engine/AudioEngine';
 import { distanceMisfit, LEG_TYPES } from '../engine/pacing';
+import { dayForm, dayPoints, MOOD_WORDS } from '../engine/raceDay';
+import { planFor, rememberPlan } from '../engine/racePlans';
+import { PLANS, plansFor } from '../engine/tactics';
 import { applyUpgradesToStats } from '../engine/RaceSimulationEngine';
 import { getHorseUpgrades } from '../engine/SaveGameManager';
 import { CareerSaveData, HorseBaseStats, HorseProfile, RunningStyle, SurfaceType } from '../types/game';
@@ -21,7 +24,7 @@ interface HorsePickerProps {
   subtitle: string;
   cta: string;
   /** The race being entered; without it the horse is judged on its own. */
-  race?: { surface: SurfaceType; distanceMeters: number };
+  race?: { surface: SurfaceType; distanceMeters: number; /** Of the race itself: the mood of the day follows from it. */ seed?: number };
   suitability?: (horse: HorseProfile) => Suitability;
   onHorse: (id: string) => void;
   onJockey: (id: string) => void;
@@ -30,7 +33,6 @@ interface HorsePickerProps {
 }
 
 
-const LEG_ORDER: RunningStyle[] = ['closer', 'balanced', 'stalker', 'front_runner'];
 const SURFACES: Record<SurfaceType, string> = { turf: 'Çim', dirt: 'Kum', synthetic: 'Sentetik' };
 const COATS: Record<HorseProfile['visuals']['coat'], string> = { doru: 'Doru', al: 'Al', kir: 'Kır', siyah: 'Siyah', yagiz: 'Yağız', kula: 'Kula', boz: 'Boz' };
 const STATS: [keyof HorseBaseStats, string][] = [
@@ -59,7 +61,9 @@ export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
   const { save, masterVolume, race, suitability, onBack } = props;
   const index = Math.max(0, HORSES.findIndex((h) => h.id === props.horseId));
   const horse = HORSES[index];
-  const leg = LEG_TYPES[horse.style];
+  const [, planChanged] = useState(0);
+  const plan = planFor(horse);
+  const day = race?.seed === undefined ? null : dayForm({ ...race, seed: race.seed }, horse);
   const stats = applyUpgradesToStats(horse.stats, getHorseUpgrades(save, horse.id), save.highestUnlockedStage);
   const verdict = suitability?.(horse);
   const note = race && distanceNote(horse.preferredDistances, race.distanceMeters);
@@ -144,19 +148,29 @@ export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
           {verdict && <span className={`hp-verdict ${verdict.tone}`}>{verdict.label}</span>}
         </div>
 
+        {day && (
+          <div className="hp-label" style={{ margin: 0 }}>
+            <span>Bugün</span>
+            <b className={dayPoints(day) >= 1 ? 'ok' : dayPoints(day) <= -2 ? 'warn' : ''}>
+              {MOOD_WORDS[day.mood]}, {day.trip > 0.25 ? 'mesafe tam ona göre' : day.trip < -0.25 ? 'mesafe ona ters' : 'mesafeyi idare eder'}
+            </b>
+          </div>
+        )}
+
         <div>
           <div className="hp-label">
-            <span>Koşu stili</span>
-            <b>{leg.label}</b>
+            <span>Taktik</span>
+            <b>{plan === horse.style ? 'Atına en uygunu' : 'Senin seçimin'}</b>
           </div>
-          <div className="hp-legs" aria-hidden="true">
-            {LEG_ORDER.map((s) => (
-              <span key={s} className={s === horse.style ? 'on' : ''}>
-                {LEG_TYPES[s].label}
-              </span>
+          <div className="hp-legs" role="radiogroup" aria-label="Taktik" style={{ gridTemplateColumns: `repeat(${plansFor(horse.style).length}, 1fr)` }}>
+            {plansFor(horse.style).map((s) => (
+              <button key={s} type="button" role="radio" aria-checked={s === plan} className={s === plan ? 'on' : ''}
+                onClick={() => { playUiSound('tab', masterVolume, false); rememberPlan(horse.id, s); planChanged((n) => n + 1); }}>
+                {PLANS[s].label}
+              </button>
             ))}
           </div>
-          <p className="hp-plan">{leg.plan}</p>
+          <p className="hp-plan">{PLANS[plan].how}</p>
         </div>
 
         <div>

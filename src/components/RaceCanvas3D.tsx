@@ -13,6 +13,8 @@ import { RideEvent } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
 import { CLIP_HEIGHT, CLIP_WIDTH, ClipCaption, FinishClip } from '../engine/FinishClip';
 import { RacePicture } from '../engine/RacePicture';
+import { planFor, rememberPlan } from '../engine/racePlans';
+import { placesOf, plansFor } from '../engine/tactics';
 import { allOutFrom, breathDue, whipWorthIt } from '../engine/pacing';
 import { RaceController } from '../engine/RaceController';
 import { makeDare, RaceDare, settleDare } from '../engine/raceDare';
@@ -47,6 +49,8 @@ import {
   StartGateState,
   TempoStep,
   WeatherType,
+  RideAdvice,
+  RunningStyle,
 } from '../types/game';
 
 export interface PhotoReveal {
@@ -109,7 +113,10 @@ export interface HudSnapshot {
   draftingActive: boolean;
   blockedAhead: boolean;
   curvature: number;
+  /** Which way there is room, or the shorter way home. */
   freeSide?: 'left' | 'right' | null;
+  /** How the horse is to be ridden, what an old hand would do now, and how far the horse trusts its rider. */
+  plan?: { id: RunningStyle; places: [number, number]; advice: RideAdvice; trust: number };
   cameraMode: CameraMode;
   /** The camera the director has on air. */
   onAir?: CameraMode;
@@ -175,6 +182,8 @@ export interface RaceControllerHandle {
   setEasePace: (held: boolean) => void;
   setPush: (held: boolean) => void;
   setTempo: (step: TempoStep) => void;
+  /** On to the next way of riding that suits this horse. */
+  nextPlan: () => void;
   /** 0-1 through the beat of the gallop, 0 being the moment to drive. */
   beat: () => number;
   setLookYaw: (yaw: number) => void;
@@ -408,6 +417,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         setEasePace: nothing,
         setPush: nothing,
         setTempo: nothing,
+        nextPlan: nothing,
         setLookYaw: nothing,
         setPaused: nothing,
         skipPostFinishCooldown: nothing,
@@ -489,6 +499,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       ...raceConfig,
       waitForVisualCooldown: true,
     });
+    sim.setPlan(planFor(sim.getPlayerHorse().profile));
     simPhaseRef.current = sim.phase;
     const sceneBundle = buildRaceEnvironment({
       renderer,
@@ -726,6 +737,14 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         audio.ensureStarted();
         tempoRef.current = step;
         if (step === 'hold') pendingReinRef.current = true;
+      },
+      nextPlan: () => {
+        const me = sim.getPlayerHorse();
+        if (me.pace.stretch) return;
+        const plans = plansFor(me.profile.style);
+        const next = plans[(plans.indexOf(me.ride.plan) + 1) % plans.length];
+        sim.setPlan(next);
+        rememberPlan(me.profile.id, next);
       },
       beat: () => view.of(sim.getPlayerHorse()).ride.beat,
       setLookYaw: (yaw) => {
@@ -1609,25 +1628,6 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         const player = sim.getPlayerHorse();
         const leader = sim.getLeader();
         const gapSec = Math.max(0, leader.distance - player.distance) / Math.max(12, player.speedMs);
-        let laneAdvice: 'inside_open' | 'outside_open' | null = null;
-        if (player.blockedAhead && sim.phase === 'racing') {
-          const canGoIn = player.lane >= 0.85;
-          const canGoOut = player.lane <= sim.track.config.laneCount - 1.85;
-          const laneBlocked = (targetLane: number) =>
-            sim.horses.some(
-              (other) =>
-                !other.isPlayer &&
-                !other.finished &&
-                Math.abs(other.lane - targetLane) < 0.88 &&
-                other.distance - player.distance > -1.2 &&
-                other.distance - player.distance < 4.8
-            );
-          const inFree = canGoIn && !laneBlocked(player.lane - 1.05);
-          const outFree = canGoOut && !laneBlocked(player.lane + 1.05);
-          if (inFree) laneAdvice = 'inside_open';
-          else if (outFree) laneAdvice = 'outside_open';
-        }
-
         const contactEdge =
           sim.phase === 'racing' && !replayRef.current
             ? sim.getPlayerContactEdge()
@@ -1709,7 +1709,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           draftingActive: player.draftingActive,
           blockedAhead: player.blockedAhead,
           curvature: player.curvature,
-          freeSide: laneAdvice && (laneAdvice === 'inside_open') !== mirrored ? 'left' : laneAdvice ? 'right' : null,
+          freeSide: sim.phase !== 'racing' || !player.ride.way ? null : (player.ride.way < 0) !== mirrored ? 'left' : 'right',
+          plan: { id: player.ride.plan, places: placesOf(player.ride.plan, sim.horses.length), advice: player.ride.advice, trust: player.ride.trust },
           cameraMode: camDirector.mode,
           onAir: camDirector.pov ? 'jockey' : camDirector.onAir,
           surging: sim.phase === 'racing' && camDirector.push > 0.4,

@@ -881,7 +881,7 @@ export function createFloodlights(track: TrackGeometryEngine, material: THREE.Ma
       group.add(s);
     }
   }
-  return { group, textures };
+  return { group, textures, heads: glows };
 }
 
 /** Far silhouettes: hills everywhere, a skyline for the city tracks. */

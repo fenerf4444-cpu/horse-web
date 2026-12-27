@@ -25,7 +25,6 @@ import {
   StakesTier,
   StartGateState,
   SurfaceType,
-  TacticalBriefing,
   TrackConditionType,
   WeatherType,
   XpBreakdownItem,
@@ -35,10 +34,12 @@ import { REPLAY_HZ } from './ReplayPlayer';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 import { calculateTjkReward, DEFAULT_TJK_SAVE } from './TjkAlgoEngine';
 import type { RaceTwist } from '../data/story';
-import { createPace, distanceMisfit, driveReserve, selfPreservation, EFFORT_KMH, effortCost, legTypeOf, placeZone, rideEffort, rideStep, updateFlow } from './pacing';
+import { createPace, distanceMisfit, driveReserve, selfPreservation, EFFORT_KMH, effortCost, effortOf, kickOf, legTypeOf, placeZone, rideEffort, rideStep, updateFlow } from './pacing';
 import {
   RideEvent, WHIP_LIMIT, againstNature, breathBack, createRide, driveStroke, foulsOf, judgeBeat, liftKmh, prizeShare, rideDrag, slipstream, strike, strikePower, updateRide,
 } from './riding';
+import { dayKmh, drawDay, jumpOf, SURPRISE_KMH, SURPRISE_METERS } from './raceDay';
+import { guide, placesOf, plansFor } from './tactics';
 import { TjkComputedRunner, TjkRaceEntry, TjkSaveState } from '../types/tjk';
 
 export interface RaceConfig {
@@ -70,7 +71,6 @@ export interface RaceConfig {
   waitForVisualCooldown?: boolean;
   preferredGateZone?: GateDrawPreference;
   stakesTier?: StakesTier;
-  tacticalBriefing?: TacticalBriefing;
   rewardMultiplier?: number;
   regionalRace?: {
     hippodromeId: string;
@@ -184,6 +184,12 @@ const RUN_OUT_SEC = 9;
 const SHOVE_KMH = 2.2;
 const SHOVED_KMH = 1.7;
 
+/** Share of a good or bad day that reaches the player's horse: how it is ridden counts for more. */
+const OWN_DAY = 0.5;
+/** What a horse gives a rider it trusts completely: km/h in the straight and share of the breath saved before it. */
+const TRUST_KMH = 1.5;
+const TRUST_BREATH = 0.16;
+
 /** Most a rival speeds up or waits to stay with the player before the straight, km/h. */
 const PACK_PULL = 1.7;
 /** What a horse finds when another one comes up beside it in the straight, km/h. */
@@ -195,6 +201,8 @@ export class RaceSimulationEngine {
   public readonly config: RaceConfig;
   public readonly track: TrackGeometryEngine;
   public readonly rng: SeededRandom;
+  /** Everything that differs from one running of this race to the next follows from this number. */
+  public readonly seed: number;
   /** Metres from the post where the home straight, and the whip, begin. */
   public readonly stretchMeters: number;
 
@@ -386,10 +394,26 @@ export class RaceSimulationEngine {
     let straight = 0;
     while (straight < 480 && this.track.sampleHorsePosition(config.distanceMeters - straight - 5, 0).curvature <= 0) straight += 5;
     this.stretchMeters = Math.max(360, Math.min(450, straight));
-    this.rng = new SeededRandom(config.seed ?? Math.floor(Date.now() % 1000000) + 1337);
+    this.seed = config.seed ?? Math.floor(Date.now() % 1000000) + 1337;
+    this.rng = new SeededRandom(this.seed);
     this.dynamicWeather = this.createInitialWeatherState(config.weather);
     this.initWeatherSchedule(config.weather);
     this.initRunners();
+    const days = drawDay({ seed: this.seed, distanceMeters: config.distanceMeters, surface: config.surface }, this.horses.map((h) => h.profile));
+    for (const h of this.horses) h.day = days.get(h.id);
+  }
+
+  /** Where the player's horse is to be ridden; only what suits the horse counts. */
+  public setPlan(plan: RunningStyle) {
+    const h = this.getPlayerHorse();
+    if (plansFor(h.profile.style).includes(plan)) h.ride.plan = plan;
+  }
+
+  /** What the mood, the trip and the ground of the day give or take, km/h. A surprise only shows its hand near the end. */
+  private dayGain(h: HorseSimState): number {
+    if (!h.day) return 0;
+    const late = h.day.surprise && this.config.distanceMeters - h.distance < SURPRISE_METERS && h.stamina > 4 ? SURPRISE_KMH : 0;
+    return (dayKmh(h.day) + late) * (h.isPlayer ? OWN_DAY : 1);
   }
 
   private getTrackConditionWetnessFloor(): number {
@@ -590,7 +614,7 @@ export class RaceSimulationEngine {
           harmonySum: 58,
           harmonySamples: 1,
           pace: createPace(),
-          ride: createRide(),
+          ride: createRide(entry.horse.style),
           onRail: false,
           rhythm: {
             progress: this.rng.range(0, 22),
@@ -782,23 +806,14 @@ export class RaceSimulationEngine {
         maxSpeedReachedKmh: 0,
         stamina: r.isPlayer && this.config.story?.twist === 'tired' ? 88 : 100,
         harmony: r.isPlayer && this.config.story?.twist === 'fresh' ? 78 :
-          r.isPlayer && this.config.tacticalBriefing === 'front_push'
-            ? 62
-            : r.isPlayer && this.config.tacticalBriefing === 'draft_stalk'
-              ? 60
-              : r.isPlayer && this.config.tacticalBriefing === 'late_kick'
-                ? 52
-                : 55,
+          r.isPlayer ? 60 : 55,
         harmonySum: 55,
         harmonySamples: 1,
         pace: createPace(),
-        ride: createRide(),
+        ride: createRide(r.horse.style),
         onRail: false,
         rhythm: {
-          progress:
-            r.isPlayer && this.config.tacticalBriefing === 'front_push'
-              ? 55
-              : this.rng.range(0, 20),
+          progress: this.rng.range(0, 20),
           lastQuality: 'none',
           lastTriggerTime: -10,
           bonusRemaining: 0,
@@ -1189,9 +1204,7 @@ export class RaceSimulationEngine {
       if (h.isPlayer && this.lateStart) {
         breakSpeed = this.config.badStartHandicap ? 16 : 23;
       } else if (h.isPlayer) {
-        if (this.config.tacticalBriefing === 'front_push') {
-          breakSpeed += 1.8;
-        }
+        if (h.ride.plan === 'front_runner') breakSpeed += 1.8;
         if (this.startGate.quality === 'perfect') {
           breakSpeed += 11.5;
           h.harmony = Math.min(100, h.harmony + 12);
@@ -1208,6 +1221,7 @@ export class RaceSimulationEngine {
         breakSpeed *= 0.92 + h.aiPlan.skillLevel * 0.12;
       }
       // Horses jump from a standstill; a sharp break shows up as harder acceleration, not as instant speed.
+      breakSpeed *= h.day && !h.isPlayer ? jumpOf(h.day.mood) : 1;
       this.launchKick.set(h.id, Math.max(0.7, Math.min(1.45, breakSpeed / 28)));
       placeZone(h, legTypeOf(h), 0, 1, 0);
       h.pace.effort = h.pace.center;
@@ -1269,6 +1283,9 @@ export class RaceSimulationEngine {
       const driving = input.tempo === 'push' || input.tempo === 'all';
       if (driving && h.ride.beat < 0.12) h.ride.lift = Math.max(h.ride.lift, 0.6);
     } else rideEffort(h.pace, dt, input.pushHeld ?? false, h.ride.rein);
+    const asked = h.ride.advice.step;
+    const following = input.tempo ? input.tempo === asked : asked === 'hold' ? h.ride.rein > 0.3 : h.pace.stretch ? h.pace.effort > 62 : Math.abs(h.pace.effort - effortOf(asked, h.pace)) <= h.pace.half;
+    if (this.phase === 'racing') guide(h, dt, this.horses, this.track.config.laneCount, this.config.distanceMeters, this.stretchMeters, following);
     if (input.rhythmJustPressed) {
       h.rhythm.lastTriggerTime = this.raceTimeSec;
       const q = driveStroke(h);
@@ -1857,7 +1874,7 @@ export class RaceSimulationEngine {
       const diminishing = h.sprint.chainCount <= 1 ? 1.0 : Math.pow(0.95, h.sprint.chainCount - 1);
       const blockedFactor = h.blockedAhead ? 0.42 : 1.0;
       const rhythmComboMult = !h.blockedAhead && h.pace.revolution ? 1.1 : 1.0;
-      const baseSprintGain = (3.4 + sprintStatNorm * 2) * jockey.sprintEfficiency * rhythmComboMult * legTypeOf(h).kick * (h.pace.stretch ? 1 : 0.6);
+      const baseSprintGain = (3.4 + sprintStatNorm * 2) * jockey.sprintEfficiency * rhythmComboMult * kickOf(h) * (h.pace.stretch ? 1 : 0.6);
       sprintBonus = given * baseSprintGain * surgeProfile * diminishing * blockedFactor * (h.isPlayer ? this.playerStrikePower : 1) * (h.ride.burnout ? 0.15 : 1);
 
       if (h.sprint.specialFinalActive) {
@@ -1924,25 +1941,19 @@ export class RaceSimulationEngine {
         ? Math.min(1.15, (leadGap - 1.8) * 0.24)
         : 0;
 
-    const tacticFinalBonus =
-      h.isPlayer &&
-      this.config.tacticalBriefing === 'late_kick' &&
-      remaining <= 400 &&
-      h.sprint.activeBoostRemaining > 0
-        ? 0.75
-        : h.isPlayer && this.config.tacticalBriefing === 'draft_stalk' && h.draftingActive
-          ? 0.35
-          : 0;
     const stretchBonus =
-      (remaining < 350 && h.stamina > 18
+      remaining < 350 && h.stamina > 18
         ? ((traits.finalStretch - 85) / 100) * 1.4 * jockey.finalAttack
-        : 0) + tacticFinalBonus;
+        : 0;
 
+    const trustBonus = h.isPlayer && h.pace.stretch && h.stamina > 4 ? TRUST_KMH * h.ride.trust : 0;
     const signatureBonus = this.updateSignature(h, dt);
 
     const rawTarget =
       (naturalSpeed +
         signatureBonus +
+        trustBonus +
+        this.dayGain(h) +
         this.rivalry(h, dt) +
         rhythmBonus +
         sprintBonus +
@@ -1981,7 +1992,7 @@ export class RaceSimulationEngine {
     }
 
     // 5. Harmony Update (Ideal Rank Position + Clean Ride)
-    const [idealMin, idealMax] = h.profile.idealRankRange;
+    const [idealMin, idealMax] = h.isPlayer ? placesOf(h.ride.plan, this.horses.length) : h.profile.idealRankRange;
     if (h.rank >= idealMin && h.rank <= idealMax) {
       h.harmony = Math.min(100, h.harmony + dt * 1.8 * jockey.horseHarmony);
     } else {
@@ -2014,6 +2025,7 @@ export class RaceSimulationEngine {
       (1.07 - (h.harmony / 100) * 0.12) *
       (1 - h.ride.cover * 0.3) *
       (1 + Math.abs(h.ride.tactic) * 0.32) *
+      (h.isPlayer && !h.pace.stretch ? 1 - h.ride.trust * TRUST_BREATH : 1) *
       (h.onRail ? 0.84 : 1) *
       (h.isPlayer ? this.heldBack(h) : 1);
 

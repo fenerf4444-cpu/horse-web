@@ -1,3 +1,4 @@
+import type { DayForm } from '../engine/raceDay';
 import type { AnnouncerLanguage } from '../engine/announcer/phrases';
 export type SurfaceType = 'turf' | 'dirt' | 'synthetic';
 
@@ -250,7 +251,6 @@ export type GateDrawPreference = 'auto' | 'inside' | 'middle' | 'outside';
 
 export type StakesTier = 'standard' | 'elite' | 'legendary';
 
-export type TacticalBriefing = 'balanced' | 'front_push' | 'draft_stalk' | 'late_kick';
 
 export type SeasonType = 'ilkbahar' | 'yaz' | 'sonbahar' | 'kis';
 
@@ -268,7 +268,6 @@ export interface SeasonalWeatherRoll {
 export interface MapRacePreferences {
   gatePreference: GateDrawPreference;
   stakesTier: StakesTier;
-  tacticalBriefing: TacticalBriefing;
   opponentCount: number; // 5 | 7 | 9 (6, 8, or 10 runners total)
   weatherOverride: WeatherType | 'official';
   season: SeasonType;
@@ -509,6 +508,8 @@ export interface GameSettings {
   autoAdvanceCareer: boolean;
   /** Speech bubbles between jockeys and horses. */
   banterEnabled: boolean;
+  /** The running order as a thin strip at the top right of the race. */
+  orderStrip: boolean;
   /** Short slow-motion cut when the player passes a rival. */
   cinematicOvertakes: boolean;
   colorBlindPalette?: ColorBlindPalette;
@@ -586,6 +587,20 @@ export interface RideState {
   cover: number;
   /** Ridden against its nature: above 0 it wants to go on, below 0 it wants to wait. */
   tactic: number;
+  /** Where in the field this horse is to be ridden before the straight. */
+  plan: RunningStyle;
+  /** The tempo an old hand would ask for now, and for how many seconds he has been saying so. */
+  advice: RideAdvice;
+  adviceFor: number;
+  /** Which way he would go now: -1 towards the rail, 1 away from it. */
+  way: -1 | 0 | 1;
+  /** 0-1: how well the horse and a rider who listens get on by now. */
+  trust: number;
+}
+
+export interface RideAdvice {
+  step: TempoStep;
+  why: 'there' | 'ahead' | 'behind' | 'breath' | 'spent' | 'home' | 'save';
 }
 
 export interface HorseSimState {
@@ -595,6 +610,8 @@ export interface HorseSimState {
   profile: HorseProfile;
   jockey: JockeyProfile;
   effectiveStats: HorseBaseStats;
+  /** Mood, trip and ground on the day of the race. */
+  day?: DayForm;
   gateNumber: number;
   saddleNumber?: number;
   equippedGear?: EquippedHorseGear;

@@ -31,8 +31,13 @@ const STYLE_OF_ARCHETYPE: Record<HorseSimState['aiPlan']['archetype'], RunningSt
   explosive_sprinter: 'closer',
 };
 
-export function legTypeOf(h: Pick<HorseSimState, 'isPlayer' | 'profile' | 'aiPlan'>): LegType {
-  return LEG_TYPES[h.isPlayer ? h.profile.style : STYLE_OF_ARCHETYPE[h.aiPlan.archetype]];
+/** How the horse is ridden today: by the plan of the player, or the way its own rider goes about it. */
+export function legTypeOf(h: Pick<HorseSimState, 'isPlayer' | 'ride' | 'aiPlan'>): LegType {
+  return LEG_TYPES[h.isPlayer ? h.ride.plan : STYLE_OF_ARCHETYPE[h.aiPlan.archetype]];
+}
+/** A plan does not change what a horse finds under the whip. */
+export function kickOf(h: Pick<HorseSimState, 'isPlayer' | 'profile' | 'aiPlan'>): number {
+  return LEG_TYPES[h.isPlayer ? h.profile.style : STYLE_OF_ARCHETYPE[h.aiPlan.archetype]].kick;
 }
 
 /** Metres outside the range the horse is bred for: negative when the race is too short, positive when too long. */
@@ -74,7 +79,7 @@ export function rideEffort(p: PaceState, dt: number, pushing: boolean, rein: num
 }
 
 /** Where on the tempo gauge each button takes the horse. */
-function effortOf(step: TempoStep, p: PaceState): number {
+export function effortOf(step: TempoStep, p: PaceState): number {
   switch (step) {
     case 'hold': return p.center - p.half - 12;
     case 'cruise': return p.center;

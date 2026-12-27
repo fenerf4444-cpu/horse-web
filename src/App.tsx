@@ -458,7 +458,6 @@ export default function App() {
         alreadyWonTrophy: alreadyWon,
         preferredGateZone: 'auto',
         stakesTier,
-        tacticalBriefing: prefs?.tacticalBriefing ?? 'balanced',
         rewardMultiplier,
         seed: prefs?.kuraSeed,
       });
@@ -540,7 +539,6 @@ export default function App() {
         existingRecordSec: existingRec,
         preferredGateZone: 'auto',
         stakesTier: cfg.preferences.stakesTier,
-        tacticalBriefing: cfg.preferences.tacticalBriefing,
         rewardMultiplier,
         seed: cfg.preferences.kuraSeed,
       });
@@ -597,7 +595,6 @@ export default function App() {
         existingRecordSec: existingRec,
         preferredGateZone: 'auto',
         stakesTier,
-        tacticalBriefing: prefs?.tacticalBriefing ?? 'balanced',
         rewardMultiplier,
         seed: prefs?.kuraSeed,
         regionalRace: {

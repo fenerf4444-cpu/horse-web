@@ -55,7 +55,6 @@ import {
   SeasonType,
   StakesTier,
   SurfaceType,
-  TacticalBriefing,
   TrackConditionType,
   WeatherType,
 } from '../types/game';
@@ -183,13 +182,6 @@ const STAKES_OPTIONS: {
 
 const SEASON_LIST: SeasonType[] = ['ilkbahar', 'yaz', 'sonbahar', 'kis'];
 
-const TACTIC_OPTIONS: { id: TacticalBriefing; label: string; sub: string }[] = [
-  { id: 'balanced', label: 'Dengeli', sub: 'Standart çıkış' },
-  { id: 'front_push', label: 'Agresif Çıkış', sub: 'Hızlı kapı & ritim' },
-  { id: 'draft_stalk', label: 'Rüzgâr Takibi', sub: 'Draft güç artışı' },
-  { id: 'late_kick', label: 'Son Düzlük', sub: 'Son 400m sprint+' },
-];
-
 export function computePreferenceRewardMultiplier(
   stakesTier: StakesTier,
   weatherOverride: WeatherType | 'official',
@@ -275,7 +267,6 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
     () => Math.floor((Date.now() % 89000) + 10000)
   );
   const [stakesTier, setStakesTier] = useState<StakesTier>('standard');
-  const [tacticalBriefing, setTacticalBriefing] = useState<TacticalBriefing>('balanced');
   const [opponentCount, setOpponentCount] = useState<number>(9);
 
   // City Custom Race Overrides
@@ -496,7 +487,6 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
   const buildPreferences = (): MapRacePreferences => ({
     gatePreference: 'auto',
     stakesTier,
-    tacticalBriefing,
     opponentCount,
     weatherOverride: effectiveWeather,
     season,
@@ -1188,33 +1178,6 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
                       <Shuffle className="w-3.5 h-3.5" />
                       <span>Kura Yenile</span>
                     </button>
-                  </div>
-
-                  {/* Tactical Start & Pace Briefing */}
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-extrabold text-slate-800 flex items-center gap-1">
-                      <Zap className="w-3.5 h-3.5 text-emerald-600" />
-                      Koşu Taktiği
-                    </span>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                      {TACTIC_OPTIONS.map((t) => {
-                        const active = tacticalBriefing === t.id;
-                        return (
-                          <button
-                            key={t.id}
-                            type="button"
-                            onClick={() => setTacticalBriefing(t.id)}
-                            className={`clay-press min-h-[40px] px-2 py-1 rounded-xl text-center flex flex-col items-center justify-center ${
-                              active
-                                ? 'clay-btn-emerald'
-                                : 'clay-btn-cream text-slate-700'
-                            }`}
-                          >
-                            <span className="text-[10.5px] font-extrabold truncate">{t.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
                   </div>
 
                   {/* Seasonal Climate & Field Size */}
