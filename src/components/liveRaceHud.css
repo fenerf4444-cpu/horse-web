@@ -31,7 +31,7 @@
 .lrh-icon svg { animation: lrh-swap 0.25s cubic-bezier(0.2, 1.4, 0.4, 1); } @keyframes lrh-swap { from { transform: scale(0.4) rotate(-40deg); opacity: 0; } }
 
 /* Running order: a thin upright strip, the leader on top */
-.lrh-strip { position: absolute; right: calc(var(--right) + 10px); top: calc(var(--top) + 66px); width: 26px; height: min(30%, 260px); margin: 0; padding: 0; list-style: none; border-radius: 13px; background: linear-gradient(90deg, transparent 12px, rgba(255, 255, 255, 0.5) 12px 14px, transparent 14px), rgba(9, 20, 33, 0.4); box-shadow: 0 0 0 9px rgba(9, 20, 33, 0.4); border-radius: 1px; transition: opacity 0.2s; }
+.lrh-strip { position: absolute; right: calc(var(--right) + 10px); top: calc(var(--top) + 66px); width: 26px; height: min(34%, 290px); margin: 0; padding: 0; list-style: none; border-radius: 13px; background: linear-gradient(90deg, transparent 12px, rgba(255, 255, 255, 0.5) 12px 14px, transparent 14px), rgba(9, 20, 33, 0.4); box-shadow: 0 0 0 9px rgba(9, 20, 33, 0.4); border-radius: 1px; transition: opacity 0.2s; }
 .lrh-strip li { position: absolute; left: 2px; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; color: #fff; font: 800 13px/20px var(--font-display); text-align: center; text-shadow: 0 0 3px #000, 0 1px 2px #000; border: 1px solid rgba(255, 255, 255, 0.75); transition: top 0.35s linear; }
 .lrh-strip li.me { left: -2px; width: 30px; height: 30px; margin-top: -15px; line-height: 25px; font-size: 16px; border: 3px solid var(--gold); }
 .lrh-strip li.dare { border: 2px solid #ff8a3c; }

@@ -203,7 +203,7 @@ const LOOKS: Record<SkyLook, Atmosphere> = {
 
 /** Which skies suit the weather of the day. Nothing here claims rain on a dry day or the other way round. */
 const SKIES: Partial<Record<WeatherType, SkyLook[]>> = {
-  sunny: ['blue', 'cumulus', 'gold', 'morning', 'breezy'],
+  sunny: ['blue', 'cumulus', 'gold', 'cumulus', 'breezy'],
   sunset: ['crimson', 'gold'],
   partly_cloudy: ['cumulus', 'breezy', 'blue', 'storm-gold'],
   overcast: ['grey', 'storm-crimson', 'grey-crimson'],

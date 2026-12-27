@@ -11,9 +11,11 @@ import {
   createNumberClothTexture,
   createRigUniforms,
   createWrapMaterial,
+  maneColor,
   RigUniforms,
 } from './RaceMaterials';
 import { createContactShadowTexture } from './ProceduralTextures';
+import { createSaddleView, type SaddleView } from './SaddleView';
 import { createGlovedHands, GlovedHands } from './GlovedHands';
 import { getRaceModelsSync, loadRaceModels, RaceModelData } from './RaceModelLoader';
 
@@ -255,6 +257,9 @@ interface RigState {
   /** The rider's own hands, made the first time somebody looks through these eyes. */
   own: GlovedHands | null;
   makeOwn: () => GlovedHands;
+  /** Loose mane, reins and stick under the rider's own eyes. */
+  view: SaddleView | null;
+  makeView: () => SaddleView;
 }
 
 const states = new WeakMap<HorseRig, RigState>();
@@ -389,6 +394,48 @@ function poseOwnHands(s: RigState, on: boolean) {
   });
 }
 
+const _r = new THREE.Vector3();
+const _r2 = new THREE.Vector3();
+const _bits = [new THREE.Vector3(), new THREE.Vector3()] as const;
+
+/** Mane, reins and stick as the rider sees them, driven by the pose just solved. */
+function poseSaddleView(s: RigState, on: boolean, dt: number, time: number, phase: number, lateral: number) {
+  if (on && !s.view) s.view = s.makeView();
+  if (!s.view) return;
+  s.view.group.visible = on;
+  if (!on) return;
+  const t = s.t!;
+  const ix = t.index;
+  const chain = [ix.chest, ix.neck1, ix.neck2, ix.neck3, ix.head];
+  const from = [-9, 0.5, 0.76, 1.0, 1.165];
+  const carried = (out: THREE.Vector3, bind: THREE.Vector3, bone: number) =>
+    out.subVectors(bind, t.bind[bone]).applyQuaternion(s.rot[bone]).add(s.pos[bone]);
+  SIDES.forEach((side, i) => carried(_bits[i], _r.set(1.559, 1.402, side === 'L' ? -0.082 : 0.082), ix.head));
+  s.view.update({
+    dt,
+    time,
+    phase,
+    speedMs: s.speed / 3.6,
+    drive: s.move * clamp(Math.max(s.sprint, s.urge), 0, 1) * (1 - s.rein),
+    lateral,
+    wet: s.u.uWet.value,
+    grips: [s.pos[ix.rnL], s.pos[ix.rnR]],
+    bits: _bits,
+    free: s.free,
+    stroke: s.whipT,
+    stickHand: s.whipSide,
+    follow: (out, bind) => {
+      let i = chain.length - 1;
+      while (i > 0 && bind.x < from[i]) i--;
+      // The skin of the neck is shared between two neighbouring bones around every joint
+      const next = Math.min(i + 1, chain.length - 1);
+      const share = next === i ? 0 : smooth(from[next] - 0.1, from[next] + 0.02, bind.x);
+      carried(_r, bind, chain[i]);
+      return share > 0 ? out.copy(_r).lerp(carried(_r2, bind, chain[next]), share) : out.copy(_r);
+    },
+  });
+}
+
 /* --------------------------------------------------------------- builder */
 
 const EMPTY = {} as ReturnType<typeof resolveEquippedGearItems>;
@@ -504,6 +551,12 @@ export function buildHorseRig(
       bodyPivot.add(...own.hands);
       return own;
     },
+    view: null,
+    makeView: () => {
+      const view = createSaddleView(state.t!.data.geometries.body0, maneColor(horse), jockey.silkPrimary);
+      bodyPivot.add(view.group);
+      return view;
+    },
   };
   // Carved while the race loads, not in the first look through the rider's eyes
   if (_options?.isPlayer) state.own = state.makeOwn();
@@ -541,7 +594,7 @@ export function buildHorseRig(
     state.meshes.body = add('body0', createCoatMaterial(horse, u), true);
     const jockeyMat = createJockeyMaterial(jockey, u);
     state.meshes.jockey = add('jockey0', jockeyMat, true);
-    const leather = createLeatherMaterial(gear.bridle?.accentColor ?? jockey.silkSecondary, bridleHex, u);
+    const leather = createLeatherMaterial(gear.bridle?.accentColor ?? jockey.silkSecondary, bridleHex, u, ['rnL', 'rnR', 'rmL', 'rmR', 'rb'].map((b) => t.index[b]));
     const near = state.meshes.near;
     near.push(add('leather', leather, false));
     near.push(add('hair', createHairMaterial(horse, u), true));
@@ -593,6 +646,7 @@ export function buildHorseRig(
     dispose: () => {
       state.skeleton?.dispose();
       state.own?.dispose();
+      state.view?.dispose();
       materials.forEach((mat) => mat.dispose());
       shadowGeo.dispose();
       states.delete(rig);
@@ -933,13 +987,13 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     _target.z = lerp(_target.z * 0.62, _target.z + 0.022 * sd, stand);
     if (p.ownEyes) {
       // Hands either side of the crest, giving and taking with the neck; one closes up when the horse is steered
-      s.pos[ua].set(0.30 + 0.03 * drive * beat, 1.90 + s.bodyY * 0.4, 0.36 * sd);
+      s.pos[ua].set(0.27 + 0.03 * drive * beat, 1.76 + s.bodyY * 0.4, 0.31 * sd);
       const take = clamp(lateral * sd, -1, 1);
       _target.set(
         // Riding a finish the hands punch up the neck with every stride; on a hold they come back to the chest
         0.83 + 0.03 * s.move * Math.sin(swing) + 0.07 * drive * beat + 0.03 * s.sprint - 0.11 * s.rein - 0.035 * take,
-        1.862 + 0.018 * s.move * Math.sin(swing + 1.1 + 0.25 * sd) + 0.03 * drive * Math.sin(swing + 1.6) + 0.035 * s.rein,
-        (0.185 + 0.03 * s.rein + 0.02 * Math.max(0, take)) * sd
+        1.808 + 0.018 * s.move * Math.sin(swing + 1.1 + 0.25 * sd) + 0.03 * drive * Math.sin(swing + 1.6) + 0.035 * s.rein,
+        (0.165 + 0.03 * s.rein + 0.02 * Math.max(0, take)) * sd
       );
     }
     let handZ = 0;
@@ -999,11 +1053,11 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   poseReins(s, dt);
   poseOwnHands(s, !!p.ownEyes);
 
+  poseSaddleView(s, !!p.ownEyes, dt, time, p.stridePhase, lateral);
+
   if (s.meshes.whipL && s.meshes.whipR) {
-    // Through the rider's own eyes the stick only comes into the picture when it is raised
-    const inUse = !p.ownEyes || s.whipT < 1;
-    s.meshes.whipL.visible = s.whipSide < 0 && s.lod < 2 && inUse;
-    s.meshes.whipR.visible = s.whipSide > 0 && s.lod < 2 && inUse;
+    s.meshes.whipL.visible = s.whipSide < 0 && s.lod < 2 && !p.ownEyes;
+    s.meshes.whipR.visible = s.whipSide > 0 && s.lod < 2 && !p.ownEyes;
   }
 
   // Bank the whole pair around the ground contact line

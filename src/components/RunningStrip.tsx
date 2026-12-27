@@ -2,8 +2,8 @@ import React from 'react';
 import { HudSnapshot } from './RaceCanvas3D';
 
 /** Metres between two dots before they begin to overlap, and the longest field the strip shows to scale. */
-const TIGHT = 3;
-const LONGEST = 60;
+const TIGHT = 4.4;
+const LONGEST = 64;
 
 /** The running order as a thin upright strip: the leader on top, every horse as far below as it is behind on the course. */
 export const RunningStrip: React.FC<{ runners: HudSnapshot['runners']; distance: number; rivalId?: string }> = ({ runners, distance, rivalId }) => {

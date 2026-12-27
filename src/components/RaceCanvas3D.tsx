@@ -23,7 +23,7 @@ import { skyFor } from '../engine/environment/atmosphere';
 import { buildRaceEnvironment } from '../engine/RaceEnvironment';
 import { HorseRig, preloadHorseGlbModel } from '../engine/HorseMeshBuilder';
 import { RaceView } from '../engine/RaceView';
-import { ReplayControls, ReplayHud, ReplayStage } from '../engine/ReplayStage';
+import { LINE_HOLD, ReplayControls, ReplayHud, ReplayStage } from '../engine/ReplayStage';
 import { Parade, ParadeCard } from '../engine/Parade';
 import { ReplayCut, ReplayScope } from '../engine/ReplayPlayer';
 import { savedField } from '../engine/savedField';
@@ -1228,10 +1228,15 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           replayRef.current.frame(dt);
           if (encore === 'tape') {
             raceController.call(dt);
-            if (replayRef.current.tape.progress >= 1) {
+            const { held } = replayRef.current;
+            if (held > 0 && held <= dt) {
+              // The very frame of the photo: the picture stops with the nose on the line
+              wireFlashSeq += 1;
+              audio.playPhotoShutter();
+            }
+            if (held >= LINE_HOLD) {
               endTape();
               encore = 'photo';
-              wireFlashSeq += 1;
               reveal(view.of(sim.getPlayerHorse()));
             }
           }

@@ -82,7 +82,7 @@ function patch(
 }
 
 /** Roster mane colours are drawn for the menus; hair in daylight is deeper and browner. */
-const maneColor = (horse: HorseProfile) => {
+export const maneColor = (horse: HorseProfile) => {
   const c = new THREE.Color(horse.visuals.maneHex);
   const hsl = { h: 0, s: 0, l: 0 };
   c.getHSL(hsl);
@@ -225,6 +225,11 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         // kicked-up dirt on legs/belly
         float dirt = uDirt * smoothstep(1.15, .3, b.y) * smoothstep(.42, .75, hrsNoise(b * 34.) * .6 + n2 * .4);
         c = mix(c, vec3(.23, .165, .10), dirt * .75);
+        // Clods thrown up by the horses in front stick as dark specks, most of them on a wet day
+        vec3 cell = floor(b * 24.), spot = fract(b * 24.) - .5;
+        float where = hrsNoise(cell * 7.31 + 3.);
+        float speck = step(1. - uDirt * (.10 + .30 * uWet), where) * (1. - smoothstep(.10, .20 + .16 * where, length(spot + (vec3(hrsNoise(cell * 3.1), hrsNoise(cell * 5.7), hrsNoise(cell * 9.3)) - .5) * .5) + .1 * (n2 - .5)));
+        c = mix(c, vec3(.075, .055, .038), speck * .85);
         // inside of the mouth, tongue, teeth
         float mouthPart = floor(vData.y + .5);
         if (mouthPart > .5) {
@@ -435,26 +440,25 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
 
 /* ------------------------------------------------------------------ TACK */
 
-export function createLeatherMaterial(accentHex: string, bridleHex: string, u: RigUniforms): THREE.MeshStandardMaterial {
+/** `reins` are the bones the reins hang on: through the rider's own eyes finer ones are drawn. */
+export function createLeatherMaterial(accentHex: string, bridleHex: string, u: RigUniforms, reins: number[] = []): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   patch(
     mat,
-    'hrs-leather-2',
+    `hrs-leather-3-${reins.join()}`,
     { ...u, uAccent: { value: new THREE.Color(accentHex) }, uBridle: { value: new THREE.Color(bridleHex) } },
     {
-      fragDecl: 'uniform vec3 uAccent, uBridle;',
+      vertexDecl: 'varying float vRein;',
+      vertex: `vRein = 0.; ${reins.map((b) => `vRein += dot(skinWeight, vec4(equal(skinIndex, vec4(${b}.))));`).join(' ')}`,
+      fragDecl: 'uniform vec3 uAccent, uBridle; uniform float uOwn; varying float vRein;',
       color: /* glsl */ `
         int part = int(vData.x + .5); vec3 c = uBridle;
         if (part == 1) c = vec3(.82, .82, .80); else if (part == 2) c = uAccent; else if (part == 3) c = vec3(.75, .76, .78); else if (part == 4) c = vec3(.010, .006, .005);
-        // From the saddle nothing hangs between the hands, and the brass on the reins catches the light
-        bool own = part == 0 && length(vViewPosition) < 1.7;
-        if (own && vBind.x > .73 && vBind.x < .778 && vBind.y > 1.34 && vBind.y < 1.6 && abs(vBind.z) < .16) discard;
-        bool brass = part == 0 && abs(vBind.x - 1.02) < .013 && abs(vBind.z) > .10 && abs(vBind.z) < .24;
-        if (brass) c = vec3(.83, .58, .24);
+        if (uOwn > .5 && vRein > .004) discard;
         c *= .8 + .35 * hrsNoise(vBind * 80.);
         diffuseColor.rgb = c;`,
-      rough: 'roughnessFactor = part == 4 ? .04 : part == 3 || brass ? .22 : part == 1 ? .8 : .46;\n',
-      normal: 'if (part == 3 || brass) metalnessFactor = .9;',
+      rough: 'roughnessFactor = part == 4 ? .04 : part == 3 ? .22 : part == 1 ? .8 : .46;\n',
+      normal: 'if (part == 3) metalnessFactor = .9;',
     }
   );
   return mat;
@@ -623,9 +627,10 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   });
   patch(
     mat,
-    'hrs-hair-2',
+    'hrs-hair-3',
     { ...u, uHair: { value: maneColor(horse) } },
     {
+      vertexDecl: 'uniform float uOwn;',
       vertex: /* glsl */ `
         float r = aData.x / 255., rnd = aData.y / 255. * 6.283, tail = aData.z / 255.;
         float k = r * r;
@@ -634,6 +639,8 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         // Seen from the saddle the mane lies along the crest instead of whipping at the lens
         float lens = distance((modelMatrix * vec4(position, 1.)).xyz, cameraPosition);
         k *= mix(.22, 1., smoothstep(1.0, 2.4, lens));
+        // The rider's own view has loose locks of its own
+        if (uOwn > .5 && tail < .5) transformed = vec3(0., 1.4, 0.);
         transformed += k * uSpeed * (mv * (1.0 + .35 * gust) + vec3(0., .022 * sin(6.2832 * uPhase + rnd), .030 * gust));
         transformed += k * (1. - uSpeed) * vec3(.006 * sin(uTime * 1.3 + rnd), 0., .010 * sin(uTime * 1.1 + rnd));`,
       fragDecl: 'uniform vec3 uHair;',
