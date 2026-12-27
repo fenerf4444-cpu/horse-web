@@ -800,13 +800,19 @@ n9/wins	1.00	2.90s	seed 1	Hejmar neh bi ser dikeve! hejmar neh!
 n9/won	1.00	1.43s	seed 1	Serketî hejmar neh!	
 words/at.ankara	1.00	2.31s	seed 2	Ji Enqereyê, silav ji we re!	
 words/at.antalya	1.00	1.90s	seed 1	Ji Antalyayê, silav ji we re!	
+words/at.bodrum	1.00	3.71s	seed 1	Ji Bodrumê, ji qeraxa deryaya şîn, silav ji we re!	
 words/at.diyarbakir	0.95	1.90s	seed 1	Ji Amedê, silav ji we re!	
+words/at.edirne	1.00	3.31s	seed 1	Ji Edîrneyê, ji nav gulberojan, silav ji we re!	
 words/at.elazig	1.00	2.30s	seed 1	Ji Xarpêtê, silav ji we re!	
+words/at.erzurum	1.00	4.11s	seed 1	Ji Erziromê, ji binê çiyayên bi berf, silav ji we re!	
 words/at.final_arena	1.00	2.30s	seed 1	Ji fînala mezin, silav ji we re!	
+words/at.kapadokya	1.00	2.97s	seed 1	Ji Kapadokyayê, ji bin balonan, silav ji we re!	
 words/at.kartepe	1.00	2.31s	seed 1	Ji Kocaeliyê, silav ji we re!	
 words/at.osmangazi	1.00	2.39s	seed 1	Ji Bûrsayê, silav ji we re!	
 words/at.sanliurfa	1.00	1.85s	seed 1	Ji Rihayê, silav ji we re!	
 words/at.sirinyer	1.00	2.93s	seed 1	Ji Îzmîrê, ji Şîrînyerê, silav ji we re!	
+words/at.trabzon	1.00	3.31s	seed 1	Ji Trabzonê, ji zozanên kesk, silav ji we re!	
+words/at.van	1.00	2.77s	seed 1	Ji Wanê, ji qeraxa golê, silav ji we re!	
 words/at.veliefendi	1.00	3.29s	seed 1	Ji Stenbolê, ji Veliefendiyê, silav ji we re!	
 words/at.yesiloba	1.00	2.31s	seed 1	Ji Edeneyê, silav ji we re!	
 words/balanced.0	1.00	2.48s	seed 1	Ne li pêş e, ne li paş e. Wek dîplomatekî.	
@@ -821,6 +827,38 @@ words/closer.1	1.00	4.25s	seed 2	Nîvê yekem temaşe dike, nîvê duyem dixwaze
 words/closer.2	1.00	3.41s	seed 1	Ji dawiya fîlmê hez dike. Di destpêkê de radizê.	
 words/crowd.0	1.00	2.64s	seed 1	Temaşevan li ser piyan in! Erd dihejê!	
 words/crowd.1	1.00	3.73s	seed 1	Hûn vî dengî dibihîzin? Her kes li ser piyan e!	
+words/d_calm.0	1.00	4.52s	seed 1	Pir aram e. An planek wî heye, an haya wî ji tiştekî tune ye.	
+words/d_calm.1	1.00	4.19s	seed 2	Her tiştê wî asayî ye. Ev jî gumanê çêdike.	
+words/d_calm.2	1.00	3.59s	seed 1	Îro tiştek ne xema wî ye. Ji bo pêşbaziyê baş e.	
+words/d_cheerful.0	1.00	2.78s	seed 1	Kêfa wî li cih e. Wek yekî ku kirê daye.	
+words/d_cheerful.1	1.00	3.80s	seed 1	Îro pir dilşad e. Hê kesî nûçeya xirab negotiye.	
+words/d_cheerful.2	1.00	4.16s	seed 1	Bi reqsê tê. Hatiye dawetê an pêşbaziyê, ne diyar e.	
+words/d_fiery.0	1.00	3.52s	seed 1	Îro wek agir e. Kî nêzîk bibe, bila avê bîne.	
+words/d_fiery.1	1.00	4.66s	seed 1	Çavên wî dibiriqin, nikare raweste. Kê qehwe da vî?	
+words/d_fiery.2	1.00	2.42s	seed 3	Îro li şer digere. Hêvî ji hevrikan re.	
+words/d_ground.0	1.00	5.13s	seed 1	Ew ji vê erdê hez nake. Wek yekî bi sola nû di heriyê de dimeşe.	
+words/d_ground.1	1.00	4.79s	seed 1	Ew û ev pîst ne heval in. Ger îro li hev bên, dê surprîz be.	
+words/d_long.0	1.00	5.29s	seed 1	Ev mesafe ji wî re dirêj e. Di dawiyê de dibe ku li taksiyê bigere.	
+words/d_long.1	1.00	4.43s	seed 1	Ew hespê riya kurt e. Îro rê dirêj e, divê bêhna xwe biparêze.	
+words/d_nervous.0	1.00	4.31s	seed 1	Hinekî aciz e, zû xwêdan daye. Wek xwendekarê ku nexwendiye.	
+words/d_nervous.1	1.00	4.09s	seed 1	Her li temaşevanan dinêre. Qerebalix wî ditirsîne.	
+words/d_nervous.2	0.90	2.57s	seed 2	Îro bêhuzûr e. Dibe ku li derî dereng bimîne.	
+words/d_proud.0	1.00	3.14s	seed 1	Îro pir bi xwe bawer e. Wênekêş dît, hêdî bû.	
+words/d_proud.1	1.00	3.31s	seed 1	Serê wî bilind e. Kûpa ji niha ve daniye ser refê.	
+words/d_proud.2	1.00	2.95s	seed 1	Heyranê xwe ye. Bila li ser xetê neynik tunebe.	
+words/d_short.0	1.00	4.72s	seed 1	Ev mesafe ji wî re kurt e. Heta germ bibe, pêşbazî diqede.	
+words/d_short.1	1.00	4.19s	seed 1	Ew hespê riya dirêj e. Di riya kurt de dereng bilez dibe.	
+words/d_sleepy.0	1.00	3.50s	seed 1	Çavên wî nîv girtî ne. Pênc deqeyên din dixwaze.	
+words/d_sleepy.1	0.95	4.56s	seed 1	Îro hinekî bi xew e. Derî vebû, bila yek wî hişyar bike.	
+words/d_sleepy.2	1.00	4.00s	seed 1	Bi bawişkan tê. Hêvî dikim ne tenê di xewnê de bibeze.	
+words/d_sulky.0	1.00	4.07s	seed 1	Îro rûyê wî tirş e. Bi siwarê xwe re napeyive.	
+words/d_sulky.1	1.00	2.94s	seed 1	Aciz e. Ne êm eciband, ne jî temaşevan.	
+words/d_sulky.2	1.00	3.90s	seed 1	Kêfa wî tune ye. Lê hin hesp bi hêrs zûtir dibezin.	
+words/d_surprise.0	1.00	5.28s	seed 1	Baldar bin! Seyîsê wî ji sibê ve dikene. Dibe ku tiştekî dizane.	
+words/d_surprise.1	1.00	4.41s	seed 1	Kesî navê wî nenivîsandiye. Lê sibê demjimêr şaş man.	
+words/d_surprise.2	1.00	4.81s	seed 1	Bêdeng hatiye. Ger hûn ji min bipirsin, çavê we lê be.	
+words/d_trip.0	1.00	3.07s	seed 1	Ev tam mesafeya wî ye. Hincet nema.	
+words/d_trip.1	1.00	3.98s	seed 1	Ev mesafe wek kincê li gor wî hatiye dirûtin.	
 words/duel.0	1.00	2.58s	seed 2	Serî bi serî! Serî bi serî diçin!	
 words/duel.1	1.00	1.85s	seed 1	Mil bi mil! Kes bernade!	
 words/duel.2	1.00	1.95s	seed 1	Çi şer e! Poz bi poz!	

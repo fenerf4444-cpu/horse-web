@@ -37,6 +37,7 @@ export const ControlsPanel: React.FC<{ settings: GameSettings; onChange: (next: 
       />
       <Choice label="Tuş boyu" value={settings.buttonScale} options={[[0.85, 'Küçük'], [1, 'Normal'], [1.15, 'Büyük']]} onPick={(buttonScale) => set({ buttonScale })} />
       <Choice label="Tempo tuşları" value={settings.leftHandedMobile ? 'left' : 'right'} options={[['right', 'Sağda'], ['left', 'Solda']]} onPick={(side) => set({ leftHandedMobile: side === 'left' })} />
+      <Choice label="Koşu sırası şeridi" value={settings.orderStrip ? 'on' : 'off'} options={[['on', 'Göster'], ['off', 'Gizle']]} onPick={(v) => set({ orderStrip: v === 'on' })} />
     </div>
   );
 };

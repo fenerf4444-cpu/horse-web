@@ -1,0 +1,108 @@
+import { HorseBaseStats, HorseProfile, SurfaceType } from '../types/game';
+
+/**
+ * What a horse is like on the day of a race. Everything is drawn from the seed of the race, the horse, the distance and the
+ * surface alone, so every phone that runs the same race sees the same horses.
+ */
+
+export type Mood = 'fiery' | 'cheerful' | 'calm' | 'proud' | 'nervous' | 'sleepy' | 'sulky';
+
+export interface DayForm {
+  mood: Mood;
+  /** Km/h the mood is worth. */
+  form: number;
+  /** -1 to 1: how well the trip suits the way the horse is built. */
+  trip: number;
+  /** -1 on ground it dislikes, 0 where it copes, 1 on its favourite. */
+  ground: number;
+  /** An outsider that has something up its sleeve today. */
+  surprise: boolean;
+}
+
+export interface RaceTerms {
+  seed: number;
+  distanceMeters: number;
+  surface: SurfaceType;
+}
+
+type Bred = Pick<HorseProfile, 'id' | 'stats' | 'preferredDistances' | 'preferredSurfaces'>;
+
+/** Mood, what it is worth, how often it is drawn and how sharply the horse leaves the stalls in it. */
+const MOODS: { mood: Mood; form: number; share: number; jump: number }[] = [
+  { mood: 'fiery', form: 0.36, share: 0.15, jump: 1.07 },
+  { mood: 'cheerful', form: 0.24, share: 0.18, jump: 1.02 },
+  { mood: 'calm', form: 0.08, share: 0.2, jump: 1 },
+  { mood: 'proud', form: 0.02, share: 0.13, jump: 1 },
+  { mood: 'nervous', form: -0.14, share: 0.12, jump: 0.95 },
+  { mood: 'sleepy', form: -0.22, share: 0.12, jump: 0.91 },
+  { mood: 'sulky', form: -0.32, share: 0.1, jump: 0.96 },
+];
+export const MOOD_WORDS: Record<Mood, string> = {
+  fiery: 'Ateş gibi', cheerful: 'Keyfi yerinde', calm: 'Sakin', proud: 'Havalı', nervous: 'Gergin', sleepy: 'Uykulu', sulky: 'Huysuz',
+};
+export const jumpOf = (mood: Mood): number => MOODS.find((m) => m.mood === mood)!.jump;
+
+/** Km/h a full trip or ground advantage is worth on top of what the race itself makes of it. */
+const TRIP_KMH = 0.34;
+const GROUND_KMH = 0.14;
+/** Km/h a surprise horse finds over the last furlongs. */
+export const SURPRISE_KMH = 1.05;
+export const SURPRISE_METERS = 550;
+/** Km/h turned into points of the race rating. */
+const POINTS_PER_KMH = 7;
+
+/** 0 to 1, evenly spread, the same everywhere for the same words. */
+function draw(...words: (string | number)[]): number {
+  let h = 2166136261;
+  for (const c of words.join('|')) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+
+/** Sprinters shine over a short trip and stayers over a long one, each best in the middle of its own range. */
+export function tripFit(horse: Bred, meters: number): number {
+  const [min, max] = horse.preferredDistances;
+  const { sprint, acceleration, stamina } = horse.stats;
+  const short = clamp((1700 - meters) / 600);
+  const built = clamp(((sprint + acceleration) / 2 - stamina) / 11);
+  const off = Math.abs(meters - (min + max) / 2) / ((max - min) / 2 + 150);
+  return clamp(short * built * 0.6 + (0.5 - off) * 0.8);
+}
+
+/** The first surface a horse is entered for is the one it was made for. */
+export function groundFit(horse: Bred, surface: SurfaceType): number {
+  const at = horse.preferredSurfaces.indexOf(surface);
+  return at === 0 ? 1 : at > 0 ? 0 : -1;
+}
+
+/** The day of a single horse, for the stable before the field is known. Whether it is a surprise is only settled by the field. */
+export function dayForm(race: RaceTerms, horse: Bred): DayForm {
+  let left = draw(race.seed, horse.id, race.distanceMeters, race.surface, 'mood');
+  const drawn = MOODS.find((m) => (left -= m.share) < 0) ?? MOODS[2];
+  const swing = (draw(race.seed, horse.id, 'swing') - 0.5) * 0.12;
+  return { mood: drawn.mood, form: drawn.form + swing, trip: tripFit(horse, race.distanceMeters), ground: groundFit(horse, race.surface), surprise: false };
+}
+
+/** What the day adds to the speed of the horse, km/h. */
+export const dayKmh = (d: DayForm): number => d.form + d.trip * TRIP_KMH + Math.max(0, d.ground) * GROUND_KMH;
+/** The same in points of the race rating. */
+export const dayPoints = (d: DayForm): number => (d.form + d.trip * TRIP_KMH + d.ground * 0.35) * POINTS_PER_KMH;
+
+const onPaper = (s: HorseBaseStats) => s.speed * 0.38 + s.stamina * 0.24 + s.sprint * 0.24 + s.acceleration * 0.14;
+
+/** The day of a whole field: as above, and up to two horses nobody has written down may surprise. */
+export function drawDay(race: RaceTerms, field: readonly Bred[]): Map<string, DayForm> {
+  const days = new Map(field.map((h) => [h.id, dayForm(race, h)]));
+  const worth = (h: Bred) => onPaper(h.stats) + dayPoints(days.get(h.id)!);
+  const outsiders = [...field].sort((a, b) => worth(b) - worth(a) || (a.id < b.id ? -1 : 1)).slice(Math.ceil(field.length * 0.4));
+  const surprises = draw(race.seed, 'surprises') < 0.7 ? (draw(race.seed, 'second') < 0.25 ? 2 : 1) : 0;
+  outsiders
+    .map((h) => ({ h, at: draw(race.seed, h.id, 'surprise') }))
+    .sort((a, b) => a.at - b.at)
+    .slice(0, surprises)
+    .forEach(({ h }) => { days.get(h.id)!.surprise = true; });
+  return days;
+}

@@ -26,7 +26,7 @@ floor.receiveShadow = true;
 scene.add(floor);
 const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
 
-type Shot = { horse?: number; jockey?: number; silk?: string; cam: [number, number, number]; look: [number, number, number]; fov?: number; settle?: number; seq?: number; mask?: boolean; cut?: boolean; hide?: string; portrait?: boolean; p?: Partial<HorseAnimParams> };
+type Shot = { horse?: number; jockey?: number; silk?: string; cam: [number, number, number]; look: [number, number, number]; fov?: number; settle?: number; seq?: number; mask?: boolean; cut?: boolean; hide?: string; portrait?: boolean; head?: boolean; p?: Partial<HorseAnimParams> };
 (window as unknown as { shot: (s: Shot[]) => Promise<string> }).shot = async (shots) => {
   await preloadHorseGlbModel();
   const cv = document.createElement('canvas');
@@ -38,6 +38,7 @@ type Shot = { horse?: number; jockey?: number; silk?: string; cam: [number, numb
   shots.forEach((s, i) => {
     const rig = buildHorseRig(HORSES[s.horse ?? 0], inOwnColours({ ...JOCKEYS[s.jockey ?? 0], silkImage: s.silk }), (s.horse ?? 0) + 1);
     scene.add(rig.root);
+    if (s.p?.ownEyes) rig.jockeyHead.visible = !!s.head;
     const base: HorseAnimParams = { animState: 'cruise', stridePhase: 0, speedKmh: 60, curvature: 0, jockeyLean: 0.6, jockeyLookYaw: 0, jockeyCelebrate: 0, isWet: false, elapsedSec: 0, stamina: 70 };
     const T = s.settle ?? 1.5;
     const ph = s.p?.stridePhase ?? 0;

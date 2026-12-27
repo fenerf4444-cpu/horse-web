@@ -169,6 +169,9 @@ export class CameraDirector {
   private speedBefore = 0;
   private gaining = 0;
 
+  /** The lens on the post takes in the whole width of the finish, not just the first two. */
+  wideLine = false;
+
   /** The horse answers: a stroke, a crack of the whip, the gates. */
   public kick(size: number) {
     this.kicked = Math.max(this.kicked, size);
@@ -929,9 +932,16 @@ export class CameraDirector {
       travels = false;
       // From up in the judge's box, still square to the line, nothing on the infield hides the legs.
       if (isReplay) _desiredPos.y += 2.7;
+      if (this.wideLine && camAspect < 1) {
+        // An upright screen is narrow: the lens steps back to get the same stretch of track in
+        const back = Math.hypot(_desiredPos.x - _desiredLook.x, _desiredPos.z - _desiredLook.z);
+        _desiredPos.x += ((_desiredPos.x - _desiredLook.x) / back) * 3.5;
+        _desiredPos.z += ((_desiredPos.z - _desiredLook.z) / back) * 3.5;
+        _desiredPos.y += 0.8;
+      }
       const across = Math.hypot(_desiredPos.x - _desiredLook.x, _desiredPos.z - _desiredLook.z);
       // Wide enough for about eight metres of track at the line, whatever shape the screen has.
-      targetFov = isReplay ? THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(4 / camAspect / across)), 24, 58) : 19.5;
+      targetFov = isReplay ? THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((this.wideLine ? 7.5 : 4) / camAspect / across)), 24, this.wideLine ? 74 : 58) : 19.5;
       posDamp = isReplay ? 5 : 42;
       lookDamp = posDamp;
     }

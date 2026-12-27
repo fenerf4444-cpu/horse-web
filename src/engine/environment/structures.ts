@@ -1,3 +1,4 @@
+import { createLandmark } from './landmarks';
 import * as THREE from 'three';
 import { HippodromeConfig } from '../../types/game';
 import { TrackGeometryEngine } from '../TrackGeometryEngine';
@@ -881,17 +882,21 @@ export function createFloodlights(track: TrackGeometryEngine, material: THREE.Ma
       group.add(s);
     }
   }
-  return { group, textures };
+  return { group, textures, heads: glows };
 }
 
 /** Far silhouettes: hills everywhere, a skyline for the city tracks. */
+/** Colour of the hills around the places that have their own. */
+const LAND: Record<string, string> = { balloons: '#b08a5e', tea: '#3c7a3a', snowpeaks: '#5f6b62', lake: '#7a7458', sunflowers: '#7c8a3c', bay: '#6d7a4c' };
+
 export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfig, night: boolean) {
   const rnd = seededRandom(hashString(hippo.id) ^ 77);
   const group = new THREE.Group();
   const theme = hippo.environmentTheme;
   const high = theme === 'highland' ? 1.9 : theme === 'steppe' ? 1.1 : theme === 'coastal' ? 1.2 : theme === 'mediterranean' ? 1.4 : 0.7;
-  const base = theme === 'steppe' ? '#6f6c46' : theme === 'mediterranean' ? '#4f6140' : '#3f5a3c';
-  for (let layer = 0; layer < 3; layer++) {
+  const base = LAND[hippo.landmark ?? ''] ?? (theme === 'steppe' ? '#6f6c46' : theme === 'mediterranean' ? '#4f6140' : '#3f5a3c');
+  // Places with a landscape of their own only need the farthest line of hills
+  for (let layer = hippo.landmark ? 2 : 0; layer < 3; layer++) {
     const b = new MeshBuilder();
     const r = 620 + layer * 170;
     const n = 96;
@@ -911,7 +916,8 @@ export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfi
     const m = new THREE.Mesh(b.build(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
     group.add(m);
   }
-  const towers = theme === 'metropolis' ? 34 : theme === 'arena' ? 22 : theme === 'coastal' ? 16 : 6;
+  if (hippo.landmark) group.add(createLandmark(hippo.landmark, track, rnd, night));
+  const towers = hippo.landmark && hippo.landmark !== 'bay' ? 0 : theme === 'metropolis' ? 34 : theme === 'arena' ? 22 : theme === 'coastal' ? 16 : 6;
   const facade = canvasTexture(128, 256, (c) => {
     c.fillStyle = night ? '#1a2130' : '#d8d5cc';
     c.fillRect(0, 0, 128, 256);

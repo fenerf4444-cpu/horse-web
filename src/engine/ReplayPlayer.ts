@@ -10,6 +10,8 @@ export interface ReplayCut {
 }
 const CLIP_METERS = 400;
 const LINE_METERS = 100;
+/** A horse is measured at the withers; its nose is there this much earlier. */
+const NOSE_METERS = 1.95;
 
 /** Recorded frames per second; the view fills in the rest. */
 export const REPLAY_HZ = 30;
@@ -53,7 +55,7 @@ export class ReplayPlayer {
     home = Math.max(home, own);
     this.to = Math.max(this.from + 1, Math.min(last, home + Math.round(AFTER_FINISH_SEC * REPLAY_HZ)));
     // The official picture takes over the moment the first nose is there
-    if (scope === 'line') this.to = Math.max(this.from + 1, won);
+    if (scope === 'line') this.to = Math.max(this.from + 1, f.findIndex((x) => x.leaderRemainingMeters <= NOSE_METERS), won - 6);
     if (cut) [this.from, this.to] = [cut.from * this.to, Math.max(cut.from * this.to + 1, cut.to * this.to)];
     this.restart();
   }
@@ -69,7 +71,8 @@ export class ReplayPlayer {
     if (!this.autoSpeed) return this.speed;
     const now = this.frame;
     // Slow at the post for the winner and for the player, brisk while nobody of interest is near it.
-    if (this.scope === 'line') return 1 - 0.74 * Math.min(1, Math.max(0, (64 - now.leaderRemainingMeters) / 46));
+    // The television replay is slow from its first metre and slowest on the line
+    if (this.scope === 'line') return 0.6 - 0.4 * Math.min(1, Math.max(0, (74 - now.leaderRemainingMeters) / 60));
     const toPost = (d: number | undefined) => (d === undefined ? now.leaderRemainingMeters : Math.abs(this.totalMeters - d));
     const lead = now.horses[0]?.distance === undefined ? undefined : Math.max(...now.horses.map((h) => h.distance!));
     const rem = Math.min(toPost(lead), toPost(this.playerIn(now)?.distance));

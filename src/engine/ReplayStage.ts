@@ -49,8 +49,10 @@ const PROGRAMME: [number, CameraMode][] = [
 /** The same for the film of the last 400 metres, which is upright and wants the field in it. */
 const CLIP_PROGRAMME: [number, CameraMode][] = [[330, 'crane'], [250, 'front'], [180, 'low'], [110, 'rail'], [13, 'front']];
 
-/** The television replay: down in the grass, in the saddle, head on, and then the fixed lens on the post, empty until they come. */
-const LINE_PROGRAMME: [number, CameraMode][] = [[70, 'low'], [44, 'jockey'], [21, 'front']];
+/** The television replay: down in the grass, head on, and then the wide lens on the post as they come into it. */
+const LINE_PROGRAMME: [number, CameraMode][] = [[66, 'low'], [40, 'rail'], [12, 'front']];
+/** Seconds the picture stands still with the first nose on the line. */
+export const LINE_HOLD = 2.6;
 
 interface StageParams {
   frames: readonly ReplayFrame[];
@@ -74,6 +76,8 @@ export class ReplayStage {
   private autoCamera = true;
   private clock = 0;
   private covered = false;
+  /** Seconds the finished tape has been standing on its last picture. */
+  held = 0;
 
   constructor(private readonly p: StageParams) {
     this.tape = new ReplayPlayer(p.frames, p.distanceMeters, p.track.lastBendMeters, p.horses.find((h) => h.isPlayer)?.id);
@@ -87,6 +91,7 @@ export class ReplayStage {
 
   start(scope: ReplayScope, focus: 'player' | 'leader' = 'player') {
     this.tape.start(scope);
+    this.held = 0;
     this.tape.autoSpeed = true;
     this.tape.speed = 1;
     this.tape.focus = focus;
@@ -139,6 +144,7 @@ export class ReplayStage {
     const { view, rigs, scene, director, camera, track, distanceMeters } = this.p;
     const step = this.tape.advance(dt, view);
     this.clock += step;
+    if (this.tape.progress >= 1) this.held += dt;
     const horses = view.horses;
     const order = this.order();
     const leader = order[0];
@@ -149,6 +155,7 @@ export class ReplayStage {
     if (this.autoCamera) director.mode = programme.find(([m]) => remaining > m)?.[1] ?? 'photofinish';
 
     // The finish-line lens stands behind the inner post, as the real one does; take the post out of its way.
+    director.wideLine = this.tape.scope === 'line';
     scene.photoInnerPostGroup.visible = director.mode !== 'photofinish';
     camera.near = director.mode === 'photofinish' ? 1.6 : director.mode === 'jockey' ? 0.08 : 0.14;
 

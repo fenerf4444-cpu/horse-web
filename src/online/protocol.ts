@@ -6,7 +6,7 @@
  * "pacer". The owner simulates the horse and reports it a few times a second; everyone else carries the horse on from
  * the last report. The server passes the reports on, keeps the clock and writes the official result.
  */
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 
 export const FIELD_SIZE = 10;
 /** Open races leave at every full slot of this many seconds, so people who press the button around the same time meet. */
@@ -30,7 +30,7 @@ export interface OnlineCourse {
   hippodrome: string;
   distance: number;
   surface: 'turf' | 'dirt' | 'synthetic';
-  weather: 'sunny' | 'partly_cloudy' | 'sunset' | 'night' | 'overcast' | 'light_rain';
+  weather: 'sunny' | 'partly_cloudy' | 'sunset' | 'night' | 'overcast' | 'light_rain' | 'foggy' | 'snow';
 }
 export const COURSES: readonly OnlineCourse[] = [
   { name: 'İstanbul Sprint', hippodrome: 'veliefendi', distance: 1400, surface: 'turf', weather: 'sunny' },
@@ -41,6 +41,12 @@ export const COURSES: readonly OnlineCourse[] = [
   { name: 'Uludağ Yağmuru', hippodrome: 'osmangazi', distance: 1400, surface: 'turf', weather: 'light_rain' },
   { name: 'Akdeniz Sentetiği', hippodrome: 'antalya', distance: 1500, surface: 'synthetic', weather: 'sunset' },
   { name: 'Kartepe Kumu', hippodrome: 'kartepe', distance: 1400, surface: 'dirt', weather: 'overcast' },
+  { name: 'Kapadokya Balonları', hippodrome: 'kapadokya', distance: 1500, surface: 'dirt', weather: 'sunny' },
+  { name: 'Yayla Sisi', hippodrome: 'trabzon', distance: 1600, surface: 'turf', weather: 'foggy' },
+  { name: 'Palandöken Karı', hippodrome: 'erzurum', distance: 1300, surface: 'synthetic', weather: 'snow' },
+  { name: 'Van Gölü Koşusu', hippodrome: 'van', distance: 1800, surface: 'turf', weather: 'partly_cloudy' },
+  { name: 'Ayçiçeği Sprinti', hippodrome: 'edirne', distance: 1200, surface: 'turf', weather: 'sunny' },
+  { name: 'Bodrum Gün Batımı', hippodrome: 'bodrum', distance: 1400, surface: 'dirt', weather: 'sunset' },
 ];
 
 /** One horse as its owner sees it: [index in the field, metres run, metres per second over the ground, lane, lanes per second sideways, tempo 0-100, breath 0-100, flags, strikes so far]. */

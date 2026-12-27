@@ -7,6 +7,7 @@ import { HIPPODROMES, HORSES } from '../data/roster';
 import { WEATHER_NAMES } from '../data/weather';
 import { playUiSound } from '../engine/AudioEngine';
 import { LEG_TYPES } from '../engine/pacing';
+import { groundFit, tripFit } from '../engine/raceDay';
 import { IS_APP } from '../utils/platform';
 import { useBack } from '../utils/backStack';
 import { cleanCode, COURSES, FIELD_SIZE, isCode, ROOM_CODE_LENGTH } from './protocol';
@@ -138,6 +139,9 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; masterVolume: 
   const hippodrome = HIPPODROMES.find((h) => h.id === course.hippodrome);
   const horse = HORSES.find((h) => h.id === me?.horse) ?? HORSES[0];
   const note = distanceNote(horse.preferredDistances, course.distance);
+  const ground = groundFit(horse, course.surface);
+  /** The horses made for this course; the mood of the day and the surprises only show in the race. */
+  const strong = [...HORSES].sort((a, b) => tripFit(b, course.distance) + groundFit(b, course.surface) - tripFit(a, course.distance) - groundFit(a, course.surface)).slice(0, 4).map((h) => h.id);
   const left = room.leavesAt === null ? 0 : Math.max(0, Math.ceil((room.leavesAt - now) / 1000));
   const spare = FIELD_SIZE - room.players.length;
   const tap = (cue: 'tab' | 'confirm') => playUiSound(cue, masterVolume, false);
@@ -210,7 +214,7 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; masterVolume: 
 
         <section className="ol-card">
           <h2>Atın: {horse.name}</h2>
-          <p>{LEG_TYPES[horse.style].label}. <b className={note.ok ? 'ok' : 'warn'}>{note.text}.</b> Online yarışta geliştirmeler sayılmaz, herkes eşit başlar.</p>
+          <p>{LEG_TYPES[horse.style].label}. <b className={note.ok ? 'ok' : 'warn'}>{note.text}.</b> {ground > 0 ? 'En sevdiği zemin.' : ground < 0 ? 'Bu zemini sevmez.' : 'Bu zeminde idare eder.'} Online yarışta geliştirmeler sayılmaz. Atların günü ve sürprizleri yarışta belli olur.</p>
           <div className="ol-horses">
             {HORSES.map((h) => {
               const rider = room.players.find((p) => p.horse === h.id && p.seat !== room.you);
@@ -220,6 +224,7 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; masterVolume: 
                   onClick={() => { tap('tab'); online.pick(h.id); onHorse(h.id); }}
                 >
                   <img src={portraitOf(h.id)} alt="" />
+                  {strong.includes(h.id) && <em>Bu piste güçlü</em>}
                   <span>{h.name}<small>{rider ? rider.name : LEG_TYPES[h.style].label}</small></span>
                 </button>
               );

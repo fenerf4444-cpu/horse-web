@@ -117,7 +117,7 @@ export class TrackEffects {
     this.puffMesh.frustumCulled = false;
     this.puffMesh.renderOrder = 20;
 
-    const clodCount = Math.round(130 * detail);
+    const clodCount = Math.round(260 * detail);
     this.clods = Array.from({ length: clodCount }, blank);
     const clodGeo = new THREE.IcosahedronGeometry(1, 0);
     const cp = clodGeo.getAttribute('position');
@@ -207,6 +207,17 @@ export class TrackEffects {
             void main() {
               vec3 box = vec3(26.0, 13.0, 26.0);
               vec3 v = mix(vec3(1.6, -11.5 - iRnd.x * 3.0, 0.8), vec3(0.9 + sin(iRnd.y * 40.0) * 0.5, -1.25 - iRnd.x * 0.7, 0.5), uSnow);
+              if (uSnow < 0.5 && iRnd.x < 0.3) {
+                // What the drops do where they land: a crown of water that jumps up and is gone
+                float at = uTime * 3.2 + iRnd.y * 7.0; float turn = floor(at), t = fract(at);
+                vec2 spot = fract(sin(vec2(dot(iRnd.xy + turn, vec2(12.99, 78.23)), dot(iRnd.zy + turn, vec2(39.35, 11.14)))) * 43758.5);
+                vec3 g = vec3(mod(spot * 18.0 - cameraPosition.xz, 18.0) - 9.0 + cameraPosition.xz, 0.0).xzy;
+                float rise = 0.09 * sin(min(1.0, t * 2.5) * 3.14159);
+                vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+                vA = step(iRnd.z, uAmount) * step(t, 0.4) * position.y * 1.5 * smoothstep(0.9, 2.4, distance(g, cameraPosition));
+                gl_Position = projectionMatrix * viewMatrix * vec4(g + right * position.x * (0.03 + 0.09 * t) + vec3(0.0, rise * position.y + 0.01, 0.0), 1.0);
+                return;
+              }
               vec3 p = mod(iRnd * box + v * uTime - cameraPosition, box) - box * 0.5 + cameraPosition;
               // What the eye sees is the drop's path past the moving lens
               vec3 up = -(v - uTravel) * mix(0.034, 0.004, uSnow);
@@ -268,7 +279,7 @@ export class TrackEffects {
 
       const effort = Math.min(1, h.speedKmh / 62) * (h.sprint.activeBoostRemaining > 0 ? 1.35 : 1);
       const hind = beat < 2;
-      const throwN = this.surface === 'synthetic' ? 1 : hind ? 3 : 1;
+      const throwN = this.surface === 'synthetic' ? 1 : Math.round((hind ? 3 : 1) * (1 + wetness));
       for (let c = 0; c < throwN; c++) {
         const k = 2.2 + Math.random() * 4.2 * effort;
         this.spawn(
@@ -276,7 +287,7 @@ export class TrackEffects {
           -fx * k + (Math.random() - 0.5) * 1.5 + fx * h.speedMs * 0.16,
           1.6 + Math.random() * 3.2 * effort,
           -fz * k + (Math.random() - 0.5) * 1.5 + fz * h.speedMs * 0.16,
-          1.0, 0.018 + Math.random() * Math.random() * 0.05
+          1.0, 0.018 + Math.random() * Math.random() * (0.05 + 0.02 * wetness)
         );
         this.clodCursor = (this.clodCursor + 1) % this.clods.length;
       }

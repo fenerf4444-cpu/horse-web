@@ -134,7 +134,7 @@ export function buildRaceEnvironment(params: {
   const stand = createGrandstand({ track, material: concrete, glass: glass.material, night: atm.night });
   const dry = { metropolis: 0.35, steppe: 1, coastal: 0.5, mediterranean: 0.8, highland: 0.3, arena: 0.6 }[hippo.environmentTheme];
   const ground = createGround({
-    track, surface, loadTexture, dryField: dry, lush: atm.night ? 0.6 : 1 - 0.14 * Math.min(1, atm.rain), shade: atm.night ? 0 : 0.85 * (1 - Math.min(1, atm.rain * 1.5)), apronFrom: stand.from, apronTo: stand.to,
+    track, surface, loadTexture, dryField: dry, lush: atm.night ? 0.8 : 1 - 0.14 * Math.min(1, atm.rain), shade: atm.night ? 0 : 0.85 * (1 - Math.min(1, atm.rain * 1.5)), apronFrom: stand.from, apronTo: stand.to,
   });
   const raceday = createRaceday(track, paint, stand);
   const boards = createBoards(track);
@@ -142,6 +142,7 @@ export function buildRaceEnvironment(params: {
   const gate = createStartGate(track, paint);
   const video = createVideoBoard(track, paint);
   const lights = createFloodlights(track, paint, atm.night);
+  ground.uniforms.uLampOn.value = atm.night ? 1 : 0;
   const horizon = createHorizon(track, hippo, atm.night);
   const flags = createFlags(track, wind);
   const courseFlags = createCourseFlags(track, paint, wind);
@@ -213,6 +214,8 @@ export function buildRaceEnvironment(params: {
     let front = 0;
     for (const h of horses) front = Math.max(front, h.distance);
     mood.set(front / track.raceDistance);
+    // The moon and the stars stay where they are
+    if (!atm.night) mood.drift.value = Math.min(0.012, time * 0.00007 * mood.wind);
     reflections?.update();
     scene.environmentIntensity = mood.envIntensity;
     renderer.toneMappingExposure = mood.exposure;
@@ -252,6 +255,11 @@ export function buildRaceEnvironment(params: {
     snapped.set(0, 0, 0).addScaledVector(lightRight, a).addScaledVector(lightUp, b).addScaledVector(sunDir, c);
     sun.target.position.copy(snapped);
     sun.position.copy(snapped).addScaledVector(sunDir, 95);
+
+    if (atm.night) {
+      // The four masts nearest to the field throw their light back from the wet ground
+      [...lights.heads].sort((p, q) => p.distanceToSquared(focus) - q.distanceToSquared(focus)).slice(0, 4).forEach((p, i) => ground.uniforms.uLamps.value[i].copy(p));
+    }
 
     // Ground remembers where the field has been.
     let lead = -Infinity;

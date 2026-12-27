@@ -484,7 +484,6 @@ export default function App() {
         alreadyWonTrophy: alreadyWon,
         preferredGateZone: 'auto',
         stakesTier,
-        tacticalBriefing: prefs?.tacticalBriefing ?? 'balanced',
         rewardMultiplier,
         seed: prefs?.kuraSeed,
       });
@@ -566,7 +565,6 @@ export default function App() {
         existingRecordSec: existingRec,
         preferredGateZone: 'auto',
         stakesTier: cfg.preferences.stakesTier,
-        tacticalBriefing: cfg.preferences.tacticalBriefing,
         rewardMultiplier,
         seed: cfg.preferences.kuraSeed,
       });
@@ -623,7 +621,6 @@ export default function App() {
         existingRecordSec: existingRec,
         preferredGateZone: 'auto',
         stakesTier,
-        tacticalBriefing: prefs?.tacticalBriefing ?? 'balanced',
         rewardMultiplier,
         seed: prefs?.kuraSeed,
         regionalRace: {
@@ -1233,6 +1230,7 @@ export default function App() {
 
     const navTabs: { id: ScreenId; label: string }[] = [
       { id: 'career', label: 'Kariyer' },
+      { id: 'online', label: 'Online yarış' },
       { id: 'tjk_live', label: 'Canlı yarış' },
       { id: 'calendar', label: 'Türkiye Haritası' },
       { id: 'stable', label: 'Ahır' },
@@ -1395,6 +1393,14 @@ export default function App() {
             >
               <Trophy className="w-3.5 h-3.5" />
               <span>Kariyer</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateScreen('online', 'nav')}
+              className="min-h-[36px] px-2.5 py-1 clay-btn-coral clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Online yarış</span>
             </button>
             <button
               type="button"

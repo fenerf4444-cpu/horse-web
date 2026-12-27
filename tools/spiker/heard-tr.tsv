@@ -800,13 +800,19 @@ n9/wins	1.00	2.91s	seed 1	Dokuz numara kazanıyor! dokuz numara!	Dokuz numara ka
 n9/won	0.92	1.64s	seed 1	Kazanan dokuz numara!	Kazanan dokuz numara.
 words/at.ankara	1.00	4.34s	seed 1	Ankara Yetmiş Beşinci Yıl Hipodromu’ndan herkese merhaba!	Ankara yetmiş beşinci yıl hipodromundan herkese merhaba.
 words/at.antalya	1.00	1.69s	seed 1	Antalya’dan herkese merhaba!	Antalya'dan herkese merhaba.
+words/at.bodrum	1.00	2.80s	seed 1	Bodrum’dan, mavi koyun kıyısından herkese merhaba!	Bodrum'dan, Maviko'yun kıyısından herkese merhaba!
 words/at.diyarbakir	0.93	1.80s	seed 1	Diyarbakır’dan herkese merhaba!	Diğer bakırdan herkese merhaba.
+words/at.edirne	0.96	3.70s	seed 2	Edirne’den, ayçiçeği tarlalarının arasından herkese merhaba!	Edirne'den, Aykice'yi tarlalarının arasından herkese merhaba!
 words/at.elazig	0.98	1.20s	seed 1	Elazığ’dan herkese merhaba!	Elazıdan herkese merhaba.
+words/at.erzurum	1.00	3.37s	seed 1	Erzurum’dan, karlı dağların eteğinden herkese merhaba!	Erzurum'dan, Karlı dağların eteğinden herkese merhaba.
 words/at.final_arena	1.00	2.08s	seed 1	Büyük finalden herkese merhaba!	büyük finalden herkese merhaba
+words/at.kapadokya	0.97	3.26s	seed 1	Kapadokya’dan, balonların altından herkese merhaba!	Kabadoya'dan balonların altından herkese merhaba!
 words/at.kartepe	0.98	2.45s	seed 1	Kocaeli Kartepe’den herkese merhaba!	Koçali kartep eden herkese merhaba.
 words/at.osmangazi	1.00	2.56s	seed 1	Bursa Osmangazi’den herkese merhaba!	Bursa Osman Gazi'den herkese merhaba!
 words/at.sanliurfa	0.92	2.00s	seed 3	Şanlıurfa’dan herkese merhaba!	Şan Nurufa'dan herkese merhaba.
 words/at.sirinyer	0.98	2.20s	seed 1	İzmir Şirinyer’den herkese merhaba!	İzmir-i Şirin yerden herkese merhaba.
+words/at.trabzon	1.00	2.93s	seed 3	Trabzon’dan, yemyeşil yaylalardan herkese merhaba!	Trabzon'dan yem yeşil yaylalardan herkese merhaba.
+words/at.van	1.00	2.32s	seed 1	Van’dan, göl kıyısından herkese merhaba!	Vandan göl kıyısından herkese merhaba.
 words/at.veliefendi	0.97	2.32s	seed 1	İstanbul Veliefendi’den herkese merhaba!	İstanbul Veliye Efendi'den herkese merhaba.
 words/at.yesiloba	0.97	2.00s	seed 2	Adana Yeşiloba’dan herkese merhaba!	Adana Yeşilova'dan, herkese merhaba.
 words/balanced.0	0.94	3.61s	seed 1	Ne önde ne arkada, tam ortada. Diplomat gibi at.	Ne önde ne arkada tam ortada diplomat gibi at
@@ -821,6 +827,38 @@ words/closer.1	1.00	3.53s	seed 3	Yarışın ilk yarısını izler, ikinci yarıs
 words/closer.2	0.98	2.56s	seed 2	Filmin sonunu sever. Başında uyur.	filmin sonunu sever başında uyu
 words/crowd.0	0.95	2.31s	seed 1	Tribünler ayakta! Yer yerinden oynuyor!	Tribünler ayakta, yer yerinden oynuyor!
 words/crowd.1	1.00	2.45s	seed 1	Duyuyor musunuz bu sesi? Herkes ayakta!	Duyuyor musunuz bu sesi herkes ayakta.
+words/d_calm.0	1.00	4.77s	seed 1	Çok sakin. Ya her şeyi planladı ya da hiçbir şeyden haberi yok.	Çok sakin, ya her şeyi planladı ya da hiçbir şeyden haberi yok.
+words/d_calm.1	0.98	3.99s	seed 1	Nabzı normal, bakışı normal. Bu kadar normal olması şüpheli.	Nabze normal, bakışı normal. Bu kadar normal olması şüpheli.
+words/d_calm.2	1.00	3.80s	seed 1	Bugün dünya yansa umrunda değil. Yarış için iyi haber.	Bugün dünya yansa umrunda değil, yarış için iyi haber.
+words/d_cheerful.0	0.99	3.20s	seed 3	Keyfi yerinde, kulakları önde. Kirayı ödemiş gibi rahat.	kefi yerinde kulakları önde kirayı ödemiş gibi rahat.
+words/d_cheerful.1	1.00	3.23s	seed 1	Bugün çok neşeli. Kötü haberi daha kimse vermemiş.	Bugün çok neşeli, kötü haberi daha kimse vermemiş.
+words/d_cheerful.2	0.99	3.58s	seed 3	Seke seke geliyor. Düğüne mi geldi, yarışa mı, belli değil.	Sekke seke geliyor. Düğüne mi geldi yarışa mı? Belli değil.
+words/d_fiery.0	1.00	3.34s	seed 3	Bugün ateş gibi. Yanına yaklaşan itfaiyeyi arasın.	Bugün ateş gibi yanına yaklaşan itfaiyeyi arasın.
+words/d_fiery.1	1.00	3.71s	seed 1	Gözleri parlıyor, yerinde duramıyor. Kahveyi kim verdi buna?	Gözleri parlıyor. Yerinde duramıyor. Kahveyi kim verdi buna?
+words/d_fiery.2	1.00	3.48s	seed 1	Bugün kavga arıyor. Rakiplerine geçmiş olsun.	Bugün kavga arıyor, rakiplerine geçmiş olsun.
+words/d_ground.0	1.00	4.48s	seed 1	Bu zemini hiç sevmez. Yeni ayakkabıyla çamura basmış gibi yürüyor.	Bu zemini hiç sevmez. Yeni ayakkabıyla çamura basmış gibi yürüyor.
+words/d_ground.1	0.98	3.38s	seed 2	Pistle arası bozuk. Bugün barışırlarsa sürpriz olur.	Pislerası bozuk. Bugün barışırlarsa sürpriz olur.
+words/d_long.0	1.00	4.20s	seed 1	Bu mesafe ona uzun. Son iki yüz metrede taksi arayabilir.	Bu mesafe ona uzun, son 200 metrede taksi arayabilir.
+words/d_long.1	0.97	3.95s	seed 1	Kısa koşucu bu. Bugün yol uzun, nefesi idareli harcamalı.	Kısa koşucu bu. Bugün yol uzun, nefesi idareyle harcamalı.
+words/d_nervous.0	0.98	4.00s	seed 3	Biraz gergin, erken terlemiş. Sınava çalışmamış öğrenci gibi.	Biraz gergin erken terlemiş, sinava çalışmamış öğrenci gibi.
+words/d_nervous.1	1.00	2.64s	seed 4	Tribüne bakıp duruyor. Kalabalık onu ürkütmüş.	Tribüne bakıp duruyor, kalabalık onu ürkütmüş.
+words/d_nervous.2	0.96	3.77s	seed 1	Bugün huzursuz. Kapıda bir adım geç kalırsa şaşırmayın.	Bugün huzursuz. Kapıda bir adım geç kalırsa şaşırmayın.
+words/d_proud.0	1.00	3.28s	seed 1	Bugün çok havalı. Fotoğrafçıyı görünce yavaşladı.	Bugün çok havalı, fotoğrafçıyı görünce yavaşladı.
+words/d_proud.1	1.00	2.87s	seed 3	Başı dik, göğsü önde. Kupayı şimdiden rafa koymuş.	Başı dik göğsü önde, kupayı şimdiden rafa koymuş.
+words/d_proud.2	1.00	2.95s	seed 3	Kendine hayran. Umarım çizgide aynaya bakmaz.	Kendine hayran. Umarım çizgi de aynaya bakmaz.
+words/d_short.0	1.00	3.98s	seed 1	Bu mesafe ona kısa gelir. O ısınana kadar yarış biter.	Bu, mesafe ona kısa gelir. O ısınana kadar yarış biter.
+words/d_short.1	1.00	3.93s	seed 2	Uzun yolcu bu. Kısa yarışta otobüs gibi geç hızlanır.	Uzun yolcu bu. Kısa yarışta otobüs gibi geç hızlanır.
+words/d_sleepy.0	1.00	3.48s	seed 1	Gözleri yarı kapalı. Alarmı beş dakika daha ertelemiş.	Gözleri yarı kapalı. Alarmı 5 dakika daha ertelemiş.
+words/d_sleepy.1	1.00	3.46s	seed 1	Bugün biraz uykulu. Kapı açılınca biri haber versin.	Bugün biraz uykulu, kapı açılınca biri haber versin.
+words/d_sleepy.2	0.93	2.69s	seed 2	Esneye esneye geliyor. Umarım rüyasında koşmuyordur.	Esne ezne geliyor. Umarım rüyasında koşmuyordur.
+words/d_sulky.0	0.98	3.12s	seed 1	Bugün yüzü asık. Jokeyiyle konuşmuyorlar galiba.	Bugün yüzü asık. Jockey ile konuşmuyorlar galiba.
+words/d_sulky.1	0.97	3.06s	seed 1	Huysuz. Yemi beğenmemiş, seyirciyi de beğenmedi.	Huysuz! Yemi beğenmemiş, seyirciği de beğenmedi.
+words/d_sulky.2	0.99	3.34s	seed 3	Keyfi hiç yok. Ama bazıları kızınca daha hızlı koşar.	kefi hiç yok ama bazıları kızınca daha hızlı koşar.
+words/d_surprise.0	1.00	5.13s	seed 3	Dikkat! Seyisi sabahtan beri gülümsüyor. Bir şey biliyor olabilir.	Dikkat seyisi sabahtan beri gülümsüyor.  Bir şey biliyor olabilir.
+words/d_surprise.1	1.00	3.90s	seed 1	Kimse yazmamış bunu. Ama sabah idmanında saatler şaşırmış.	Kimse yazmamış bunu ama sabah idmanında saatler şaşırmış.
+words/d_surprise.2	1.00	4.30s	seed 1	Sessiz sedasız gelmiş. Bana sorarsanız, gözünüz bunda olsun.	Sessiz sedasız gelmiş. Bana sorarsanız gözünüz bunda olsun.
+words/d_trip.0	1.00	2.78s	seed 1	Tam onun mesafesi. Bahane kalmadı.	Tam onun mesafesi bahane kalmadı.
+words/d_trip.1	1.00	2.66s	seed 1	Bu mesafe ona terzi elinden çıkmış gibi.	Bu mesafe ona terzi elinden çıkmış gibi.
 words/duel.0	1.00	2.06s	seed 1	Kafa kafaya! Kafa kafaya gidiyorlar!	Kafa kafaya! Kafa kafaya gidiyorlar!
 words/duel.1	1.00	2.43s	seed 1	Omuz omuza! Hiçbiri bırakmıyor!	Omuz omuza! Hiçbiri bırakmıyor!
 words/duel.2	1.00	2.68s	seed 1	İnanılmaz bir mücadele! Burun buruna!	İnanılmaz bir mücadele, burun buruna.

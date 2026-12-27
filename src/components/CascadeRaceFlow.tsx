@@ -147,7 +147,6 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
     season,
     kuraSeed,
     stakesTier,
-    tacticalBriefing: 'balanced',
     opponentCount: 9,
   });
 
@@ -787,7 +786,7 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
             title="Atını seç"
             subtitle={raceContext.label}
             cta="Yarışa başla"
-            race={raceContext}
+            race={{ ...raceContext, seed: kuraSeed }}
             suitability={(horse) => suitabilities[horse.id]}
             onHorse={onSelectHorseOnly}
             onJockey={onSelectJockeyOnly}

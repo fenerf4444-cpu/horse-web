@@ -16,6 +16,9 @@ export interface GroundUniforms {
   uPack: { value: THREE.Vector4 };
   /** Ground covered while the shutter is open, in metres: smears the grain along the gallop. */
   uMotion: { value: THREE.Vector2 };
+  /** Floodlights whose light the ground throws back at night. */
+  uLamps: { value: THREE.Vector3[] };
+  uLampOn: { value: number };
 }
 
 /**
@@ -87,6 +90,8 @@ export function createGround(params: {
     uWet: { value: 0 },
     uPack: { value: new THREE.Vector4(-10, 0, 0, 1) },
     uMotion: { value: new THREE.Vector2() },
+    uLamps: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 31, 1e4)) },
+    uLampOn: { value: 0 },
     tTurf: { value: loadTexture(turfColorUrl, true) },
     tTurfN: { value: loadTexture(turfNormalUrl, false) },
     tDirt: { value: loadTexture(dirtColorUrl, true) },
@@ -122,7 +127,7 @@ export function createGround(params: {
         '#include <common>',
         /* glsl */ `#include <common>
         uniform sampler2D tTurf, tTurfN, tDirt, tDirtN, tConcrete;
-        uniform float uWet, uHalfW, uSurface, uFinish, uDry, uLush, uShade, uLap; uniform vec2 uInner, uApron; uniform vec4 uPack; uniform vec2 uMotion;
+        uniform float uWet, uHalfW, uSurface, uFinish, uDry, uLush, uShade, uLap; uniform vec2 uInner, uApron; uniform vec4 uPack; uniform vec2 uMotion; uniform vec3 uLamps[4]; uniform float uLampOn;
         varying vec2 vTrack; varying vec3 vWPos;
         float gHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float gNoise(vec2 p) {
@@ -188,7 +193,7 @@ export function createGround(params: {
           float straw = smoothstep(0.45, 0.85, n3 * 0.6 + n1 * 0.4) * uDry * 0.20 * (1.0 - raceTurf);
           turf = mix(turf, vec3(0.36, 0.30, 0.17) * (0.6 + turf.g * 2.2), straw);
           // Racing turf is watered and rolled: it holds its green even under an orange sky
-          turf *= mix(vec3(0.66, 0.92, 0.66), vec3(0.80, 0.98, 0.78), raceTurf);
+          turf *= mix(vec3(0.62, 0.90, 0.52), vec3(0.70, 0.95, 0.50), raceTurf);
           vec2 tn = textureGrad(tTurfN, p * 0.42, dx * 0.42, dy * 0.42).xy * 2.0 - 1.0;
 
           // ---- harrowed sand --------------------------------------------------------------------------
@@ -206,10 +211,10 @@ export function createGround(params: {
           float ridgeFade = clamp(1.0 - px * 6.5, 0.0, 1.0) * (1.0 - ran * 0.85) * (uSurface > 1.5 ? 0.25 : 1.0);
           // The harrow never bites evenly: its rows fade out and come back, and loose sand lies over them.
           float bite = smoothstep(0.32, 0.68, gNoise(vec2(lat * 0.55, s * 0.16)) * 0.6 + gNoise(p * 1.7) * 0.4);
-          ridgeFade *= 0.12 + 0.88 * bite;
+          ridgeFade *= mix(0.25 + 0.75 * bite, 0.75 + 0.25 * bite, uWet);
           float ridge = sin(hx) * (0.6 + 0.8 * gNoise(vec2(lat * 5.0, s * 1.3)));
           float passBand = smoothstep(0.75, 1.0, abs(sin(lat * 1.208)));
-          dirt *= 1.0 + 0.075 * ridge * ridgeFade - 0.12 * passBand * (1.0 - ran);
+          dirt *= 1.0 + (0.12 + 0.10 * uWet) * ridge * ridgeFade - 0.12 * passBand * (1.0 - ran);
           float churn = gNoise(p * 5.2) * 0.6 + gNoise(p * 11.0) * 0.4;
           dirt *= 1.0 - ran * (0.10 + 0.34 * smoothstep(0.62, 0.3, churn));
           // Loose crumbs and pebbles the photo texture is too soft to show up close.
@@ -265,19 +270,37 @@ export function createGround(params: {
           float line = 1.0 - smoothstep(0.11, 0.13 + px, abs(s - uFinish));
           col = mix(col, vec3(0.86) * (0.75 + 0.35 * n2), line * course * 0.85);
 
-          float puddle = smoothstep(0.58, 0.72, gNoise(p * vec2(0.55, 0.5) + 7.0) * 0.7 + n1 * 0.3) * uWet * max(max(isDirt, apron * 0.8), raceTurf * 0.7);
+          float puddle = smoothstep(0.60, 0.80, mix(gNoise(p * vec2(0.55, 0.5) + 7.0), gNoise(vec2(lat * 1.3, s * 0.12) + 7.0), isDirt) * 0.7 + n1 * 0.3) * uWet * max(max(isDirt, apron * 0.8), raceTurf * 0.7);
           // Rain takes the yellow out of the grass and deepens it
-          col *= mix(vec3(1.0), mix(vec3(0.78, 0.60, 0.86), vec3(0.46), isDirt), uWet);
-          col = mix(col, col * 0.62, puddle);
-          gRough = mix(mix(0.93, 0.98, isDirt), 0.55 - 0.1 * isDirt, uWet);
+          col *= mix(vec3(1.0), mix(vec3(0.78, 0.68, 0.86), vec3(0.60), isDirt), uWet);
+          col = mix(col, vec3(dot(col, vec3(0.34, 0.52, 0.14))) * vec3(1.10, 1.0, 0.88), 0.55 * uWet * isDirt);
+          col = mix(col, col * 0.80, puddle);
+          gRough = mix(mix(0.93, 0.98, isDirt), 0.55 - 0.13 * isDirt, uWet);
           gRough = mix(gRough, mix(0.2, 0.07, max(isDirt, apron)), puddle);
           nn *= (1.0 - puddle) / (1.0 + px * 9.0);
           vec2 across = vec2(0.0);
           { vec2 g1 = vec2(dFdx(lat), dFdy(lat)); float det = dx.x * dy.y - dx.y * dy.x;
             if (abs(det) > 1e-12) across = vec2(g1.x * dy.y - g1.y * dx.y, g1.y * dx.x - g1.x * dy.x) / det; }
-          nn += across * cos(hx) * -0.11 * ridgeFade * isDirt * (1.0 - apron) * (1.0 - puddle);
+          nn += across * cos(hx) * (-0.13 - 0.10 * uWet) * ridgeFade * isDirt * (1.0 - apron) * (1.0 - puddle);
           gN = normalize(vec3(nn.x, 1.0, nn.y));
           diffuseColor.rgb = col;
+        }`
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        /* glsl */ `#include <emissivemap_fragment>
+        if (uLampOn * uWet > 0.05) {
+          // Each mast is a long broken streak on wet ground, brightest where the rows lean towards it
+          vec3 away = reflect(normalize(vWPos - cameraPosition), normalize(vec3(gN.x * 0.75, 1.0, gN.z * 0.75)));
+          float shine = 0.0;
+          for (int i = 0; i < 4; i++) {
+            vec3 to = uLamps[i] - vWPos; float far = length(to); to /= far;
+            // Wide up and down, narrow across: the way a light lies on rippled water
+            vec2 flatTo = normalize(to.xz), flatAway = normalize(away.xz);
+            float side = 1.0 - max(0.0, dot(flatTo, flatAway)), rise = away.y - to.y;
+            shine += exp(-side * 42.0) * exp(-rise * rise * 9.0) / (1.0 + far * far * 0.00016);
+          }
+          totalEmissiveRadiance += vec3(1.0, 0.97, 0.90) * shine * uWet * uLampOn * mix(0.2, 1.7, 1.0 - gRough);
         }`
       )
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')

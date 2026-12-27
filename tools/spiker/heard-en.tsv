@@ -800,13 +800,19 @@ n9/wins	1.00	2.45s	seed 1	Number nine wins it! number nine!	Number nine wins it 
 n9/won	1.00	1.81s	seed 2	The winner is number nine!	The winner is number nine.
 words/at.ankara	1.00	2.67s	seed 1	Hello, everyone, from the capital, Ankara!	Hello everyone from the capital Ankara
 words/at.antalya	1.00	1.87s	seed 2	Hello, everyone, from Antalya!	Hello everyone from Antalya
+words/at.bodrum	1.00	2.40s	seed 1	Hello, everyone, from the blue bay of Bodrum!	Hello everyone from the Blue Bay of Bodrum
 words/at.diyarbakir	0.85	2.02s	seed 3	Hello, everyone, from Diyarbakır!	Hello, everyone, from the Arbaker.
+words/at.edirne	1.00	3.10s	seed 2	Hello, everyone, from Edirne, among the sunflowers!	Hello everyone from Edirne among the Sunflowers
 words/at.elazig	0.91	1.75s	seed 1	Hello, everyone, from Elazığ!	Hello, everyone, from Elazer.
+words/at.erzurum	0.96	2.91s	seed 1	Hello, everyone, from Erzurum, below the snowy peaks!	Hello everyone from erzurum below the snowy peaks
 words/at.final_arena	0.97	1.79s	seed 1	Hello, everyone, from the grand final!	Hello everyone from the grand final
+words/at.kapadokya	1.00	2.97s	seed 1	Hello, everyone, from Cappadocia, under the balloons!	Hello everyone from Cappadocia under the balloons
 words/at.kartepe	0.90	2.69s	seed 2	Hello, everyone, from Kartepe in Kocaeli!	Hello, everyone from Cartepe in Coacheli.
 words/at.osmangazi	0.91	2.39s	seed 1	Hello, everyone, from Osmangazi in Bursa!	Hello everyone from Osmond, Gazi and Bursa
 words/at.sanliurfa	0.96	2.41s	seed 1	Hello, everyone, from Şanlıurfa!	Hello, everyone, from Shanlurfa.
 words/at.sirinyer	0.95	2.20s	seed 2	Hello, everyone, from Şirinyer in Izmir!	Hello everyone from Shirinier in Izmir!
+words/at.trabzon	1.00	2.72s	seed 1	Hello, everyone, from the green hills of Trabzon!	Hello everyone from the Green Hills of Trabzon
+words/at.van	1.00	2.41s	seed 2	Hello, everyone, from the shore of Lake Van!	Hello everyone from the shore of Lake Van
 words/at.veliefendi	0.99	2.92s	seed 1	Hello, everyone, from Veliefendi in Istanbul!	Hello everyone from Veli Fendi in Istanbul.
 words/at.yesiloba	0.95	2.64s	seed 1	Hello, everyone, from Yeşiloba in Adana!	Hello, everyone, from Yeshilova in Adana.
 words/balanced.0	1.00	2.97s	seed 1	Never first, never last. A born diplomat.	Never first never last a born diplomat
@@ -821,6 +827,38 @@ words/closer.1	1.00	3.04s	seed 1	Watches the first half, and tries to win the se
 words/closer.2	1.00	2.65s	seed 1	Loves the end of the film. Sleeps through the start.	Loves the end of the film. Sleeps through the start.
 words/crowd.0	1.00	3.48s	seed 1	The stands are on their feet! The ground is shaking!	The stands are on their feet. The ground is shaking.
 words/crowd.1	1.00	2.97s	seed 1	Can you hear that? Everybody is up!	Can you hear that? Everybody is up.
+words/d_calm.0	1.00	3.84s	seed 1	Very calm. Either it has a plan, or it has no idea.	Very calm either it has a plan or it has no idea
+words/d_calm.1	1.00	3.15s	seed 1	Normal pulse, normal look. Suspiciously normal.	Normal pulse, normal look. Suspiciously normal.
+words/d_calm.2	1.00	3.80s	seed 1	The world could end, it would not mind. Good news for a race.	The world could end, it would not mind.  Good news for a race.
+words/d_cheerful.0	1.00	3.95s	seed 1	In a fine mood, ears forward. Like somebody who has paid the rent.	In a fine mood, ears forward, like somebody who has paid the rent.
+words/d_cheerful.1	1.00	3.63s	seed 2	Very cheerful today. Nobody has told it the odds yet.	Very cheerful today. Nobody has told it the odds yet.
+words/d_cheerful.2	1.00	3.96s	seed 2	Skipping along. Hard to say if this is a race or a wedding.	Skipping along. Hard to say if this is a race or a wedding.
+words/d_fiery.0	1.00	2.75s	seed 1	On fire today. Keep an extinguisher nearby.	On fire today. Keep an extinguisher nearby.
+words/d_fiery.1	1.00	3.42s	seed 1	Bright eyes, cannot stand still. Who gave this one coffee?	Bright eyes cannot stand still. Who gave this one coffee?
+words/d_fiery.2	1.00	2.73s	seed 1	Looking for trouble today. Good luck to the others.	Looking for trouble today. Good luck to the others
+words/d_ground.0	1.00	4.26s	seed 1	It does not like this ground at all. It walks as if in new shoes.	It does not like this ground at all it walks as if in new shoes
+words/d_ground.1	1.00	5.66s	seed 1	This track and this horse are not friends. Making up today would be a surprise.	This track and this horse are not friends making up today would be a surprise
+words/d_long.0	1.00	4.60s	seed 1	This trip is too long. It may call a taxi for the last two hundred.	This trip is too long. It may call a taxi for the last 200.
+words/d_long.1	1.00	3.84s	seed 1	A sprinter. It is a long way today, so it must save its breath.	A sprinter. It is a long way today, so it must save its breath.
+words/d_nervous.0	1.00	4.34s	seed 1	A little tense, and sweating early. Like a student who did not study.	a little tense and sweating early, like a student who did not study.
+words/d_nervous.1	0.96	4.02s	seed 1	It keeps looking at the stands. The crowd is getting to it.	It keeps looking at the stance the crowd is getting to it
+words/d_nervous.2	1.00	3.80s	seed 1	Restless today. Do not be surprised if it is slow away.	Restless today. Do not be surprised if it is slow away.
+words/d_proud.0	1.00	4.44s	seed 2	Very pleased with itself. It slowed down for the photographer.	Very pleased with itself. It slowed down for the photographer.
+words/d_proud.1	0.91	3.52s	seed 1	Head high, chest out. The trophy is already on the shelf.	Head high, chest out, the trophy is already on the shelf.
+words/d_proud.2	1.00	4.86s	seed 1	Its own biggest fan. Let us hope there is no mirror at the line.	It's own biggest fan. Let us hope there is no mirror at the line
+words/d_short.0	1.00	4.60s	seed 1	This trip is too short. The race will be over before it is warm.	This trip is too short. The race will be over before it is warm.
+words/d_short.1	0.99	3.98s	seed 1	A long distance traveller. In a short race it picks up speed like a bus.	A long-distance traveler. In a short race, it picks up speed like a bus.
+words/d_sleepy.0	0.94	3.04s	seed 2	Eyes half closed. It has pressed the snooze button.	Eyes half closed, it has pressed the snooze button.
+words/d_sleepy.1	1.00	3.31s	seed 1	A bit sleepy today. Somebody wake it when the gates open.	A bit sleepy today. Somebody wake it when the gate's open.
+words/d_sleepy.2	1.00	4.60s	seed 1	Here it comes, yawning. Let us hope it is not only racing in its dreams.	Here it comes, yawning. Let us hope it is not only racing in its dreams.
+words/d_sulky.0	1.00	3.27s	seed 1	In a mood today. I think it is not speaking to its jockey.	In a mood today, I think it is not speaking to its jockey.
+words/d_sulky.1	1.00	4.64s	seed 3	Grumpy. It did not like breakfast, and it does not like us.	Grumpy. It did not like breakfast and it does not like us.
+words/d_sulky.2	0.97	2.98s	seed 1	Not happy at all. But some of them run faster when they are cross.	Not happy at all, but some of them run faster when they are crossing.
+words/d_surprise.0	1.00	4.61s	seed 1	Careful! Its groom has been smiling since the morning. Maybe there is a reason.	Careful! Its groom has been smiling since the morning. Maybe there is a reason.
+words/d_surprise.1	1.00	4.05s	seed 1	Nobody has picked this one. But the clocks were surprised this morning.	Nobody has picked this one, but the clocks were surprised this morning.
+words/d_surprise.2	1.00	4.07s	seed 1	It came in very quietly. If you ask me, keep an eye on it.	It came in very quietly if you ask me keep an eye on it
+words/d_trip.0	1.00	3.04s	seed 2	Exactly its distance. No excuses left.	Exactly its distance. No excuses left.
+words/d_trip.1	1.00	2.72s	seed 1	This trip fits like a tailored suit.	This trip fits like a tailored suit.
 words/duel.0	1.00	2.46s	seed 1	Head to head! They are head to head!	Head-to-head! They are head-to-head!
 words/duel.1	1.00	2.04s	seed 1	Shoulder to shoulder! Neither gives in!	Shoulder to shoulder neither gives in
 words/duel.2	1.00	2.25s	seed 1	What a battle! Nose to nose!	What a battle nose to nose

@@ -109,6 +109,7 @@ export function createDefaultSettings(): GameSettings {
     vibrationEnabled: true,
     autoAdvanceCareer: true,
     banterEnabled: true,
+    orderStrip: true,
     cinematicOvertakes: true,
     colorBlindPalette: 'none',
     hudTextScale: 'normal',

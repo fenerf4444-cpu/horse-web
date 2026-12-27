@@ -61,6 +61,7 @@
 .ol-horses button[aria-pressed='true'] { border-color: #f59e0b; background: linear-gradient(170deg, #ffd98a, #fff5dc 70%); box-shadow: 0 0 0 2px #f59e0b; }
 .ol-horses img { position: absolute; right: -4px; top: -4px; width: 78px; height: 78px; }
 .ol-horses span { position: absolute; inset: auto 0 0; padding: 12px 8px 5px; font: italic 900 16px/1.05 var(--font-display); white-space: nowrap; background: linear-gradient(transparent, rgba(255, 255, 255, 0.95) 32%); }
+.ol-horses em { position: absolute; left: 5px; top: 5px; padding: 3px 7px; border-radius: 99px; background: #0b6b3b; color: #fff; font: 800 11.5px/1.2 var(--font-sans); }
 .ol-horses small { display: block; overflow: hidden; text-overflow: ellipsis; font: 700 12.5px/1.25 var(--font-sans); color: #3f4f6e; }
 .ol-cta { flex: none; padding: 10px 14px max(12px, env(safe-area-inset-bottom)); background: #f7faff; border-top: 1px solid rgba(60, 92, 145, 0.18); }
 .ol-cta .ol-go { max-width: 596px; margin: 0 auto; } .ol-cta p { margin: 0; padding: 14px 0; text-align: center; font-size: 16px; font-weight: 700; }

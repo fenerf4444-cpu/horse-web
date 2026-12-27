@@ -6,6 +6,8 @@ import { ParadeCard } from '../engine/Parade';
 import { HudSnapshot, RaceControllerHandle } from './RaceCanvas3D';
 import { RideEvent, WHIP_LIMIT } from '../engine/riding';
 import { IS_APP } from '../utils/platform';
+import { PLANS } from '../engine/tactics';
+import { RunningStrip } from './RunningStrip';
 import { TrackMap } from './TrackMap';
 import './liveRaceHud.css';
 
@@ -41,18 +43,21 @@ const TEMPO_STEPS: { id: TempoStep; label: string }[] = [
   { id: 'hold', label: 'Topla' },
 ];
 
-/** What the breath and the line on it are telling the rider who uses the buttons. */
-function breathText(hud: HudSnapshot): { text: string; tone: string } {
-  const spare = hud.stamina - (hud.breathDue ?? 0);
+/** What an old hand says to the rider: one tempo, and why. Doing as he says is never the harder way to win. */
+function adviceText(hud: HudSnapshot): { text: string; tone: string } {
+  const { step, why } = hud.plan!.advice;
+  const heard = hud.tempo === step;
+  const tone = heard ? 'go' : why === 'breath' || why === 'spent' ? 'warn' : 'low';
   const reach = Math.round((hud.allOutFrom ?? 0) / 10) * 10;
-  if (hud.tempo === 'hold') return { text: 'Nefes topluyorsun', tone: 'go' };
-  if (hud.pace?.stretch) {
-    if (reach >= hud.remainingMeters) return { text: hud.tempo === 'all' ? 'Nefesin bitişe yeter, kamçıla!' : 'Nefesin bitişe yeter, bastır!', tone: 'go' };
-    return hud.tempo === 'all' ? { text: `Nefes bitişe ${hud.remainingMeters - reach} m kala biter`, tone: 'warn' } : { text: `Bastırmayı son ${reach} metreye sakla`, tone: 'warn' };
+  switch (why) {
+    case 'spent': return { text: 'Nefesi bitti: Topla', tone };
+    case 'breath': return { text: heard ? 'Nefes topluyorsun' : 'Biraz nefes aldır: Topla', tone };
+    case 'home': return { text: heard ? 'Nefesin yeter, kamçıla!' : 'Nefesin yeter: Bastır!', tone };
+    case 'save': return { text: heard ? `Böyle it, son ${reach} metrede bastır` : `Şimdi İt, bastırmayı son ${reach} metreye sakla`, tone };
+    case 'behind': return step === 'push' ? { text: heard ? 'Yerine gidiyorsun' : 'Yerin daha önde: biraz İt', tone } : { text: heard ? 'Acele yok, yerin açılır' : 'Nefesi koru: Rahat', tone };
+    case 'ahead': return { text: heard ? 'Öndesin, rahat git' : 'Yerinden öndesin: Rahat', tone };
+    default: return { text: heard ? 'Yerin tam, böyle git' : 'Yerin tam: Rahat', tone };
   }
-  if (spare < -5) return { text: 'Nefes çizginin gerisinde: topla ya da rahat git', tone: 'warn' };
-  if (hud.tempo !== 'cruise') return { text: 'Hızlısın ama nefes yakıyorsun', tone: 'low' };
-  return hud.pace?.revolution ? { text: 'At rahat, nefes korunuyor', tone: 'go' } : { text: 'Güzel gidiyor, nefesi sakla', tone: 'ok' };
 }
 
 const GATE_TEXT: Record<string, { text: string; tone: string }> = {
@@ -89,20 +94,12 @@ function rideNote(hud: HudSnapshot): { text: string; tone: '' | 'bad' | 'ask' } 
   if (r?.balking) return { text: 'Küstü: biraz bekle', tone: 'bad' };
   if (r?.swinging) return { text: 'Savruluyorsun: yavaşla, içe kır', tone: 'bad' };
   if (hud.blockedAhead) return { text: 'Önün kapalı', tone: 'bad' };
-  if (r && r.tactic > 0.35) return { text: 'Atın önde koşmak istiyor', tone: 'ask' };
-  if (r && r.tactic < -0.35) return { text: 'Atın arkada beklemek istiyor', tone: 'ask' };
+  if (r && r.tactic > 0.35) return { text: 'Plandan geridesin, öne yaklaş', tone: 'ask' };
+  if (r && r.tactic < -0.35) return { text: 'Plandan öndesin, arkaya otur', tone: 'ask' };
   if (r?.fighting) return { text: 'Kapışma! Ritimle sür, geç onu', tone: 'ask' };
   if (r && r.cover > 0.3) return { text: 'Rüzgâr siperi: nefes tasarrufu', tone: '' };
   if (hud.onRail) return { text: 'İç kulvar: nefes tasarrufu', tone: '' };
   return null;
-}
-
-/** The two horses the player is racing right now, and the player between them. */
-function towerRows(runners: HudSnapshot['runners']) {
-  const sorted = [...runners].sort((a, b) => a.rank - b.rank);
-  const me = sorted.findIndex((r) => r.isPlayer);
-  const from = Math.max(0, Math.min(me - 1, sorted.length - 3));
-  return sorted.slice(from, from + 3);
 }
 
 /** Some phone browsers draw their bars over the page without telling it. */
@@ -124,6 +121,7 @@ const HorseCard: React.FC<{ card: ParadeCard }> = ({ card }) => (
         <li key={k.label}><span>{k.label}</span><i><b style={{ width: `${k.value}%` }} /></i><em>{k.value}</em></li>
       ))}
     </ul>
+    {card.mood && <q>Bugün: {card.mood}</q>}
     <small>{card.place} / {card.total}. Sonraki at için ekrana dokun</small>
   </div>
 );
@@ -302,7 +300,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   };
   const steerBy = (side: number) => press(() => ctl()?.setJoystickSteer(side));
   const buttons = settings.tempoControl === 'buttons';
-  const tempo = !pace || !racing ? null : buttons ? breathText(hud) : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false, hud.breathShort ?? 0);
+  const tempo = !pace || !racing ? null : buttons && hud.plan ? adviceText(hud) : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false, hud.breathShort ?? 0);
   const note = racing ? rideNote(hud) : null;
   const ride = hud.ride;
   // Which way the breath is going, and how fast.
@@ -351,24 +349,14 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
         <button type="button" className="lrh-icon" onClick={onPause} aria-label="Duraklat"><Pause size={19} /></button>
       </header>
 
-      {!countdown && (
-        <ol className="lrh-tower" aria-label="Koşu sırası">
-          {towerRows(hud.runners).map((r) => (
-            <li key={r.id} className={r.isPlayer ? 'me' : hud.dare?.kind === 'beat' && hud.dare.rivalId === r.id ? 'dare' : ''}>
-              <em>{r.rank}</em>
-              <i style={{ background: r.silkColor }} />
-              <span>{r.name}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+      {!countdown && settings.orderStrip !== false && <RunningStrip runners={hud.runners} distance={hud.distanceMeters} rivalId={hud.dare?.kind === 'beat' ? hud.dare.rivalId : undefined} />}
 
       {camLabel && <div className="lrh-cam"><CameraIcon size={18} aria-hidden="true" />{camLabel}</div>}
       {tutorialStep && !cinematic && !countdown && <p className="lrh-tip">{tutorialStep}</p>}
       {hud.cinematic === 'overtake' && <div className="lrh-pass">{hud.duelTitle}</div>}
       {pop && !cinematic && !hud.signature?.byPlayer && <div key={`p${pop.id}`} className={`lrh-pop lrh-${pop.tone}`}>{pop.text}</div>}
       {racing && !cinematic && !pop && !hud.signature?.byPlayer && hud.driveReady && !hud.isSprinting && hud.sprintCharges > 0 && <div className="lrh-pop lrh-final">Şimdi! Kamçıla!</div>}
-      {racing && !cinematic && hud.freeSide && (
+      {racing && !cinematic && hud.blockedAhead && hud.freeSide && (
         <div className={`lrh-advice ${hud.freeSide}`}>{hud.freeSide === 'left' ? 'Sol boş' : 'Sağ boş'}</div>
       )}
 
@@ -386,13 +374,19 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
         <footer className="lrh-bottom">
           <div className="lrh-gauge">
             {note && <div className={`lrh-lap ${note.tone}`}>{note.text}</div>}
+            {hud.plan && !pace?.stretch && !done && (
+              <button type="button" className="lrh-plan" style={{ '--trust': hud.plan.trust } as React.CSSProperties} aria-label={`Taktik: ${PLANS[hud.plan.id].label}. Değiştirmek için dokun`} onPointerDown={press(() => ctl()?.nextPlan())}>
+                <b>{PLANS[hud.plan.id].label}</b>
+                <span>{hud.plan.places[0]}. ile {hud.plan.places[1]}. arası</span>
+              </button>
+            )}
             <div className={`lrh-kmh ${hud.surging ? 'up' : ''}`}><b>{Math.round(hud.speedKmh)}</b> km/sa</div>
             {settings.steerControl === 'drag' ? <div className="lrh-steerhint">Sürükle: sağa sola yön, geri çekince dizgin</div>
               : <div className="lrh-steerhint">{settings.steerControl === 'tilt' ? 'Telefonu eğerek yön ver. ' : ''}Ekranı kaydır: etrafa bak</div>}
             {settings.steerControl === 'buttons' && (
               <div className="lrh-turn">
                 {([[-1, 'Sola'], [1, 'Sağa']] as const).map(([side, label]) => (
-                  <button key={side} type="button" aria-label={label} disabled={countdown}
+                  <button key={side} type="button" aria-label={label} disabled={countdown} className={hud.freeSide === (side < 0 ? 'left' : 'right') ? 'ask' : ''}
                     onPointerDown={steerBy(side)} onPointerUp={steerBy(0)} onPointerCancel={steerBy(0)} onPointerLeave={steerBy(0)} onContextMenu={(e) => e.preventDefault()}>
                     {side < 0 ? <ChevronLeft size={34} aria-hidden="true" /> : <ChevronRight size={34} aria-hidden="true" />}
                   </button>
@@ -430,7 +424,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
               <div className={`lrh-ladder ${countdown ? 'gate' : ''}`} role="radiogroup" aria-label="Tempo" onPointerMove={slideTempo}>
                 {TEMPO_STEPS.map((s) => (
                   <button key={s.id} type="button" role="radio" data-step={s.id} aria-checked={racing && hud.tempo === s.id} disabled={countdown && s.id !== 'all'}
-                    className={racing && hud.tempo === s.id ? 'on' : ''}
+                    className={`${racing && hud.tempo === s.id ? 'on' : ''} ${racing && hud.plan?.advice.step === s.id && hud.tempo !== s.id ? 'ask' : ''}`}
                     onPointerDown={press(() => askTempo(s.id))} onContextMenu={(e) => e.preventDefault()}>
                     {countdown && s.id === 'all' ? 'Çık!' : s.label}
                   </button>
