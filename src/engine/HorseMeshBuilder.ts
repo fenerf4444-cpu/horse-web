@@ -14,6 +14,7 @@ import {
   RigUniforms,
 } from './RaceMaterials';
 import { createContactShadowTexture } from './ProceduralTextures';
+import { createGlovedHands, GlovedHands } from './GlovedHands';
 import { getRaceModelsSync, loadRaceModels, RaceModelData } from './RaceModelLoader';
 
 /**
@@ -248,6 +249,9 @@ interface RigState {
   whipKick: number;
   dirt: number;
   attach: (() => void) | null;
+  /** The rider's own hands, made the first time somebody looks through these eyes. */
+  own: GlovedHands | null;
+  makeOwn: () => GlovedHands;
 }
 
 const states = new WeakMap<HorseRig, RigState>();
@@ -359,6 +363,29 @@ function poseReins(s: RigState, dt: number) {
   s.pos[ix.rb].copy(s.loop);
 }
 
+const OWN_GRIP = new THREE.Vector3(0.099, -0.014, 0);
+
+/** Fine hands on the wrists, fists turned half over with the thumbs on the reins. */
+function poseOwnHands(s: RigState, on: boolean) {
+  s.u.uOwn.value = on ? 1 : 0;
+  if (on && !s.own) s.own = s.makeOwn();
+  if (!s.own) return;
+  const ix = s.t!.index;
+  SIDES.forEach((side, i) => {
+    const mesh = s.own!.hands[i];
+    mesh.visible = on;
+    if (!on) return;
+    const sd = side === 'L' ? -1 : 1;
+    const wrist = ix[`jha${side}`];
+    _q.copy(s.rot[wrist]).multiply(_q2.setFromEuler(_e.set(0.62 * sd, 0, 0, 'XYZ')));
+    // The rein leaves the fist where the rein bone is
+    _v.subVectors(s.t!.bind[ix[`rn${side}`]], s.t!.bind[wrist]).applyQuaternion(s.rot[wrist]).add(s.pos[wrist]);
+    _v.sub(_v2.copy(OWN_GRIP).applyQuaternion(_q));
+    mesh.matrix.compose(_v, _q, _one);
+    mesh.matrixWorldNeedsUpdate = true;
+  });
+}
+
 /* --------------------------------------------------------------- builder */
 
 const EMPTY = {} as ReturnType<typeof resolveEquippedGearItems>;
@@ -467,7 +494,15 @@ export function buildHorseRig(
     whipKick: 0,
     dirt: 0,
     attach: null,
+    own: null,
+    makeOwn: () => {
+      const own = createGlovedHands(jockey.silkPrimary);
+      bodyPivot.add(...own.hands);
+      return own;
+    },
   };
+  // Carved while the race loads, not in the first look through the rider's eyes
+  if (_options?.isPlayer) state.own = state.makeOwn();
 
   const attach = () => {
     const t = getTemplate();
@@ -553,6 +588,7 @@ export function buildHorseRig(
     },
     dispose: () => {
       state.skeleton?.dispose();
+      state.own?.dispose();
       materials.forEach((mat) => mat.dispose());
       shadowGeo.dispose();
       states.delete(rig);
@@ -895,8 +931,9 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
       s.pos[ua].set(0.30 + 0.03 * drive * beat, 1.90 + s.bodyY * 0.4, 0.36 * sd);
       const take = clamp(lateral * sd, -1, 1);
       _target.set(
-        0.83 + 0.05 * s.move * Math.sin(swing) + 0.03 * s.sprint - 0.09 * s.rein - 0.035 * take,
-        1.862 + 0.022 * s.move * Math.sin(swing + 1.1 + 0.25 * sd) + 0.03 * s.rein,
+        // Riding a finish the hands punch up the neck with every stride; on a hold they come back to the chest
+        0.83 + 0.03 * s.move * Math.sin(swing) + 0.075 * drive * beat + 0.03 * s.sprint - 0.11 * s.rein - 0.035 * take,
+        1.862 + 0.018 * s.move * Math.sin(swing + 1.1 + 0.25 * sd) + 0.03 * drive * Math.sin(swing + 1.6) + 0.035 * s.rein,
         (0.185 + 0.03 * s.rein + 0.02 * Math.max(0, take)) * sd
       );
     }
@@ -955,6 +992,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     }
   }
   poseReins(s, dt);
+  poseOwnHands(s, !!p.ownEyes);
 
   if (s.meshes.whipL && s.meshes.whipR) {
     // Through the rider's own eyes the stick only comes into the picture when it is raised

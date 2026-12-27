@@ -502,6 +502,10 @@ export interface GameSettings {
   leftHandedMobile: boolean;
   joystickSensitivity: number; // 0.5 - 1.8
   vibrationEnabled: boolean;
+  tempoControl: TempoControl;
+  steerControl: SteerControl;
+  /** Size of the buttons on the race screen, 1 being normal. */
+  buttonScale: number;
   autoAdvanceCareer: boolean;
   /** Speech bubbles between jockeys and horses. */
   banterEnabled: boolean;
@@ -828,6 +832,13 @@ export interface RaceResultSummary {
   };
 }
 
+/** How much the rider asks of the horse when the tempo is chosen with a button instead of being ridden by hand. */
+export type TempoStep = 'hold' | 'cruise' | 'push' | 'all';
+/** Who minds the stride: four tempo buttons, or the player's own thumb on the beat. */
+export type TempoControl = 'buttons' | 'rhythm';
+/** What turns the horse. With `buttons` and `tilt` a finger on the picture turns the rider's head. */
+export type SteerControl = 'buttons' | 'drag' | 'tilt';
+
 export interface PlayerInputState {
   steer: number; // -1 (inside/left) to +1 (outside/right)
   rhythmJustPressed: boolean;
@@ -837,6 +848,8 @@ export interface PlayerInputState {
   /** Drive held down: keeps asking for more tempo. */
   pushHeld?: boolean;
   easePaceHeld: boolean; // small pace check control
+  /** Set while the tempo buttons are in use; the hands then follow the stride by themselves. */
+  tempo?: TempoStep;
   /** 0-1 when the reins are held with a finger or a stick instead of a button. */
   rein?: number;
   lookYaw: number; // -1 left, 0 center, +1 right (for jockey POV)

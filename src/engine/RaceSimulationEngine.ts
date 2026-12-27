@@ -35,7 +35,7 @@ import { REPLAY_HZ } from './ReplayPlayer';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 import { calculateTjkReward, DEFAULT_TJK_SAVE } from './TjkAlgoEngine';
 import type { RaceTwist } from '../data/story';
-import { createPace, distanceMisfit, driveReserve, selfPreservation, EFFORT_KMH, effortCost, legTypeOf, placeZone, rideEffort, updateFlow } from './pacing';
+import { createPace, distanceMisfit, driveReserve, selfPreservation, EFFORT_KMH, effortCost, legTypeOf, placeZone, rideEffort, rideStep, updateFlow } from './pacing';
 import {
   RideEvent, WHIP_LIMIT, againstNature, breathBack, createRide, driveStroke, foulsOf, judgeBeat, liftKmh, prizeShare, rideDrag, slipstream, strike, strikePower, updateRide,
 } from './riding';
@@ -1261,9 +1261,14 @@ export class RaceSimulationEngine {
     h.jockeyLookYaw += (input.lookYaw - h.jockeyLookYaw) * Math.min(1, dt * 10);
 
     if (input.reinJustPressed) this.events.playerReinSeq += 1;
-    h.ride.rein += (Math.max(input.easePaceHeld ? 1 : 0, input.rein ?? 0) - h.ride.rein) * Math.min(1, dt * 8);
+    h.ride.rein += (Math.max(input.easePaceHeld || input.tempo === 'hold' ? 1 : 0, input.rein ?? 0) - h.ride.rein) * Math.min(1, dt * 8);
     if (h.ride.rein < 0.01) h.ride.rein = 0;
-    rideEffort(h.pace, dt, input.pushHeld ?? false, h.ride.rein);
+    if (input.tempo && h.ride.rein < 0.25) {
+      rideStep(h.pace, dt, input.tempo);
+      // Practised hands: every stride is driven, but none as well as by a thumb that hits the beat
+      const driving = input.tempo === 'push' || input.tempo === 'all';
+      if (driving && h.ride.beat < 0.12) h.ride.lift = Math.max(h.ride.lift, 0.6);
+    } else rideEffort(h.pace, dt, input.pushHeld ?? false, h.ride.rein);
     if (input.rhythmJustPressed) {
       h.rhythm.lastTriggerTime = this.raceTimeSec;
       const q = driveStroke(h);

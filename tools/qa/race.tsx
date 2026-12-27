@@ -45,7 +45,7 @@ const cfg: any = {
   surface: q.get('surface') ?? 'dirt', weather: q.get('weather') ?? 'sunny', playerHorse: HORSES[Number(q.get('horse') ?? 1)], playerJockey: JOCKEYS[0],
   opponentCount: Number(q.get('n') ?? 9), aiDifficulty: Number(q.get('ai') ?? 0.55), seed: Number(q.get('seed') ?? 7),
 };
-const settings = { ...createDefaultSettings(), adaptiveResolution: false, graphicsQuality: (q.get('q') ?? 'high') as any, announcerLanguage: (q.get('lang') ?? 'tr') as any };
+const settings = { ...createDefaultSettings(), adaptiveResolution: false, graphicsQuality: (q.get('q') ?? 'high') as any, announcerLanguage: (q.get('lang') ?? 'tr') as any, tempoControl: (q.get('tempo') ?? 'buttons') as any, steerControl: (q.get('steer') ?? 'buttons') as any };
 
 function App() {
   const [hud, setHud] = useState<HudSnapshot | null>(null);
@@ -76,6 +76,7 @@ function autopilot(h: HudSnapshot) {
   if (h.pace) {
     const beat = c.beat();
     if (beat < 0.08) { if (!drove) c.triggerRhythm(); drove = true; } else drove = false;
+    if (h.tempo) c.setTempo(!h.pace.stretch ? (h.stamina < (h.breathDue ?? 0) - 6 ? 'hold' : 'cruise') : (h.allOutFrom ?? 0) > h.remainingMeters ? 'all' : 'push');
     c.setEasePace(!h.pace.stretch && h.pace.effort > h.pace.high);
   }
   c.setJoystickSteer(h.blockedAhead ? (h.freeSide === 'left' ? -0.8 : 0.8) : h.lane > 2.2 ? (courseFor(hippo, cfg.surface).clockwise ? 0.35 : -0.35) : 0);

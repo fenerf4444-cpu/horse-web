@@ -13,7 +13,7 @@ import { RideEvent } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
 import { CLIP_HEIGHT, CLIP_WIDTH, ClipCaption, FinishClip } from '../engine/FinishClip';
 import { RacePicture } from '../engine/RacePicture';
-import { whipWorthIt } from '../engine/pacing';
+import { allOutFrom, breathDue, whipWorthIt } from '../engine/pacing';
 import { RaceController } from '../engine/RaceController';
 import { makeDare, RaceDare, settleDare } from '../engine/raceDare';
 import { BanterDirector } from '../engine/BanterDirector';
@@ -33,6 +33,7 @@ import {
 } from '../engine/RaceSimulationEngine';
 import { TrackGeometryEngine } from '../engine/TrackGeometryEngine';
 import { detectWebGLCapabilities } from '../engine/WebGLCaps';
+import { TiltSteering } from '../utils/tilt';
 import { formatRaceTime, formatTurfMargin } from '../utils/timeFormat';
 import {
   CameraMode,
@@ -44,6 +45,7 @@ import {
   RaceResultSummary,
   SavedRaceReplay,
   StartGateState,
+  TempoStep,
   WeatherType,
 } from '../types/game';
 
@@ -139,6 +141,12 @@ export interface HudSnapshot {
   driveReady?: boolean;
   /** In the stretch: metres before the post at which the breath runs out at the present rate, 0 when it lasts. */
   breathShort?: number;
+  /** The tempo button that is down, when the buttons are in use. */
+  tempo?: TempoStep;
+  /** Breath an even ride would have left here. */
+  breathDue?: number;
+  /** Metres before the post from which this breath lasts flat out. */
+  allOutFrom?: number;
   onRail?: boolean;
   /** What the horse makes of its rider. */
   ride?: {
@@ -166,6 +174,7 @@ export interface RaceControllerHandle {
   triggerSprint: (side?: 'left' | 'right') => void;
   setEasePace: (held: boolean) => void;
   setPush: (held: boolean) => void;
+  setTempo: (step: TempoStep) => void;
   /** 0-1 through the beat of the gallop, 0 being the moment to drive. */
   beat: () => number;
   setLookYaw: (yaw: number) => void;
@@ -277,6 +286,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   const easePaceTouchRef = useRef(false);
   const pushTouchRef = useRef(false);
   const lookYawTouchRef = useRef(0);
+  const tempoRef = useRef<TempoStep>('cruise');
 
   // Orbit drag, pinch state & double-tap camera switch tracking
   /** Finger pulled back on the track takes up the reins, pushed forward gives them. */
@@ -397,6 +407,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         beat: () => 0,
         setEasePace: nothing,
         setPush: nothing,
+        setTempo: nothing,
         setLookYaw: nothing,
         setPaused: nothing,
         skipPostFinishCooldown: nothing,
@@ -491,6 +502,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
 
     const camera = new THREE.PerspectiveCamera(54, w / h, 0.15, 1500);
     const camDirector = new CameraDirector();
+    camDirector.mirrored = mirrored;
     camDirector.reducedMotion = settingsRef.current.reducedCameraMotion;
     camDirector.mode = readCamera();
     cameraDirectorRef.current = camDirector;
@@ -547,6 +559,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       }
       const kb = settingsRef.current.keyBindings;
       const rhythmCode = kb?.rhythm ?? 'Space';
+      const byButtons = settingsRef.current.tempoControl === 'buttons' && sim.phase === 'racing';
       const reinCode = kb?.rein ?? 'KeyE';
       const sprintCode = kb?.sprint ?? 'ShiftLeft';
       const camCode = kb?.camera ?? 'KeyC';
@@ -555,10 +568,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       if (!e.repeat) {
         if (e.code === rhythmCode || e.code === 'Space' || e.code === 'KeyR') {
           e.preventDefault();
-          pendingRhythmRef.current = true;
+          if (byButtons) stepTempo(1);
+          else pendingRhythmRef.current = true;
         }
         if (e.code === reinCode || e.code === 'KeyF' || e.code === easeCode || e.code === 'ArrowDown') {
           pendingReinRef.current = true;
+          if (byButtons) stepTempo(-1);
         }
         if (e.code === sprintCode || e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyW' || e.code === 'ArrowUp') {
           pendingSprintSideRef.current = undefined;
@@ -578,6 +593,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         }
       }
       keys.add(e.code);
+    };
+    const stepTempo = (up: number) => {
+      const steps: TempoStep[] = ['hold', 'cruise', 'push', 'all'];
+      tempoRef.current = steps[Math.max(0, Math.min(3, steps.indexOf(tempoRef.current) + up))];
     };
     const onKeyUp = (e: KeyboardEvent) => keys.delete(e.code);
     const onBlur = () => {
@@ -702,6 +721,11 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       },
       setPush: (held) => {
         pushTouchRef.current = held;
+      },
+      setTempo: (step) => {
+        audio.ensureStarted();
+        tempoRef.current = step;
+        if (step === 'hold') pendingReinRef.current = true;
       },
       beat: () => view.of(sim.getPlayerHorse()).ride.beat,
       setLookYaw: (yaw) => {
@@ -1054,6 +1078,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     const _markPos = new THREE.Vector3();
     let postFinishCamStarted = false;
     let postFinishOrbitSwitched = false;
+    let tilt: TiltSteering | null = null;
+    tempoRef.current = 'cruise';
     let prevGpRhythm = false;
     let prevGpSprint = false;
     let prevGpRein = false;
@@ -1076,10 +1102,15 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const bPressed = Boolean(gp.buttons[1]?.pressed || gp.buttons[7]?.pressed);
       const xPressed = Boolean(gp.buttons[2]?.pressed || gp.buttons[3]?.pressed);
       const l2Held = Boolean(gp.buttons[6]?.pressed);
-      if (aPressed && !prevGpRhythm) pendingRhythmRef.current = true;
+      const byButtons = settingsRef.current.tempoControl === 'buttons' && sim.phase === 'racing';
+      if (aPressed && !prevGpRhythm) {
+        if (byButtons) stepTempo(1);
+        else pendingRhythmRef.current = true;
+      }
+      if (xPressed && !prevGpRein && byButtons) stepTempo(-1);
       if (bPressed && !prevGpSprint) pendingSprintRef.current = true;
       if (xPressed && !prevGpRein) pendingReinRef.current = true;
-      if (xPressed || l2Held) input.easePaceHeld = true;
+      if (l2Held || (xPressed && !byButtons)) input.easePaceHeld = true;
       prevGpRhythm = aPressed;
       prevGpSprint = bPressed;
       prevGpRein = xPressed;
@@ -1242,6 +1273,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             if (keys.has(rightCode) || keys.has('KeyD') || keys.has('ArrowRight')) steer += 1;
             steer = Math.max(-1, Math.min(1, steer)) * (mirrored ? -1 : 1);
 
+            if (settingsRef.current.steerControl === 'tilt') steer = Math.max(-1, Math.min(1, steer + (tilt ??= new TiltSteering()).steer * settingsRef.current.joystickSensitivity * (mirrored ? -1 : 1)));
+
             let lookYaw = lookYawTouchRef.current;
             if (keys.has('KeyQ')) lookYaw = -1;
             if (keys.has('KeyE')) lookYaw = 1;
@@ -1254,13 +1287,14 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               sprintJustPressed: pendingSprintRef.current,
               sprintSide: mirrored && pendingSprintSideRef.current ? (pendingSprintSideRef.current === 'left' ? 'right' : 'left') : pendingSprintSideRef.current,
               pushHeld: pushTouchRef.current || touchPushRef.current || keys.has('Space') || keys.has(kb?.rhythm ?? 'Space'),
-              easePaceHeld:
+              easePaceHeld: settingsRef.current.tempoControl === 'rhythm' && (
                 easePaceTouchRef.current ||
                 keys.has(easeCode) ||
                 keys.has('KeyS') ||
                 keys.has('ArrowDown') ||
-                keys.has('KeyF'),
+                keys.has('KeyF')),
               rein: touchReinRef.current,
+              tempo: settingsRef.current.tempoControl === 'buttons' ? tempoRef.current : undefined,
               lookYaw,
             };
             readGamepad(input);
@@ -1709,6 +1743,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           },
           driveReady: player.pace.stretch && whipWorthIt(player.stamina, raceConfig.distanceMeters - player.distance),
           breathShort: player.pace.stretch && breathBurn > 0.001 ? Math.max(0, raceConfig.distanceMeters - player.distance - player.stamina / breathBurn) : 0,
+          tempo: settingsRef.current.tempoControl === 'buttons' ? tempoRef.current : undefined,
+          breathDue: breathDue(Math.max(0, raceConfig.distanceMeters - player.distance), raceConfig.distanceMeters, sim.stretchMeters),
+          allOutFrom: allOutFrom(player.stamina),
           onRail: player.onRail,
           ride: {
             rein: player.ride.rein, cover: player.ride.cover, tactic: player.ride.tactic, temper: player.ride.temper, combo: player.ride.combo,
@@ -1790,6 +1827,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       window.removeEventListener('blur', onBlur);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pointerdown', unlockAudio, { capture: true });
+      tilt?.dispose();
       window.removeEventListener('touchstart', unlockAudio, { capture: true });
       window.removeEventListener('touchend', unlockAudio, { capture: true });
       window.removeEventListener('click', unlockAudio, { capture: true });
@@ -1831,6 +1869,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   const steerDown = (e: React.PointerEvent) => {
     if (introRef.current) controllerRef.current?.tapIntro();
     if (!canSteer() || steerPointerRef.current !== null) return;
+    if (settingsRef.current.steerControl !== 'drag') return;
     steerPointerRef.current = e.pointerId;
     touchAnchorXRef.current = e.clientX;
     touchAnchorYRef.current = e.clientY;
@@ -1925,6 +1964,11 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     if (cameraDirectorRef.current.mode === 'orbit360') {
       touchSlideSteerRef.current = 0;
       cameraDirectorRef.current.adjustOrbit(-dx * 0.0085, dy * 0.006, 0);
+    } else if (settingsRef.current.steerControl !== 'drag' && simPhaseRef.current === 'racing') {
+      // The finger turns the head: a swipe across half the screen looks over the shoulder
+      const reach = 4.4 / Math.max(320, window.innerWidth);
+      cameraDirectorRef.current.turnHead(dx * reach, dy * reach * 0.5);
+      lookYawTouchRef.current = Math.max(-1, Math.min(1, cameraDirectorRef.current.headYaw));
     } else if (cameraDirectorRef.current.mode === 'jockey') {
       lookYawTouchRef.current = Math.max(-1, Math.min(1, lookYawTouchRef.current + dx * 0.008));
     }
@@ -1932,9 +1976,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   const onPointerUp = (e: React.PointerEvent) => {
     steerUp(e);
     pointerDraggingRef.current = false;
-    if (cameraDirectorRef.current?.mode === 'jockey') {
-      lookYawTouchRef.current = 0;
-    }
+    lookYawTouchRef.current = 0;
+    cameraDirectorRef.current?.releaseHead();
     const tap = tapStateRef.current;
     if (e.type === 'pointerup' && e.isPrimary && !tap.multiTouch && e.pointerType !== 'mouse') {
       const nowMs = performance.now();
@@ -1959,9 +2002,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     if (e.type === 'pointercancel') steerUp(e);
     pointerDraggingRef.current = false;
     tapStateRef.current.lastTapAt = 0;
-    if (cameraDirectorRef.current?.mode === 'jockey') {
-      lookYawTouchRef.current = 0;
-    }
+    lookYawTouchRef.current = 0;
+    cameraDirectorRef.current?.releaseHead();
   };
   const onDoubleClick = () => {
     triggerDoubleTapCameraCycle(performance.now());

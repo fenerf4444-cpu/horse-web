@@ -64,6 +64,13 @@ export class CameraDirector {
   private glance = 0;
   private glanceTo = 0;
   private glanceLeft = 2;
+  /** The picture is shown the other way round, on courses that are raced clockwise. */
+  public mirrored = false;
+  /** The player's own look round with a finger, radians to the right on the screen and down. */
+  public headYaw = 0;
+  private headPitch = 0;
+  private headHeld = false;
+  private headRest = 0;
   private initialized = false;
   private lastActiveMode: CameraMode | null = null;
   private tvAngleTimer = 0;
@@ -100,6 +107,23 @@ export class CameraDirector {
   private outroWiped = false;
   /** Goes up a moment before every directed cut, so the overlay can hide it behind a wipe. */
   public wipeSeq = 0;
+
+  /** Turns the rider's head, or swings the camera round the horse in the outside views. */
+  public turnHead(yaw: number, pitch: number) {
+    this.headHeld = true;
+    this.headYaw = THREE.MathUtils.clamp(this.headYaw + yaw, -2.1, 2.1);
+    this.headPitch = THREE.MathUtils.clamp(this.headPitch + pitch, -0.35, 0.45);
+  }
+  /** The eyes go back to the course a moment after the finger is gone. */
+  public releaseHead() {
+    this.headHeld = false;
+    this.headRest = 0.45;
+  }
+  private restHead(dt: number) {
+    if (this.headHeld || (this.headRest -= dt) > 0) return;
+    this.headYaw = THREE.MathUtils.damp(this.headYaw, 0, 5, dt);
+    this.headPitch = THREE.MathUtils.damp(this.headPitch, 0, 5, dt);
+  }
 
   /** Cuts to a directed shot for `seconds` of wall time, then back to the selected camera. */
   public playShot(shot: CinematicShot, seconds: number, wipe = shot.kind === 'overtake' || shot.kind === 'home' || shot.kind === 'wire') {
@@ -534,6 +558,8 @@ export class CameraDirector {
     }
 
     this.feel(player, dt);
+    this.restHead(dt);
+    const headYaw = this.headYaw * (this.mirrored ? -1 : 1);
     if (this.updateShot(camera, dt, params.track.config.trackWidth * 0.5)) return;
 
     // The horse yaws when it drifts; the camera follows the course line more calmly.
@@ -772,10 +798,10 @@ export class CameraDirector {
 
       const apexAnticipation = -player.curvature * 5.0;
       this.look(dt, player, isReplay ? 0 : remaining, params.field ?? [], params.track);
-      const lookAngle = h + this.glance * (portrait ? 0.62 : 0.85) + (player.jockeyLookYaw * 1.15 + apexAnticipation) * (portrait ? 0.4 : 0.8) + Math.sin(strideRad * 0.5 + 0.6) * 0.004 * motionScale;
+      const lookAngle = h + this.glance * (portrait ? 0.62 : 0.85) + headYaw + ((headYaw === 0 ? player.jockeyLookYaw * 1.15 : 0) + apexAnticipation) * (portrait ? 0.4 : 0.8) + Math.sin(strideRad * 0.5 + 0.6) * 0.004 * motionScale;
       // Eyes on the horses ahead; the nod of the head lags a little behind the seat
       const nod = Math.sin(strideRad - 0.9) * 0.2 * motionScale;
-      const lookPitchDrop = (portrait ? -4.6 : isReplay ? -3.9 : -2.95) + nod;
+      const lookPitchDrop = (portrait ? -4.6 : isReplay ? -3.9 : -2.95) + nod - this.headPitch * 18;
       _jockeyLookOffset.set(Math.cos(lookAngle) * 18.5, lookPitchDrop, Math.sin(lookAngle) * 18.5);
       _desiredLook.copy(_desiredPos).add(_jockeyLookOffset);
 
@@ -908,6 +934,18 @@ export class CameraDirector {
       targetFov = isReplay ? THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(4 / camAspect / across)), 24, 58) : 19.5;
       posDamp = isReplay ? 5 : 42;
       lookDamp = posDamp;
+    }
+
+    if (Math.abs(this.headYaw) > 0.002 && (activeMode === 'follow' || activeMode === 'sprint')) {
+      // Looking right from behind the horse means swinging round to its left
+      const c = Math.cos(headYaw), sn = Math.sin(headYaw);
+      for (const v of [_desiredPos, _desiredLook]) {
+        const x = v.x - player.worldX, z = v.z - player.worldZ;
+        v.x = player.worldX + x * c - z * sn;
+        v.z = player.worldZ + x * sn + z * c;
+      }
+      posDamp = 14;
+      lookDamp = 14;
     }
 
     if (travels) {
