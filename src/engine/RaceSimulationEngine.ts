@@ -187,7 +187,7 @@ const SHOVED_KMH = 1.7;
 /** Share of a good or bad day that reaches the player's horse: how it is ridden counts for more. */
 const OWN_DAY = 0.5;
 /** What a horse gives a rider it trusts completely: km/h in the straight and share of the breath saved before it. */
-const TRUST_KMH = 1.5;
+const TRUST_KMH = 1.8;
 const TRUST_BREATH = 0.16;
 
 /** Most a rival speeds up or waits to stay with the player before the straight, km/h. */
