@@ -347,14 +347,21 @@ export class Room extends DurableObject<Env> {
     const room = this.room!;
     race.ended = true;
     const distance = COURSES[race.course].distance;
-    const order: Placing[] = race.field.map((_, index) => ({ index, time: race.home[index] ?? null }));
-    // Horses still out on the course are placed by when they would get home from where they were last seen
-    const due = (p: Placing) => {
-      if (p.time !== null) return p.time;
-      const seen = this.last.get(p.index);
-      return seen ? 1000 + seen.at + (distance - seen.report[1]) / Math.max(12, seen.report[2]) : 9999;
-    };
-    order.sort((a, b) => due(a) - due(b));
+    const home = race.field.flatMap((_, index) => (race.home[index] === undefined ? [] : [{ index, time: race.home[index] }]));
+    home.sort((a, b) => a.time - b.time);
+    // Horses still out on the course are placed and timed by when they would get home from where they were last seen
+    const out = race.field.flatMap((_, index) => {
+      if (race.home[index] !== undefined) return [];
+      const seen = this.last.get(index);
+      return [{ index, due: seen ? seen.at + (distance - seen.report[1]) / Math.max(12, seen.report[2]) : Infinity }];
+    });
+    out.sort((a, b) => a.due - b.due);
+    const order: Placing[] = [...home];
+    let previous = home[home.length - 1]?.time ?? 0;
+    for (const { index, due } of out) {
+      previous = Math.max(previous + 0.02, due);
+      order.push({ index, time: Number.isFinite(due) ? Math.round(previous * 1000) / 1000 : null });
+    }
     this.broadcast({ t: 'end', r: race.no, order });
     for (const ws of this.sockets()) {
       const s = seatOf(ws);

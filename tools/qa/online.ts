@@ -171,6 +171,7 @@ async function main() {
   const card = ali.client.view.race!.card;
   const official = ali.client.view.race!.order!;
   console.log(official.map((p, i) => `${i + 1}. ${card.field[p.index].name ?? card.field[p.index].horse} ${p.time?.toFixed(2) ?? '-'}`).join('\n'));
+  check('every horse has a time, in the order of the places', official.every((p, i) => p.time !== null && (i === 0 || p.time >= official[i - 1].time!)));
   await sleep(10_000);
   for (const r of [ali, oya, can]) {
     const me = r.sim!.getPlayerHorse();
