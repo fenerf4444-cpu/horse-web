@@ -216,7 +216,7 @@ export class Announcer {
     if (now.phase === 'cooldown' || leader.finished) return this.watchFinish(now, field);
 
     if (now.raceTimeSec > 3 && this.leaderId === '') this.leaderId = leader.id;
-    if (this.leaderId && second && leader.id !== this.leaderId && leader.distance - second.distance > 0.5) {
+    if (!this.crowned && this.leaderId && second && leader.id !== this.leaderId && leader.distance - second.distance > 0.5) {
       this.challengerFor += dt;
       if (this.challengerFor > 0.35) {
         this.leaderId = leader.id;
@@ -231,6 +231,9 @@ export class Announcer {
     // The winner is called home over the last strides, when nobody can take it away any more
     if (!this.crowned && remaining < 30 && (!second || leader.distance - second.distance > 1.4)) {
       this.crowned = leader.id;
+      // Calling the winner says who has taken the lead
+      this.leaderId = leader.id;
+      this.leaders.add(leader.id);
       this.pending = { rank: FINISH, says: [this.the(leader, 'wins', true)] };
       return;
     }
