@@ -27,6 +27,7 @@ const LANE = 3;
 const SHORTEST = 2.3;
 const SHORTEST_BIG_FIELD = 1.8;
 const LONGEST = 9;
+const WELCOME = 14;
 const BIG_FIELD = 10;
 
 /** A field is presented once; whoever runs the same race again has seen it. */
@@ -58,9 +59,6 @@ export class Parade {
   get done(): boolean {
     return this.at >= this.order.length;
   }
-  get first(): boolean {
-    return this.at === 0;
-  }
 
   /**
    * What the caller says about the horse: its strength, its place in the race and its rider take turns.
@@ -89,6 +87,8 @@ export class Parade {
   /** Returns true when a new horse comes on. */
   advance(dt: number, stillTalking: boolean): boolean {
     this.time += dt;
+    // He finishes his welcome first
+    if (this.at < 0 && stillTalking && this.time < WELCOME) return false;
     const enough = this.time >= (this.order.length > BIG_FIELD ? SHORTEST_BIG_FIELD : SHORTEST);
     if (this.at >= 0 && (!enough || (stillTalking && this.time < LONGEST))) return false;
     this.next();

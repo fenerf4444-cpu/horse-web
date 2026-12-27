@@ -70,6 +70,9 @@ const ADS = [
 const WEATHER: Partial<Record<RaceResultSummary['weather'], string>> = {
   light_rain: 'Hava: yağmurlu, yeleler fönsüz',
   heavy_rain: 'Hava: sırılsıklam, nallar yüzdü',
+  thunderstorm: 'Hava: gök gürledi, atlar üstüne alınmadı',
+  snow: 'Hava: kar yağdı, kardan at yapıldı',
+  night_rain: 'Hava: karanlık ve ıslak, projektör şemsiye istedi',
   night: 'Hava: karanlık, projektör formda',
 };
 

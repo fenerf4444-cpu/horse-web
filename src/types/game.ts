@@ -7,10 +7,13 @@ export type WeatherType =
   | 'overcast'
   | 'light_rain'
   | 'heavy_rain'
+  | 'thunderstorm'
+  | 'snow'
   | 'foggy'
   | 'windy'
   | 'sunset'
-  | 'night';
+  | 'night'
+  | 'night_rain';
 
 export type DynamicWeatherEventType = 'drizzle' | 'sun_glare' | 'mist';
 
@@ -101,7 +104,10 @@ export interface HorseVisuals {
 
 export interface HorseProfile {
   id: string;
+  /** The short name shown on screen. */
   name: string;
+  /** The whole name, as the race caller says it. */
+  fullName?: string;
   title: string;
   style: RunningStyle;
   idealRankRange: [number, number];
@@ -168,6 +174,10 @@ export interface HippodromeConfig {
   trackLengthMeters: number; // geometric lap length
   straightRatio: number; // 0.30 - 0.42
   turnRadius: number; // world units (meters)
+  /** Circles of the bends where the outline of the course is known; otherwise it is an even oval. */
+  bends?: readonly (readonly [x: number, y: number, radius: number])[];
+  /** Raced clockwise: the picture is shown mirrored, the simulation itself always turns left. */
+  clockwise?: boolean;
   trackWidth: number; // meters
   laneCount: number;
   grandstandStyle: GrandstandStyle;

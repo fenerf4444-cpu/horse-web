@@ -170,7 +170,7 @@ const INITIAL_HUD: HudSnapshot = {
   draftingActive: false,
   blockedAhead: false,
   curvature: 0,
-  laneAdvice: null,
+  freeSide: null,
   cameraMode: 'follow',
   minimapOutline: [],
   minimapFinish: 0,

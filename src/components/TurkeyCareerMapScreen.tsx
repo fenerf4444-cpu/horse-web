@@ -1,3 +1,4 @@
+import { isDark, isRaining, WEATHER_NAMES } from '../data/weather';
 import { courseFor, lapsOf } from '../data/tracks';
 import { TurkeyMap } from './TurkeyMap';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -65,17 +66,6 @@ const SURFACE_TR: Record<SurfaceType, string> = {
   synthetic: 'Sentetik',
 };
 
-const WEATHER_TR: Record<WeatherType, string> = {
-  sunny: 'Güneşli',
-  partly_cloudy: 'Parçalı Bulutlu',
-  overcast: 'Kapalı',
-  light_rain: 'Hafif Yağmur',
-  heavy_rain: 'Şiddetli Yağmur',
-  foggy: 'Sisli',
-  windy: 'Rüzgârlı',
-  sunset: 'Gün Batımı',
-  night: 'Gece',
-};
 
 type MapFilter = 'all' | 'acik' | 'grup' | 'enternasyonal';
 type CityLaunchMode = 'regional' | 'career' | 'city_custom';
@@ -208,11 +198,13 @@ export function computePreferenceRewardMultiplier(
 ): number {
   const stakesMult = stakesTier === 'legendary' ? 1.65 : stakesTier === 'elite' ? 1.3 : 1.0;
   let weatherBonus = 0;
-  if (trackCondition === 'agir' || weatherOverride === 'heavy_rain') {
+  if (trackCondition === 'agir' || weatherOverride === 'heavy_rain' || weatherOverride === 'thunderstorm') {
     weatherBonus = 0.25;
   } else if (
     trackCondition === 'islak' ||
     weatherOverride === 'light_rain' ||
+    weatherOverride === 'night_rain' ||
+    weatherOverride === 'snow' ||
     weatherOverride === 'night' ||
     weatherOverride === 'foggy'
   ) {
@@ -783,7 +775,7 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
                       : `${selectedHippo.city} · Serbest Şehir Koşusu`}
                 </span>
                 <span className="font-mono font-bold text-slate-600 tabular-nums shrink-0">
-                  {effectiveDistance}m · {SURFACE_TR[effectiveSurface]} · {WEATHER_TR[effectiveWeather]}
+                  {effectiveDistance}m · {SURFACE_TR[effectiveSurface]} · {WEATHER_NAMES[effectiveWeather]}
                 </span>
               </div>
               <h2 className="font-display-turf font-black italic text-xl sm:text-2xl text-slate-900 mt-0.5 leading-tight truncate">
@@ -1262,11 +1254,11 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
                       </div>
                       <div className="clay-inset px-2.5 py-1.5 rounded-xl flex items-center justify-between text-[10.5px] font-semibold">
                         <span className="flex items-center gap-1 text-slate-800 truncate">
-                          {effectiveWeather === 'heavy_rain' || effectiveWeather === 'light_rain' ? (
+                          {isRaining(effectiveWeather) || effectiveWeather === 'snow' ? (
                             <CloudRain className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                           ) : effectiveWeather === 'foggy' || effectiveWeather === 'overcast' ? (
                             <CloudFog className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                          ) : effectiveWeather === 'night' ? (
+                          ) : isDark(effectiveWeather) ? (
                             <Moon className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                           ) : effectiveWeather === 'sunset' ? (
                             <Sunset className="w-3.5 h-3.5 text-orange-600 shrink-0" />
@@ -1275,7 +1267,7 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
                           ) : (
                             <Sun className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                           )}
-                          {WEATHER_TR[effectiveWeather]} · {seasonalRoll.tempC}°C
+                          {WEATHER_NAMES[effectiveWeather]} · {seasonalRoll.tempC}°C
                         </span>
                         <span className="font-extrabold text-sky-700 flex items-center gap-0.5 shrink-0">
                           <Droplets className="w-3.5 h-3.5" />

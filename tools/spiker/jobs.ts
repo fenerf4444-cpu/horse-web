@@ -1,27 +1,24 @@
 /**
- * Lists every clip the race caller needs, for generate.py: `npx tsx tools/spiker/jobs.ts tr > jobs.json`.
- * A second argument names a text file with one horse name per line and lists only those names.
+ * Lists the clips of the race caller that are not recorded yet, in equal parts for generate.py:
+ *   npx tsx tools/spiker/jobs.ts PACKS SHARDS OUT     writes OUT/<shard>.<tr|en|ku>.json
+ * PACKS is the folder with tr/, en/ and ku/. What has been recorded, and in which words, is written down in PACKS/said.json,
+ * so a sentence whose words or tone have changed is recorded anew.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { HORSES } from '../../src/data/roster';
-import { AnnouncerLanguage, clipOfName, clipOfNumber, clipOfPhrase, HIGHEST_NUMBER, numberWords, PHRASES, PhraseId, spokenName, TONES } from '../../src/engine/announcer/phrases';
+import { allJobs, AnnouncerLanguage, Job, jobsOfHorse } from '../../src/engine/announcer/phrases';
 
-const lang = (process.argv[2] ?? 'tr') as AnnouncerLanguage;
-const list = process.argv[3];
-const jobs: { key: string; text: string; tone: string; kind: string }[] = [];
-
-const names = (all: Iterable<string>) => {
-  for (const name of new Set(all)) for (const tone of ['calm', 'hot'] as const) jobs.push({ key: clipOfName(name, tone), text: spokenName(name), tone, kind: 'name' });
-};
-
-if (list) names(readFileSync(list, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean));
-else {
-  for (const id of Object.keys(PHRASES) as PhraseId[])
-    PHRASES[id][lang].forEach((text: string, i: number) => {
-      for (const tone of TONES(id)) jobs.push({ key: clipOfPhrase(id, i, tone), text, tone, kind: 'phrase' });
-    });
-  for (let n = 1; n <= HIGHEST_NUMBER; n++) for (const tone of ['calm', 'hot'] as const) jobs.push({ key: clipOfNumber(n, tone), text: numberWords(lang, n), tone, kind: 'number' });
-  // Kurdish borrows the names from the Turkish caller: it is the same voice
-  if (lang !== 'ku') names(HORSES.map((h) => h.name));
+const [, , packs, count, out] = process.argv;
+const shards = Number(count);
+const saidFile = join(packs, 'said.json');
+const said: Record<string, string> = existsSync(saidFile) ? JSON.parse(readFileSync(saidFile, 'utf8')) : {};
+mkdirSync(out, { recursive: true });
+let total = 0;
+for (const lang of ['tr', 'en', 'ku'] as AnnouncerLanguage[]) {
+  const jobs: Job[] = [...allJobs(lang), ...HORSES.flatMap((h) => jobsOfHorse(lang, h.fullName ?? h.name))];
+  const todo = jobs.filter((j) => said[`${lang}/${j.pack}/${j.key}`] !== `${j.tone}|${j.text}`);
+  total += todo.length;
+  for (let shard = 0; shard < shards; shard++) writeFileSync(join(out, `${shard}.${lang}.json`), JSON.stringify(todo.filter((_, i) => i % shards === shard), null, 1));
 }
-console.log(JSON.stringify(jobs, null, 1));
+console.log(`${total} clips to record`);

@@ -1,3 +1,4 @@
+import { isPouring, isRaining } from '../data/weather';
 import {
   CameraMode,
   DynamicWeatherEventType,
@@ -693,9 +694,9 @@ export class SpatialAudioEngine {
     if (this.crowdWeatherFilter) {
       const drizzle = params.drizzleIntensity ?? 0;
       let cutoff = 14000;
-      if (params.weather === 'heavy_rain' || drizzle > 0.55) {
+      if (isPouring(params.weather) || drizzle > 0.55) {
         cutoff = 3400;
-      } else if (params.weather === 'light_rain' || drizzle > 0.12) {
+      } else if (isRaining(params.weather) || params.weather === 'snow' || drizzle > 0.12) {
         cutoff = 4800;
       } else if (params.weather === 'foggy' || params.weather === 'overcast') {
         cutoff = 6500;

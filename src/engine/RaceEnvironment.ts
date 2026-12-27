@@ -39,6 +39,8 @@ export interface RaceEnvironment {
   sunShine: () => number;
   /** Drops that fall, 0..1, whatever they come from. */
   rainfall: () => number;
+  /** Seconds since the last lightning; the thunder follows it. */
+  lastBolt: () => number;
   setTitle: (title: string) => void;
   /** Puts a fresh picture of the leader on the big screen. */
   broadcast: (leader: HorseSimState, viewer: THREE.PerspectiveCamera) => void;
@@ -196,6 +198,8 @@ export function buildRaceEnvironment(params: {
   let title = hippo.name.toLocaleUpperCase('tr-TR');
   let excitement = 0.15;
   let falling = mood.rain;
+  let bolt = -9;
+  let nextBolt = 3 + Math.random() * 5;
   const snapped = new THREE.Vector3();
   const gaze = new THREE.Vector3();
 
@@ -220,7 +224,18 @@ export function buildRaceEnvironment(params: {
     ground.uniforms.uWet.value = wet;
     fog.density = mood.fogDensity + mist * 0.004;
     sun.color.copy(mood.sun);
-    sun.intensity = mood.sunIntensity * (1 + glare * 0.12);
+    let flash = 0;
+    if (atm.lightning) {
+      if (time > nextBolt) {
+        bolt = time;
+        nextBolt = time + 7 + Math.random() * 11;
+      }
+      const t = time - bolt;
+      // Two strokes, the second one weaker
+      flash = t < 0.09 ? 1 : t > 0.16 && t < 0.42 ? 0.55 * (1 - (t - 0.16) / 0.26) : 0;
+      renderer.toneMappingExposure *= 1 + flash * 1.1;
+    }
+    sun.intensity = mood.sunIntensity * (1 + glare * 0.12 + flash * 4);
     sun.shadow.intensity = mood.shadowStrength;
     if (mood.skyFill > 0) {
       hemi.color.copy(mood.sprite.value);
@@ -305,7 +320,8 @@ export function buildRaceEnvironment(params: {
     mood,
     sunDir,
     sunShine: () => (atm.night ? 0 : Math.min(1, Math.max(0, mood.sunIntensity / 4 - 0.12)) * (atm.sunElevation < 0.5 ? 1 : 0.35)),
-    rainfall: () => falling,
+    rainfall: () => (atm.snow ? 0 : falling),
+    lastBolt: () => time - bolt,
     hoofSink: surface === 'dirt' ? 0.015 : surface === 'turf' ? 0.009 + atm.wetness * 0.007 : 0.003,
     setTitle: (t) => (title = t.toLocaleUpperCase('tr-TR')),
     broadcast: (h, viewer) => {

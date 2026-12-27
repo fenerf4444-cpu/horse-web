@@ -1,3 +1,4 @@
+import { WEATHER_NAMES } from './weather';
 import { shortHorse, shortPerson } from './names';
 import {
   AchievementDef,
@@ -437,7 +438,7 @@ const STABLE: HorseProfile[] = [
     },
   },
 ];
-export const HORSES: HorseProfile[] = STABLE.map((h) => ({ ...h, name: shortHorse(h.name) }));
+export const HORSES: HorseProfile[] = STABLE.map((h) => ({ ...h, name: shortHorse(h.name), fullName: h.name }));
 
 const RIDERS: JockeyProfile[] = [
   {
@@ -1496,17 +1497,6 @@ export const TRACK_CONDITION_LABELS: Record<TrackConditionType, string> = {
   agir: 'Ağır (Çamur)',
 };
 
-const WEATHER_LABELS_CLIMATE: Record<WeatherType, string> = {
-  sunny: 'Güneşli',
-  partly_cloudy: 'Parçalı Bulutlu',
-  overcast: 'Kapalı',
-  light_rain: 'Hafif Yağmur',
-  heavy_rain: 'Sağanak Yağış',
-  foggy: 'Sisli',
-  windy: 'Rüzgârlı',
-  sunset: 'Gün Batımı',
-  night: 'Gece Koşusu',
-};
 
 interface SeasonClimateProfile {
   weights: [WeatherType, number][];
@@ -1616,27 +1606,22 @@ export function rollSeasonalWeather(
     }
   }
 
-  let trackCondition: TrackConditionType = 'iyi';
-  if (weather === 'heavy_rain') {
-    trackCondition = r4 < 0.72 ? 'agir' : 'islak';
-  } else if (weather === 'light_rain') {
-    trackCondition = r4 < 0.56 ? 'islak' : 'nemli';
-  } else if (weather === 'foggy' || weather === 'overcast') {
-    trackCondition =
-      season === 'kis' || season === 'sonbahar'
-        ? r4 < 0.58
-          ? 'nemli'
-          : 'iyi'
-        : r4 < 0.28
-          ? 'nemli'
-          : 'iyi';
-  } else if (season === 'kis' && r4 < 0.30) {
-    trackCondition = 'nemli';
-  }
+  // The tables name the usual weather of the season; the day itself brings the rarer kinds
+  const r5 = hashSeed(`${hippodromeId}:${season}:${seed}:x`);
+  if (weather === 'heavy_rain' && r5 < 0.45) weather = 'thunderstorm';
+  else if (weather === 'light_rain' && r5 < 0.3) weather = 'night_rain';
+  else if (season === 'kis' && !['antalya', 'yesiloba', 'sirinyer'].includes(hippodromeId) && r5 < (profile.tempRange[0] <= 3 ? 0.3 : 0.12)) weather = 'snow';
+  else if (['sunny', 'partly_cloudy'].includes(weather) && r5 < 0.2) weather = r5 < 0.12 ? 'night' : 'sunset';
 
-  const tempC = Math.round(
-    profile.tempRange[0] + r2 * (profile.tempRange[1] - profile.tempRange[0])
-  );
+  // It rained last night, the sprinklers ran, the wind has dried it: the track has a memory of its own
+  const odds: Partial<Record<WeatherType, [number, number, number]>> = {
+    thunderstorm: [0, 0.05, 0.3], heavy_rain: [0, 0.06, 0.36], light_rain: [0.05, 0.38, 0.85], night_rain: [0.05, 0.35, 0.82], snow: [0.12, 0.5, 0.82], foggy: [0.4, 0.8, 0.96], overcast: [0.48, 0.78, 0.95],
+  };
+  const [dry, damp, soft] = odds[weather] ?? (season === 'kis' ? [0.5, 0.78, 0.94] : season === 'yaz' ? [0.82, 0.94, 0.99] : [0.62, 0.84, 0.96]);
+  const trackCondition: TrackConditionType = r4 < dry ? 'iyi' : r4 < damp ? 'nemli' : r4 < soft ? 'islak' : 'agir';
+
+  const degrees = Math.round(profile.tempRange[0] + r2 * (profile.tempRange[1] - profile.tempRange[0]));
+  const tempC = weather === 'snow' ? Math.min(1, degrees - 4) : degrees;
   const windKmh = Math.round(
     profile.windRange[0] + r3 * (profile.windRange[1] - profile.windRange[0])
   );
@@ -1647,6 +1632,6 @@ export function rollSeasonalWeather(
     trackCondition,
     tempC,
     windKmh,
-    summaryLabel: `${SEASON_LABELS[season]} · ${WEATHER_LABELS_CLIMATE[weather]} · ${tempC}°C`,
+    summaryLabel: `${SEASON_LABELS[season]} · ${WEATHER_NAMES[weather]} · ${tempC}°C`,
   };
 }

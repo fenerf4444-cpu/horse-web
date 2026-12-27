@@ -1,3 +1,5 @@
+import { isRaining, usualGoing } from '../data/weather';
+import { goingLine, skyLine } from '../engine/announcer/phrases';
 import { buzz } from '../utils/haptics';
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -101,7 +103,7 @@ export interface HudSnapshot {
   draftingActive: boolean;
   blockedAhead: boolean;
   curvature: number;
-  laneAdvice?: 'inside_open' | 'outside_open' | null;
+  freeSide?: 'left' | 'right' | null;
   cameraMode: CameraMode;
   /** The camera the director has on air. */
   onAir?: CameraMode;
@@ -326,6 +328,21 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     const h = container.clientHeight || window.innerHeight;
     renderer.setSize(w, h);
     container.appendChild(renderer.domElement);
+    // The simulation always turns left. A clockwise course is that same race seen in a mirror, as is everything written in it
+    const mirrored = !!courseFor(HIPPODROMES.find((hp) => hp.id === savedReplay?.hippodromeId) ?? raceConfig?.hippodrome ?? HIPPODROMES[0], 'turf').clockwise;
+    renderer.domElement.style.transform = mirrored ? 'scaleX(-1)' : '';
+    const reading = document.createElement('canvas');
+    /** The picture as it stands on the screen. */
+    const snapshot = (quality: number): string => {
+      const shown = renderer.domElement;
+      if (!mirrored) return shown.toDataURL('image/jpeg', quality);
+      reading.width = shown.width;
+      reading.height = shown.height;
+      const g = reading.getContext('2d')!;
+      g.setTransform(-1, 0, 0, 1, shown.width, 0);
+      g.drawImage(shown, 0, 0);
+      return reading.toDataURL('image/jpeg', quality);
+    };
 
     let isContextLost = renderer.getContext().isContextLost();
     // Film light is only the picture: going and race stay as the real weather made them
@@ -353,8 +370,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const camera = new THREE.PerspectiveCamera(54, w / h, 0.15, 1500);
       const camDirector = new CameraDirector();
       cameraDirectorRef.current = camDirector;
-      const rigs = new FieldRigs(sceneBundle.scene, horses, renderer.capabilities.getMaxAnisotropy(), (h) => h.equippedGear ?? h.profile.defaultGear);
-      const isWet = savedReplay.weather === 'light_rain' || savedReplay.weather === 'heavy_rain';
+      const rigs = new FieldRigs(sceneBundle.scene, horses, renderer.capabilities.getMaxAnisotropy(), (h) => h.equippedGear ?? h.profile.defaultGear, mirrored);
+      const isWet = isRaining(savedReplay.weather);
       const stage = new ReplayStage({
         frames: savedReplay.frames, horses, view: new RaceView(horses), rigs, scene: sceneBundle, director: camDirector, camera, track,
         distanceMeters: savedReplay.distanceMeters, wetness: isWet ? 0.85 : 0,
@@ -487,12 +504,16 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     const view = new RaceView(sim.horses);
     const rigs = new FieldRigs(
       sceneBundle.scene, sim.horses, renderer.capabilities.getMaxAnisotropy(),
-      (h) => h.equippedGear ?? (h.isPlayer ? raceConfig.playerEquippedGear : h.profile.defaultGear)
+      (h) => h.equippedGear ?? (h.isPlayer ? raceConfig.playerEquippedGear : h.profile.defaultGear),
+      mirrored
     );
     const rigMap = rigs.byId;
     let stage: ReplayStage | null = null;
     let assetsReady = false;
-    void Promise.all([preloadHorseGlbModel(), sceneBundle.ready]).then(() => {
+    void Promise.all([preloadHorseGlbModel(), sceneBundle.ready]).then(async () => {
+      if (disposed) return;
+      // The caller greets with the first picture, but nobody waits long for him
+      await Promise.race([raceController.prepareVoice(settingsRef.current), new Promise((r) => setTimeout(r, 4000))]);
       if (disposed) return;
       assetsReady = true;
       setLoading(false);
@@ -505,7 +526,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       playerInit.headingRad
     );
 
-    const minimapOutline = sim.track.getMinimapOutline(88);
+    const minimapOutline = sim.track.getMinimapOutline(88).map((p) => (mirrored ? { x: -p.x, z: p.z } : p));
     const minimapFinish = Math.round((sim.track.finishArcS / sim.track.lapLength) * 88) % 88;
 
     // Keyboard state (supports custom user-remappable keyBindings + ergonomic arrow fallbacks)
@@ -798,7 +819,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       if (!parade || !h) return;
       parade.pose();
       camDirector.playShot({ kind: 'parade', subject: h }, 12);
-      raceController.announcer.introduce(h, parade.first, parade.remark());
+      raceController.announcer.introduce(h, parade.remark());
     };
     let rideEvent: HudSnapshot['rideEvent'] = null;
     let rushUntil = 0;
@@ -973,7 +994,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const deadzone = 0.1;
       if (Math.abs(rawAxis) > deadzone) {
         const rescaled = (rawAxis - Math.sign(rawAxis) * deadzone) / (1 - deadzone);
-        input.steer = Math.max(-1, Math.min(1, rescaled));
+        input.steer = Math.max(-1, Math.min(1, rescaled)) * (mirrored ? -1 : 1);
       }
       const aPressed = Boolean(gp.buttons[0]?.pressed);
       const bPressed = Boolean(gp.buttons[1]?.pressed || gp.buttons[7]?.pressed);
@@ -1013,7 +1034,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const wanted = sim.phase === 'racing' && !own.finished && !replayRef.current && !introRef.current && !camDirector.activeShot && !camDirector.pov && away > 7;
       if (wanted) {
         rigMap.get(own.id)?.jockeyAnchor.getWorldPosition(_markPos).project(camera);
-        const x = Math.max(-0.86, Math.min(0.86, _markPos.x));
+        const x = Math.max(-0.86, Math.min(0.86, mirrored ? -_markPos.x : _markPos.x));
         const y = Math.max(-0.5, Math.min(0.72, _markPos.y));
         el.style.transform = `translate(${((x + 1) / 2) * container!.clientWidth}px, ${((1 - y) / 2) * container!.clientHeight}px)`;
         const text = `Sen, ${own.rank}.`;
@@ -1095,8 +1116,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               if (wantShot === 1) {
                 camDirector.playShot(
                   { kind: 'grandstand', focus: sceneBundle.finishLinePos, headingRad: sceneBundle.finishLineHeading },
-                  INTRO_SECONDS
+                  INTRO_SECONDS + (parade ? 12 : 0)
                 );
+                raceController.announcer.welcome(raceConfig.hippodrome, raceConfig.distanceMeters, raceConfig.surface, [
+                  skyLine(raceConfig.weather),
+                  goingLine(raceConfig.trackCondition ?? usualGoing(raceConfig.weather)),
+                ]);
               } else {
                 camDirector.playShot(
                   {
@@ -1126,18 +1151,19 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             let steer = joystickSteerRef.current + touchSlideSteerRef.current;
             if (keys.has(leftCode) || keys.has('KeyA') || keys.has('ArrowLeft')) steer -= 1;
             if (keys.has(rightCode) || keys.has('KeyD') || keys.has('ArrowRight')) steer += 1;
-            steer = Math.max(-1, Math.min(1, steer));
+            steer = Math.max(-1, Math.min(1, steer)) * (mirrored ? -1 : 1);
 
             let lookYaw = lookYawTouchRef.current;
             if (keys.has('KeyQ')) lookYaw = -1;
             if (keys.has('KeyE')) lookYaw = 1;
+            if (mirrored) lookYaw = -lookYaw;
 
             const input: PlayerInputState = {
               steer,
               rhythmJustPressed: pendingRhythmRef.current,
               reinJustPressed: pendingReinRef.current,
               sprintJustPressed: pendingSprintRef.current,
-              sprintSide: pendingSprintSideRef.current,
+              sprintSide: mirrored && pendingSprintSideRef.current ? (pendingSprintSideRef.current === 'left' ? 'right' : 'left') : pendingSprintSideRef.current,
               pushHeld: pushTouchRef.current || touchPushRef.current || keys.has('Space') || keys.has(kb?.rhythm ?? 'Space'),
               easePaceHeld:
                 easePaceTouchRef.current ||
@@ -1225,7 +1251,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             renderer.render(sceneBundle.scene, camera);
             let url: string | undefined;
             try {
-              url = renderer.domElement.toDataURL('image/jpeg', quality);
+              url = snapshot(quality);
             } catch {
               url = undefined;
             }
@@ -1394,7 +1420,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               player,
               fieldSize: sim.horses.length,
             });
-            bubbles?.update(dt, camera, container.clientWidth, container.clientHeight, camDirector.activeShot !== null, (line) => {
+            bubbles?.update(dt, camera, container.clientWidth, container.clientHeight, camDirector.activeShot !== null, mirrored, (line) => {
               const rig = rigMap.get(line.speakerId);
               return rig ? (line.voice === 'horse' ? rig.horseAnchor : rig.jockeyAnchor) : null;
             });
@@ -1442,7 +1468,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       });
       markOwnHorse();
       // Copied in the same turn as it was drawn: a moment later the picture is gone from the canvas
-      if (film && replayRef.current) film.onProgress(film.clip.frame(renderer.domElement, replayRef.current.hud(), dt));
+      if (film && replayRef.current) film.onProgress(film.clip.frame(renderer.domElement, mirrored, replayRef.current.hud(), dt));
 
       // Emit HUD snapshot at ~22 Hz
       if (now - lastHudEmit > 45) {
@@ -1549,7 +1575,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           draftingActive: player.draftingActive,
           blockedAhead: player.blockedAhead,
           curvature: player.curvature,
-          laneAdvice,
+          freeSide: laneAdvice && (laneAdvice === 'inside_open') !== mirrored ? 'left' : laneAdvice ? 'right' : null,
           cameraMode: camDirector.mode,
           onAir: camDirector.pov ? 'jockey' : camDirector.onAir,
           surging: sim.phase === 'racing' && camDirector.push > 0.4,

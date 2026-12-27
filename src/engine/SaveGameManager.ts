@@ -1,3 +1,4 @@
+import { isRaining } from '../data/weather';
 import { CAREER_STAGES, HORSES, JOCKEYS, SCENARIOS } from '../data/roster';
 import { readStory } from './careerStory';
 import {
@@ -657,7 +658,7 @@ export function recordRaceOutcome(
   const dirtWins = next.raceHistory.filter((r) => r.rank === 1 && r.surface === 'dirt').length;
   if (dirtWins >= 3) achSet.add('dirt_champion');
   const wetWins = next.raceHistory.filter(
-    (r) => r.rank === 1 && (r.weather === 'light_rain' || r.weather === 'heavy_rain')
+    (r) => r.rank === 1 && isRaining(r.weather)
   ).length;
   if (wetWins >= 2) achSet.add('wet_specialist');
   const wonSynthetic = next.raceHistory.some((r) => r.rank === 1 && r.surface === 'synthetic');

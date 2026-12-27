@@ -30,7 +30,7 @@ export class TrackEffects {
   private readonly printMesh: THREE.Mesh;
   private readonly printDat: THREE.InstancedBufferAttribute;
   private readonly rainMesh: THREE.Mesh | null = null;
-  private readonly rainUniforms = { uTime: { value: 0 }, uAmount: { value: 0 }, uTravel: { value: this.travel } };
+  private readonly rainUniforms = { uTime: { value: 0 }, uAmount: { value: 0 }, uTravel: { value: this.travel }, uSnow: { value: 0 } };
   private readonly lastBeat = new Map<string, number>();
   private readonly puffMat: THREE.ShaderMaterial;
   private puffCursor = 0;
@@ -186,6 +186,7 @@ export class TrackEffects {
     this.printMesh.renderOrder = 2;
     this.group.add(this.printMesh, this.clodMesh, this.puffMesh);
 
+    this.rainUniforms.uSnow.value = atmosphere.snow ? 1 : 0;
     if (atmosphere.rain > 0 || detail > 0.4) {
       const drops = Math.round(1500 * Math.max(0.4, detail));
       const g = new THREE.InstancedBufferGeometry();
@@ -202,17 +203,18 @@ export class TrackEffects {
           depthWrite: false,
           uniforms: this.rainUniforms,
           vertexShader: /* glsl */ `
-            attribute vec3 iRnd; uniform float uTime, uAmount; uniform vec3 uTravel; varying float vA;
+            attribute vec3 iRnd; uniform float uTime, uAmount, uSnow; uniform vec3 uTravel; varying float vA;
             void main() {
               vec3 box = vec3(26.0, 13.0, 26.0);
-              vec3 v = vec3(1.6, -11.5 - iRnd.x * 3.0, 0.8);
+              vec3 v = mix(vec3(1.6, -11.5 - iRnd.x * 3.0, 0.8), vec3(0.9 + sin(iRnd.y * 40.0) * 0.5, -1.25 - iRnd.x * 0.7, 0.5), uSnow);
               vec3 p = mod(iRnd * box + v * uTime - cameraPosition, box) - box * 0.5 + cameraPosition;
               // What the eye sees is the drop's path past the moving lens
-              vec3 up = -(v - uTravel) * 0.034;
+              vec3 up = -(v - uTravel) * mix(0.034, 0.004, uSnow);
+              up += normalize(up + 1e-5) * 0.028 * uSnow;
               vec3 toCam = normalize(cameraPosition - p);
-              vec3 side = normalize(cross(up, toCam)) * 0.011;
+              vec3 side = normalize(cross(up, toCam)) * mix(0.011, 0.04 + 0.03 * iRnd.y, uSnow);
               // A drop right at the lens would cross the picture as a white bar
-              vA = step(iRnd.z, uAmount) * position.y * smoothstep(0.9, 2.4, distance(p, cameraPosition));
+              vA = step(iRnd.z, uAmount) * mix(position.y, 2.1, uSnow) * smoothstep(0.9, 2.4, distance(p, cameraPosition));
               gl_Position = projectionMatrix * viewMatrix * vec4(p + side * position.x + up * position.y, 1.0);
             }`,
           fragmentShader: `varying float vA; void main() { if (vA < 0.01) discard; gl_FragColor = vec4(0.82, 0.87, 0.93, vA * 0.38); }`,

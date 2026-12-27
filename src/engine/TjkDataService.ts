@@ -1,5 +1,6 @@
+import { goingOf, lightAt, usualGoing, weatherOf } from '../data/weather';
 import { apiUrl } from '../utils/platform';
-import { shortHorse, shortPerson } from '../data/names';
+import { fullHorse, shortHorse, shortPerson } from '../data/names';
 import { HIPPODROMES } from '../data/roster';
 import { SurfaceType, TrackConditionType, WeatherType } from '../types/game';
 import {
@@ -227,26 +228,6 @@ function mapTjkSurface(pistStr: string): SurfaceType {
   return 'turf';
 }
 
-function mapTjkWeather(havaStr: string, isNight: boolean): { weather: WeatherType; condition: TrackConditionType } {
-  const low = (havaStr || '').toLocaleLowerCase('tr-TR');
-  if (low.includes('sağanak') || low.includes('şiddetli yağmur')) {
-    return { weather: 'heavy_rain', condition: 'agir' };
-  }
-  if (low.includes('yağmur') || low.includes('yağış')) {
-    return { weather: 'light_rain', condition: 'islak' };
-  }
-  if (low.includes('sis')) {
-    return { weather: 'foggy', condition: 'nemli' };
-  }
-  if (low.includes('kapalı')) {
-    return { weather: isNight ? 'night' : 'overcast', condition: 'nemli' };
-  }
-  if (low.includes('bulut')) {
-    return { weather: isNight ? 'night' : 'partly_cloudy', condition: 'iyi' };
-  }
-  return { weather: isNight ? 'night' : 'sunny', condition: 'iyi' };
-}
-
 function numVal(v: unknown, fallback = 0): number {
   if (typeof v === 'number' && Number.isFinite(v)) return v;
   if (typeof v === 'string') {
@@ -417,8 +398,10 @@ export function parseProgramPayload(
     }
   }
 
-  const havaStr = strVal(root, 'HAVA', 'hava', 'HAVA_TR', 'weather');
-  const { weather, condition } = mapTjkWeather(havaStr, summary.isNight);
+  // Weather and going as reported from the racecourse: { HAVA_TR: 'Yağmurlu', SICAKLIK: 8, CIM_TR: '', KUM_TR: 'Sulu', … }
+  const reported = (Array.isArray(root.hava) ? root.hava[0] : root.hava) as Record<string, unknown> | undefined;
+  const hava = reported && typeof reported === 'object' ? reported : {};
+  const havaStr = strVal(hava, 'HAVA_TR') || strVal(root, 'HAVA', 'HAVA_TR', 'weather');
 
   const races: TjkRaceEntry[] = kosular.map((k, idx) => {
     const no = Math.round(numVal(k.NO ?? k.no ?? k.KOSUNO, idx + 1));
@@ -426,6 +409,9 @@ export function parseProgramPayload(
     const distanceMeters = Math.max(800, Math.min(3200, Math.round(numVal(k.MESAFE ?? k.mesafe ?? k.distance, 1400))));
     const surfaceRaw = strVal(k, 'PIST', 'pist', 'PISTADI', 'surface') || 'Çim';
     const surface = mapTjkSurface(surfaceRaw);
+    const light = lightAt(time, dateStr, summary.gameHippoId);
+    const weather = weatherOf(havaStr, light === 'day' && summary.isNight && !havaStr ? 'dark' : light);
+    const goingStr = surface === 'turf' ? strVal(hava, 'CIM_TR') : strVal(hava, 'KUM_TR');
     const cinsStr = strVal(k, 'CINS', 'cins', 'IRK', 'irk', 'GROUPACIKLAMA', 'GRUP_TR', 'GRUP', 'BILGI_TR') || '';
     const breed: TjkBreed = cinsStr.toLocaleLowerCase('tr-TR').includes('arap') ? 'ARAP' : 'INGILIZ';
     const groupLabel = strVal(k, 'CINSDETAY_TR', 'GRUP', 'grup', 'KATEGORI', 'ONEMLI', 'BASLIK') || 'Şartlı 4';
@@ -477,6 +463,7 @@ export function parseProgramPayload(
       return {
         no: hNo,
         name: hName,
+        fullName: fullHorse(strVal(ha, 'AD', 'ad', 'ATADI', 'name') || hName),
         age,
         ageRaw: ageRaw || `${age}y ${coat.toLowerCase()}`,
         coat,
@@ -515,7 +502,8 @@ export function parseProgramPayload(
       surface,
       surfaceRaw,
       weather,
-      trackCondition: condition,
+      trackCondition: goingOf(goingStr) ?? usualGoing(weather),
+      reported: havaStr || goingStr ? { weather: havaStr, going: goingStr, tempC: numVal(hava.SICAKLIK, NaN) } : undefined,
       breed,
       groupLabel,
       prizeLabel,
@@ -691,6 +679,7 @@ export function generateFallbackHippodromeProgram(
       return {
         no,
         name: shortHorse(namePool[hIdx % namePool.length]),
+        fullName: fullHorse(namePool[hIdx % namePool.length]),
         age,
         ageRaw: `${age}y ${coat.toLowerCase()}`,
         coat,

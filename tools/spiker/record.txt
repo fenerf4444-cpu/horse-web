@@ -1,0 +1,2 @@
+# Languages to record, in this order. Changing this file starts .github/workflows/voices.yml
+tr

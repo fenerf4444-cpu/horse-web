@@ -1,3 +1,4 @@
+import { isRaining } from '../data/weather';
 import { buzz } from '../utils/haptics';
 import { Camera, Vector3 } from 'three';
 import {
@@ -47,7 +48,13 @@ export class RaceController {
     this.audio.setVolumes(settings.masterVolume, settings.crowdVolume, muted);
     this.announcer.enabled = settings.commentaryEnabled;
     this.announcer.language = settings.announcerLanguage;
-    if (settings.commentaryEnabled) void this.voice.load(settings.announcerLanguage, this.sim.horses.map((h) => h.profile.name));
+    void this.prepareVoice(settings);
+  }
+
+  /** Resolves when the caller has everything he needs for this field. */
+  public async prepareVoice(settings: GameSettings) {
+    if (!settings.commentaryEnabled) return;
+    await this.voice.load(settings.announcerLanguage, this.sim.horses.map((h) => ({ number: h.saddleNumber ?? h.gateNumber + 1, name: h.profile.fullName ?? h.profile.name })));
   }
 
   public stepFixed(
@@ -184,7 +191,7 @@ export class RaceController {
     this.audio.updateGallop(
       this.sim.horses,
       this.sim.config.surface,
-      weather === 'light_rain' || weather === 'heavy_rain' || this.sim.dynamicWeather.trackWetness > 0.25
+      isRaining(weather) || this.sim.dynamicWeather.trackWetness > 0.25
     );
 
     this.audio.updateAtmosphere({
@@ -212,7 +219,7 @@ export class RaceController {
       distanceMeters: this.sim.config.distanceMeters,
       phase: this.sim.phase,
       raceTimeSec: this.sim.raceTimeSec,
-      wet: this.sim.dynamicWeather.trackWetness > 0.4,
+      wet: this.sim.dynamicWeather.trackWetness > 0.4 && this.sim.config.surface !== 'synthetic',
     });
   }
 

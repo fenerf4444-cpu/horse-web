@@ -1,5 +1,5 @@
-# Teaches the race caller the horses of today's and tomorrow's live races. The clips go to the branch spiker-names,
-# where the game fetches them; a horse whose name is not there yet is called by its number.
+# Teaches the race caller the horses of today's and tomorrow's live races. The packs go to the branch spiker-names,
+# where the game fetches them; a horse that is not there yet is called by its number.
 name: Spiker
 on:
   schedule:
@@ -62,10 +62,8 @@ jobs:
           pip install -q voxcpm==2.0.3 faster-whisper soundfile librosa
       - if: steps.work.outputs.any
         run: |
-          for v in tr en; do
-            python tools/spiker/generate.py speak $v shards/${{ matrix.shard }}.$v.json clips/$v
-            python tools/spiker/generate.py files clips/$v shards/${{ matrix.shard }}.$v.json spoken/$v
-          done
+          for v in tr en; do python tools/spiker/generate.py speak $v shards/${{ matrix.shard }}.$v.json clips/$v; done
+          mkdir -p spoken && python tools/spiker/generate.py pack clips spoken && rm spoken/said.json
       - if: steps.work.outputs.any
         uses: actions/upload-artifact@v4
         with: { name: 'spoken-${{ matrix.shard }}', path: spoken, retention-days: 2 }

@@ -33,12 +33,15 @@ export class FieldRigs {
     scene: THREE.Scene,
     horses: readonly HorseSimState[],
     anisotropy: number,
-    gearOf: (h: HorseSimState) => EquippedHorseGear | undefined
+    gearOf: (h: HorseSimState) => EquippedHorseGear | undefined,
+    /** Numbers are written backwards for a picture that is shown mirrored. */
+    mirrored = false
   ) {
     for (const h of horses) {
       const rig = buildHorseRig(h.profile, h.jockey, h.saddleNumber ?? h.gateNumber + 1, anisotropy, gearOf(h), {
         isPlayer: h.isPlayer,
         showNameplate: true,
+        mirrored,
       });
       rig.root.position.set(h.worldX, h.worldY, h.worldZ);
       rig.root.rotation.y = -h.headingRad;

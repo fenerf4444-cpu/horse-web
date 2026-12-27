@@ -77,7 +77,7 @@ function autopilot(h: HudSnapshot) {
     if (beat < 0.08) { if (!drove) c.triggerRhythm(); drove = true; } else drove = false;
     c.setEasePace(!h.pace.stretch && h.pace.effort > h.pace.high);
   }
-  c.setJoystickSteer(h.blockedAhead ? (h.laneAdvice === 'inside_open' ? -0.8 : 0.8) : h.lane > 2.2 ? -0.35 : 0);
+  c.setJoystickSteer(h.blockedAhead ? (h.freeSide === 'left' ? -0.8 : 0.8) : h.lane > 2.2 ? -0.35 : 0);
   if (h.driveReady && !h.isSprinting && h.sprintCharges > 0 && c.beat() < 0.12) c.triggerSprint();
 }
 

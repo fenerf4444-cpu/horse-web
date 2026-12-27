@@ -61,6 +61,9 @@ export function createTrees(params: {
     pos.push(x, 0, z);
     dat.push(t.height * k * (0.8 + rnd() * 0.45), t.cell, rnd(), rnd() < 0.5 ? -1 : 1);
   };
+  const onInfield = (x: number, z: number, kind: string, k: number) => {
+    if (track.lateralAt(x, z) < -halfW - 26) add(x, z, kind, k);
+  };
   const standFrom = 0;
   const standTo = track.straightLength;
   const n = Math.round(260 * density);
@@ -88,7 +91,7 @@ export function createTrees(params: {
   for (let k = 0; k < 230 * density; k++) {
     const x = (rnd() - 0.5) * (track.straightLength * 0.9);
     const z = -inner * (0.05 + 0.8 * rnd());
-    if (inner > 10) add(x, z, wood[Math.floor(rnd() * wood.length)], 0.8);
+    if (inner > 10) onInfield(x, z, wood[Math.floor(rnd() * wood.length)], 0.8);
   }
   // clumps in the infield and a clipped hedge line along the inner course
   for (let c = 0; c < 16; c++) {
@@ -96,8 +99,8 @@ export function createTrees(params: {
     const cz = (rnd() - 0.62) * track.turnRadius * 1.15;
     const kind = kinds[Math.floor(rnd() * kinds.length)];
     if (cz > track.turnRadius - halfW - 48) continue;
-    for (let k = 0; k < 3 + rnd() * 4; k++) add(cx + (rnd() - 0.5) * 22, cz + (rnd() - 0.5) * 14, kind, 0.85);
-    for (let k = 0; k < 4; k++) add(cx + (rnd() - 0.5) * 26, cz + (rnd() - 0.5) * 18, 'bush', 0.8);
+    for (let k = 0; k < 3 + rnd() * 4; k++) onInfield(cx + (rnd() - 0.5) * 22, cz + (rnd() - 0.5) * 14, kind, 0.85);
+    for (let k = 0; k < 4; k++) onInfield(cx + (rnd() - 0.5) * 26, cz + (rnd() - 0.5) * 18, 'bush', 0.8);
   }
   for (let s = 0; s < track.lapLength; s += 3.1 / Math.max(0.6, density)) {
     const p = track.sampleCenterline(s);
@@ -305,6 +308,23 @@ export function createCrowd(params: {
   return { mesh, setExcitement: (v) => (mat.uniforms.uMood.value = v) };
 }
 
+/** For every point of the ground, how far it lies outside the centerline. Coarse is enough: bends are wide. */
+function lateralMap(track: TrackGeometryEngine): { texture: THREE.DataTexture; reach: THREE.Vector2 } {
+  const W = 160;
+  const H = 80;
+  const reach = new THREE.Vector2(track.straightLength / 2 + track.turnRadius + 90, track.turnRadius + 90);
+  const data = new Uint16Array(W * H);
+  for (let j = 0; j < H; j++)
+    for (let i = 0; i < W; i++) {
+      const lat = track.lateralAt((((i + 0.5) / W) * 2 - 1) * reach.x, (((j + 0.5) / H) * 2 - 1) * reach.y);
+      data[j * W + i] = THREE.DataUtils.toHalfFloat(THREE.MathUtils.clamp(lat, -120, 120));
+    }
+  const texture = new THREE.DataTexture(data, W, H, THREE.RedFormat, THREE.HalfFloatType);
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return { texture, reach };
+}
+
 /** Grass blades that stay wrapped around the camera; hidden on sand and paving. */
 export function createGrass(params: {
   track: TrackGeometryEngine;
@@ -340,6 +360,7 @@ export function createGrass(params: {
   geo.instanceCount = params.count;
   geo.setAttribute('iRnd', new THREE.InstancedBufferAttribute(pos, 4));
   const halfW = track.config.trackWidth / 2;
+  const lateral = lateralMap(track);
   const mat = new THREE.ShaderMaterial({
     fog: true,
     side: THREE.DoubleSide,
@@ -348,23 +369,25 @@ export function createGrass(params: {
       {
         tMap: { value: null },
         uLight: { value: new THREE.Color(atmosphere.spriteLight) },
-        uOval: { value: new THREE.Vector3(track.straightLength / 2, track.turnRadius, halfW) },
+        tLateral: { value: null },
+        uReach: { value: lateral.reach },
+        uHalfW: { value: halfW },
         uApron: { value: new THREE.Vector2(params.apron[0], params.apron[1]).subScalar(track.straightLength / 2) },
       },
     ]),
     vertexShader: /* glsl */ `
       #include <common>
       #include <fog_pars_vertex>
-      attribute vec4 iRnd; uniform float uTime, uWind; uniform vec3 uOval; uniform vec2 uApron; varying vec2 vUv; varying float vV;
+      attribute vec4 iRnd; uniform float uTime, uWind; uniform sampler2D tLateral; uniform vec2 uReach; uniform float uHalfW; uniform vec2 uApron; varying vec2 vUv; varying float vV;
       void main() {
         const float R = 19.0;
         vec2 fwd = -normalize(vec2(viewMatrix[0][2], viewMatrix[2][2]) + 1e-5);
         vec2 c = cameraPosition.xz + fwd * (R * 0.82);
         vec2 p = mod(iRnd.xy * 2.0 * R - c, 2.0 * R) - R + c;
-        float lat = length(vec2(max(abs(p.x) - uOval.x, 0.0), p.y)) - uOval.y;
-        float race = step(abs(lat), uOval.z + 0.1);
-        float inner = step(-uOval.z - 16.6, lat) * step(lat, -uOval.z - 3.6);
-        float apron = step(uOval.z + 2.3, lat) * step(uApron.x, p.x) * step(p.x, uApron.y) * step(0.0, p.y);
+        float lat = texture2D(tLateral, p / uReach * 0.5 + 0.5).r;
+        float race = step(abs(lat), uHalfW + 0.1);
+        float inner = step(-uHalfW - 16.6, lat) * step(lat, -uHalfW - 3.6);
+        float apron = step(uHalfW + 2.3, lat) * step(uApron.x, p.x) * step(p.x, uApron.y) * step(0.0, p.y);
         float keep = 1.0;
         keep *= (1.0 - apron) * (1.0 - max(race, inner));
         float d = distance(p, cameraPosition.xz);
@@ -394,6 +417,8 @@ export function createGrass(params: {
       }`,
   });
   mat.uniforms.tMap.value = tex;
+  mat.uniforms.tLateral.value = lateral.texture;
+  mat.addEventListener('dispose', () => lateral.texture.dispose());
   mat.uniforms.uTime = params.uniforms.uTime;
   mat.uniforms.uWind = params.uniforms.uWind;
   mat.uniforms.uLight = params.uniforms.uLight;

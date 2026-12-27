@@ -463,8 +463,8 @@ function contrastText(hex: string): string {
 }
 
 /** Number cloth: u runs tail→withers, v runs right flank→spine→left flank */
-export function createNumberClothTexture(num: number, hex: string, trimHex: string): THREE.CanvasTexture {
-  const key = `${num}_${hex}_${trimHex}`;
+export function createNumberClothTexture(num: number, hex: string, trimHex: string, mirrored = false): THREE.CanvasTexture {
+  const key = `${num}_${hex}_${trimHex}_${mirrored}`;
   const hit = clothTexCache.get(key);
   if (hit) return hit;
   const W = 256;
@@ -492,6 +492,7 @@ export function createNumberClothTexture(num: number, hex: string, trimHex: stri
     g.save();
     g.translate(W * 0.30, (1 - v) * H);
     g.rotate(rot);
+    if (mirrored) g.scale(-1, 1);
     g.fillStyle = contrastText(hex);
     g.font = '900 118px "Arial Black", Arial, sans-serif';
     g.textAlign = 'center';

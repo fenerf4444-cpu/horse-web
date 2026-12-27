@@ -1,3 +1,4 @@
+import { isDark, isRaining } from '../data/weather';
 import { HorseSimState, WeatherType } from '../types/game';
 
 export type BanterVoice = 'jockey' | 'horse';
@@ -439,8 +440,8 @@ export class BanterDirector {
     if (h.pace.stretch || remaining < 420) return 'final';
     if (h.pace.effort > h.pace.center + h.pace.half + 8) return 'fast';
     const roll = Math.random();
-    if (roll < 0.3 && (this.weather === 'heavy_rain' || this.weather === 'light_rain')) return 'rain';
-    if (roll < 0.3 && this.weather === 'night') return 'night';
+    if (roll < 0.3 && isRaining(this.weather)) return 'rain';
+    if (roll < 0.3 && isDark(this.weather)) return 'night';
     if (h.rank === 1 && roll < 0.8) return 'lead';
     if (h.pace.revolution && roll < 0.75) return 'flow';
     if (h.rank > fieldSize * 0.6 && roll < 0.8) return 'back';

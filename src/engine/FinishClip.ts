@@ -91,10 +91,13 @@ export class FinishClip {
   }
 
   /** Returns how much of the film is done, 1 when it is finished. */
-  frame(race: HTMLCanvasElement, tape: ReplayHud, dt: number): number {
+  frame(race: HTMLCanvasElement, mirrored: boolean, tape: ReplayHud, dt: number): number {
     if (this.recorder.state === 'inactive') return 1;
     const { g } = this;
+    g.save();
+    if (mirrored) g.setTransform(-1, 0, 0, 1, CLIP_WIDTH, 0);
     g.drawImage(race, 0, 0, CLIP_WIDTH, CLIP_HEIGHT);
+    g.restore();
     g.fillStyle = this.shade;
     g.fillRect(0, 0, CLIP_WIDTH, SHADE);
     if (tape.progress >= 1) {

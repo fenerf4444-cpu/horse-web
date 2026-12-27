@@ -311,8 +311,8 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
       {hud.cinematic === 'overtake' && <div className="lrh-pass">{hud.duelTitle}</div>}
       {pop && !cinematic && !hud.signature?.byPlayer && <div key={`p${pop.id}`} className={`lrh-pop lrh-${pop.tone}`}>{pop.text}</div>}
       {racing && !cinematic && !pop && !hud.signature?.byPlayer && hud.driveReady && !hud.isSprinting && hud.sprintCharges > 0 && <div className="lrh-pop lrh-final">Şimdi! Kamçıla!</div>}
-      {racing && !cinematic && hud.laneAdvice && (
-        <div className={`lrh-advice ${hud.laneAdvice === 'inside_open' ? 'in' : 'out'}`}>{hud.laneAdvice === 'inside_open' ? 'Sol boş' : 'Sağ boş'}</div>
+      {racing && !cinematic && hud.freeSide && (
+        <div className={`lrh-advice ${hud.freeSide}`}>{hud.freeSide === 'left' ? 'Sol boş' : 'Sağ boş'}</div>
       )}
 
       {countdown && (

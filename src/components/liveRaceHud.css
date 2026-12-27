@@ -47,7 +47,7 @@
 .lrh-final { color: var(--gold); animation: lrh-beat 0.5s infinite alternate; }
 .lrh-pass { top: calc(var(--top) + 70px); line-height: 42px; font-size: clamp(30px, 8.6vw, 44px); color: var(--gold); animation: lrh-slide 0.5s cubic-bezier(0.2, 1, 0.3, 1) both; }
 .lrh-advice { position: absolute; top: 42%; padding: 8px 14px; border-radius: 10px; background: var(--go); color: #05281a; font-size: 18px; font-weight: 800; }
-.lrh-advice.in { left: 10px; } .lrh-advice.out { right: 10px; }
+.lrh-advice.left { left: 10px; } .lrh-advice.right { right: 10px; }
 
 .lrh-gate { position: absolute; left: 50%; bottom: 345px; width: min(340px, calc(100% - 28px)); transform: translateX(-50%); text-align: center; background: var(--ink); border-radius: 16px; padding: 12px 18px 20px; }
 .lrh-gate strong { font-size: 23px; font-weight: 700; }

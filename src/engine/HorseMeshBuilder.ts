@@ -369,7 +369,7 @@ export function buildHorseRig(
   raceNumber: number,
   _maxAnisotropy = 4,
   equippedGear?: EquippedHorseGear,
-  _options?: { isPlayer?: boolean; showNameplate?: boolean }
+  _options?: { isPlayer?: boolean; showNameplate?: boolean; mirrored?: boolean }
 ): HorseRig {
   const gear = resolveEquippedGearItems(equippedGear ?? horse.defaultGear) ?? EMPTY;
   const u = createRigUniforms();
@@ -506,7 +506,7 @@ export function buildHorseRig(
     const near = state.meshes.near;
     near.push(add('leather', leather, false));
     near.push(add('hair', createHairMaterial(horse, u), true));
-    near.push(add('cloth', createClothMaterial(createNumberClothTexture(raceNumber, clothHex, clothTrim), u), false));
+    near.push(add('cloth', createClothMaterial(createNumberClothTexture(raceNumber, clothHex, clothTrim, _options?.mirrored), u), false));
     if (gear.headgear || seed % 5 === 0) {
       near.push(
         add(

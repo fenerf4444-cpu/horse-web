@@ -1,3 +1,4 @@
+import { isDark, isPouring, isRaining } from '../data/weather';
 import { CAREER_STAGES, HORSES, JOCKEYS } from '../data/roster';
 import { SignatureContext, signatureOf } from '../data/signatures';
 import {
@@ -29,7 +30,7 @@ import {
   WeatherType,
   XpBreakdownItem,
 } from '../types/game';
-import { courseFor } from '../data/tracks';
+import { courseFor, tightTurns } from '../data/tracks';
 import { REPLAY_HZ } from './ReplayPlayer';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 import { calculateTjkReward, DEFAULT_TJK_SAVE } from './TjkAlgoEngine';
@@ -398,8 +399,8 @@ export class RaceSimulationEngine {
   }
 
   private createInitialWeatherState(weather: WeatherType): DynamicWeatherState {
-    const isLightRain = weather === 'light_rain';
-    const isHeavyRain = weather === 'heavy_rain';
+    const isLightRain = weather === 'light_rain' || weather === 'night_rain';
+    const isHeavyRain = isPouring(weather);
     const isFoggy = weather === 'foggy';
     const isSunny = weather === 'sunny' || weather === 'sunset';
     const baseWetness = isHeavyRain ? 1.0 : isLightRain ? 0.68 : 0.0;
@@ -416,6 +417,8 @@ export class RaceSimulationEngine {
 
   private initWeatherSchedule(weather: WeatherType) {
     const roll = this.rng.next();
+    // The live programme says what the weather is; nothing is made up on top of it
+    if (this.config.mode === 'tjk_live' && !isRaining(weather)) return;
     if (weather === 'sunny' || weather === 'sunset') {
       this.weatherSchedule.push({
         startFrac: 0.26 + roll * 0.15,
@@ -471,7 +474,7 @@ export class RaceSimulationEngine {
         label: 'Hafif Çiseleme',
         announced: false,
       });
-    } else if (weather === 'light_rain') {
+    } else if (weather === 'light_rain' || weather === 'night_rain') {
       this.weatherSchedule.push({
         startFrac: 0.28,
         endFrac: 0.82,
@@ -1804,10 +1807,9 @@ export class RaceSimulationEngine {
     const weather = this.config.weather;
 
     const isWet =
-      weather === 'light_rain' ||
-      weather === 'heavy_rain' ||
+      isRaining(weather) ||
       this.dynamicWeather.trackWetness > 0.22;
-    const isHeavyRain = weather === 'heavy_rain' || this.config.trackCondition === 'agir';
+    const isHeavyRain = isPouring(weather) || this.config.trackCondition === 'agir';
     const wetness = Math.max(this.dynamicWeather.trackWetness, this.getTrackConditionWetnessFloor());
 
     // 1. Natural Speed (56-58 km/h Thoroughbred, ~53-55 km/h Arabian in TJK Live) + Surface & Distance capabilities
@@ -1889,7 +1891,7 @@ export class RaceSimulationEngine {
     let turnPenalty = 0;
     if (sample.curvature > 0) {
       const cornerNorm = (stats.cornering / 100) * jockey.cornerControl;
-      const tightTurnScale = this.config.hippodrome.turnRadius <= 178 ? 1.35 : 1.0;
+      const tightTurnScale = tightTurns(this.config.hippodrome) ? 1.35 : 1.0;
       turnPenalty = Math.max(0.1, (1.18 - cornerNorm) * 2.2 * tightTurnScale) + this.overpace(h) * 0.9;
     }
 
@@ -2191,10 +2193,9 @@ export class RaceSimulationEngine {
 
           const rightX = -Math.sin(player.headingRad);
           const rightZ = Math.cos(player.headingRad);
-          const pan = h.isPlayer ? 0 : Math.max(-0.95, Math.min(0.95, (dx * rightX + dz * rightZ) / 14));
+          const pan = h.isPlayer ? 0 : Math.max(-0.95, Math.min(0.95, (dx * rightX + dz * rightZ) / (this.config.hippodrome.clockwise ? -14 : 14)));
           const isWet =
-            this.config.weather === 'light_rain' ||
-            this.config.weather === 'heavy_rain' ||
+            isRaining(this.config.weather) ||
             this.dynamicWeather.trackWetness > 0.25;
           this.events.hoofEvents.push({
             horseId: h.id,
@@ -2770,7 +2771,7 @@ export class RaceSimulationEngine {
       xpBreakdown.push({ label: 'Kişisel Pist Rekoru', amount: 15 });
     }
     if (
-      (this.config.weather === 'heavy_rain' || this.config.weather === 'foggy') &&
+      (isPouring(this.config.weather) || this.config.weather === 'foggy') &&
       player.rank <= 2
     ) {
       xpBreakdown.push({ label: 'Zorlu Koşul Başarısı', amount: 12 });
@@ -2878,7 +2879,7 @@ export class RaceSimulationEngine {
     if (perfectRhythmRate >= 70) unlockedAchievements.push('perfect_rhythm');
     if (player.rank === 1 && this.passedInLast400 >= 3) unlockedAchievements.push('final_stretch_master');
     if (player.rank === 1 && player.contactCount === 0) unlockedAchievements.push('corner_expert');
-    if (player.rank === 1 && this.config.weather === 'night') unlockedAchievements.push('night_winner');
+    if (player.rank === 1 && isDark(this.config.weather)) unlockedAchievements.push('night_winner');
     if (player.rank === 1 && this.config.stage?.level === CAREER_STAGES.length) unlockedAchievements.push('legends_champion');
 
     const victoryStyle =

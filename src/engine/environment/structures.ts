@@ -378,7 +378,7 @@ export function createBoards(track: TrackGeometryEngine) {
     const v0 = 1 - ((i % 8) + 1) / 8 + 0.004;
     const v1 = 1 - (i % 8) / 8 - 0.004;
     const [l, r] = facing < 0 ? [q, p] : [p, q];
-    b.quad(at(l, 0.08), at(r, 0.08), at(r, 1.0), at(l, 1.0), '#ffffff', 1, [0, v0, 1, v1]);
+    b.quad(at(l, 0.08), at(r, 0.08), at(r, 1.0), at(l, 1.0), '#ffffff', 1, hippo.clockwise ? [1, v0, 0, v1] : [0, v0, 1, v1]);
     // Painted ply on timber battens, sampled from a blank corner of a light board.
     const blank: [number, number, number, number] = [0.01, 0.76, 0.02, 0.77];
     const behind = (t: number, y: number, off: number): [number, number, number] => {
@@ -432,7 +432,7 @@ export function createPosts(track: TrackGeometryEngine, material: THREE.Material
     const rz = -nx * r;
     const u = (cell % 8) / 8;
     const v = 1 - (Math.floor(cell / 8) + 1) / 2;
-    disc.quad([x - rx, y - r, z - rz], [x + rx, y - r, z + rz], [x + rx, y + r, z + rz], [x - rx, y + r, z - rz], '#ffffff', 1, [u, v, u + 0.125, v + 0.5]);
+    disc.quad([x - rx, y - r, z - rz], [x + rx, y - r, z + rz], [x + rx, y + r, z + rz], [x - rx, y + r, z - rz], '#ffffff', 1, track.config.clockwise ? [u + 0.125, v, u, v + 0.5] : [u, v, u + 0.125, v + 0.5]);
   };
   for (let m = 100; m < Math.min(track.raceDistance, 1500); m += m < 600 ? 100 : 200) {
     const p = track.sampleCenterline(track.finishArcS - m);
@@ -593,10 +593,11 @@ export function createStartGate(track: TrackGeometryEngine, material: THREE.Mate
   for (let l = 0; l < hippo.laneCount; l++) {
     const z = track.laneToLateralOffset(l);
     const u = (l % 16) / 16;
+    const digit: [number, number, number, number] = hippo.clockwise ? [u + 0.0625, 0.05, u, 0.95] : [u, 0.05, u + 0.0625, 0.95];
     for (const [x, d] of [[nose + 0.19, 1], [back - 0.19, -1]] as const) {
       const r = 0.2;
-      if (d > 0) nb.quad([x, 2.75, z + r], [x, 2.75, z - r], [x, 3.15, z - r], [x, 3.15, z + r], '#ffffff', 1, [u, 0.05, u + 0.0625, 0.95]);
-      else nb.quad([x, 2.75, z - r], [x, 2.75, z + r], [x, 3.15, z + r], [x, 3.15, z - r], '#ffffff', 1, [u, 0.05, u + 0.0625, 0.95]);
+      if (d > 0) nb.quad([x, 2.75, z + r], [x, 2.75, z - r], [x, 3.15, z - r], [x, 3.15, z + r], '#ffffff', 1, digit);
+      else nb.quad([x, 2.75, z - r], [x, 2.75, z + r], [x, 3.15, z + r], [x, 3.15, z - r], '#ffffff', 1, digit);
     }
     for (const side of [-1, 1]) {
       const hinge = new THREE.Group();
@@ -645,6 +646,10 @@ export function createVideoBoard(track: TrackGeometryEngine, material: THREE.Mat
   const ctx = canvas.getContext('2d');
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  if (track.config.clockwise) {
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.repeat.x = -1;
+  }
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(W, H),
     new THREE.MeshBasicMaterial({ map: texture, color: '#d8dce2', toneMapped: false })
@@ -745,10 +750,10 @@ export function createFloodlights(track: TrackGeometryEngine, material: THREE.Ma
     [track.straightLength * 0.95, halfW + 44],
     [track.straightLength * 0.2, -halfW - 24],
     [track.straightLength * 0.62, -halfW - 24],
-    [track.straightLength + Math.PI * track.turnRadius * 0.5, halfW + 18],
-    [track.straightLength + Math.PI * track.turnRadius + track.straightLength * 0.3, halfW + 18],
-    [track.straightLength + Math.PI * track.turnRadius + track.straightLength * 0.8, halfW + 18],
-    [track.lapLength - Math.PI * track.turnRadius * 0.5, halfW + 18],
+    [track.straightLength + (track.lapLength - 2 * track.straightLength) * 0.25, halfW + 18],
+    [track.lapLength / 2 + track.straightLength * 0.3, halfW + 18],
+    [track.lapLength / 2 + track.straightLength * 0.8, halfW + 18],
+    [track.lapLength - (track.lapLength - 2 * track.straightLength) * 0.25, halfW + 18],
   ];
   for (const [s, lat] of spots) {
     const p = track.sampleCenterline(s);

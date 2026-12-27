@@ -1,14 +1,13 @@
-"""Speaks the race caller's clips with VoxCPM2 (Apache-2.0) and packs them for the game.
+"""Speaks the race caller's sentences with VoxCPM2 (Apache-2.0) and packs them for the game.
 
-  python generate.py speak  LANG jobs.json OUTDIR     one wav per clip; what is already there is kept
-  python generate.py pack   OUTDIR TARGET words|names TARGET.bin (mp3 clips end to end) and TARGET.json (where each one is)
-  python generate.py files  OUTDIR jobs.json TARGETDIR one mp3 per spoken clip, named as the job says
+  python generate.py speak LANG jobs.json OUTDIR   one wav per clip in OUTDIR/<pack>/; what is already there is kept
+  python generate.py pack  FOLDER TARGET           adds FOLDER/<lang>/<pack>/*.wav to TARGET/<lang>/<pack>.pak
 
 BUDGET, in seconds, stops speaking after that long; the rest is left for another day.
 Needs: voxcpm, faster-whisper, soundfile, ffmpeg. Every clip is written down again by a speech recogniser and
 spoken anew, with another seed, while the words do not come back. See README.md for the voices and their licences.
 """
-import functools, json, os, re, subprocess, sys, tempfile, time, unicodedata
+import functools, json, os, re, struct, subprocess, sys, tempfile, time, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -19,32 +18,36 @@ KURMANJI = os.environ.get('KURMANJI', '')  # folder of Anadilorg/Anadil_Kurmanji
 WHISPER = os.environ.get('WHISPER', 'large-v3-turbo')
 BUDGET = float(os.environ.get('BUDGET', 'inf'))
 TRIES = int(os.environ.get('TRIES', '6'))
-# How well the words must come back. Names are not in a recogniser's dictionary.
-ENOUGH = {'phrase': 0.9, 'number': 0.94, 'name': 0.6}
+# Half a broadcaster, half a friend on the next seat
 STYLE = {
-    'calm': 'calm television sports commentator, natural, warm',
-    'hot': 'television sports commentator, tense and excited, quick, not shouting',
+    'calm': 'relaxed television sports commentator chatting to the viewers, warm, smiling, natural conversational rhythm',
+    'warm': 'live horse racing commentator, lively, engaged, tension building, natural conversational rhythm',
+    'hot': 'horse racing commentator at the finish, thrilled, breathless, voice rising with passion',
 }
-# How far above the pitch of the reference voice a clip may lie: a broadcaster, not a market crier
-PITCH = {'calm': 1.4, 'hot': 1.8}
+# How far above the pitch of the reference voice a clip may lie: carried away, but not shrieking
+PITCH = {'calm': 1.35, 'warm': 1.7, 'hot': 2.2}
 NUMBERS = {
-    'tr': 'bir iki üç dört beş altı yedi sekiz dokuz on'.split(),
-    'en': 'one two three four five six seven eight nine ten'.split(),
+    'tr': ('bir iki üç dört beş altı yedi sekiz dokuz on,on bir,on iki,on üç,on dört,on beş,on altı,on yedi,on sekiz,on dokuz,yirmi', 'yüz', 'bin'),
+    'en': ('one two three four five six seven eight nine ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen,twenty', 'hundred', 'thousand'),
 }
+
+
+def in_words(lang, n):
+    small, hundred, thousand = NUMBERS[lang]
+    first, *rest = small.split(',')
+    small = first.split() + rest
+    many = lambda k, unit: unit if lang == 'tr' and k == 1 else f'{small[k - 1]} {unit}'
+    parts = [many(n // 1000, thousand)] if 1000 <= n < 10000 else []
+    parts += [many(n % 1000 // 100, hundred)] if n % 1000 >= 100 else []
+    parts += [small[n % 100 - 1]] if 0 < n % 100 <= 20 else []
+    return ' '.join(parts)
 
 
 def letters(text, lang):
     """Only what was said, with digits read out."""
     text = re.sub(r'(?<=\d)[.,](?=\d{3})', '', text.lower().replace('i̇', 'i'))
     if lang in NUMBERS:
-        ones, whole = NUMBERS[lang], {}
-        if lang == 'tr':
-            whole = {'20': 'yirmi', '100': 'yüz', '1000': 'bin', '200': 'iki yüz', '400': 'dört yüz', '600': 'altı yüz', **{str(10 + i): 'on ' + ones[i - 1] for i in range(1, 10)}, **{str(20 + i): 'yirmi ' + ones[i - 1] for i in range(1, 5)}}
-        else:
-            teens = 'eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split()
-            whole = {**{str(11 + i): w for i, w in enumerate(teens)}, **{str(20 + i): 'twenty ' + ones[i - 1] for i in range(1, 5)}, '100': 'hundred', '200': 'two hundred', '400': 'four hundred', '600': 'six hundred', '1000': 'one thousand'}
-        whole |= {str(i + 1): w for i, w in enumerate(ones)}
-        text = re.sub(r'\d+', lambda m: whole.get(m[0], m[0]), text)
+        text = re.sub(r'\d+', lambda m: in_words(lang, int(m[0])), text)
     text = unicodedata.normalize('NFD', text)
     return ''.join(c for c in text if c.isalnum())
 
@@ -80,7 +83,7 @@ def speak(lang, jobs, out):
     from faster_whisper import WhisperModel
     import librosa
 
-    todo = [j for j in jobs if not (out / file_of(j['key'])).exists()]
+    todo = [j for j in jobs if not file_of(out, j).exists()]
     print(f'{len(todo)} of {len(jobs)} clips to speak', flush=True)
     if not todo:
         return
@@ -93,7 +96,7 @@ def speak(lang, jobs, out):
     # The speaker is the same every time; listening to him once is enough
     model.tts_model._encode_wav = functools.lru_cache(model.tts_model._encode_wav)
     sr = model.tts_model.sample_rate
-    # No recogniser here knows Kurmanji; those clips are only checked for length
+    # No recogniser here knows Kurmanji; those clips are only checked for length and pitch
     hears = None if lang == 'ku' else WhisperModel(WHISPER, device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4)
     voice = str(HERE / 'ref' / f"{'en' if lang == 'en' else 'tr'}.mp3")
     speaker = pitch(librosa.load(voice, sr=16000)[0], 16000)
@@ -108,17 +111,17 @@ def speak(lang, jobs, out):
         for seed in range(1, TRIES + 1):
             torch.manual_seed(seed)
             np.random.seed(seed)
-            text = job['text'] if job['text'][-1] in '.!?,' else job['text'] + ('!' if job['tone'] == 'hot' else '.')
             with torch.inference_mode():
-                wav = np.asarray(model.generate(text=f"({STYLE[job['tone']]}){text}", reference_wav_path=voice, cfg_value=2.0, inference_timesteps=10)).squeeze()
+                wav = np.asarray(model.generate(text=f"({STYLE[job['tone']]}){job['text']}", reference_wav_path=voice, cfg_value=2.0, inference_timesteps=10)).squeeze()
             wav = trimmed(wav, sr)
             seconds = len(wav) / sr
             usual = 0.25 + len(want) * 0.065
-            fits = 0.45 * usual < seconds < 2.1 * usual + 0.2
+            fits = 0.45 * usual < seconds < 1.9 * usual + 0.3
             heard, score = '', 1.0
             if hears and seconds > 0.1:
                 y = np.pad(librosa.resample(wav, orig_sr=sr, target_sr=16000), (4800, 8000))
-                heard = ' '.join(s.text for s in hears.transcribe(y, language=lang, beam_size=5)[0])
+                # Told what horse to expect, the recogniser spells its name the way we do
+                heard = ' '.join(s.text for s in hears.transcribe(y, language=lang, beam_size=5, hotwords=job.get('name'))[0])
                 score = SequenceMatcher(None, want, letters(heard, lang)).ratio()
             if not fits:
                 score -= 0.5
@@ -126,43 +129,61 @@ def speak(lang, jobs, out):
                 score -= max(0, pitch(wav, sr) / speaker - PITCH[job['tone']])
             if best is None or score > best[0]:
                 best = (score, wav, heard, seconds, seed)
-            if score >= ENOUGH[job['kind']]:
+            if score >= (0.8 if job.get('name') else 0.9):
                 break
         score, wav, heard, seconds, seed = best
-        # A name nobody would recognise is worse than none: that horse goes by its number
-        if job['kind'] != 'name' or score >= 0.35:
-            sf.write(out / file_of(job['key']), wav, sr)
-        line = f"{job['key']}\t{score:.2f}\t{seconds:.2f}s\tseed {seed}\t{job['text']}\t{heard.strip()}"
+        # A sentence nobody would understand is worse than none
+        if score >= (0.55 if job.get('name') else 0.7):
+            path = file_of(out, job)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            sf.write(path, wav, sr)
+            path.with_suffix('.txt').write_text(f"{job['tone']}|{job['text']}")
+        line = f"{job['pack']}/{job['key']}\t{score:.2f}\t{seconds:.2f}s\tseed {seed}\t{job['text']}\t{heard.strip()}"
         print(line, file=log, flush=True)
         print(f'{time.time() - began:.0f}s {line}', flush=True)
 
 
-def file_of(key):
-    return key.replace('@', '_') + '.wav'
+def file_of(out, job):
+    return out / job['pack'] / f"{job['key']}.wav"
 
 
 def coded(path):
     with tempfile.TemporaryDirectory() as tmp:
         mp3 = f'{tmp}/a.mp3'
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', path, '-af',
-                        'highpass=f=75,acompressor=threshold=-20dB:ratio=3:attack=4:release=70:makeup=2,dynaudnorm=f=250:g=5:p=0.9:m=12,alimiter=limit=0.93',
-                        '-ar', '32000', '-ac', '1', '-c:a', 'libmp3lame', '-q:a', '5', '-write_xing', '1', mp3], check=True)
+                        'highpass=f=75,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=90:makeup=2,loudnorm=I=-17:TP=-1.5:LRA=9,aresample=24000',
+                        '-ar', '24000', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '40k', '-write_xing', '1', mp3], check=True)
         return Path(mp3).read_bytes()
 
 
-def pack(folder, target, what):
-    clips = [p for p in sorted(folder.glob('*.wav')) if (p.name[0] == '_') == (what == 'names')]
-    import soundfile as sf
-    with ThreadPoolExecutor() as pool:
-        data = list(pool.map(coded, clips))
-    index, at = {}, 0
-    for path, bytes_ in zip(clips, data):
-        key = path.stem.replace('_', '@') if path.stem[0] == '_' else path.stem
-        index[key] = [at, len(bytes_), round(sf.info(path).duration, 2)]
-        at += len(bytes_)
-    Path(f'{target}.bin').write_bytes(b''.join(data))
-    Path(f'{target}.json').write_text(json.dumps(index, ensure_ascii=False, separators=(',', ':')))
-    print(f'{len(index)} clips, {at / 1e6:.2f} MB')
+def unpacked(path):
+    data = path.read_bytes()
+    size = struct.unpack('<I', data[:4])[0]
+    return {key: data[4 + size + at:4 + size + at + n] for key, (at, n) in json.loads(data[4:4 + size]).items()}
+
+
+def pack(folder, target):
+    """Adds the new clips of LANG folders to the packs in TARGET: uint32 length of the index, index, mp3 clips end to end."""
+    notes_file = target / 'said.json'
+    notes = json.loads(notes_file.read_text()) if notes_file.exists() else {}
+    for lang in sorted(p for p in folder.iterdir() if p.is_dir()):
+        for box in sorted(p for p in lang.iterdir() if p.is_dir()):
+            wavs = sorted(box.glob('*.wav'))
+            with ThreadPoolExecutor() as pool:
+                new = dict(zip((w.stem for w in wavs), pool.map(coded, wavs)))
+            path = target / lang.name / f'{box.name}.pak'
+            clips = (unpacked(path) if path.exists() else {}) | new
+            index, at = {}, 0
+            for key in sorted(clips):
+                index[key] = [at, len(clips[key])]
+                at += len(clips[key])
+            head = json.dumps(index, separators=(',', ':')).encode()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(struct.pack('<I', len(head)) + head + b''.join(clips[k] for k in sorted(clips)))
+            for w in wavs:
+                notes[f'{lang.name}/{box.name}/{w.stem}'] = w.with_suffix('.txt').read_text()
+            print(f'{path}: {len(new)} new of {len(index)} clips, {at / 1e3:.0f} kB')
+    notes_file.write_text(json.dumps(notes, ensure_ascii=False, indent=0, sort_keys=True))
 
 
 if __name__ == '__main__':
@@ -170,12 +191,5 @@ if __name__ == '__main__':
         target = Path(sys.argv[4])
         target.mkdir(parents=True, exist_ok=True)
         speak(sys.argv[2], json.load(open(sys.argv[3])), target)
-    elif sys.argv[1] == 'files':
-        target = Path(sys.argv[4])
-        target.mkdir(parents=True, exist_ok=True)
-        for job in json.load(open(sys.argv[3])):
-            wav = Path(sys.argv[2]) / file_of(job['key'])
-            if wav.exists():
-                (target / job['file']).write_bytes(coded(wav))
     else:
-        pack(Path(sys.argv[2]), sys.argv[3], sys.argv[4])
+        pack(Path(sys.argv[2]), Path(sys.argv[3]))

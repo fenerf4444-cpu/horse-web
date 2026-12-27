@@ -1,3 +1,5 @@
+import { isPouring, isRaining } from '../data/weather';
+import { tightTurns } from '../data/tracks';
 import { HORSES } from '../data/roster';
 import {
   GateDrawPreference,
@@ -42,8 +44,9 @@ function resolveConditionSeverity(
   if (trackCondition === 'agir') return 1.0;
   if (trackCondition === 'islak') return 0.72;
   if (trackCondition === 'nemli') return 0.36;
-  if (weather === 'heavy_rain') return 0.85;
-  if (weather === 'light_rain') return 0.58;
+  if (isPouring(weather)) return 0.85;
+  if (isRaining(weather)) return 0.58;
+  if (weather === 'snow') return 0.4;
   return 0;
 }
 
@@ -143,9 +146,7 @@ function computeHorseContextScore(params: {
     });
   }
 
-  // Tight turn hippodrome cornering factor (Adana 118, Kartepe 120, İzmir/Urfa 122, Elazığ 124, Diyarbakır 128)
-  const tightTurns = hippodrome.turnRadius <= 178;
-  if (tightTurns) {
+  if (tightTurns(hippodrome)) {
     affinity += (stats.cornering - 85) * 0.55;
     if (stats.cornering >= 89) {
       tags.push({ label: 'Dar Viraj Hakimiyeti', positive: true });

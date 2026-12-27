@@ -33,6 +33,9 @@ export interface Atmosphere {
   rain: number;
   wind: number;
   night: boolean;
+  /** Flakes instead of drops. */
+  snow?: boolean;
+  lightning?: boolean;
   /** What the sky looks like at the off, when the weather turns during the race. */
   opening?: Atmosphere;
 }
@@ -172,41 +175,49 @@ export function skyFor(weather: WeatherType, race: string): SkyLook | undefined 
 export function getAtmosphere(weather: WeatherType, look?: SkyLook): Atmosphere {
   if (look) {
     const a = LOOKS[look];
-    // Rain falls out of the opening sky and leaves the turf shining
-    if (weather === 'light_rain') return { ...a, wetness: 0.55, rain: 0.06, opening: STORM };
+    // The clouds break towards the finish and the last of the rain falls through the light
+    if (weather === 'light_rain') return { ...a, wetness: 0.6, rain: 0.35, opening: STORM };
     return weather === 'windy' ? { ...a, wind: 2.2 } : a;
   }
   return plainAtmosphere(weather);
 }
+
+const NIGHT: Atmosphere = {
+  ...CLEAR,
+  skyUrl: skyStarsUrl,
+  skySunU: 0.7041,
+  skyAzimuth: deg(-15),
+  sunAzimuth: deg(-100),
+  sunElevation: deg(58),
+  sunColor: '#e8f0ff',
+  sunIntensity: 2.9,
+  envIntensity: 0.55,
+  bounce: '#20262c',
+  fogColor: '#141c30',
+  fogDensity: 0.0021,
+  exposure: 1.12,
+  spriteLight: '#6f7f9f',
+  shadowStrength: 0.75,
+  night: true,
+};
 
 function plainAtmosphere(weather: WeatherType): Atmosphere {
   switch (weather) {
     case 'sunset':
       return GOLD;
     case 'night':
-      return {
-        ...CLEAR,
-        skyUrl: skyStarsUrl,
-        skySunU: 0.7041,
-        skyAzimuth: deg(-15),
-        sunAzimuth: deg(-100),
-        sunElevation: deg(58),
-        sunColor: '#e8f0ff',
-        sunIntensity: 2.9,
-        envIntensity: 0.55,
-        bounce: '#20262c',
-        fogColor: '#141c30',
-        fogDensity: 0.0021,
-        exposure: 1.12,
-        spriteLight: '#6f7f9f',
-        shadowStrength: 0.75,
-        night: true,
-      };
+      return NIGHT;
+    case 'night_rain':
+      return { ...NIGHT, wetness: 0.8, rain: 0.7, wind: 1.6, fogColor: '#1a2233', fogDensity: 0.0034, sunIntensity: 2.4, exposure: 1.16 };
+    case 'snow':
+      return { ...GREY, skyGain: '#f2f5f8', fogColor: '#c3cad1', fogDensity: 0.0052, spriteLight: '#d3dade', wetness: 0.3, rain: 0.85, snow: true, wind: 1.2, exposure: 1.06 };
+    case 'thunderstorm':
+      return { ...STORM, rain: 1, fogDensity: 0.0036, sunIntensity: 0.8, exposure: 0.94, wind: 2.4, lightning: true };
     case 'heavy_rain':
       return { ...STORM, opening: { ...STORM, rain: 1, fogDensity: 0.0036, sunIntensity: 0.9 }, rain: 1, fogDensity: 0.0032 };
     case 'light_rain':
       // The storm blows itself out during the race and the field comes home in gold on wet turf
-      return { ...GOLD, wetness: 0.55, rain: 0.06, opening: STORM };
+      return { ...GOLD, wetness: 0.6, rain: 0.35, opening: STORM };
     case 'foggy':
       return {
         ...CLEAR,

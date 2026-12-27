@@ -1,3 +1,4 @@
+import { WEATHER_NAMES } from '../data/weather';
 import { ANNOUNCER_LANGUAGES } from '../engine/announcer/phrases';
 import { courseFor } from '../data/tracks';
 import React, { useEffect, useState } from 'react';
@@ -69,17 +70,6 @@ const SURFACE_TR: Record<SurfaceType, string> = {
   synthetic: 'Sentetik',
 };
 
-const WEATHER_TR: Record<WeatherType, string> = {
-  sunny: 'Güneşli',
-  partly_cloudy: 'Parçalı Bulutlu',
-  overcast: 'Kapalı',
-  light_rain: 'Hafif Yağmur',
-  heavy_rain: 'Şiddetli Yağmur',
-  foggy: 'Sisli',
-  windy: 'Rüzgârlı',
-  sunset: 'Gün Batımı',
-  night: 'Gece',
-};
 
 type CalendarFilter = 'all' | 'grup' | 'acik' | 'enternasyonal';
 
@@ -584,7 +574,7 @@ export const CalendarScreen: React.FC<{
 
                     <div className="flex items-center justify-between pt-1.5 border-t border-sky-100 gap-2">
                       <span className="text-[10px] font-medium text-slate-600 truncate">
-                        {SURFACE_TR[stage.surface]} · {WEATHER_TR[stage.weather]}
+                        {SURFACE_TR[stage.surface]} · {WEATHER_NAMES[stage.weather]}
                       </span>
                       <button
                         disabled={!unlocked}
@@ -1741,7 +1731,7 @@ export const FreeRaceScreen: React.FC<{
               </div>
               <p className="text-slate-600 font-medium mt-0.5 truncate">
                 <strong className="text-amber-700">{SURFACE_TR[surface]}</strong> · {distanceMeters}m ·{' '}
-                {WEATHER_TR[weather]} · Tur {courseFor(selectedHippo, surface).trackLengthMeters}m
+                {WEATHER_NAMES[weather]} · Tur {courseFor(selectedHippo, surface).trackLengthMeters}m
               </p>
             </div>
           </div>
@@ -1832,9 +1822,9 @@ export const FreeRaceScreen: React.FC<{
                   onChange={(e) => setWeather(e.target.value as WeatherType)}
                   className="min-h-[42px] px-3 py-1.5 rounded-xl bg-white border-2 border-sky-200 text-slate-900 font-bold shadow-sm"
                 >
-                  {(Object.keys(WEATHER_TR) as WeatherType[]).map((w) => (
+                  {(Object.keys(WEATHER_NAMES) as WeatherType[]).map((w) => (
                     <option key={w} value={w}>
-                      {WEATHER_TR[w]}
+                      {WEATHER_NAMES[w]}
                     </option>
                   ))}
                 </select>
