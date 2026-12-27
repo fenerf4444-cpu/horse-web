@@ -81,6 +81,10 @@ def speak(lang, jobs, out):
         torch.jit.script = lambda f=None, **_: f
     from voxcpm import VoxCPM
     from faster_whisper import WhisperModel
+    import voxcpm.model.voxcpm2 as vox2
+    # Half the machines GitHub hands out only imitate bfloat16, many times slower than plain floats
+    if not re.search('avx512_bf16|amx_bf16', Path('/proc/cpuinfo').read_text()) or os.environ.get('FLOAT32'):
+        vox2.pick_runtime_dtype = lambda device, wanted: 'float32'
     import librosa
 
     todo = [j for j in jobs if not file_of(out, j).exists()]
