@@ -22,6 +22,13 @@ const COURSES: Record<string, Partial<Record<SurfaceType, Course>>> = {
   kartepe: { dirt: { lap: 1600, width: 22 } },
   sanliurfa: { dirt: { lap: 1700, width: 23 } },
   diyarbakir: { dirt: { lap: 1600, width: 23 } },
+  // Invented for the game, so there is nothing to look up
+  kapadokya: { dirt: { lap: 1700, width: 24 }, turf: { lap: 1820, width: 25 } },
+  trabzon: { turf: { lap: 1600, width: 24 }, dirt: { lap: 1720, width: 22 } },
+  erzurum: { dirt: { lap: 1750, width: 25 } },
+  van: { turf: { lap: 1850, width: 26 }, dirt: { lap: 1720, width: 22 } },
+  edirne: { turf: { lap: 1950, width: 27 }, dirt: { lap: 1820, width: 23 } },
+  bodrum: { synthetic: { lap: 1500, width: 24 }, turf: { lap: 1620, width: 25 } },
 };
 
 /**
