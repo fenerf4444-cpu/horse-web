@@ -1,3 +1,4 @@
+import { createLandmark } from './landmarks';
 import * as THREE from 'three';
 import { HippodromeConfig } from '../../types/game';
 import { TrackGeometryEngine } from '../TrackGeometryEngine';
@@ -885,12 +886,16 @@ export function createFloodlights(track: TrackGeometryEngine, material: THREE.Ma
 }
 
 /** Far silhouettes: hills everywhere, a skyline for the city tracks. */
+/** Colour of the hills around the places that have their own. */
+const LAND: Record<string, string> = { balloons: '#b08a5e', tea: '#3c7a3a', snowpeaks: '#5f6b62', lake: '#7a7458', sunflowers: '#7c8a3c', bay: '#6d7a4c' };
+
 export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfig, night: boolean) {
   const rnd = seededRandom(hashString(hippo.id) ^ 77);
   const group = new THREE.Group();
   const theme = hippo.environmentTheme;
   const high = theme === 'highland' ? 1.9 : theme === 'steppe' ? 1.1 : theme === 'coastal' ? 1.2 : theme === 'mediterranean' ? 1.4 : 0.7;
-  const base = theme === 'steppe' ? '#6f6c46' : theme === 'mediterranean' ? '#4f6140' : '#3f5a3c';
+  const snowLine = hippo.landmark === 'snowpeaks' ? 62 : hippo.landmark === 'lake' ? 96 : 0;
+  const base = LAND[hippo.landmark ?? ''] ?? (theme === 'steppe' ? '#6f6c46' : theme === 'mediterranean' ? '#4f6140' : '#3f5a3c');
   for (let layer = 0; layer < 3; layer++) {
     const b = new MeshBuilder();
     const r = 620 + layer * 170;
@@ -906,12 +911,23 @@ export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfi
       const a1 = ((i + 1) / n) * Math.PI * 2;
       const c0: [number, number] = [Math.cos(a0) * r, Math.sin(a0) * r];
       const c1: [number, number] = [Math.cos(a1) * r, Math.sin(a1) * r];
-      b.quad([c0[0], -2, c0[1]], [c1[0], -2, c1[1]], [c1[0] * 1.12, h(i + 1), c1[1] * 1.12], [c0[0] * 1.12, h(i), c0[1] * 1.12], base, [0.9, 0.9, 1.1, 1.1]);
+      const h0 = h(i);
+      const h1 = h(i + 1);
+      b.quad([c0[0], -2, c0[1]], [c1[0], -2, c1[1]], [c1[0] * 1.12, h1, c1[1] * 1.12], [c0[0] * 1.12, h0, c0[1] * 1.12], base, [0.9, 0.9, 1.1, 1.1]);
+      if (snowLine && h0 > snowLine && h1 > snowLine) {
+        const at = (c: [number, number], top: number, y: number): [number, number, number] => {
+          const k = 1 + 0.12 * ((y + 2) / (top + 2)) - 0.001;
+          return [c[0] * k, y, c[1] * k];
+        };
+        const ragged = snowLine + 12 * Math.sin(i * 2.7);
+        b.quad(at(c0, h0, ragged), at(c1, h1, snowLine + 12 * Math.sin((i + 1) * 2.7)), at(c1, h1, h1), at(c0, h0, h0), '#e9f0f7', [0.82, 0.82, 1, 1]);
+      }
     }
     const m = new THREE.Mesh(b.build(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
     group.add(m);
   }
-  const towers = theme === 'metropolis' ? 34 : theme === 'arena' ? 22 : theme === 'coastal' ? 16 : 6;
+  if (hippo.landmark) group.add(createLandmark(hippo.landmark, rnd, night));
+  const towers = hippo.landmark && hippo.landmark !== 'bay' ? 0 : theme === 'metropolis' ? 34 : theme === 'arena' ? 22 : theme === 'coastal' ? 16 : 6;
   const facade = canvasTexture(128, 256, (c) => {
     c.fillStyle = night ? '#1a2130' : '#d8d5cc';
     c.fillRect(0, 0, 128, 256);

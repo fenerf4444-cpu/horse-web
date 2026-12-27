@@ -121,6 +121,7 @@ const HorseCard: React.FC<{ card: ParadeCard }> = ({ card }) => (
         <li key={k.label}><span>{k.label}</span><i><b style={{ width: `${k.value}%` }} /></i><em>{k.value}</em></li>
       ))}
     </ul>
+    {card.mood && <q>Bugün: {card.mood}</q>}
     <small>{card.place} / {card.total}. Sonraki at için ekrana dokun</small>
   </div>
 );

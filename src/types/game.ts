@@ -188,6 +188,8 @@ export interface HippodromeConfig {
   groundTint: string;
   adBoardColors: [string, string];
   crowdBaseDensity: number; // 0.5 - 1.0
+  /** What the place is known for, seen beyond the course. */
+  landmark?: 'balloons' | 'tea' | 'snowpeaks' | 'lake' | 'sunflowers' | 'bay';
 }
 
 export interface CareerStage {

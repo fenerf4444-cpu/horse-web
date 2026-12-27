@@ -1,5 +1,6 @@
 import { HorseSimState } from '../types/game';
 import { PhraseId, PHRASES } from './announcer/phrases';
+import { MOOD_WORDS } from './raceDay';
 import { raceRating } from './raceRating';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 
@@ -17,6 +18,8 @@ export interface ParadeCard {
   /** Whether nobody in the field is rated higher. */
   best: boolean;
   skills: { label: string; value: number }[];
+  /** How it feels today, in a word or two. */
+  mood: string;
 }
 
 const CANTER_KMH = 17;
@@ -61,17 +64,22 @@ export class Parade {
   }
 
   /**
-   * What the caller says about the horse: its strength, its place in the race and its rider take turns.
-   * Nothing is said more often than there are wordings of it.
+   * What the caller says about the horse. What really matters today comes first: a trip or a ground that does not suit it,
+   * an outsider with something up its sleeve. Otherwise its mood, its strength, its place in the race and its rider take
+   * turns. Nothing is said more often than there are wordings of it.
    */
   remark(): PhraseId | null {
     const h = this.horse;
     if (!h || (this.order.length > BIG_FIELD && this.at % 2 && !h.isPlayer)) return null;
-    const topics: PhraseId[] = [strengthOf(h, this.top), h.profile.style, 'jockey'];
+    const mood = h.day && (`d_${h.day.mood}` as const);
+    const topics: PhraseId[] = mood ? [mood, strengthOf(h, this.top), mood, h.profile.style, mood, 'jockey'] : [strengthOf(h, this.top), h.profile.style, 'jockey'];
     const turn = this.at % topics.length;
     const wishes: PhraseId[] = [...topics.slice(turn), ...topics.slice(0, turn)];
     if (raceRating(h) === this.top) wishes.unshift('r_best');
-    if (h.isPlayer) wishes.unshift('yours');
+    const fact = factOf(h, this.distanceMeters);
+    if (fact) wishes.unshift(fact);
+    // The rider's own horse: what to know about it today, or simply whose it is
+    if (h.isPlayer) wishes.unshift(...(mood && this.at % 2 ? [fact ?? mood] : []), 'yours');
     const id = wishes.find((w) => (this.said.get(w) ?? 0) < PHRASES[w].tr.length);
     if (!id) return null;
     this.said.set(id, (this.said.get(id) ?? 0) + 1);
@@ -128,6 +136,7 @@ export class Parade {
       isPlayer: h.isPlayer,
       rating,
       best: rating === this.top,
+      mood: h.day ? MOOD_WORDS[h.day.mood] : '',
       skills: [
         { label: 'Hız', value: s.speed },
         { label: 'Dayanıklılık', value: s.stamina },
@@ -139,6 +148,18 @@ export class Parade {
 }
 
 const numberOf = (h: HorseSimState) => h.saddleNumber ?? h.gateNumber + 1;
+
+/** The one thing about today that everybody should know, if there is one. */
+function factOf(h: HorseSimState, meters: number): PhraseId | null {
+  const { day, profile } = h;
+  if (!day) return null;
+  if (day.surprise) return 'd_surprise';
+  if (day.ground < 0) return 'd_ground';
+  const [min, max] = profile.preferredDistances;
+  if (meters < min - 50) return 'd_short';
+  if (meters > max + 50) return 'd_long';
+  return day.trip > 0.55 ? 'd_trip' : null;
+}
 
 function strengthOf(h: HorseSimState, top: number): PhraseId {
   const s = h.effectiveStats;
