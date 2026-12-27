@@ -154,7 +154,7 @@ h-karayel/back	1.00	2.06s	seed 3	Karayel arkalarda, acele etmiyor.	Karayel arkal
 h-karayel/boxed	1.00	2.49s	seed 2	Karayel sıkıştı, kendine yer arıyor.	Karayel sıkıştı kendine yer arıyor.
 h-karayel/clear	1.00	1.28s	seed 1	Karayel farkı açıyor!	Karayel Farkı açıyor
 h-karayel/comes	1.00	2.11s	seed 3	Karayel geliyor! Karayel geliyor!	Karayel geliyor, Karayel geliyor.
-h-karayel/fades	0.93	1.53s	seed 2	Karayel yoruldu, geriliyor!	Karayı yoruldu, geriliyor.
+h-karayel/fades	1.00	2.13s	seed 5	Karayel yoruldu, geriliyor!	Karayel yoruldu, geriliyor!
 h-karayel/fourth	1.00	1.42s	seed 3	Onları Karayel izliyor.	Onları Karayel izliyor.
 h-karayel/holds	1.00	1.64s	seed 1	Karayel direniyor, bırakmıyor!	Karayel direniyor bırakmıyor
 h-karayel/inside	0.95	2.20s	seed 1	İçeriden Karayel sokuldu!	İvçer'den Karayel sokuldu.
@@ -235,7 +235,7 @@ h-ribella/holds	1.00	1.97s	seed 1	Ribella direniyor, bırakmıyor!	Ribella diren
 h-ribella/inside	1.00	2.12s	seed 1	İçeriden Ribella sokuldu!	İçeriden Ribella sokuldu.
 h-ribella/lead	1.00	1.75s	seed 1	Önde Ribella var.	Önder ibella var.
 h-ribella/meet	1.00	1.34s	seed 2	Karşınızda Ribella!	Karşınızda Ribella
-h-ribella/moves	0.83	1.55s	seed 1	Ribella atağa kalktı!	Rübel Atağa Kaktı
+h-ribella/moves	1.00	1.58s	seed 5	Ribella atağa kalktı!	Ribella atağa kalktı.
 h-ribella/or	0.93	1.39s	seed 1	Yoksa Ribella mı?	Yoksa Ribellama
 h-ribella/outside	0.95	1.73s	seed 1	Dıştan Ribella geliyor!	Duştan Ribella geliyor!
 h-ribella/pace	0.96	1.72s	seed 3	Tempoyu Ribella belirliyor.	Tempo yürü bella belirliyor.
@@ -248,15 +248,15 @@ h-ribella/takes	1.00	1.42s	seed 3	Ribella öne geçti!	Ribella öne geçti.
 h-ribella/third	1.00	1.58s	seed 2	Üçüncü sırada Ribella.	Üçüncü sırada Ribella
 h-ribella/wins	1.00	2.77s	seed 1	Ribella kazanıyor! Ribella!	Ribella kazanıyor. Ribella
 h-ribella/won	1.00	2.05s	seed 3	Kazanan Ribella!	Kazanan Ribella
-h-turbo/alone	0.93	2.50s	seed 1	Turbo uçuyor! Kimse yetişemiyor!	Hırbo uçuyor. Kimse yetişemiyor.
+h-turbo/alone	1.00	2.21s	seed 7	Turbo uçuyor! Kimse yetişemiyor!	Turbo uçuyor. Kimse yetişemiyor.
 h-turbo/ask	1.00	1.57s	seed 3	Turbo mu?	Turbo mu?
-h-turbo/back	0.83	2.14s	seed 1	Turbo arkalarda, acele etmiyor.	Hırbo arkalarda acele etmiyor.
+h-turbo/back	1.00	2.43s	seed 7	Turbo arkalarda, acele etmiyor.	Turbo arkalar da acele etmiyor
 h-turbo/boxed	0.96	1.99s	seed 1	Turbo sıkıştı, kendine yer arıyor.	Turbo sıkıştı, kendine yararıyor.
 h-turbo/clear	1.00	1.23s	seed 3	Turbo farkı açıyor!	Turbo Farkı Açıyor
-h-turbo/comes	0.80	2.88s	seed 2	Turbo geliyor! Turbo geliyor!	Taruba geliyor! Taruba geliyor!
+h-turbo/comes	1.00	1.96s	seed 7	Turbo geliyor! Turbo geliyor!	Turbo geliyor! Turbo geliyor!
 h-turbo/fades	1.00	1.90s	seed 3	Turbo yoruldu, geriliyor!	Turbo yoruldu, geriliyor.
 h-turbo/fourth	1.00	1.58s	seed 3	Onları Turbo izliyor.	Onları Turbo izliyor.
-h-turbo/holds	0.88	2.11s	seed 1	Turbo direniyor, bırakmıyor!	Hırbo dileniyor, bırakmıyor!
+h-turbo/holds	1.00	2.14s	seed 5	Turbo direniyor, bırakmıyor!	Turbo direniyor bırakmıyor
 h-turbo/inside	1.00	2.14s	seed 1	İçeriden Turbo sokuldu!	İçeriden Turbo Sokuldu
 h-turbo/lead	1.00	1.13s	seed 3	Önde Turbo var.	Onde turbo var?
 h-turbo/meet	1.00	1.31s	seed 2	Karşınızda Turbo!	Karşınızda Turbo
@@ -268,7 +268,7 @@ h-turbo/place2	0.83	0.95s	seed 2	İkinci Turbo.	2. Turbo
 h-turbo/place3	0.93	1.60s	seed 1	Üçüncü Turbo.	Üçüncü Turbo
 h-turbo/place4	0.73	0.99s	seed 3	Dördüncü Turbo.	4. Turbo
 h-turbo/second	1.00	1.79s	seed 3	Hemen arkasında Turbo.	Hemen arkasında Turbo!
-h-turbo/storms	0.80	1.44s	seed 1	Turbo öne fırladı!	Hırba öne fırladı
+h-turbo/storms	1.00	1.55s	seed 5	Turbo öne fırladı!	Turbo öne fırladı
 h-turbo/takes	1.00	1.52s	seed 3	Turbo öne geçti!	Turbo öne geçti
 h-turbo/third	1.00	1.49s	seed 2	Üçüncü sırada Turbo.	Üçüncü sırada Turbo
 h-turbo/wins	1.00	2.47s	seed 1	Turbo kazanıyor! Turbo!	Turbo Kazanıyor Turbo
@@ -617,7 +617,7 @@ n20/place2	0.90	1.34s	seed 2	İkinci yirmi numara.	2. 20 numara
 n20/place3	0.94	1.23s	seed 2	Üçüncü yirmi numara.	Üçüncü yirmi numara
 n20/place4	0.82	1.53s	seed 1	Dördüncü yirmi numara.	4. 20 numara
 n20/second	0.90	1.48s	seed 1	Hemen arkasında yirmi numara.	Hemen arkasında 20 numara.
-n20/stall	0.84	0.96s	seed 2	Yirmi numarada,	İlimi'nu marad'a.
+n20/stall	1.00	1.40s	seed 7	Yirmi numarada,	20 numarada
 n20/storms	1.00	2.16s	seed 1	Yirmi numara öne fırladı!	Yirmi numara öne fırladı.
 n20/takes	0.91	1.73s	seed 3	Yirmi numara öne geçti!	20 numara öne geçti.
 n20/third	0.90	1.38s	seed 2	Üçüncü sırada yirmi numara.	3. sırada 20 numara
