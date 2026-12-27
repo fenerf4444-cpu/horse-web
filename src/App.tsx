@@ -1695,7 +1695,7 @@ export default function App() {
                               }}
                               className="text-amber-700 underline"
                             >
-                              {regionalTotalWins}/110 Bölge
+                              {regionalTotalWins}/{HIPPODROMES.length * 10} Bölge
                             </button>
                           </span>
                         </div>
