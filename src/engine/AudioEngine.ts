@@ -1,3 +1,4 @@
+import { RaceFoley } from './RaceFoley';
 import { isPouring, isRaining } from '../data/weather';
 import {
   CameraMode,
@@ -329,6 +330,7 @@ export class SpatialAudioEngine {
   // Layered SFX Sub-Buses
   private hoofBus: GainNode | null = null;
   private breathBus: GainNode | null = null;
+  private foley: RaceFoley | null = null;
   private jockeyBus: GainNode | null = null;
   private crowdBus: GainNode | null = null;
   private crowdWeatherFilter: BiquadFilterNode | null = null;
@@ -414,6 +416,7 @@ export class SpatialAudioEngine {
       this.breathBus = this.ctx.createGain();
       this.breathBus.gain.value = 0.92;
       this.breathBus.connect(this.sfxMasterGain);
+      this.foley = new RaceFoley(this.ctx, this.breathBus);
 
       this.jockeyBus = this.ctx.createGain();
       this.jockeyBus.gain.value = 0.96;
@@ -758,6 +761,35 @@ export class SpatialAudioEngine {
     if (!this.samples) return;
     if (this.muted || this.pausedSilenced) this.samples.silenceGallop();
     else this.samples.updateGallop(runners, this.listenerAt, this.listenerDir, surface, wet);
+  }
+
+  private get audible(): boolean {
+    return !!this.ctx && this.ctx.state === 'running' && !this.muted && !this.pausedSilenced;
+  }
+
+  /** One breath with the stride. `metres` is 0 for the horse underneath, otherwise how far off the other one is. */
+  public breathe(o: { effort: number; spent: number; pan?: number; strideSec: number; metres?: number }) {
+    if (!this.audible || !this.foley) return;
+    const seat = this.currentCameraMode === 'jockey' ? 1 : this.currentCameraMode === 'follow' ? 0.72 : 0.42;
+    const gain = o.metres ? 0.3 / (1 + (o.metres / 2.6) ** 2) : 0.5 * seat;
+    this.foley.breathe({ ...o, gain: gain * this.duckLevel });
+    // The recorded blow lies under every deep one and gives it a body
+    if (!o.metres && this.breathBus) this.samples?.playShot('blow', this.breathBus, (0.05 + o.effort * 0.16) * seat * this.duckLevel, 0, 1.02 - o.effort * 0.1);
+  }
+
+  /** Sand or mud on the goggles. */
+  public playGrit(size: number, mud: boolean) {
+    if (this.audible) this.foley?.grit(size, mud, (mud ? 0.42 : 0.3) * this.duckLevel);
+  }
+
+  public playGoggles() {
+    if (this.audible) this.foley?.goggles(0.5 * this.duckLevel);
+  }
+
+  /** Rain all around, and on the helmet when the picture is the rider's own. */
+  public setRain(amount: number) {
+    if (!this.foley) return;
+    this.foley.rain(this.audible ? amount * this.duckLevel : 0, this.currentCameraMode === 'jockey');
   }
 
   /**

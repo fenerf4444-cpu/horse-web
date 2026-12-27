@@ -27,7 +27,6 @@ export class RaceController {
   private lastReinSeq = 0;
   private lastContactSeq = 0;
   private resultsSilenced = false;
-  private playerBreathCounter = 0;
   private prevPlayerLean = 0.58;
   private readonly listenerPos = { x: 0, y: 2, z: 0 };
   private readonly listenerForward = { x: 0, y: 0, z: -1 };
@@ -141,17 +140,16 @@ export class RaceController {
         }
       }
 
-      // 6. Stride-synced breathing (the hooves themselves are scheduled per frame)
+      // 6. Breath goes with the stride, one to one, as it does in a real gallop: the player's horse and those close by
+      const own = this.sim.getPlayerHorse();
       for (const hf of this.sim.events.hoofEvents) {
-        if ((hf.beatIdx ?? 0) === 3 && hf.gain >= 0.85 && Math.abs(hf.pan) < 0.16) {
-          this.playerBreathCounter = (this.playerBreathCounter + 1) % 2;
-          // A gallop breathes with the stride. A fresh horse is heard every other one, a spent one on every one and hard
-          const spent = Math.max(0, Math.min(1, (55 - this.sim.getPlayerHorse().stamina) / 50));
-          if ((this.playerBreathCounter === 0 || spent > 0.45) && (hf.isSprinting || hf.speedKmh >= 52 || hf.inFinalStretch)) {
-            const effort = Math.min(1, (hf.isSprinting ? 0.5 : hf.inFinalStretch ? 0.36 : 0.22) + spent * 0.6);
-            this.audio.playHorseBreath(effort, hf.pan);
-          }
-        }
+        if (hf.beatIdx !== 3 || hf.speedKmh < 34) continue;
+        const h = this.sim.horses.find((o) => o.id === hf.horseId)!;
+        const spent = Math.max(0, Math.min(1, (58 - h.stamina) / 52));
+        const metres = h === own ? 0 : Math.hypot(h.worldX - own.worldX, h.worldZ - own.worldZ);
+        if (metres > 6.5) continue;
+        const effort = Math.min(1, 0.22 + Math.max(0, hf.speedKmh - 50) * 0.018 + (hf.isSprinting ? 0.28 : 0) + (hf.inFinalStretch ? 0.12 : 0) + spent * 0.35);
+        this.audio.breathe({ effort, spent, pan: hf.pan, strideSec: h.ride.beatSec / 2, metres });
       }
     }
   }

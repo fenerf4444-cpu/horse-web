@@ -53,6 +53,9 @@ type Shot = { horse?: number; jockey?: number; silk?: string; cam: [number, numb
     cam.lookAt(...s.look);
     cam.updateMatrixWorld();
     rig.updateLod(cam);
+    // near hands are chosen by distance, one pose late
+    updateHorseRigAnimation(rig, { ...base, ...s.p, elapsedSec: T + 1 / 60, stridePhase: ph });
+    rig.updateLod(cam);
     if (s.hide) rig.root.traverse((o) => { if (o.name && new RegExp(s.hide!).test(o.name)) o.visible = false; });
     if (s.mask) {
       // Black cut-out on white, the source of the logo silhouette.

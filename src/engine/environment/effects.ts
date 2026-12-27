@@ -18,6 +18,13 @@ const blank = (): Puff => ({ x: 0, y: -50, z: 0, vx: 0, vy: 0, vz: 0, life: 0, m
 /** Dust, clods, hoof prints and rain. Every pool is fixed-size; nothing allocates while racing. */
 export class TrackEffects {
   public readonly group = new THREE.Group();
+  /** The horse whose rider's eyes are the lens: what the others throw up flies at it. */
+  public riderId: string | null = null;
+  /** Clods vanish between these two distances from the lens, metres. */
+  private readonly clodNear = { value: new THREE.Vector2(1.2, 3.2) };
+  private readonly dry = new THREE.Color();
+  private readonly soaked = new THREE.Color();
+  private readonly tint = new THREE.Color();
   /** Velocity of the field, m/s. */
   public readonly travel = new THREE.Vector3();
   private readonly lastFocus = new THREE.Vector3(NaN, 0, 0);
@@ -30,7 +37,8 @@ export class TrackEffects {
   private readonly printMesh: THREE.Mesh;
   private readonly printDat: THREE.InstancedBufferAttribute;
   private readonly rainMesh: THREE.Mesh | null = null;
-  private readonly rainUniforms = { uTime: { value: 0 }, uAmount: { value: 0 }, uTravel: { value: this.travel }, uSnow: { value: 0 } };
+  private readonly curtainMesh: THREE.Mesh | null = null;
+  private readonly rainUniforms = { uTime: { value: 0 }, uAmount: { value: 0 }, uTravel: { value: this.travel }, uSnow: { value: 0 }, uGust: { value: 0 } };
   private readonly lastBeat = new Map<string, number>();
   private readonly puffMat: THREE.ShaderMaterial;
   private puffCursor = 0;
@@ -65,6 +73,8 @@ export class TrackEffects {
     quad.setAttribute('iPos', this.puffPos);
     quad.setAttribute('iDat', this.puffDat);
     quad.instanceCount = puffCount;
+    this.dry.set(surface === 'dirt' ? '#c2a27c' : surface === 'turf' ? '#d9dcd2' : '#8d8478');
+    this.soaked.set(surface === 'dirt' ? '#a59683' : surface === 'turf' ? '#d9dcd2' : '#a3a09b');
     const dust = surface === 'dirt' ? '#c2a27c' : surface === 'turf' ? '#d9dcd2' : '#8d8478';
     this.puffMat = new THREE.ShaderMaterial({
       transparent: true,
@@ -117,7 +127,7 @@ export class TrackEffects {
     this.puffMesh.frustumCulled = false;
     this.puffMesh.renderOrder = 20;
 
-    const clodCount = Math.round(260 * detail);
+    const clodCount = Math.round(420 * detail);
     this.clods = Array.from({ length: clodCount }, blank);
     const clodGeo = new THREE.IcosahedronGeometry(1, 0);
     const cp = clodGeo.getAttribute('position');
@@ -125,13 +135,14 @@ export class TrackEffects {
       const k = 0.75 + 0.45 * Math.abs(Math.sin(cp.getX(i) * 9 + cp.getY(i) * 5 + cp.getZ(i) * 7));
       cp.setXYZ(i, cp.getX(i) * k, cp.getY(i) * k * 0.7, cp.getZ(i) * k);
     }
-    const clodMat = new THREE.MeshLambertMaterial({ color: surface === 'turf' ? '#43381f' : surface === 'dirt' ? '#7d5f42' : '#3a332c' });
+    const clodMat = new THREE.MeshLambertMaterial();
     clodMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uNear = this.clodNear;
       // A clod flying past the lens would fill the picture; let it vanish first.
-      shader.vertexShader = shader.vertexShader.replace(
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uNear;').replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-        transformed *= smoothstep(1.2, 3.2, distance((modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz, cameraPosition));`
+        transformed *= smoothstep(uNear.x, uNear.y, distance((modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz, cameraPosition));`
       );
     };
     this.clodMesh = new THREE.InstancedMesh(
@@ -141,6 +152,8 @@ export class TrackEffects {
     );
     this.clodMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.clodMesh.frustumCulled = false;
+    for (let i = 0; i < clodCount; i++) this.clodMesh.setColorAt(i, this.dry);
+    this.clodMesh.instanceColor!.setUsage(THREE.DynamicDrawUsage);
 
     this.printCount = Math.round(1100 * detail);
     const flat = new THREE.InstancedBufferGeometry();
@@ -188,7 +201,7 @@ export class TrackEffects {
 
     this.rainUniforms.uSnow.value = atmosphere.snow ? 1 : 0;
     if (atmosphere.rain > 0 || detail > 0.4) {
-      const drops = Math.round(1500 * Math.max(0.4, detail));
+      const drops = Math.round(2300 * Math.max(0.4, detail));
       const g = new THREE.InstancedBufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
       g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -203,10 +216,10 @@ export class TrackEffects {
           depthWrite: false,
           uniforms: this.rainUniforms,
           vertexShader: /* glsl */ `
-            attribute vec3 iRnd; uniform float uTime, uAmount, uSnow; uniform vec3 uTravel; varying float vA;
+            attribute vec3 iRnd; uniform float uTime, uAmount, uSnow, uGust; uniform vec3 uTravel; varying float vA;
             void main() {
               vec3 box = vec3(26.0, 13.0, 26.0);
-              vec3 v = mix(vec3(1.6, -11.5 - iRnd.x * 3.0, 0.8), vec3(0.9 + sin(iRnd.y * 40.0) * 0.5, -1.25 - iRnd.x * 0.7, 0.5), uSnow);
+              vec3 v = mix(vec3(1.2 + 3.4 * uGust, -11.5 - iRnd.x * 3.0, 0.5 + 1.8 * uGust), vec3(0.9 + sin(iRnd.y * 40.0) * 0.5, -1.25 - iRnd.x * 0.7, 0.5), uSnow);
               if (uSnow < 0.5 && iRnd.x < 0.3) {
                 // What the drops do where they land: a crown of water that jumps up and is gone
                 float at = uTime * 3.2 + iRnd.y * 7.0; float turn = floor(at), t = fract(at);
@@ -234,7 +247,69 @@ export class TrackEffects {
       this.rainMesh.frustumCulled = false;
       this.rainMesh.renderOrder = 30;
       this.group.add(this.rainMesh);
+
+      // Rain further off is not single drops but grey sheets that the wind drags across the track
+      const sheets = new THREE.InstancedBufferGeometry();
+      sheets.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3));
+      sheets.setIndex([0, 1, 2, 0, 2, 3]);
+      const count = Math.round(56 * Math.max(0.5, detail));
+      const at = new Float32Array(count * 3);
+      for (let i = 0; i < at.length; i++) at[i] = Math.random();
+      sheets.setAttribute('iRnd', new THREE.InstancedBufferAttribute(at, 3));
+      sheets.instanceCount = count;
+      this.curtainMesh = new THREE.Mesh(
+        sheets,
+        new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          uniforms: { ...this.rainUniforms, uLight: light },
+          vertexShader: /* glsl */ `
+            attribute vec3 iRnd; uniform float uTime, uAmount, uGust; varying vec2 vP; varying float vA, vSeed;
+            void main() {
+              vec2 box = vec2(84.0); vec2 drift = vec2(2.4, 1.1) * uTime;
+              vec2 c = mod(iRnd.xy * box + drift - cameraPosition.xz, box) - box * 0.5; float far = length(c);
+              vec2 side = normalize(vec2(-c.y, c.x) + 1e-4); float wide = 2.6 + 3.4 * iRnd.z;
+              vec3 p = vec3(c.x + cameraPosition.x, 0.0, c.y + cameraPosition.z);
+              p.xz += side * position.x * wide; p.y = position.y * (10.0 + 4.0 * iRnd.z);
+              p.x += position.y * (0.6 + 2.4 * uGust);
+              vP = vec2(position.x * wide, p.y); vSeed = iRnd.x * 37.0;
+              vA = smoothstep(9.0, 17.0, far) * (1.0 - smoothstep(34.0, 42.0, far)) * uAmount * (0.45 + 0.9 * uGust) * (1.0 - position.x * position.x);
+              gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+            }`,
+          fragmentShader: /* glsl */ `
+            uniform float uTime; uniform vec3 uLight; varying vec2 vP; varying float vA, vSeed;
+            float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+            void main() {
+              float col = floor(vP.x * 26.0); float k = h(vec2(col, vSeed));
+              float y = vP.y * (0.42 + 0.3 * k) + uTime * (5.2 + 2.2 * k) + k * 19.0;
+              float streak = step(0.52, h(vec2(col, floor(y) + vSeed))) * smoothstep(0.0, 0.35, fract(y)) * smoothstep(1.0, 0.55, fract(y));
+              float a = vA * (0.05 + 0.34 * streak * smoothstep(0.5, 0.1, abs(fract(vP.x * 26.0) - 0.5))) * smoothstep(0.0, 1.2, vP.y);
+              if (a < 0.003) discard;
+              gl_FragColor = vec4(uLight * 0.85 + 0.08, a);
+              #include <tonemapping_fragment>
+              #include <colorspace_fragment>
+            }`,
+        })
+      );
+      this.curtainMesh.frustumCulled = false;
+      this.curtainMesh.renderOrder = 29;
+      if (!atmosphere.snow) this.group.add(this.curtainMesh);
     }
+  }
+
+  /** Colours the clod about to be thrown: earth, or water off a soaked track. */
+  private paintClod(wetness: number) {
+    const c = this.tint;
+    if (Math.random() < wetness * 0.55 - 0.12) {
+      c.set('#8b959b').multiplyScalar(0.45 + Math.random() * 0.4);
+      this.clods[this.clodCursor].size *= 0.45;
+    } else {
+      c.set(this.surface === 'turf' ? (Math.random() < 0.35 ? '#4c5a26' : '#43381f') : this.surface === 'dirt' ? '#7d5f42' : '#3a332c');
+      c.multiplyScalar((0.8 + Math.random() * 0.45) * (1 - 0.42 * Math.min(1, wetness)));
+    }
+    this.clodMesh.setColorAt(this.clodCursor, c);
+    this.clodMesh.instanceColor!.needsUpdate = true;
   }
 
   private spawn(pool: Puff[], cursor: number, x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number, size: number) {
@@ -248,7 +323,11 @@ export class TrackEffects {
   update(dt: number, time: number, horses: HorseSimState[], focus: THREE.Vector3, rain: number, wetness: number) {
     const dusty = Math.max(0, 1 - wetness * 1.1);
     // Wet turf throws up a pale spray instead of dust
-    const spray = this.surface === 'dirt' ? 0 : Math.min(1, wetness * 1.3);
+    const spray = Math.min(1, wetness * 1.3) * (this.surface === 'dirt' ? 0.8 : 1);
+    (this.puffMat.uniforms.uColor.value as THREE.Color).copy(this.dry).lerp(this.soaked, Math.min(1, wetness * 1.4));
+    this.puffMat.uniforms.uStrength.value = this.surface === 'dirt' ? 0.5 - 0.16 * Math.min(1, wetness) : 0.2 + 0.1 * Math.min(1, wetness);
+    const rider = this.riderId ? horses.find((h) => h.id === this.riderId) : undefined;
+    this.clodNear.value.set(rider ? 0.28 : 1.2, rider ? 0.95 : 3.2);
     const jump = this.lastFocus.distanceToSquared(focus);
     if (dt > 0.001 && jump < 9) this.travel.lerp(this.p.subVectors(focus, this.lastFocus).divideScalar(dt), Math.min(1, dt * 6));
     this.lastFocus.copy(focus);
@@ -279,7 +358,7 @@ export class TrackEffects {
 
       const effort = Math.min(1, h.speedKmh / 62) * (h.sprint.activeBoostRemaining > 0 ? 1.35 : 1);
       const hind = beat < 2;
-      const throwN = this.surface === 'synthetic' ? 1 : Math.round((hind ? 3 : 1) * (1 + wetness));
+      const throwN = this.surface === 'synthetic' ? 1 : Math.round((hind ? 4 : 2) * (1 + 1.3 * wetness));
       for (let c = 0; c < throwN; c++) {
         const k = 2.2 + Math.random() * 4.2 * effort;
         this.spawn(
@@ -289,8 +368,10 @@ export class TrackEffects {
           -fz * k + (Math.random() - 0.5) * 1.5 + fz * h.speedMs * 0.16,
           1.0, 0.018 + Math.random() * Math.random() * (0.05 + 0.02 * wetness)
         );
+        this.paintClod(wetness);
         this.clodCursor = (this.clodCursor + 1) % this.clods.length;
       }
+      if (rider && rider !== h) this.pelt(rider, h, x, z, wetness);
       if (Math.max(dusty, spray) > 0.05 && Math.random() < (this.surface === 'dirt' ? 1 : 0.5 + 0.4 * spray)) {
         const drag = h.speedMs * 0.3;
         this.spawn(
@@ -338,8 +419,38 @@ export class TrackEffects {
 
     if (this.rainMesh) {
       this.rainUniforms.uTime.value = time;
-      this.rainUniforms.uAmount.value = rain;
+      // The wind comes and goes, and the rain with it
+      const gust = 0.5 + 0.32 * Math.sin(time * 0.47) + 0.18 * Math.sin(time * 1.31 + 2);
+      this.rainUniforms.uGust.value += (gust - this.rainUniforms.uGust.value) * Math.min(1, dt * 2);
+      this.rainUniforms.uAmount.value = rain * (0.8 + 0.35 * this.rainUniforms.uGust.value);
       this.rainMesh.visible = rain > 0.02;
+      this.curtainMesh!.visible = rain > 0.12;
+    }
+  }
+
+  /** What the hooves in front send into the rider's face. */
+  private pelt(rider: HorseSimState, h: HorseSimState, x: number, z: number, wetness: number) {
+    const fx = Math.cos(rider.headingRad);
+    const fz = Math.sin(rider.headingRad);
+    const ahead = (h.worldX - rider.worldX) * fx + (h.worldZ - rider.worldZ) * fz;
+    const aside = Math.abs((h.worldZ - rider.worldZ) * fx - (h.worldX - rider.worldX) * fz);
+    if (ahead < 2 || ahead > 13 || aside > 1.8) return;
+    const share = this.surface === 'dirt' ? 1 : this.surface === 'turf' ? 0.35 + 0.5 * wetness : 0.3;
+    const n = Math.round((3 + Math.random() * 4) * share * (1.15 - ahead / 16));
+    for (let i = 0; i < n; i++) {
+      const t = 0.3 + Math.random() * 0.34 + ahead * 0.012;
+      const lat = (Math.random() - 0.5) * 2.6;
+      const run = rider.speedMs * t + 0.5;
+      const tx = rider.worldX + fx * run - fz * lat;
+      const tz = rider.worldZ + fz * run + fx * lat;
+      const ty = rider.worldY + 1.75 + (Math.random() - 0.35) * 1.3;
+      this.spawn(
+        this.clods, this.clodCursor, x, h.worldY + 0.06, z,
+        (tx - x) / t, (ty - h.worldY) / t + 4.9 * t, (tz - z) / t,
+        t + 0.25, 0.007 + Math.random() ** 3 * (0.026 + 0.016 * wetness)
+      );
+      this.paintClod(wetness);
+      this.clodCursor = (this.clodCursor + 1) % this.clods.length;
     }
   }
 }

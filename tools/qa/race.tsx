@@ -15,6 +15,7 @@ import { courseFor } from '../../src/data/tracks';
 import { HIPPODROMES, HORSES, JOCKEYS } from '../../src/data/roster';
 import { createDefaultSettings } from '../../src/engine/SaveGameManager';
 import { clipCaption } from '../../src/engine/raceNewspaper';
+import { RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
 import { PostRaceModal } from '../../src/components/PostRaceModal';
 import { PhotoFinishEntry, RaceResultSummary } from '../../src/types/game';
 
@@ -66,6 +67,14 @@ function App() {
   );
 }
 createRoot(document.getElementById('root')!).render(<App />);
+
+const stepRace = RaceSimulationEngine.prototype.step;
+/** The running race, for a page that wants to put its horses somewhere: `w.stage` is called before every step. */
+RaceSimulationEngine.prototype.step = function (dt, input) {
+  w.sim = this;
+  w.stage?.(this);
+  stepRace.call(this, dt, input);
+};
 
 let drove = false;
 /** Plays like a decent human: drives on the beat, drifts inside, whips in the straight. */

@@ -39,6 +39,12 @@ export interface RigUniforms {
   uFace: { value: number[] };
   /** 1 while the picture is taken through this rider's eyes: closer arms, separate hands. */
   uOwn: { value: number };
+  /** 1 while the hands are the finely carved ones. */
+  uFine: { value: number };
+  /** -1 breathing in to 1 breathing out: nostrils and flanks go with it. */
+  uBreath: { value: number };
+  /** 1 paints the loose mane on the coat; 0 leaves the crest bare for one that is plaited, tied up or cropped. */
+  uManePaint: { value: number };
 }
 
 export function createRigUniforms(): RigUniforms {
@@ -51,6 +57,9 @@ export function createRigUniforms(): RigUniforms {
     uDirt: { value: 0 },
     uFace: { value: [0, 0, 0, 0, 0] },
     uOwn: { value: 0 },
+    uFine: { value: 0 },
+    uBreath: { value: 0 },
+    uManePaint: { value: 1 },
   };
 }
 
@@ -113,7 +122,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.6 });
   patch(
     mat,
-    'hrs-coat-6',
+    'hrs-coat-7',
     {
       ...u,
       uBase: { value: base },
@@ -128,6 +137,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
       uSeed: { value: h * 0.137 },
     },
     {
+      vertexDecl: 'uniform float uBreath;',
       vertex: /* glsl */ `
         // Muscle bellies bunch and release with the stride
         float hq = exp(-dot((position - vec3(-.52,1.2,sign(position.z)*.2)) * vec3(4.2,4.2,5.), (position - vec3(-.52,1.2,sign(position.z)*.2)) * vec3(4.2,4.2,5.)));
@@ -135,9 +145,12 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         float side = sign(position.z) * .35;
         float flex = hq * sin(6.2832 * (uPhase + .10) + side) + sh * sin(6.2832 * (uPhase + .55) + side);
         float rib = exp(-dot((position - vec3(-.02,1.15,0.)) * vec3(3.4,3.,1.), (position - vec3(-.02,1.15,0.)) * vec3(3.4,3.,1.)));
-        transformed += normal * (flex * .010 * uSpeed + rib * .007 * sin(6.2832 * uPhase + uTime * 1.6 * (1. - uSpeed)));`,
+        transformed += normal * (flex * .017 * uSpeed + rib * (.007 * sin(6.2832 * uPhase + uTime * 1.6 * (1. - uSpeed)) - .013 * uBreath));
+        // Nostrils open wide on every breath in
+        vec3 nq = (vec3(position.xy, abs(position.z)) - vec3(1.652, 1.487, .052)) * vec3(24., 26., 30.);
+        transformed += vec3(.004, .003, sign(position.z) * .011) * exp(-dot(nq, nq)) * (.45 - .55 * uBreath);`,
       fragDecl: /* glsl */ `
-        uniform vec3 uBase, uSecond, uDark, uMuzzle, uMane; uniform float uPoints, uBlaze, uDapple, uSeed; uniform vec4 uSocks;
+        uniform vec3 uBase, uSecond, uDark, uMuzzle, uMane; uniform float uManePaint, uPoints, uBlaze, uDapple, uSeed; uniform vec4 uSocks;
         float seg(vec2 p, vec2 a, vec2 b){ vec2 d = b - a; return distance(p, a + d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }
         float groove(vec2 p, vec2 a, vec2 b, float w){ float d = seg(p, a, b) / w; return exp(-d * d); }
         // Furrows between the big muscle groups, 0..1
@@ -209,7 +222,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         c *= mix(.36, 1.0, smoothstep(.10, .92, ao));
         // The mane lies over to the right in thick, wavy locks; the loose hair cards only fray its edge
         float along = (b.x - .46) / .70, over = b.z + .012;
-        float inMane = smoothstep(-.02, .05, along) * (1. - smoothstep(1.0, 1.05, along)) * smoothstep(1.36, 1.44, b.y);
+        float inMane = smoothstep(-.02, .05, along) * (1. - smoothstep(1.0, 1.05, along)) * smoothstep(1.36, 1.44, b.y) * uManePaint;
         float mane = 0., locks = 0.;
         if (inMane > .01) {
           float fall = max(0., over) + max(0., 1.0 - normalize(vBindN).y) * .10;
@@ -332,7 +345,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
   }
   patch(
     mat,
-    'hrs-silk-10',
+    'hrs-silk-11',
     {
       ...u,
       uSilk,
@@ -350,14 +363,20 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
         float flut = sin(position.x * 26. - uTime * 34.) * sin(position.z * 19. + uTime * 21.) + .6 * sin(position.y * 31. + uTime * 27.);
         transformed += normal * cloth_ * (uSpeed * (.0045 * flut + .003) * (1. + .7 * uOwn) - .014 * uOwn);`,
       fragDecl: /* glsl */ `
-        uniform sampler2D uSilk; uniform float uHasSilk, uOwn;
+        uniform sampler2D uSilk; uniform float uHasSilk, uFine;
         uniform vec3 uPal[11]; uniform vec3 uAlt, uSleeveAlt; uniform int uPattern;
         float star5(vec2 p, float r){ float a = atan(p.x, p.y) + 3.14159; float s = 6.28318 / 5.; float m = cos(floor(.5 + a / s) * s - a) * length(p); return smoothstep(.006, -.006, m - r * .62) * step(length(p), r * 1.25); }`,
       color: /* glsl */ `
         int part = int(vData.y + .5); float ao = vData.x / 255.0; vec3 b = vBind;
-        // Through the rider's own eyes the hands are the finely carved ones
-        if (uOwn > .5 && (abs(vData.y - 8.) < .5 || abs(vData.y - 10.) < .5)) discard;
+        if (part == 0 && b.y > 1.6 && b.x * .816 + b.y * .578 < 1.2) ao = max(ao, .6);
+        // Seen from near the hands are the finely carved ones
+        if (uFine > .5 && (abs(vData.y - 8.) < .5 || abs(vData.y - 10.) < .5)) discard;
+        // Jacket and breeches meet in one clean line across the hips, whichever of the two shells lies on top
+        float lap = b.y * .816 - b.x * .578;
+        float waist = b.x * .816 + b.y * .578 - (part == 0 ? 0. : max(0., mix(1.36, 1.40, smoothstep(.03, .09, abs(b.z))) - lap) * 1.35);
+        if ((part == 0 || part == 2) && b.y > 1.6 && waist < 1.4) part = waist > 1.118 ? 0 : 2;
         vec3 c = uPal[clamp(part, 0, 10)];
+        if (part == 2 && b.y > 1.6) c *= 1. - .35 * smoothstep(1.104, 1.110, waist);
         float s = b.x * .93 + b.y * .37, z = b.z;
         if (part == 0) {
           float m = 0.0; float cs = 1.005;
