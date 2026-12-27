@@ -37,6 +37,8 @@ export interface RigUniforms {
   uDirt: { value: number };
   /** How far the rider's face is into each expression: smile, open mouth, effort, blink, surprise. */
   uFace: { value: number[] };
+  /** 1 while the picture is taken through this rider's eyes: closer arms, separate hands. */
+  uOwn: { value: number };
 }
 
 export function createRigUniforms(): RigUniforms {
@@ -48,6 +50,7 @@ export function createRigUniforms(): RigUniforms {
     uWet: { value: 0 },
     uDirt: { value: 0 },
     uFace: { value: [0, 0, 0, 0, 0] },
+    uOwn: { value: 0 },
   };
 }
 
@@ -324,7 +327,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
   }
   patch(
     mat,
-    'hrs-silk-9',
+    'hrs-silk-10',
     {
       ...u,
       uSilk,
@@ -335,18 +338,20 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
       uPattern: { value: PATTERN_ID[jockey.extraSilkPattern ?? jockey.silkPattern] ?? 0 },
     },
     {
-      vertexDecl: 'attribute vec3 face0, face1, face2, face3, face4; uniform float uFace[5];',
+      vertexDecl: 'attribute vec3 face0, face1, face2, face3, face4; uniform float uFace[5], uOwn;',
       vertex: /* glsl */ `
         transformed += face0 * uFace[0] + face1 * uFace[1] + face2 * uFace[2] + face3 * uFace[3] + face4 * uFace[4];
         float cloth_ = 1.0 - step(1.5, aData.y);
         float flut = sin(position.x * 26. - uTime * 34.) * sin(position.z * 19. + uTime * 21.) + .6 * sin(position.y * 31. + uTime * 27.);
-        transformed += normal * cloth_ * uSpeed * (.0045 * flut + .003);`,
+        transformed += normal * cloth_ * (uSpeed * (.0045 * flut + .003) * (1. + .7 * uOwn) - .014 * uOwn);`,
       fragDecl: /* glsl */ `
-        uniform sampler2D uSilk; uniform float uHasSilk;
+        uniform sampler2D uSilk; uniform float uHasSilk, uOwn;
         uniform vec3 uPal[11]; uniform vec3 uAlt, uSleeveAlt; uniform int uPattern;
         float star5(vec2 p, float r){ float a = atan(p.x, p.y) + 3.14159; float s = 6.28318 / 5.; float m = cos(floor(.5 + a / s) * s - a) * length(p); return smoothstep(.006, -.006, m - r * .62) * step(length(p), r * 1.25); }`,
       color: /* glsl */ `
         int part = int(vData.y + .5); float ao = vData.x / 255.0; vec3 b = vBind;
+        // Through the rider's own eyes the hands are the finely carved ones
+        if (uOwn > .5 && (abs(vData.y - 8.) < .5 || abs(vData.y - 10.) < .5)) discard;
         vec3 c = uPal[clamp(part, 0, 10)];
         float s = b.x * .93 + b.y * .37, z = b.z;
         if (part == 0) {
@@ -395,9 +400,9 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
           c = mix(vec3(.012, .016, .022), mix(uPal[5], uAlt, .35) * .5 + .02, smoothstep(2.075, 2.135, b.y + .10 * abs(z)) * .75);
         }
         if (part == 8) {
-          // Creased leather: worn pale on the ridges, black in the folds
+          // Creased pale leather: worn light on the ridges, dark in the folds
           float fold = abs(hrsNoise(b * vec3(46., 70., 58.)) * 2. - 1.) * .65 + abs(hrsNoise(b * 135. + 3.) * 2. - 1.) * .35;
-          c = mix(vec3(.012, .011, .011), vec3(.062, .056, .053), smoothstep(.05, .75, fold));
+          c = mix(vec3(.17, .155, .14), vec3(.52, .495, .455), smoothstep(.02, .5, fold));
           c *= .8 + .4 * hrsNoise(b * 420.);
         }
         if (part == 9) {

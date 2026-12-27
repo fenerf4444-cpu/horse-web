@@ -1,3 +1,4 @@
+import { ControlsPanel } from './ControlsPanel';
 import { SoundPanel } from './SoundPanel';
 import { WEATHER_NAMES } from '../data/weather';
 import { courseFor } from '../data/tracks';
@@ -2271,7 +2272,7 @@ export const SettingsAndQAScreen: React.FC<{
 
               <label className="clay-card-soft flex flex-col gap-1.5 justify-center p-3 rounded-2xl">
                 <span className="font-extrabold text-slate-800">
-                  Joystick Hassasiyeti ({settings.joystickSensitivity.toFixed(1)}x)
+                  Yön hassasiyeti ({settings.joystickSensitivity.toFixed(1)}x)
                 </span>
                 <input
                   type="range"
@@ -2326,7 +2327,8 @@ export const SettingsAndQAScreen: React.FC<{
           )}
 
           {tab === 'controls' && (
-            <div className="flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
+            <div className="flex-1 min-h-0 flex flex-col gap-3 lg:overflow-y-auto">
+              <ControlsPanel settings={settings} onChange={onUpdateSettings} />
               <div className="shrink-0 clay-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
                 <div className="sm:col-span-2 lg:col-span-3 flex items-center gap-2 text-xs font-extrabold text-amber-700 uppercase tracking-wider">
                   <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -2335,7 +2337,6 @@ export const SettingsAndQAScreen: React.FC<{
                 {[
                   ['banterEnabled', 'Atların ve Jokeylerin Laf Atması'],
                   ['cinematicOvertakes', 'Sinematikler (açılış, at tanıtımı, laf atma, bitiş)'],
-                  ['leftHandedMobile', 'Mobil Solak Kontrol Düzeni'],
                   ['vibrationEnabled', 'Mobil Dokunsal Titreşim'],
                   ['autoAdvanceCareer', 'Kariyer Sonraki Yarış Hızlı Geçişi'],
                 ].map(([key, label]) => (

@@ -3,7 +3,7 @@ import { CAREER_STAGES, HIPPODROMES, HORSES, JOCKEYS } from '../../src/data/rost
 import { rivalStrength, startStory } from '../../src/engine/careerStory';
 import { FIXED_DT, RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
 import { driveReserve, whipWorthIt } from '../../src/engine/pacing';
-import { HorseSimState, PlayerInputState } from '../../src/types/game';
+import { HorseSimState, PlayerInputState, TempoStep } from '../../src/types/game';
 
 type Rider = (i: PlayerInputState, p: HorseSimState, rem: number, t: number, sim: RaceSimulationEngine) => void;
 
@@ -39,6 +39,7 @@ const mash: Rider = (i, _p, _rem, t) => { i.rhythmJustPressed = t % 12 === 0; i.
 const whip = (when: (p: HorseSimState, rem: number) => boolean): Rider => (i, p, rem) => {
   if (p.sprint.charges >= 1 && p.sprint.activeBoostRemaining <= 0 && !p.blockedAhead && when(p, rem)) i.sprintJustPressed = true;
 };
+const step = (choose: (p: HorseSimState, rem: number) => TempoStep): Rider => (i, p, rem) => { i.tempo = choose(p, rem); };
 const riders: Record<string, Rider[]> = {
   idle: [],
   flatOut: [(i, p) => { i.pushHeld = p.pace.effort < 92; }, steer, whip(() => true)],
@@ -53,6 +54,14 @@ const riders: Record<string, Rider[]> = {
   good: [patient, steer, whip((p, rem) => p.pace.stretch && driveReserve(p.stamina, rem) > 1)],
   hinted: [patient, steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem))],
 };
+Object.assign(riders, {
+  buttons: [step((p, rem) => (!p.pace.stretch ? 'cruise' : driveReserve(p.stamina, rem) > 1 ? 'all' : 'push')), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem))],
+  buttonsPull: [step((p, rem) => (p.distance > 600 && p.distance < 700 ? 'hold' : !p.pace.stretch ? 'cruise' : driveReserve(p.stamina, rem) > 1 ? 'all' : 'push')), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem) && p.ride.beat < 0.05)],
+  buttonsLazy: [step((p) => (p.pace.stretch ? 'all' : 'cruise')), steer, whip((p) => p.pace.stretch)],
+  buttonsPush: [step((p) => (p.pace.stretch ? 'all' : 'push')), steer, whip((p) => p.pace.stretch)],
+  buttonsAll: [step(() => 'all'), steer, whip((p) => p.pace.stretch)],
+  buttonsIdle: [step(() => 'cruise')],
+});
 const reps = Number(process.argv[2] ?? 2);
 const blank = (): PlayerInputState => ({ steer: 0, rhythmJustPressed: false, sprintJustPressed: false, easePaceHeld: false, lookYaw: 0 });
 

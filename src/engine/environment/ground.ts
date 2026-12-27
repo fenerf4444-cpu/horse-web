@@ -29,6 +29,8 @@ export function createGround(params: {
   dryField: number;
   /** 1 in daylight; floodlights and rain clouds leave less of the green. */
   lush: number;
+  /** How sharply the trees along the course throw their shade on the grass, 0 under cloud and at night. */
+  shade: number;
   apronFrom: number;
   apronTo: number;
 }): { mesh: THREE.Mesh; uniforms: GroundUniforms } {
@@ -97,6 +99,7 @@ export function createGround(params: {
     uApron: { value: new THREE.Vector2(params.apronFrom, params.apronTo) },
     uDry: { value: params.dryField },
     uLush: { value: params.lush },
+    uShade: { value: params.shade },
     uLap: { value: track.lapLength },
   };
 
@@ -119,7 +122,7 @@ export function createGround(params: {
         '#include <common>',
         /* glsl */ `#include <common>
         uniform sampler2D tTurf, tTurfN, tDirt, tDirtN, tConcrete;
-        uniform float uWet, uHalfW, uSurface, uFinish, uDry, uLush, uLap; uniform vec2 uInner, uApron; uniform vec4 uPack; uniform vec2 uMotion;
+        uniform float uWet, uHalfW, uSurface, uFinish, uDry, uLush, uShade, uLap; uniform vec2 uInner, uApron; uniform vec4 uPack; uniform vec2 uMotion;
         varying vec2 vTrack; varying vec3 vWPos;
         float gHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float gNoise(vec2 p) {
@@ -251,6 +254,13 @@ export function createGround(params: {
           col *= 1.0 - 0.22 * rail;
           col = mix(col, pave, apron);
           nn *= 1.0 - apron * 0.9;
+
+          // Shade of the trees reaching over the rails: crowns with ragged edges and spots of sun between the leaves
+          float reach = smoothstep(uHalfW * 0.15, uHalfW * 1.05, abs(lat + (n1 - 0.5) * 7.0)) * (1.0 - smoothstep(uHalfW + 16.0, uHalfW + 46.0, abs(lat)));
+          float crown = gNoise(vec2(s * 0.085 + lat * 0.05, lat * 0.10 + 3.0)) * 0.72 + gNoise(p * 0.62) * 0.28;
+          float leaves = gNoise(p * 2.1) * 0.6 + gNoise(p * 5.3) * 0.4;
+          float shade = smoothstep(0.44, 0.56, crown + (leaves - 0.5) * 0.24) * (0.8 + 0.2 * smoothstep(0.75, 0.55, leaves)) * reach * uShade * (1.0 - uWet) * (1.0 - apron);
+          col *= mix(vec3(1.0), vec3(0.46, 0.52, 0.56), shade);
 
           float line = 1.0 - smoothstep(0.11, 0.13 + px, abs(s - uFinish));
           col = mix(col, vec3(0.86) * (0.75 + 0.35 * n2), line * course * 0.85);

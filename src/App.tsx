@@ -48,6 +48,7 @@ import { LiveRaceHud } from './components/LiveRaceHud';
 import { FilmMaker } from './components/ShareClip';
 import { clipCaption } from './engine/raceNewspaper';
 import { ReplayHud } from './components/ReplayHud';
+import { ControlsPanel } from './components/ControlsPanel';
 import { SoundPanel } from './components/SoundPanel';
 import { ReplayHud as ReplayState } from './engine/ReplayStage';
 import { PostRaceModal } from './components/PostRaceModal';
@@ -788,18 +789,22 @@ export default function App() {
     (snap: HudSnapshot) => {
       if (!isTutorialRace || snap.phase !== 'racing') return;
       if (snap.raceTimeSec < 5) {
-        setTutorialHint('1/4 Yön: Parmağını sola sürükle ve iç kulvara geç. Virajda iç kulvar daha kısadır ve güç harcatmaz. (Klavye: A ve D)');
+        setTutorialHint(`1/4 Yön: ${settings.steerControl === 'buttons' ? 'Ok tuşlarıyla' : settings.steerControl === 'tilt' ? 'Telefonu eğerek' : 'Parmağını sürükleyerek'} iç kulvara geç. Virajda iç kulvar daha kısadır ve güç harcatmaz. (Klavye: A ve D)`);
       } else if (snap.pace && !snap.pace.stretch) {
         setTutorialHint(
           snap.blockedAhead
-            ? '3/4 Geçiş: Önün kapalı! Boş tarafa sürükle, ritimle sürerek rakibini geç.'
+            ? '3/4 Geçiş: Önün kapalı! Boş tarafa dön ve rakibini geç.'
+            : settings.tempoControl === 'buttons'
+            ? '2/4 Nefes: Rahat git. Nefesin beyaz çizginin gerisine düşerse Topla’ya bas, yetişsin. (Klavye: Boşluk artırır, S azaltır)'
             : '2/4 Ritim: Halka düğmeye kapandığı anda Sür’e dokun, at hızlanır. Nefes azalırsa Dizgini çek, geri dolar. (Klavye: Boşluk ve S)'
         );
       } else {
-        setTutorialHint('4/4 Son düzlük: Ritimle sür, Kamçı parlayınca halkada vur. Üst üste vurursan at küser! (Klavye: Shift)');
+        setTutorialHint(settings.tempoControl === 'buttons'
+          ? '4/4 Son düzlük: Önce İt. Nefesin bitişe yetince Bastır, Kamçı parlayınca vur. Üst üste vurursan at küser! (Klavye: Shift)'
+          : '4/4 Son düzlük: Ritimle sür, Kamçı parlayınca halkada vur. Üst üste vurursan at küser! (Klavye: Shift)');
       }
     },
-    [isTutorialRace]
+    [isTutorialRace, settings.steerControl, settings.tempoControl]
   );
 
   const handleRaceFinished = useCallback(
@@ -1045,6 +1050,7 @@ export default function App() {
             <div className="anim-modal-enter w-full max-w-sm max-h-full overflow-y-auto clay-card p-5 flex flex-col gap-2.5" onClick={(e) => e.stopPropagation()}>
               <h2 className="font-display-turf text-3xl font-black italic text-slate-900 text-center">Ayarlar</h2>
               <SoundPanel settings={settings} onChange={updateSettings} />
+            <ControlsPanel settings={settings} onChange={updateSettings} />
               <div role="radiogroup" aria-label="Görüntü kalitesi" className="clay-card-soft p-1.5 pl-3 rounded-2xl flex items-center justify-between gap-1 text-sm font-bold text-slate-800">
                 <span>Görüntü</span>
                 <span className="flex">
@@ -2438,6 +2444,7 @@ export default function App() {
               <span>{settings.cinematicOvertakes ? 'Açık' : 'Gizli'}</span>
             </button>
             <SoundPanel settings={settings} onChange={updateSettings} />
+            <ControlsPanel settings={settings} onChange={updateSettings} />
             <button
               onClick={leaveRace}
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
