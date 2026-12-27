@@ -894,9 +894,9 @@ export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfi
   const group = new THREE.Group();
   const theme = hippo.environmentTheme;
   const high = theme === 'highland' ? 1.9 : theme === 'steppe' ? 1.1 : theme === 'coastal' ? 1.2 : theme === 'mediterranean' ? 1.4 : 0.7;
-  const snowLine = hippo.landmark === 'snowpeaks' ? 62 : hippo.landmark === 'lake' ? 96 : 0;
   const base = LAND[hippo.landmark ?? ''] ?? (theme === 'steppe' ? '#6f6c46' : theme === 'mediterranean' ? '#4f6140' : '#3f5a3c');
-  for (let layer = 0; layer < 3; layer++) {
+  // Places with a landscape of their own only need the farthest line of hills
+  for (let layer = hippo.landmark ? 2 : 0; layer < 3; layer++) {
     const b = new MeshBuilder();
     const r = 620 + layer * 170;
     const n = 96;
@@ -911,22 +911,12 @@ export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfi
       const a1 = ((i + 1) / n) * Math.PI * 2;
       const c0: [number, number] = [Math.cos(a0) * r, Math.sin(a0) * r];
       const c1: [number, number] = [Math.cos(a1) * r, Math.sin(a1) * r];
-      const h0 = h(i);
-      const h1 = h(i + 1);
-      b.quad([c0[0], -2, c0[1]], [c1[0], -2, c1[1]], [c1[0] * 1.12, h1, c1[1] * 1.12], [c0[0] * 1.12, h0, c0[1] * 1.12], base, [0.9, 0.9, 1.1, 1.1]);
-      if (snowLine && h0 > snowLine && h1 > snowLine) {
-        const at = (c: [number, number], top: number, y: number): [number, number, number] => {
-          const k = 1 + 0.12 * ((y + 2) / (top + 2)) - 0.001;
-          return [c[0] * k, y, c[1] * k];
-        };
-        const ragged = snowLine + 12 * Math.sin(i * 2.7);
-        b.quad(at(c0, h0, ragged), at(c1, h1, snowLine + 12 * Math.sin((i + 1) * 2.7)), at(c1, h1, h1), at(c0, h0, h0), '#e9f0f7', [0.82, 0.82, 1, 1]);
-      }
+      b.quad([c0[0], -2, c0[1]], [c1[0], -2, c1[1]], [c1[0] * 1.12, h(i + 1), c1[1] * 1.12], [c0[0] * 1.12, h(i), c0[1] * 1.12], base, [0.9, 0.9, 1.1, 1.1]);
     }
     const m = new THREE.Mesh(b.build(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
     group.add(m);
   }
-  if (hippo.landmark) group.add(createLandmark(hippo.landmark, rnd, night));
+  if (hippo.landmark) group.add(createLandmark(hippo.landmark, track, rnd, night));
   const towers = hippo.landmark && hippo.landmark !== 'bay' ? 0 : theme === 'metropolis' ? 34 : theme === 'arena' ? 22 : theme === 'coastal' ? 16 : 6;
   const facade = canvasTexture(128, 256, (c) => {
     c.fillStyle = night ? '#1a2130' : '#d8d5cc';

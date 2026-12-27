@@ -66,7 +66,7 @@ export function createTrees(params: {
   };
   const standFrom = 0;
   const standTo = track.straightLength;
-  const n = Math.round(260 * density);
+  const n = Math.round((hippo.landmark ? 60 : 260) * density);
   for (let i = 0; i < n; i++) {
     const s = rnd() * track.lapLength;
     const home = s > standFrom && s < standTo;
@@ -75,12 +75,15 @@ export function createTrees(params: {
     add(p.x + p.normalX * lat, p.z + p.normalZ * lat, kinds[Math.floor(rnd() * kinds.length)], home ? 1.3 : 1);
   }
   // Woods all round: a dense edge a few rows deep, so the course runs through a clearing
-  const wood = ['broad', 'pine', 'broad', 'young', kinds[0], 'broad'];
-  const rows = density > 0.9 ? 4 : density > 0.6 ? 3 : 2;
+  const open = hippo.landmark !== undefined;
+  const wood = open ? kinds : ['broad', 'pine', 'broad', 'young', kinds[0], 'broad'];
+  // Where the country itself is the sight, the trees stand apart and leave the view free
+  const rows = open ? 1 : density > 0.9 ? 4 : density > 0.6 ? 3 : 2;
   for (let row = 0; row < rows; row++) {
     for (let s = 0; s < track.lapLength; s += (4.6 + row * 1.6) / Math.max(0.6, density)) {
       const p = track.sampleCenterline(s);
       const behindStand = p.isHomeStraight && s > track.straightLength * 0.1;
+      if (open && !behindStand && Math.sin(s * 0.031) + Math.sin(s * 0.0117 + 2) < 0.75) continue;
       const o = halfW + (behindStand ? 74 : 15) + row * 7.5 + rnd() * 7;
       add(p.x + p.normalX * o, p.z + p.normalZ * o, wood[Math.floor(rnd() * wood.length)], (behindStand ? 1.15 : 0.82) + row * 0.13);
       if (row === 0 && !behindStand) add(p.x + p.normalX * (o - 5), p.z + p.normalZ * (o - 5), 'bush', 1.15);
@@ -88,7 +91,7 @@ export function createTrees(params: {
   }
   // and a wood in the middle of the oval, between the stretches
   const inner = track.turnRadius - halfW - 46;
-  for (let k = 0; k < 230 * density; k++) {
+  for (let k = 0; k < (open ? 40 : 230) * density; k++) {
     const x = (rnd() - 0.5) * (track.straightLength * 0.9);
     const z = -inner * (0.05 + 0.8 * rnd());
     if (inner > 10) onInfield(x, z, wood[Math.floor(rnd() * wood.length)], 0.8);
