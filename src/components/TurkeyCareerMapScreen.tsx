@@ -616,7 +616,7 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
 
           <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
             <div className="clay-card-soft px-2.5 py-1.5 rounded-xl font-bold text-slate-700">
-              Bölge: <strong className="text-emerald-700">{totalRegionalWins}/110</strong>
+              Bölge: <strong className="text-emerald-700">{totalRegionalWins}/{HIPPODROMES.length * 10}</strong>
             </div>
             <div className="clay-card-soft px-2.5 py-1.5 rounded-xl font-bold text-slate-700">
               Kupa:{' '}
