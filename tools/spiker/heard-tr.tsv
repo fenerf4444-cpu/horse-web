@@ -1,974 +1,149 @@
-h--15f-ahbatur/alone	0.84	2.13s	seed 1	Şahbatur uçuyor! Kimse yetişemiyor!	Şahbatur uçuyor, kimse yetişemiyor.
-h--15f-ahbatur/ask	0.94	0.98s	seed 1	Şahbatur mu?	Şahbatur mu?
-h--15f-ahbatur/back	1.00	2.25s	seed 1	Şahbatur arkalarda, acele etmiyor.	Şahbatur arkalarda acele etmiyor
-h--15f-ahbatur/boxed	1.00	2.24s	seed 1	Şahbatur sıkıştı, kendine yer arıyor.	Şahbatur sıkıştı, kendine yer arıyor.
-h--15f-ahbatur/clear	1.00	1.76s	seed 2	Şahbatur farkı açıyor!	Şahbatur farkı açıyor
-h--15f-ahbatur/comes	0.84	1.96s	seed 1	Şahbatur geliyor! Şahbatur geliyor!	Şahbatur geliyor! Şahbatur geliyor!
-h--15f-ahbatur/fades	0.98	1.64s	seed 1	Şahbatur yoruldu, geriliyor!	Şahbatur'u yoruldu, geriliyor!
-h--15f-ahbatur/fourth	1.00	1.61s	seed 1	Onları Şahbatur izliyor.	Onları Şahbatur izliyor
-h--15f-ahbatur/holds	1.00	1.92s	seed 1	Şahbatur direniyor, bırakmıyor!	Şahbatur direniyor, bırakmıyor.
-h--15f-ahbatur/inside	0.97	2.39s	seed 1	İçeriden Şahbatur sokuldu!	İçeriden Şahbatur Sokuldu
-h--15f-ahbatur/lead	1.00	1.62s	seed 1	Önde Şahbatur var.	Önde Şahbatur var.
-h--15f-ahbatur/meet	1.00	1.48s	seed 2	Karşınızda Şahbatur!	Karşınızda Şahbatur
-h--15f-ahbatur/moves	0.94	1.56s	seed 3	Şahbatur atağa kalktı!	Şahbaturata kalktı
-h--15f-ahbatur/or	1.00	1.33s	seed 1	Yoksa Şahbatur mu?	Yoksa Şahbatur mu?
-h--15f-ahbatur/outside	0.95	2.06s	seed 1	Dıştan Şahbatur geliyor!	Duştan Şahbatur geliyor
-h--15f-ahbatur/pace	1.00	1.77s	seed 3	Tempoyu Şahbatur belirliyor.	Tempoyu Şahbatur belirliyor.
-h--15f-ahbatur/place2	0.90	1.96s	seed 1	İkinci Şahbatur.	İyikinci Şahbatu
-h--15f-ahbatur/place3	0.88	1.73s	seed 1	Üçüncü Şahbatur.	Üçüncü Şahbatur
-h--15f-ahbatur/place4	0.79	1.28s	seed 3	Dördüncü Şahbatur.	4. Şahbatur
-h--15f-ahbatur/second	0.90	1.72s	seed 1	Hemen arkasında Şahbatur.	Hemen arkasında Şahbatur
-h--15f-ahbatur/storms	0.83	1.61s	seed 1	Şahbatur öne fırladı!	Şahbatürüne fulladı
-h--15f-ahbatur/takes	1.00	1.57s	seed 3	Şahbatur öne geçti!	Şahbatur öne geçti.
-h--15f-ahbatur/third	1.00	1.51s	seed 2	Üçüncü sırada Şahbatur.	Üçüncü sırada Şahbatur
-h--15f-ahbatur/wins	0.85	2.01s	seed 1	Şahbatur kazanıyor! Şahbatur!	Şahbatur kazanıyor! Şahbatur!
-h--15f-ahbatur/won	1.00	1.51s	seed 1	Kazanan Şahbatur!	Kazanan Şahbatur
-h-ayabakan/alone	0.97	2.69s	seed 1	Ayabakan uçuyor! Kimse yetişemiyor!	Ayabakan uçuyor, kimseyi yetişemiyor.
-h-ayabakan/ask	1.00	1.01s	seed 1	Ayabakan mı?	Ayabakan mı?
-h-ayabakan/back	1.00	3.29s	seed 1	Ayabakan arkalarda, acele etmiyor.	Ayabakan arkalarda acele etmiyor.
-h-ayabakan/boxed	0.97	2.82s	seed 1	Ayabakan sıkıştı, kendine yer arıyor.	Ayabakan sıkıştı, kendine yararıyor.
-h-ayabakan/clear	1.00	1.66s	seed 3	Ayabakan farkı açıyor!	Ayabakan farkı açıyor.
-h-ayabakan/comes	1.00	2.47s	seed 1	Ayabakan geliyor! Ayabakan geliyor!	Ayabakan geliyor, Ayabakan geliyor
-h-ayabakan/fades	1.00	2.17s	seed 1	Ayabakan yoruldu, geriliyor!	Aya Bakan yoruldu, geriliyor!
-h-ayabakan/fourth	0.84	1.75s	seed 1	Onları Ayabakan izliyor.	Onları Aya Bakan İzliyor
-h-ayabakan/holds	1.00	1.91s	seed 1	Ayabakan direniyor, bırakmıyor!	Ayabakan direniyor, bırakmıyor.
-h-ayabakan/inside	0.91	2.35s	seed 1	İçeriden Ayabakan sokuldu!	İPLERden Ayabakan Sokuldu
-h-ayabakan/lead	1.00	1.62s	seed 1	Önde Ayabakan var.	Önde Ayabakan var.
-h-ayabakan/meet	1.00	1.48s	seed 2	Karşınızda Ayabakan!	Karşınızda Ayabakan
-h-ayabakan/moves	0.86	1.54s	seed 1	Ayabakan atağa kalktı!	Ayabakan atakattı
-h-ayabakan/or	1.00	1.58s	seed 1	Yoksa Ayabakan mı?	Yoksa Ayabakan mı?
-h-ayabakan/outside	0.86	1.71s	seed 1	Dıştan Ayabakan geliyor!	Züçtan Ayabakan geliyor
-h-ayabakan/pace	0.96	1.68s	seed 1	Tempoyu Ayabakan belirliyor.	Tempoya Ayabakan belirliyor.
-h-ayabakan/place2	0.97	1.76s	seed 1	İkinci Ayabakan.	İlk İnci Ayabakan
-h-ayabakan/place3	0.84	1.72s	seed 1	Üçüncü Ayabakan.	Uçuncu Ayabakan
-h-ayabakan/place4	0.79	1.31s	seed 3	Dördüncü Ayabakan.	4. Ayabakan
-h-ayabakan/second	0.92	1.57s	seed 1	Hemen arkasında Ayabakan.	Hemen arkasında Ayabakan
-h-ayabakan/storms	1.00	1.79s	seed 1	Ayabakan öne fırladı!	Ayabakan öne fırladı.
-h-ayabakan/takes	0.83	1.88s	seed 2	Ayabakan öne geçti!	Ayabakan öne geçti
-h-ayabakan/third	1.00	2.54s	seed 1	Üçüncü sırada Ayabakan.	Üçüncü sırada Ayabakan
-h-ayabakan/wins	1.00	2.20s	seed 3	Ayabakan kazanıyor! Ayabakan!	Ayabakan kazanıyor, Ayabakan
-h-ayabakan/won	0.93	1.70s	seed 1	Kazanan Ayabakan!	Gazanan Ayabakan
-h-bold_pilot/alone	1.00	2.72s	seed 1	Bold Pilot uçuyor! Kimse yetişemiyor!	Bold Pilot uçuyor, kimse yetişemiyor.
-h-bold_pilot/ask	1.00	1.30s	seed 1	Bold Pilot mu?	Bold Pilot Mu
-h-bold_pilot/back	1.00	2.56s	seed 1	Bold Pilot arkalarda, acele etmiyor.	Bold Pilot arkalarda acele etmiyor
-h-bold_pilot/boxed	1.00	2.35s	seed 1	Bold Pilot sıkıştı, kendine yer arıyor.	Bold Pilot sıkıştı, kendine yer arıyor.
-h-bold_pilot/clear	0.84	1.55s	seed 1	Bold Pilot farkı açıyor!	Bold Pilot Farkacure
-h-bold_pilot/comes	1.00	2.84s	seed 2	Bold Pilot geliyor! Bold Pilot geliyor!	Bold Pilot geliyor! Bold Pilot geliyor!
-h-bold_pilot/fades	1.00	2.54s	seed 1	Bold Pilot yoruldu, geriliyor!	Bold Pilot yoruldu, geriliyor!
-h-bold_pilot/fourth	1.00	1.91s	seed 1	Onları Bold Pilot izliyor.	Onları Bold Pilot izliyor.
-h-bold_pilot/holds	0.98	2.03s	seed 1	Bold Pilot direniyor, bırakmıyor!	Bold Pilot direniyor bırakmıyor
-h-bold_pilot/inside	1.00	2.01s	seed 2	İçeriden Bold Pilot sokuldu!	İçeriden Bold Pilot sokuldu.
-h-bold_pilot/lead	1.00	1.60s	seed 2	Önde Bold Pilot var.	Önde Bold Pilot var
-h-bold_pilot/meet	1.00	1.59s	seed 1	Karşınızda Bold Pilot!	Karşınızda Bold Pilot
-h-bold_pilot/moves	0.95	2.17s	seed 2	Bold Pilot atağa kalktı!	Bold Pilot Atak'a kalktı
-h-bold_pilot/or	1.00	1.75s	seed 1	Yoksa Bold Pilot mu?	Yoksa Bold Pilot Mu?
-h-bold_pilot/outside	0.95	1.79s	seed 1	Dıştan Bold Pilot geliyor!	Duştan Bold Pilot Geliyor
-h-bold_pilot/pace	0.96	2.28s	seed 3	Tempoyu Bold Pilot belirliyor.	Tempoya Bold Pilot belirliyor.
-h-bold_pilot/place2	1.00	1.71s	seed 1	İkinci Bold Pilot.	İkinci Bold Pilot
-h-bold_pilot/place3	0.97	2.07s	seed 1	Üçüncü Bold Pilot.	Üçüncü Bold Pilot
-h-bold_pilot/place4	0.98	1.58s	seed 1	Dördüncü Bold Pilot.	Dördüncü Bold Pilot
-h-bold_pilot/second	0.86	2.40s	seed 2	Hemen arkasında Bold Pilot.	En her arkasında Bold Pilot
-h-bold_pilot/storms	0.89	1.60s	seed 1	Bold Pilot öne fırladı!	Bold Pilot ile fırladı
-h-bold_pilot/takes	1.00	1.98s	seed 3	Bold Pilot öne geçti!	Bold Pilot öne geçti
-h-bold_pilot/third	1.00	2.37s	seed 1	Üçüncü sırada Bold Pilot.	Üçüncü sırada Bold Pilot
-h-bold_pilot/wins	1.00	2.34s	seed 1	Bold Pilot kazanıyor! Bold Pilot!	Bold Pilot Kazanıyor! Bold Pilot!
-h-bold_pilot/won	0.97	1.72s	seed 1	Kazanan Bold Pilot!	Kazanan Bold Pilot
-h-bosphorus_star/alone	1.00	2.78s	seed 3	Bosphorus Star uçuyor! Kimse yetişemiyor!	Bosphorus Star uçuyor, kimse yetişemiyor.
-h-bosphorus_star/ask	0.90	1.54s	seed 1	Bosphorus Star mı?	Bosphorus Tarma
-h-bosphorus_star/back	1.00	2.66s	seed 1	Bosphorus Star arkalarda, acele etmiyor.	Bosphorus Star arkalarda acele etmiyor
-h-bosphorus_star/boxed	0.95	2.84s	seed 1	Bosphorus Star sıkıştı, kendine yer arıyor.	Bosphorus Star sıkıştığı kendine yararıyor
-h-bosphorus_star/clear	0.84	1.75s	seed 1	Bosphorus Star farkı açıyor!	Bosphorus Star Farkatio
-h-bosphorus_star/comes	0.97	3.24s	seed 1	Bosphorus Star geliyor! Bosphorus Star geliyor!	Bosphorus Tar Geliyor!  Bosphorus Tar Geliyor!
-h-bosphorus_star/fades	1.00	2.75s	seed 1	Bosphorus Star yoruldu, geriliyor!	Bosphorus Star yoruldu, geriliyor
-h-bosphorus_star/fourth	0.99	2.69s	seed 1	Onları Bosphorus Star izliyor.	Onları Bosphorus Star izliyor
-h-bosphorus_star/holds	0.97	2.54s	seed 1	Bosphorus Star direniyor, bırakmıyor!	Bosphorus Star direnayor. Bırakmıyor.
-h-bosphorus_star/inside	1.00	2.14s	seed 2	İçeriden Bosphorus Star sokuldu!	İçeriden Bosphorus Star sokuldu.
-h-bosphorus_star/lead	0.89	2.33s	seed 1	Önde Bosphorus Star var.	Önde Bosphorus Star var.
-h-bosphorus_star/meet	1.00	1.81s	seed 1	Karşınızda Bosphorus Star!	Karşınızda Bosphorus Star
-h-bosphorus_star/moves	0.98	2.03s	seed 3	Bosphorus Star atağa kalktı!	Bosphorus Taratağa kalktı
-h-bosphorus_star/or	0.95	2.06s	seed 1	Yoksa Bosphorus Star mı?	Yoksa Bosphorus Starma
-h-bosphorus_star/outside	0.96	2.82s	seed 1	Dıştan Bosphorus Star geliyor!	Duştan Bosphorus Star Geliyor
-h-bosphorus_star/pace	0.82	2.16s	seed 1	Tempoyu Bosphorus Star belirliyor.	Tempoyu Bosphorus Star belirliyor.
-h-bosphorus_star/place2	1.00	1.64s	seed 2	İkinci Bosphorus Star.	İkinci Bosphorus Star
-h-bosphorus_star/place3	0.88	1.47s	seed 2	Üçüncü Bosphorus Star.	3. Bosphorus Star
-h-bosphorus_star/place4	0.95	1.75s	seed 1	Dördüncü Bosphorus Star.	Dördüncü Bosphorus Star
-h-bosphorus_star/second	0.89	2.34s	seed 2	Hemen arkasında Bosphorus Star.	En her arkasında Bosphorus Star
-h-bosphorus_star/storms	0.88	2.02s	seed 1	Bosphorus Star öne fırladı!	Bosphorus Star öyle fırladı
-h-bosphorus_star/takes	1.00	1.85s	seed 3	Bosphorus Star öne geçti!	Bosphorus Star öne geçti
-h-bosphorus_star/third	1.00	2.21s	seed 2	Üçüncü sırada Bosphorus Star.	Üçüncü sırada Bosphorus Star
-h-bosphorus_star/wins	0.83	3.31s	seed 1	Bosphorus Star kazanıyor! Bosphorus Star!	Bosphorus Star Kazanıyor! Bosphorus Star!
-h-bosphorus_star/won	1.00	1.92s	seed 2	Kazanan Bosphorus Star!	Kazanan Bosphorus Star
-h-h-131-zl-131-batur/alone	1.00	3.26s	seed 1	Hızlıbatur uçuyor! Kimse yetişemiyor!	Hızlıbatur uçuyor, kimse yetişemiyor.
-h-h-131-zl-131-batur/ask	1.00	1.23s	seed 1	Hızlıbatur mu?	Hızlıbaturmu
-h-h-131-zl-131-batur/back	0.82	3.74s	seed 1	Hızlıbatur arkalarda, acele etmiyor.	Hızlıbatur arkalarda acele etmiyor.
-h-h-131-zl-131-batur/boxed	0.97	3.10s	seed 1	Hızlıbatur sıkıştı, kendine yer arıyor.	Hızlıbatur sıkıştı, kendine yararıyor.
-h-h-131-zl-131-batur/clear	1.00	1.54s	seed 2	Hızlıbatur farkı açıyor!	Hızlıbatur farkı açıyor
-h-h-131-zl-131-batur/comes	1.00	4.23s	seed 1	Hızlıbatur geliyor! Hızlıbatur geliyor!	Hızlıbatur geliyor!  Hızlıbatur geliyor!
-h-h-131-zl-131-batur/fades	0.98	2.30s	seed 1	Hızlıbatur yoruldu, geriliyor!	Hızlıbaturu yoruldu geriliyor
-h-h-131-zl-131-batur/fourth	0.89	1.94s	seed 1	Onları Hızlıbatur izliyor.	Onları hızlıbatur izliyor.
-h-h-131-zl-131-batur/holds	1.00	2.49s	seed 1	Hızlıbatur direniyor, bırakmıyor!	Hızlıbatur direniyor, bırakmıyor!
-h-h-131-zl-131-batur/inside	1.00	2.36s	seed 1	İçeriden Hızlıbatur sokuldu!	İçeriden Hızlıbatur Sokuldu
-h-h-131-zl-131-batur/lead	1.00	1.75s	seed 1	Önde Hızlıbatur var.	Önde Hızlıbatur var
-h-h-131-zl-131-batur/meet	1.00	1.60s	seed 2	Karşınızda Hızlıbatur!	Karşınızda Hızlıbatur
-h-h-131-zl-131-batur/moves	0.93	1.51s	seed 2	Hızlıbatur atağa kalktı!	Hızlıbatur hata kalktı
-h-h-131-zl-131-batur/or	1.00	1.78s	seed 1	Yoksa Hızlıbatur mu?	Yoksa hızlıbatur mu?
-h-h-131-zl-131-batur/outside	0.91	1.92s	seed 1	Dıştan Hızlıbatur geliyor!	Düşten hızlıbatur geliyor
-h-h-131-zl-131-batur/pace	0.92	2.08s	seed 1	Tempoyu Hızlıbatur belirliyor.	Tempoyu Hızlıbatur belirliyor
-h-h-131-zl-131-batur/place2	0.97	2.15s	seed 1	İkinci Hızlıbatur.	İlk İnci Hızlıbatur
-h-h-131-zl-131-batur/place3	0.83	1.76s	seed 1	Üçüncü Hızlıbatur.	Üçüncü Hızlıbatur
-h-h-131-zl-131-batur/place4	0.81	1.53s	seed 3	Dördüncü Hızlıbatur.	4. Hızlıbatur
-h-h-131-zl-131-batur/second	0.94	1.70s	seed 1	Hemen arkasında Hızlıbatur.	Hemen arkasında Hızlıbatur
-h-h-131-zl-131-batur/storms	0.95	2.22s	seed 1	Hızlıbatur öne fırladı!	Hızlıbatur öne fırladı
-h-h-131-zl-131-batur/takes	1.00	1.25s	seed 2	Hızlıbatur öne geçti!	Hızlıbatur öne geçti
-h-h-131-zl-131-batur/third	1.00	2.14s	seed 1	Üçüncü sırada Hızlıbatur.	Üçüncü sırada Hızlıbatur
-h-h-131-zl-131-batur/wins	1.00	2.77s	seed 1	Hızlıbatur kazanıyor! Hızlıbatur!	Hızlıbatur kazanıyor! Hızlıbatur!
-h-h-131-zl-131-batur/won	1.00	1.53s	seed 1	Kazanan Hızlıbatur!	Kazanan Hızlıbatur
-h-kafkasl-131-/alone	0.93	3.36s	seed 1	Kafkaslı uçuyor! Kimse yetişemiyor!	Kafkaslı uçuyor! Kimse yetişemiyor!
-h-kafkasl-131-/ask	0.90	1.05s	seed 1	Kafkaslı mı?	Kafkaslı'ma
-h-kafkasl-131-/back	0.97	2.37s	seed 1	Kafkaslı arkalarda, acele etmiyor.	Hafkaslı arkalarda acele etmiyor.
-h-kafkasl-131-/boxed	0.97	2.30s	seed 1	Kafkaslı sıkıştı, kendine yer arıyor.	Kafkaslı sıkıştı kendine yararıyor.
-h-kafkasl-131-/clear	1.00	1.60s	seed 1	Kafkaslı farkı açıyor!	Kafkaslı farkı açıyor.
-h-kafkasl-131-/comes	1.00	1.98s	seed 1	Kafkaslı geliyor! Kafkaslı geliyor!	Kafkaslı geliyor, Kafkaslı geliyor
-h-kafkasl-131-/fades	1.00	1.81s	seed 1	Kafkaslı yoruldu, geriliyor!	Kafkaslı yoruldu, geriliyor.
-h-kafkasl-131-/fourth	0.94	1.93s	seed 1	Onları Kafkaslı izliyor.	Onları Kafkaslı izliyor.
-h-kafkasl-131-/holds	1.00	2.05s	seed 1	Kafkaslı direniyor, bırakmıyor!	Kafkaslı direniyor, bırakmıyor!
-h-kafkasl-131-/inside	0.89	2.37s	seed 1	İçeriden Kafkaslı sokuldu!	Hiplerden Kafkaslı Sokuldu
-h-kafkasl-131-/lead	1.00	1.94s	seed 2	Önde Kafkaslı var.	Ön de Kafkaslı var
-h-kafkasl-131-/meet	1.00	1.67s	seed 2	Karşınızda Kafkaslı!	Karşınızda Kafkaslı
-h-kafkasl-131-/moves	0.92	1.38s	seed 2	Kafkaslı atağa kalktı!	Kafkaslı hata kalktı
-h-kafkasl-131-/or	1.00	1.41s	seed 1	Yoksa Kafkaslı mı?	Yoksa Kafkaslı mı?
-h-kafkasl-131-/outside	0.95	1.91s	seed 1	Dıştan Kafkaslı geliyor!	Duştan Kafkaslı Geliyor
-h-kafkasl-131-/pace	1.00	2.33s	seed 1	Tempoyu Kafkaslı belirliyor.	Tempoyu Kafkaslı belirliyor
-h-kafkasl-131-/place2	1.00	1.22s	seed 2	İkinci Kafkaslı.	İkinci Kafkaslı
-h-kafkasl-131-/place3	0.99	1.26s	seed 2	Üçüncü Kafkaslı.	Üçüncü Kafkaslı
-h-kafkasl-131-/place4	0.79	1.26s	seed 3	Dördüncü Kafkaslı.	4. Kafkaslı
-h-kafkasl-131-/second	1.00	1.69s	seed 1	Hemen arkasında Kafkaslı.	Hemen arkasında, Kafkaslı
-h-kafkasl-131-/storms	1.00	1.68s	seed 1	Kafkaslı öne fırladı!	Kafkaslı öne fırladı.
-h-kafkasl-131-/takes	1.00	1.32s	seed 2	Kafkaslı öne geçti!	Kafkaslı öne geçti
-h-kafkasl-131-/third	0.89	1.39s	seed 2	Üçüncü sırada Kafkaslı.	3. sırada Kafkaslı
-h-kafkasl-131-/wins	1.00	2.76s	seed 1	Kafkaslı kazanıyor! Kafkaslı!	Kafkaslı kazanıyor! Kafkaslı!
-h-kafkasl-131-/won	1.00	1.50s	seed 1	Kazanan Kafkaslı!	Kazanan Kafkaslı
-h-karayel/alone	1.00	2.56s	seed 1	Karayel uçuyor! Kimse yetişemiyor!	Karayel uçuyor, kimse yetişemiyor.
-h-karayel/ask	0.95	0.96s	seed 2	Karayel mi?	Karayeli mi?
-h-karayel/back	1.00	2.06s	seed 3	Karayel arkalarda, acele etmiyor.	Karayel arkalar da acele etmiyor
-h-karayel/boxed	1.00	2.49s	seed 2	Karayel sıkıştı, kendine yer arıyor.	Karayel sıkıştı kendine yer arıyor.
-h-karayel/clear	1.00	1.28s	seed 1	Karayel farkı açıyor!	Karayel Farkı açıyor
-h-karayel/comes	1.00	2.11s	seed 3	Karayel geliyor! Karayel geliyor!	Karayel geliyor, Karayel geliyor.
-h-karayel/fades	1.00	2.13s	seed 5	Karayel yoruldu, geriliyor!	Karayel yoruldu, geriliyor!
-h-karayel/fourth	1.00	1.42s	seed 3	Onları Karayel izliyor.	Onları Karayel izliyor.
-h-karayel/holds	1.00	1.64s	seed 1	Karayel direniyor, bırakmıyor!	Karayel direniyor bırakmıyor
-h-karayel/inside	0.95	2.20s	seed 1	İçeriden Karayel sokuldu!	İvçer'den Karayel sokuldu.
-h-karayel/lead	1.00	1.61s	seed 1	Önde Karayel var.	Önde Karayel var!
-h-karayel/meet	0.97	1.35s	seed 1	Karşınızda Karayel!	Karşınızda Karayel
-h-karayel/moves	1.00	1.38s	seed 2	Karayel atağa kalktı!	Karayel atağa kalktı
-h-karayel/or	1.00	1.51s	seed 1	Yoksa Karayel mi?	Yoksa Karayel mi?
-h-karayel/outside	0.85	1.76s	seed 1	Dıştan Karayel geliyor!	Lüçtan, Karayel geliyor!
-h-karayel/pace	1.00	1.71s	seed 3	Tempoyu Karayel belirliyor.	Tempoyu Karayel belirliyor.
-h-karayel/place2	1.00	0.96s	seed 2	İkinci Karayel.	İkinci Karayel
-h-karayel/place3	0.82	1.02s	seed 2	Üçüncü Karayel.	3. Karayel
-h-karayel/place4	0.77	1.29s	seed 1	Dördüncü Karayel.	4. Karayel
-h-karayel/second	0.92	1.51s	seed 1	Hemen arkasında Karayel.	Hemen arkasında Karayel
-h-karayel/storms	1.00	1.25s	seed 2	Karayel öne fırladı!	Karayel öne fırladı
-h-karayel/takes	0.82	1.18s	seed 1	Karayel öne geçti!	Karayel öne geçti
-h-karayel/third	1.00	1.32s	seed 2	Üçüncü sırada Karayel.	Üçüncü sırada Karayel
-h-karayel/wins	1.00	2.00s	seed 3	Karayel kazanıyor! Karayel!	Karayel kazanıyor Karayel
-h-karayel/won	0.93	1.44s	seed 1	Kazanan Karayel!	Gazanan Karayel
-h-long_runner/alone	1.00	2.93s	seed 1	Long Runner uçuyor! Kimse yetişemiyor!	Long Runner uçuyor, kimse yetişemiyor
-h-long_runner/ask	0.92	1.72s	seed 1	Long Runner mi?	Long Runner Me
-h-long_runner/back	0.92	2.37s	seed 1	Long Runner arkalarda, acele etmiyor.	Long Runner arkalarda o seletmiyor.
-h-long_runner/boxed	0.97	2.20s	seed 1	Long Runner sıkıştı, kendine yer arıyor.	Long Runner sıkıştı, kendine yararıyor.
-h-long_runner/clear	0.95	1.63s	seed 1	Long Runner farkı açıyor!	Long Runner Farka açıyor
-h-long_runner/comes	1.00	2.43s	seed 1	Long Runner geliyor! Long Runner geliyor!	Long Runner geliyor, Long Runner geliyor.
-h-long_runner/fades	1.00	2.08s	seed 1	Long Runner yoruldu, geriliyor!	Long Runner yoruldu geriliyor
-h-long_runner/fourth	0.95	2.16s	seed 1	Onları Long Runner izliyor.	Onları Long Runner izliyor.
-h-long_runner/holds	0.87	2.00s	seed 1	Long Runner direniyor, bırakmıyor!	Long Runner deneyi bırakmıyor
-h-long_runner/inside	0.92	2.84s	seed 1	İçeriden Long Runner sokuldu!	İtçel'den Long Runner sokuldu.
-h-long_runner/lead	0.88	1.36s	seed 3	Önde Long Runner var.	Und long runner va
-h-long_runner/meet	1.00	1.87s	seed 2	Karşınızda Long Runner!	Karşınızda Long Runner
-h-long_runner/moves	1.00	2.02s	seed 3	Long Runner atağa kalktı!	Long Runner atağa kalktı
-h-long_runner/or	0.83	1.68s	seed 1	Yoksa Long Runner mi?	Heloksa Long Runner Me
-h-long_runner/outside	0.87	2.01s	seed 1	Dıştan Long Runner geliyor!	Lüçtan Long Runner geliyor!
-h-long_runner/pace	1.00	2.21s	seed 1	Tempoyu Long Runner belirliyor.	Tempoyu Long Runner belirliyor.
-h-long_runner/place2	0.85	2.15s	seed 1	İkinci Long Runner.	Yukinji Long Runner
-h-long_runner/place3	0.86	1.37s	seed 2	Üçüncü Long Runner.	3. Long Runner
-h-long_runner/place4	0.91	1.30s	seed 1	Dördüncü Long Runner.	Dördüncü Long Runner
-h-long_runner/second	0.88	2.01s	seed 2	Hemen arkasında Long Runner.	En her arkasında Long Runner
-h-long_runner/storms	1.00	1.51s	seed 1	Long Runner öne fırladı!	Long Runner öne fırladı
-h-long_runner/takes	1.00	1.65s	seed 1	Long Runner öne geçti!	Long Runner öne geçti
-h-long_runner/third	1.00	2.10s	seed 1	Üçüncü sırada Long Runner.	Üçüncü sırada Long Runner
-h-long_runner/wins	1.00	2.22s	seed 1	Long Runner kazanıyor! Long Runner!	Long Runner kazanıyor! Long Runner!
-h-long_runner/won	1.00	2.11s	seed 3	Kazanan Long Runner!	Kazanan Long Runner
-h-piano_sonata/alone	1.00	2.85s	seed 1	Piano Sonata uçuyor! Kimse yetişemiyor!	Piano Sonata Uçuyor, Kimse Yetişemiyor.
-h-piano_sonata/ask	0.92	1.11s	seed 1	Piano Sonata mı?	Piano Sonatama
-h-piano_sonata/back	1.00	2.88s	seed 1	Piano Sonata arkalarda, acele etmiyor.	Piano Sonata arkalarda acele etmiyor.
-h-piano_sonata/boxed	0.94	2.85s	seed 1	Piano Sonata sıkıştı, kendine yer arıyor.	Piano Sonata sıkıştığı kendine yararıyor
-h-piano_sonata/clear	0.90	1.74s	seed 1	Piano Sonata farkı açıyor!	Piano Sonata Farkacior
-h-piano_sonata/comes	1.00	3.39s	seed 1	Piano Sonata geliyor! Piano Sonata geliyor!	Piano Sonata geliyor, Piano Sonata geliyor
-h-piano_sonata/fades	1.00	2.64s	seed 1	Piano Sonata yoruldu, geriliyor!	Piano Sonata yoruldu, geriliyor.
-h-piano_sonata/fourth	0.80	1.95s	seed 1	Onları Piano Sonata izliyor.	Onları Piano Sonata izliyor.
-h-piano_sonata/holds	1.00	2.50s	seed 1	Piano Sonata direniyor, bırakmıyor!	Piano Sonata direniyor, bırakmıyor.
-h-piano_sonata/inside	0.93	2.77s	seed 1	İçeriden Piano Sonata sokuldu!	İçeriden Piano Sonata Sokuldu
-h-piano_sonata/lead	1.00	1.79s	seed 3	Önde Piano Sonata var.	Onde Piano Sonata var?
-h-piano_sonata/meet	1.00	2.02s	seed 2	Karşınızda Piano Sonata!	Karşınızda Piano Sonata
-h-piano_sonata/moves	0.88	1.68s	seed 1	Piano Sonata atağa kalktı!	Piano Sonata atakallı
-h-piano_sonata/or	0.94	1.58s	seed 1	Yoksa Piano Sonata mı?	Yoksa Piano Sonatama
-h-piano_sonata/outside	0.96	1.98s	seed 1	Dıştan Piano Sonata geliyor!	Duştan Piano Sonata geliyor
-h-piano_sonata/pace	0.86	2.16s	seed 1	Tempoyu Piano Sonata belirliyor.	Tempoyu Piano Sonata belirliyor
-h-piano_sonata/place2	1.00	2.16s	seed 1	İkinci Piano Sonata.	İkinci Piano Sonata
-h-piano_sonata/place3	1.00	1.56s	seed 1	Üçüncü Piano Sonata.	Üçüncü Piano Sonata
-h-piano_sonata/place4	0.82	1.82s	seed 1	Dördüncü Piano Sonata.	4. Piano Sonata
-h-piano_sonata/second	0.86	1.81s	seed 1	Hemen arkasında Piano Sonata.	Hemen arkasında Piano Sonata
-h-piano_sonata/storms	1.00	1.83s	seed 1	Piano Sonata öne fırladı!	Piano Sonata öne fırladı.
-h-piano_sonata/takes	1.00	1.94s	seed 1	Piano Sonata öne geçti!	Piano Sonata öne geçti.
-h-piano_sonata/third	1.00	1.62s	seed 2	Üçüncü sırada Piano Sonata.	Üçüncü sırada Piano Sonata
-h-piano_sonata/wins	1.00	2.85s	seed 1	Piano Sonata kazanıyor! Piano Sonata!	Piano Sonata kazanıyor! Piano Sonata!
-h-piano_sonata/won	0.88	1.75s	seed 1	Kazanan Piano Sonata!	Kazanan Piano Sonata
-h-ribella/alone	1.00	3.04s	seed 1	Ribella uçuyor! Kimse yetişemiyor!	Ribella uçuyor, kimse yetişemiyor
-h-ribella/ask	0.94	1.02s	seed 1	Ribella mı?	Ribellam
-h-ribella/back	1.00	2.32s	seed 3	Ribella arkalarda, acele etmiyor.	Ribella arkalarda açele etmiyor.
-h-ribella/boxed	1.00	2.35s	seed 1	Ribella sıkıştı, kendine yer arıyor.	Ribella sıkıştı kendine yer arıyor.
-h-ribella/clear	0.88	1.31s	seed 4	Ribella farkı açıyor!	Ribella Farkacior
-h-ribella/comes	1.00	3.41s	seed 1	Ribella geliyor! Ribella geliyor!	Ribella geliyor, Ribella geliyor
-h-ribella/fades	1.00	2.70s	seed 1	Ribella yoruldu, geriliyor!	Ribella yoruldu geriliyor
-h-ribella/fourth	1.00	1.76s	seed 1	Onları Ribella izliyor.	Onları Ribella izliyor.
-h-ribella/holds	1.00	1.97s	seed 1	Ribella direniyor, bırakmıyor!	Ribella direniyor bırakmıyor
-h-ribella/inside	1.00	2.12s	seed 1	İçeriden Ribella sokuldu!	İçeriden Ribella sokuldu.
-h-ribella/lead	1.00	1.75s	seed 1	Önde Ribella var.	Önder ibella var.
-h-ribella/meet	1.00	1.34s	seed 2	Karşınızda Ribella!	Karşınızda Ribella
-h-ribella/moves	1.00	1.58s	seed 5	Ribella atağa kalktı!	Ribella atağa kalktı.
-h-ribella/or	0.93	1.39s	seed 1	Yoksa Ribella mı?	Yoksa Ribellama
-h-ribella/outside	0.95	1.73s	seed 1	Dıştan Ribella geliyor!	Duştan Ribella geliyor!
-h-ribella/pace	0.96	1.72s	seed 3	Tempoyu Ribella belirliyor.	Tempo yürü bella belirliyor.
-h-ribella/place2	1.00	1.85s	seed 1	İkinci Ribella.	İkinci Ribella
-h-ribella/place3	0.97	1.11s	seed 2	Üçüncü Ribella.	Üçüncü Ribella
-h-ribella/place4	0.87	1.06s	seed 1	Dördüncü Ribella.	Dördüncü Ribella
-h-ribella/second	0.85	1.34s	seed 1	Hemen arkasında Ribella.	Hemen arkasında Ribella
-h-ribella/storms	1.00	1.58s	seed 1	Ribella öne fırladı!	Ribella öne fırladı
-h-ribella/takes	1.00	1.42s	seed 3	Ribella öne geçti!	Ribella öne geçti.
-h-ribella/third	1.00	1.58s	seed 2	Üçüncü sırada Ribella.	Üçüncü sırada Ribella
-h-ribella/wins	1.00	2.77s	seed 1	Ribella kazanıyor! Ribella!	Ribella kazanıyor. Ribella
-h-ribella/won	1.00	2.05s	seed 3	Kazanan Ribella!	Kazanan Ribella
-h-turbo/alone	1.00	2.21s	seed 7	Turbo uçuyor! Kimse yetişemiyor!	Turbo uçuyor. Kimse yetişemiyor.
-h-turbo/ask	1.00	1.57s	seed 3	Turbo mu?	Turbo mu?
-h-turbo/back	1.00	2.43s	seed 7	Turbo arkalarda, acele etmiyor.	Turbo arkalar da acele etmiyor
-h-turbo/boxed	0.96	1.99s	seed 1	Turbo sıkıştı, kendine yer arıyor.	Turbo sıkıştı, kendine yararıyor.
-h-turbo/clear	1.00	1.23s	seed 3	Turbo farkı açıyor!	Turbo Farkı Açıyor
-h-turbo/comes	1.00	1.96s	seed 7	Turbo geliyor! Turbo geliyor!	Turbo geliyor! Turbo geliyor!
-h-turbo/fades	1.00	1.90s	seed 3	Turbo yoruldu, geriliyor!	Turbo yoruldu, geriliyor.
-h-turbo/fourth	1.00	1.58s	seed 3	Onları Turbo izliyor.	Onları Turbo izliyor.
-h-turbo/holds	1.00	2.14s	seed 5	Turbo direniyor, bırakmıyor!	Turbo direniyor bırakmıyor
-h-turbo/inside	1.00	2.14s	seed 1	İçeriden Turbo sokuldu!	İçeriden Turbo Sokuldu
-h-turbo/lead	1.00	1.13s	seed 3	Önde Turbo var.	Onde turbo var?
-h-turbo/meet	1.00	1.31s	seed 2	Karşınızda Turbo!	Karşınızda Turbo
-h-turbo/moves	1.00	1.45s	seed 3	Turbo atağa kalktı!	Turbo atağa kalktı
-h-turbo/or	0.83	1.57s	seed 1	Yoksa Turbo mu?	Yoksa Torbomo
-h-turbo/outside	0.94	1.64s	seed 1	Dıştan Turbo geliyor!	Duştan Turbo geliyor
-h-turbo/pace	1.00	1.69s	seed 1	Tempoyu Turbo belirliyor.	Tempoyu Turbo belirliyor.
-h-turbo/place2	0.83	0.95s	seed 2	İkinci Turbo.	2. Turbo
-h-turbo/place3	0.93	1.60s	seed 1	Üçüncü Turbo.	Üçüncü Turbo
-h-turbo/place4	0.73	0.99s	seed 3	Dördüncü Turbo.	4. Turbo
-h-turbo/second	1.00	1.79s	seed 3	Hemen arkasında Turbo.	Hemen arkasında Turbo!
-h-turbo/storms	1.00	1.55s	seed 5	Turbo öne fırladı!	Turbo öne fırladı
-h-turbo/takes	1.00	1.52s	seed 3	Turbo öne geçti!	Turbo öne geçti
-h-turbo/third	1.00	1.49s	seed 2	Üçüncü sırada Turbo.	Üçüncü sırada Turbo
-h-turbo/wins	1.00	2.47s	seed 1	Turbo kazanıyor! Turbo!	Turbo Kazanıyor Turbo
-h-turbo/won	0.92	1.44s	seed 1	Kazanan Turbo!	Gazanan Turbo
-h-yavuzstar/alone	1.00	3.07s	seed 1	Yavuzstar uçuyor! Kimse yetişemiyor!	Yavuzstar uçuyor, kimse yetişemiyor
-h-yavuzstar/ask	0.95	1.35s	seed 1	Yavuzstar mı?	Yavuz tarmı
-h-yavuzstar/back	1.00	2.73s	seed 3	Yavuzstar arkalarda, acele etmiyor.	Yavuzstar arkalarda acele etmiyor.
-h-yavuzstar/boxed	1.00	2.80s	seed 1	Yavuzstar sıkıştı, kendine yer arıyor.	Yavuzstar sıkıştı kendine yer arıyor
-h-yavuzstar/clear	0.83	1.45s	seed 2	Yavuzstar farkı açıyor!	Yavuzstar farkı açıyor
-h-yavuzstar/comes	0.94	2.99s	seed 1	Yavuzstar geliyor! Yavuzstar geliyor!	Yavuzstar geliyor! Yavuzstar geliyor!
-h-yavuzstar/fades	1.00	2.72s	seed 1	Yavuzstar yoruldu, geriliyor!	Yavuzstar yoruldu, geriliyor
-h-yavuzstar/fourth	1.00	1.61s	seed 3	Onları Yavuzstar izliyor.	Onları Yavuzstar izliyor.
-h-yavuzstar/holds	1.00	2.56s	seed 1	Yavuzstar direniyor, bırakmıyor!	Yavuzstar direniyor, bırakmıyor
-h-yavuzstar/inside	1.00	2.40s	seed 1	İçeriden Yavuzstar sokuldu!	İçeriden Yavuzstar Sokuldu
-h-yavuzstar/lead	1.00	1.12s	seed 2	Önde Yavuzstar var.	Ön de Yavuzstar var.
-h-yavuzstar/meet	1.00	1.47s	seed 2	Karşınızda Yavuzstar!	Karşınızda Yavuzstar
-h-yavuzstar/moves	0.83	1.26s	seed 2	Yavuzstar atağa kalktı!	Yavuzstar atağa kalktı
-h-yavuzstar/or	1.00	1.25s	seed 1	Yoksa Yavuzstar mı?	Yoksa Yavuzstar mı?
-h-yavuzstar/outside	0.95	1.66s	seed 1	Dıştan Yavuzstar geliyor!	Duştan Yavuzstar geliyor
-h-yavuzstar/pace	1.00	2.05s	seed 3	Tempoyu Yavuzstar belirliyor.	Tempoyu Yavuzstar belirliyor.
-h-yavuzstar/place2	0.90	1.71s	seed 1	İkinci Yavuzstar.	Yukinci Yavuzstar
-h-yavuzstar/place3	0.84	1.71s	seed 1	Üçüncü Yavuzstar.	Üçüncü Yavuzstar
-h-yavuzstar/place4	0.80	1.49s	seed 3	Dördüncü Yavuzstar.	4. Yavuzstar
-h-yavuzstar/second	0.95	1.49s	seed 1	Hemen arkasında Yavuzstar.	Hemen arkasında Yavuzstar
-h-yavuzstar/storms	1.00	2.11s	seed 1	Yavuzstar öne fırladı!	Yavuzstar öne fırladı
-h-yavuzstar/takes	1.00	1.62s	seed 3	Yavuzstar öne geçti!	Yavuzstar öne geçti
-h-yavuzstar/third	1.00	3.35s	seed 1	Üçüncü sırada Yavuzstar.	Üçüncü sırada Yavuzstar
-h-yavuzstar/wins	1.00	2.29s	seed 2	Yavuzstar kazanıyor! Yavuzstar!	Yavuzstar kazanıyor! Yavuzstar!
-h-yavuzstar/won	1.00	1.43s	seed 4	Kazanan Yavuzstar!	Kazanan Yavuzstar
-n1/alone	1.00	2.94s	seed 1	Bir numara uçuyor! Kimse yetişemiyor!	Bir numara uçuyor, kimse yetişemiyor.
-n1/ask	1.00	0.96s	seed 1	Bir numara mı?	Bir numaramı.
-n1/back	1.00	2.06s	seed 3	Bir numara arkalarda, acele etmiyor.	Bir numara arkalar da acele etmiyor.
-n1/boxed	1.00	2.36s	seed 1	Bir numara sıkıştı, kendine yer arıyor.	Bir numara sıkıştı kendine yer arıyor.
-n1/clear	1.00	1.62s	seed 1	Bir numara farkı açıyor!	1 numara farkı açıyor.
-n1/comes	1.00	2.12s	seed 1	Bir numara geliyor! bir numara geliyor!	Bir numara geliyor, bir numara geliyor.
-n1/fades	1.00	2.05s	seed 1	Bir numara yoruldu, geriliyor!	Bir numara yoruldu, geriliyor.
-n1/fourth	1.00	1.61s	seed 3	Onları bir numara izliyor.	Onları bir numara izliyor.
-n1/holds	1.00	2.10s	seed 1	Bir numara direniyor, bırakmıyor!	Bir numara direniyor. Bırakmıyor.
-n1/inside	0.94	2.23s	seed 1	İçeriden bir numara sokuldu!	İyi içeriden bir numara sokuldu.
-n1/lead	1.00	1.79s	seed 1	Önde bir numara var.	Önde bir numara var.
-n1/moves	1.00	1.74s	seed 3	Bir numara atağa kalktı!	Bir numara atağa kalktı.
-n1/or	1.00	1.65s	seed 1	Yoksa bir numara mı?	Yoksa bir numaramı!
-n1/outside	0.95	1.66s	seed 1	Dıştan bir numara geliyor!	Duştan bir numara geliyor.
-n1/pace	1.00	1.60s	seed 3	Tempoyu bir numara belirliyor.	Tempo'yu bir numara belirliyor.
-n1/place2	1.00	1.07s	seed 2	İkinci bir numara.	İkinci bir numara
-n1/place3	1.00	1.24s	seed 2	Üçüncü bir numara.	Üçüncü bir numara
-n1/place4	0.80	1.17s	seed 4	Dördüncü bir numara.	4. bir numara
-n1/second	1.00	1.55s	seed 4	Hemen arkasında bir numara.	Hemen arkasında bir numara.
-n1/stall	1.00	1.07s	seed 3	Bir numarada,	Bir numarada
-n1/storms	1.00	1.41s	seed 1	Bir numara öne fırladı!	Bir numara öne fırladı.
-n1/takes	1.00	1.24s	seed 1	Bir numara öne geçti!	Bir numara öne geçti.
-n1/third	1.00	1.35s	seed 4	Üçüncü sırada bir numara.	Üçüncü sırada bir numara.
-n1/wins	1.00	2.04s	seed 1	Bir numara kazanıyor! bir numara!	Bir numara kazanıyor! Bir numara!
-n1/won	0.93	1.51s	seed 1	Kazanan bir numara!	Kazanan bir numara!
-n10/alone	0.97	2.64s	seed 1	On numara uçuyor! Kimse yetişemiyor!	An numara uçuyor, kimse yetişemiyor.
-n10/ask	0.90	1.12s	seed 1	On numara mı?	An numara mı?
-n10/back	0.97	2.33s	seed 1	On numara arkalarda, acele etmiyor.	An numara arkalarda acele etmiyor.
-n10/boxed	1.00	2.43s	seed 1	On numara sıkıştı, kendine yer arıyor.	10 numara sıkıştı kendine yer arıyor.
-n10/clear	1.00	1.55s	seed 1	On numara farkı açıyor!	10 numara farkı açıyor.
-n10/comes	0.93	2.48s	seed 1	On numara geliyor! on numara geliyor!	An numara geliyor. An numara geliyor.
-n10/fades	0.96	2.79s	seed 1	On numara yoruldu, geriliyor!	An numara yoruldu, geriliyor.
-n10/fourth	1.00	1.59s	seed 3	Onları on numara izliyor.	Onları on numara izliyor.
-n10/holds	1.00	2.32s	seed 1	On numara direniyor, bırakmıyor!	10 numara direniyor, bırakmıyor.
-n10/inside	0.91	2.30s	seed 1	İçeriden on numara sokuldu!	İyiceden on numara sokuldu.
-n10/lead	1.00	1.42s	seed 3	Önde on numara var.	Onde on numara var.
-n10/moves	1.00	1.67s	seed 1	On numara atağa kalktı!	10 numara atağa kalktı.
-n10/or	1.00	1.44s	seed 1	Yoksa on numara mı?	Yoksa on numara mı?
-n10/outside	0.95	1.53s	seed 1	Dıştan on numara geliyor!	Duştan on numara geliyor.
-n10/pace	0.92	1.76s	seed 1	Tempoyu on numara belirliyor.	Tam boyu 10 numara belirliyor.
-n10/place2	0.99	1.24s	seed 2	İkinci on numara.	İkinci 10 numara
-n10/place3	1.00	1.21s	seed 3	Üçüncü on numara.	Üçüncü 10 numara
-n10/place4	0.94	1.20s	seed 3	Dördüncü on numara.	4'üncü 10 numara
-n10/second	1.00	1.84s	seed 3	Hemen arkasında on numara.	Hemen arkasında on numara.
-n10/stall	0.90	0.86s	seed 4	On numarada,	Annum Arada.
-n10/storms	0.94	1.80s	seed 1	On numara öne fırladı!	An numara öne fırladı.
-n10/takes	1.00	1.49s	seed 4	On numara öne geçti!	10 numara öne geçti
-n10/third	0.89	1.35s	seed 2	Üçüncü sırada on numara.	3. sırada 10 numara
-n10/wins	1.00	1.90s	seed 1	On numara kazanıyor! on numara!	10 numara kazanıyor 10 numara
-n10/won	1.00	1.49s	seed 3	Kazanan on numara!	Kazanan on numara.
-n11/alone	1.00	3.23s	seed 1	On bir numara uçuyor! Kimse yetişemiyor!	11 numara uçuyor. Kimse yetişemiyor.
-n11/ask	0.92	1.57s	seed 1	On bir numara mı?	An bir numara mı?
-n11/back	1.00	2.86s	seed 3	On bir numara arkalarda, acele etmiyor.	11 numara arkalarda acele etmiyor.
-n11/boxed	1.00	3.04s	seed 1	On bir numara sıkıştı, kendine yer arıyor.	11 numara sıkıştı, kendine yer arıyor.
-n11/clear	1.00	1.69s	seed 3	On bir numara farkı açıyor!	11 numara farkı açıyor.
-n11/comes	1.00	3.56s	seed 1	On bir numara geliyor! on bir numara geliyor!	On bir numara geliyor, on bir numara geliyor.
-n11/fades	1.00	2.82s	seed 1	On bir numara yoruldu, geriliyor!	11 numara yoruldu, geriliyor.
-n11/fourth	1.00	1.72s	seed 3	Onları on bir numara izliyor.	Onları 11 numara izliyor.
-n11/holds	0.97	2.55s	seed 1	On bir numara direniyor, bırakmıyor!	11 numara dileniyor, bırakmıyor!
-n11/inside	1.00	2.72s	seed 1	İçeriden on bir numara sokuldu!	İçeriden on bir numara sokuldu.
-n11/lead	0.92	1.65s	seed 3	Önde on bir numara var.	Kunde on bir numara var?
-n11/moves	1.00	1.79s	seed 3	On bir numara atağa kalktı!	11 numara atağa kalktı.
-n11/or	1.00	1.82s	seed 1	Yoksa on bir numara mı?	Yoksa on bir numara mı?
-n11/outside	0.96	1.74s	seed 1	Dıştan on bir numara geliyor!	Duştan 11 numara geliyor.
-n11/pace	0.96	2.21s	seed 1	Tempoyu on bir numara belirliyor.	Tampoyu 11 numara belirliyor.
-n11/place2	1.00	1.37s	seed 3	İkinci on bir numara.	İkinci 11 numara
-n11/place3	0.99	2.05s	seed 1	Üçüncü on bir numara.	Üçüncü on bir numara.
-n11/place4	0.82	1.38s	seed 3	Dördüncü on bir numara.	4.11 numara
-n11/second	1.00	1.82s	seed 4	Hemen arkasında on bir numara.	Hemen arkasında 11 numara.
-n11/stall	1.00	1.22s	seed 1	On bir numarada,	11 numarada
-n11/storms	1.00	2.16s	seed 1	On bir numara öne fırladı!	11 numara öne fırladı
-n11/takes	0.95	1.85s	seed 3	On bir numara öne geçti!	An bir numara öne geçti.
-n11/third	1.00	2.39s	seed 1	Üçüncü sırada on bir numara.	Üçüncü sırada on bir numara.
-n11/wins	1.00	2.97s	seed 1	On bir numara kazanıyor! on bir numara!	11 numara kazanıyor!  11 numara!
-n11/won	1.00	1.89s	seed 3	Kazanan on bir numara!	Kazanan on bir numara.
-n12/alone	1.00	3.29s	seed 1	On iki numara uçuyor! Kimse yetişemiyor!	12 numara uçuyor. Kimse yetişemiyor.
-n12/ask	1.00	1.32s	seed 1	On iki numara mı?	12 numaramı
-n12/back	1.00	2.82s	seed 1	On iki numara arkalarda, acele etmiyor.	12 numara arkalarda acele etmiyor.
-n12/boxed	0.97	3.04s	seed 1	On iki numara sıkıştı, kendine yer arıyor.	12 numara sıkıştı, kendine yararıyor.
-n12/clear	1.00	1.87s	seed 1	On iki numara farkı açıyor!	12 numara farkı açıyor.
-n12/comes	1.00	3.43s	seed 1	On iki numara geliyor! on iki numara geliyor!	12 numara geliyor.  12 numara geliyor.
-n12/fades	1.00	2.66s	seed 1	On iki numara yoruldu, geriliyor!	12 numara yoruldu. Geriliyor.
-n12/fourth	1.00	1.74s	seed 3	Onları on iki numara izliyor.	Onları 12 numara izliyor.
-n12/holds	1.00	2.56s	seed 1	On iki numara direniyor, bırakmıyor!	12 numara direniyor. Bırakmıyor.
-n12/inside	0.95	2.77s	seed 1	İçeriden on iki numara sokuldu!	İyi içeriden 12 numara sokuldu.
-n12/lead	1.00	1.63s	seed 3	Önde on iki numara var.	10'de 12 numara var.
-n12/moves	1.00	2.16s	seed 1	On iki numara atağa kalktı!	12 numara atağa kalktı.
-n12/or	1.00	1.68s	seed 1	Yoksa on iki numara mı?	Yoksa 12 numara mı?
-n12/outside	0.96	1.72s	seed 1	Dıştan on iki numara geliyor!	Duştan 12 numara geliyor.
-n12/pace	0.95	1.98s	seed 3	Tempoyu on iki numara belirliyor.	Tempuyon 2 numara belirliyor.
-n12/place2	0.90	1.38s	seed 2	İkinci on iki numara.	2. 12 numara
-n12/place3	1.00	1.90s	seed 4	Üçüncü on iki numara.	Üçüncü, on iki numara.
-n12/place4	0.82	1.89s	seed 3	Dördüncü on iki numara.	4. 10. 2 numara
-n12/second	0.84	1.71s	seed 1	Hemen arkasında on iki numara.	Hemen arkasında 12 numara
-n12/stall	1.00	1.50s	seed 1	On iki numarada,	12 numarada
-n12/storms	1.00	1.86s	seed 1	On iki numara öne fırladı!	12 numara öne fırladı.
-n12/takes	1.00	1.90s	seed 1	On iki numara öne geçti!	12 numara öne geçti.
-n12/third	1.00	2.20s	seed 1	Üçüncü sırada on iki numara.	Üçüncü sırada on iki numara.
-n12/wins	1.00	3.04s	seed 1	On iki numara kazanıyor! on iki numara!	10-2 numara kazanıyor. 10-2 numara.
-n12/won	0.94	2.05s	seed 3	Kazanan on iki numara!	Kazan an iki numara.
-n13/alone	1.00	3.44s	seed 1	On üç numara uçuyor! Kimse yetişemiyor!	13 numara uçuyor, kimse yetişemiyor.
-n13/ask	1.00	1.51s	seed 1	On üç numara mı?	13 numara mı?
-n13/back	1.00	3.62s	seed 1	On üç numara arkalarda, acele etmiyor.	13 numara arkalarda acele etmiyor.
-n13/boxed	0.97	2.98s	seed 1	On üç numara sıkıştı, kendine yer arıyor.	13 numara sıkıştı kendine yararıyor.
-n13/clear	1.00	2.01s	seed 3	On üç numara farkı açıyor!	13 numara farkı açıyor.
-n13/comes	1.00	3.63s	seed 1	On üç numara geliyor! on üç numara geliyor!	13 numara geliyor, 13 numara geliyor.
-n13/fades	1.00	2.47s	seed 1	On üç numara yoruldu, geriliyor!	13 numara yoruldu, geriliyor!
-n13/fourth	1.00	1.88s	seed 3	Onları on üç numara izliyor.	Onları 13 numara izliyor.
-n13/holds	1.00	3.00s	seed 1	On üç numara direniyor, bırakmıyor!	13 numara direniyor. Bırakmıyor.
-n13/inside	0.93	2.48s	seed 1	İçeriden on üç numara sokuldu!	İyiy içeriden 13 numara sokuldu.
-n13/lead	1.00	1.16s	seed 4	Önde on üç numara var.	Önde 13 numara var.
-n13/moves	1.00	2.03s	seed 3	On üç numara atağa kalktı!	13 numara atağa kalktı.
-n13/or	1.00	2.14s	seed 1	Yoksa on üç numara mı?	Yoksa 13 numaramı?
-n13/outside	0.96	1.70s	seed 1	Dıştan on üç numara geliyor!	Duştan 13 numara geliyor.
-n13/pace	0.92	2.16s	seed 1	Tempoyu on üç numara belirliyor.	Tampoyu 13 numara belirliyor.
-n13/place2	1.00	1.36s	seed 2	İkinci on üç numara.	İkinci 13 numara
-n13/place3	1.00	1.39s	seed 4	Üçüncü on üç numara.	Üçüncü on üç numara.
-n13/place4	1.00	2.88s	seed 2	Dördüncü on üç numara.	Dördüncü on üç numara.
-n13/second	1.00	2.42s	seed 3	Hemen arkasında on üç numara.	Hemen arkasında 13 numara.
-n13/stall	1.00	1.51s	seed 1	On üç numarada,	13 numarada
-n13/storms	1.00	2.37s	seed 1	On üç numara öne fırladı!	13 numara öne fırladı.
-n13/takes	1.00	1.40s	seed 4	On üç numara öne geçti!	13 numara öne geçti.
-n13/third	1.00	2.64s	seed 1	Üçüncü sırada on üç numara.	Üçüncü sırada 13 numara
-n13/wins	1.00	3.35s	seed 1	On üç numara kazanıyor! on üç numara!	13 numara kazanıyor.  13 numara.
-n13/won	1.00	1.66s	seed 3	Kazanan on üç numara!	Kazanan 13 numara
-n14/alone	1.00	2.86s	seed 1	On dört numara uçuyor! Kimse yetişemiyor!	14 numara uçuyor. Kimse yetişemiyor.
-n14/ask	0.93	1.50s	seed 1	On dört numara mı?	On dirt numaramı.
-n14/back	0.96	2.97s	seed 1	On dört numara arkalarda, acele etmiyor.	14 numara arkalarda acele etmiyor.
-n14/boxed	1.00	3.04s	seed 1	On dört numara sıkıştı, kendine yer arıyor.	14 numara sıkıştı, kendine yer arıyor.
-n14/clear	1.00	1.90s	seed 1	On dört numara farkı açıyor!	14 numara farkı açıyor.
-n14/comes	1.00	3.52s	seed 1	On dört numara geliyor! on dört numara geliyor!	14 numara geliyor! 14 numara geliyor!
-n14/fades	1.00	2.56s	seed 1	On dört numara yoruldu, geriliyor!	14 numara yoruldu, geriliyor.
-n14/fourth	1.00	1.89s	seed 3	Onları on dört numara izliyor.	Onları on dört numara izliyor.
-n14/holds	1.00	2.68s	seed 1	On dört numara direniyor, bırakmıyor!	14 numara direniyor. Bırakmıyor.
-n14/inside	1.00	2.30s	seed 2	İçeriden on dört numara sokuldu!	İçeriden 14 numara sokuldu.
-n14/lead	0.91	1.51s	seed 2	Önde on dört numara var.	Endeyon dört numara var.
-n14/moves	1.00	1.85s	seed 4	On dört numara atağa kalktı!	14 numara atağa kalktı.
-n14/or	1.00	1.79s	seed 1	Yoksa on dört numara mı?	Yoksa 14 numara mı?
-n14/outside	0.96	1.96s	seed 1	Dıştan on dört numara geliyor!	Duştan 14 numara geliyor.
-n14/pace	0.97	2.43s	seed 1	Tempoyu on dört numara belirliyor.	Tampoyu 14 numara belirliyor.
-n14/place2	0.91	1.53s	seed 2	İkinci on dört numara.	2. 14 numara
-n14/place3	0.88	2.12s	seed 1	Üçüncü on dört numara.	3. 14 numara
-n14/place4	0.83	1.47s	seed 3	Dördüncü on dört numara.	4.14 numara
-n14/second	0.90	1.86s	seed 1	Hemen arkasında on dört numara.	Hemen arkasında 14 numara.
-n14/stall	0.93	1.28s	seed 3	On dört numarada,	On Dirt Numarada
-n14/storms	1.00	1.80s	seed 1	On dört numara öne fırladı!	14 numara öne fırladı.
-n14/takes	1.00	2.02s	seed 3	On dört numara öne geçti!	14 numara öne geçti.
-n14/third	0.91	2.43s	seed 1	Üçüncü sırada on dört numara.	3. sırada 14 numara
-n14/wins	1.00	3.01s	seed 1	On dört numara kazanıyor! on dört numara!	14 numara kazanıyor!  14 numara!
-n14/won	1.00	1.69s	seed 2	Kazanan on dört numara!	Kazanan 14 numara
-n15/alone	1.00	2.93s	seed 1	On beş numara uçuyor! Kimse yetişemiyor!	15 numara uçuyor. Kimse yetişemiyor.
-n15/ask	1.00	1.16s	seed 1	On beş numara mı?	15 numaramı.
-n15/back	1.00	3.16s	seed 1	On beş numara arkalarda, acele etmiyor.	15 numara arkalarda acele etmiyor.
-n15/boxed	1.00	2.82s	seed 1	On beş numara sıkıştı, kendine yer arıyor.	15 numara sıkıştı, kendine yer arıyor.
-n15/clear	1.00	1.71s	seed 4	On beş numara farkı açıyor!	15 numara farkı açıyor.
-n15/comes	1.00	3.18s	seed 1	On beş numara geliyor! on beş numara geliyor!	15 numara geliyor, 15 numara geliyor!
-n15/fades	1.00	2.85s	seed 1	On beş numara yoruldu, geriliyor!	15 numara yoruldu, geriliyor!
-n15/fourth	0.98	2.08s	seed 1	Onları on beş numara izliyor.	Onları 15 numara izliyor.
-n15/holds	1.00	2.63s	seed 1	On beş numara direniyor, bırakmıyor!	15 numara direniyor, bırakmıyor.
-n15/inside	1.00	2.55s	seed 1	İçeriden on beş numara sokuldu!	İçeriden on beş numara sokuldu.
-n15/lead	0.91	2.13s	seed 1	Önde on beş numara var.	Önde 15 numara var.
-n15/moves	1.00	2.08s	seed 3	On beş numara atağa kalktı!	15 numara atağa kalktı.
-n15/or	1.00	1.78s	seed 1	Yoksa on beş numara mı?	Yoksa on beş numaramı?
-n15/outside	0.96	1.69s	seed 1	Dıştan on beş numara geliyor!	Duştan 15 numara geliyor.
-n15/pace	0.95	1.91s	seed 1	Tempoyu on beş numara belirliyor.	Tampoy 15 numara belirliyor.
-n15/place2	0.90	1.39s	seed 2	İkinci on beş numara.	2. 15 numara
-n15/place3	1.00	2.47s	seed 1	Üçüncü on beş numara.	Üçüncü on beş numara.
-n15/place4	0.82	1.47s	seed 3	Dördüncü on beş numara.	4. 15 numara
-n15/second	1.00	1.79s	seed 2	Hemen arkasında on beş numara.	Hemen arkasında 15 numara.
-n15/stall	1.00	1.22s	seed 1	On beş numarada,	15 numarada
-n15/storms	1.00	1.90s	seed 1	On beş numara öne fırladı!	15 numara öne fırladı.
-n15/takes	1.00	1.77s	seed 3	On beş numara öne geçti!	15 numara öne geçti.
-n15/third	0.90	1.73s	seed 2	Üçüncü sırada on beş numara.	3. sırada 15 numara
-n15/wins	1.00	2.57s	seed 1	On beş numara kazanıyor! on beş numara!	15 numara kazanıyor, 15 numara!
-n15/won	0.99	1.51s	seed 2	Kazanan on beş numara!	Kazanan 15 numara
-n16/alone	1.00	2.87s	seed 1	On altı numara uçuyor! Kimse yetişemiyor!	16 numara uçuyor. Kimse yetişemiyor.
-n16/ask	1.00	1.40s	seed 1	On altı numara mı?	16 numaramı
-n16/back	1.00	2.66s	seed 1	On altı numara arkalarda, acele etmiyor.	16 numara arkalarda acele etmiyor.
-n16/boxed	1.00	2.47s	seed 1	On altı numara sıkıştı, kendine yer arıyor.	16 numara sıkıştı, kendine yer arıyor.
-n16/clear	0.98	1.44s	seed 1	On altı numara farkı açıyor!	16 numara farkı açıyor.
-n16/comes	1.00	2.45s	seed 1	On altı numara geliyor! on altı numara geliyor!	16 numara geliyor, 16 numara geliyor.
-n16/fades	1.00	2.01s	seed 1	On altı numara yoruldu, geriliyor!	16 numara yoruldu, geriliyor.
-n16/fourth	1.00	1.90s	seed 3	Onları on altı numara izliyor.	Onları 16 numara izliyor.
-n16/holds	0.97	2.61s	seed 1	On altı numara direniyor, bırakmıyor!	16 numara dileniyor, Bırakmıyor!
-n16/inside	0.94	2.93s	seed 1	İçeriden on altı numara sokuldu!	İyi içeriden on altı numara sokuldu.
-n16/lead	0.95	1.64s	seed 2	Önde on altı numara var.	Ön de 16 numara var.
-n16/moves	1.00	2.12s	seed 3	On altı numara atağa kalktı!	16 numara atağa kalktı.
-n16/or	1.00	1.75s	seed 1	Yoksa on altı numara mı?	Yoksa 16 numara mı?
-n16/outside	0.96	2.08s	seed 1	Dıştan on altı numara geliyor!	Duştan 16 numara geliyor.
-n16/pace	0.93	1.99s	seed 1	Tempoyu on altı numara belirliyor.	Tam boyu 16 numara belirliyor.
-n16/place2	1.00	1.51s	seed 2	İkinci on altı numara.	İkinci 16 numara
-n16/place3	0.88	1.50s	seed 2	Üçüncü on altı numara.	3.16 numara
-n16/place4	0.83	1.53s	seed 3	Dördüncü on altı numara.	4.16 numara
-n16/second	1.00	1.94s	seed 4	Hemen arkasında on altı numara.	Hemen arkasında 16 numara.
-n16/stall	1.00	1.20s	seed 2	On altı numarada,	16 numarada
-n16/storms	1.00	1.81s	seed 1	On altı numara öne fırladı!	16 numara öne fırladı.
-n16/takes	1.00	1.79s	seed 1	On altı numara öne geçti!	16 numara öne geçti.
-n16/third	0.91	1.81s	seed 2	Üçüncü sırada on altı numara.	3. sırada 16 numara
-n16/wins	1.00	2.15s	seed 1	On altı numara kazanıyor! on altı numara!	16 numara kazanıyor, 16 numara.
-n16/won	0.90	1.72s	seed 1	Kazanan on altı numara!	Gazanan 16 numara.
-n17/alone	0.99	2.87s	seed 1	On yedi numara uçuyor! Kimse yetişemiyor!	On yedin numara uçuyor, kimse yetişemiyor.
-n17/ask	1.00	1.86s	seed 1	On yedi numara mı?	On yedi numara mı?
-n17/back	1.00	3.64s	seed 1	On yedi numara arkalarda, acele etmiyor.	17 numara arkalarda acele etmiyor.
-n17/boxed	1.00	2.90s	seed 1	On yedi numara sıkıştı, kendine yer arıyor.	17 numara sıkıştı, kendine yer arıyor.
-n17/clear	0.91	1.92s	seed 3	On yedi numara farkı açıyor!	17 numara farkı açıyor.
-n17/comes	1.00	3.44s	seed 1	On yedi numara geliyor! on yedi numara geliyor!	On yedi numara geliyor. On yedi numara geliyor.
-n17/fades	0.98	2.54s	seed 1	On yedi numara yoruldu, geriliyor!	On yedin numara yoruldu, geriliyor.
-n17/fourth	1.00	1.89s	seed 3	Onları on yedi numara izliyor.	Onları on yedi numara izliyor.
-n17/holds	1.00	2.60s	seed 1	On yedi numara direniyor, bırakmıyor!	17 numara direniyor. Bırakmıyor.
-n17/inside	1.00	2.72s	seed 1	İçeriden on yedi numara sokuldu!	İçeriden on yedi numara sokuldu.
-n17/lead	0.92	1.83s	seed 1	Önde on yedi numara var.	Önde on yedi numara var.
-n17/moves	1.00	2.28s	seed 3	On yedi numara atağa kalktı!	17 numara atağa kalktı.
-n17/or	1.00	1.79s	seed 1	Yoksa on yedi numara mı?	Yoksa on yedi numara mı?
-n17/outside	0.96	2.14s	seed 1	Dıştan on yedi numara geliyor!	Duştan 17 numara geliyor
-n17/pace	1.00	1.98s	seed 3	Tempoyu on yedi numara belirliyor.	Tempoyu 17 numara belirliyor.
-n17/place2	0.91	1.39s	seed 2	İkinci on yedi numara.	2. 17 numara
-n17/place3	1.00	1.38s	seed 2	Üçüncü on yedi numara.	Üçüncü 17 numara
-n17/place4	0.83	2.86s	seed 2	Dördüncü on yedi numara.	4.17 numara
-n17/second	1.00	1.93s	seed 4	Hemen arkasında on yedi numara.	Hemen arkasında on yedi numara.
-n17/stall	1.00	1.40s	seed 3	On yedi numarada,	ON YEDİ NUMARADA
-n17/storms	0.98	2.01s	seed 1	On yedi numara öne fırladı!	On yedin numara öne fırladı.
-n17/takes	1.00	2.23s	seed 3	On yedi numara öne geçti!	17 numara öne geçti.
-n17/third	1.00	2.19s	seed 2	Üçüncü sırada on yedi numara.	Üçüncü sırada on yedi numara.
-n17/wins	1.00	2.66s	seed 1	On yedi numara kazanıyor! on yedi numara!	On yedi numara kazanıyor. On yedi numara.
-n17/won	0.90	2.17s	seed 3	Kazanan on yedi numara!	Kazana'nın yediği numara!
-n18/alone	1.00	3.36s	seed 1	On sekiz numara uçuyor! Kimse yetişemiyor!	18 numara uçuyor. Kimse yetişemiyor.
-n18/ask	1.00	1.40s	seed 1	On sekiz numara mı?	18 numara mı?
-n18/back	1.00	3.51s	seed 1	On sekiz numara arkalarda, acele etmiyor.	18 numara arkalarda acele etmiyor.
-n18/boxed	1.00	3.55s	seed 1	On sekiz numara sıkıştı, kendine yer arıyor.	18 numara sıkıştı, kendine yer arıyor.
-n18/clear	1.00	2.00s	seed 1	On sekiz numara farkı açıyor!	18 numara farkı açıyor.
-n18/comes	1.00	3.25s	seed 1	On sekiz numara geliyor! on sekiz numara geliyor!	18 numara geliyor.  18 numara geliyor.
-n18/fades	1.00	2.71s	seed 1	On sekiz numara yoruldu, geriliyor!	18 numara yoruldu. Geriliyor.
-n18/fourth	1.00	1.98s	seed 3	Onları on sekiz numara izliyor.	10'ları 18 numara izliyor.
-n18/holds	1.00	2.78s	seed 1	On sekiz numara direniyor, bırakmıyor!	18 numara direniyor, bırakmıyor!
-n18/inside	0.93	2.72s	seed 1	İçeriden on sekiz numara sokuldu!	İyi üçerden on sekiz numara sokuldu.
-n18/lead	1.00	2.03s	seed 3	Önde on sekiz numara var.	10'de 18 numara var.
-n18/moves	1.00	2.36s	seed 1	On sekiz numara atağa kalktı!	18 numara atağa kalktı.
-n18/or	1.00	1.92s	seed 1	Yoksa on sekiz numara mı?	Yoksa 18 numara mı?
-n18/outside	0.92	2.77s	seed 1	Dıştan on sekiz numara geliyor!	Duştan on sekiz nuvara geliyor.
-n18/pace	0.94	2.02s	seed 1	Tempoyu on sekiz numara belirliyor.	Tam Poyon 8 numara belirliyor.
-n18/place2	0.90	1.49s	seed 2	İkinci on sekiz numara.	2.18 numara
-n18/place3	1.00	2.10s	seed 4	Üçüncü on sekiz numara.	Üçüncü, on sekiz numara.
-n18/place4	0.84	1.54s	seed 3	Dördüncü on sekiz numara.	4. 18 numara
-n18/second	0.96	2.25s	seed 3	Hemen arkasında on sekiz numara.	Hem arkasında 18 numara.
-n18/stall	1.00	1.21s	seed 2	On sekiz numarada,	18 numarada
-n18/storms	1.00	2.13s	seed 1	On sekiz numara öne fırladı!	18 numara öne fırladı.
-n18/takes	1.00	1.97s	seed 1	On sekiz numara öne geçti!	18 numara öne geçti.
-n18/third	1.00	2.16s	seed 2	Üçüncü sırada on sekiz numara.	Üçüncü sırada on sekiz numara.
-n18/wins	1.00	3.07s	seed 1	On sekiz numara kazanıyor! on sekiz numara!	18 numara kazanıyor.  18 numara.
-n18/won	0.95	1.82s	seed 1	Kazanan on sekiz numara!	Gazanan 18 numara.
-n19/alone	1.00	2.89s	seed 1	On dokuz numara uçuyor! Kimse yetişemiyor!	19 numara uçuyor. Kimse yetişemiyor.
-n19/ask	1.00	1.43s	seed 1	On dokuz numara mı?	19 numara mı?
-n19/back	1.00	3.15s	seed 1	On dokuz numara arkalarda, acele etmiyor.	19 numara arkalarda acele etmiyor.
-n19/boxed	0.97	3.18s	seed 1	On dokuz numara sıkıştı, kendine yer arıyor.	19 numara sıkıştı, kendine yararıyor.
-n19/clear	1.00	2.08s	seed 1	On dokuz numara farkı açıyor!	19 numara farkı açıyor.
-n19/comes	1.00	4.36s	seed 1	On dokuz numara geliyor! on dokuz numara geliyor!	19 numara geliyor.  19 numara geliyor.
-n19/fades	1.00	2.75s	seed 1	On dokuz numara yoruldu, geriliyor!	19 numara yoruldu. Geriliyor.
-n19/fourth	1.00	1.81s	seed 3	Onları on dokuz numara izliyor.	Onları 19 numara izliyor.
-n19/holds	1.00	2.54s	seed 1	On dokuz numara direniyor, bırakmıyor!	19 numara direniyor, bırakmıyor.
-n19/inside	0.91	2.75s	seed 1	İçeriden on dokuz numara sokuldu!	Yüce'den 19 numara sokuldu.
-n19/lead	1.00	2.00s	seed 3	Önde on dokuz numara var.	Onde on dokuz numara var.
-n19/moves	1.00	2.16s	seed 1	On dokuz numara atağa kalktı!	19 numara atağa kalktı.
-n19/or	1.00	1.92s	seed 1	Yoksa on dokuz numara mı?	Yoksa 19 numara mı?
-n19/outside	0.96	1.87s	seed 1	Dıştan on dokuz numara geliyor!	Duştan 19 numara geliyor.
-n19/pace	0.93	2.72s	seed 1	Tempoyu on dokuz numara belirliyor.	Tam boyu 19 numara belirliyor.
-n19/place2	0.91	1.63s	seed 2	İkinci on dokuz numara.	2. 19 numara
-n19/place3	1.00	2.00s	seed 4	Üçüncü on dokuz numara.	Üçüncü on dokuz numara
-n19/place4	0.84	1.71s	seed 3	Dördüncü on dokuz numara.	4. 19 numara
-n19/second	1.00	2.32s	seed 3	Hemen arkasında on dokuz numara.	Hemen arkasında 19 numara.
-n19/stall	1.00	1.49s	seed 3	On dokuz numarada,	19 numarada
-n19/storms	1.00	2.71s	seed 1	On dokuz numara öne fırladı!	19 numara öne fırladı.
-n19/takes	1.00	1.80s	seed 1	On dokuz numara öne geçti!	19 numara öne geçti.
-n19/third	1.00	2.60s	seed 1	Üçüncü sırada on dokuz numara.	Üçüncü sırada on dokuz numara.
-n19/wins	1.00	3.08s	seed 1	On dokuz numara kazanıyor! on dokuz numara!	19 numara kazanıyor! 19 numara!
-n19/won	0.93	1.70s	seed 1	Kazanan on dokuz numara!	Gazanan 19 numara.
-n2/alone	0.97	3.20s	seed 1	İki numara uçuyor! Kimse yetişemiyor!	İlkki numara uçuyor, kimse yetişemiyor.
-n2/ask	0.92	1.24s	seed 1	İki numara mı?	İyiki numaramı!
-n2/back	1.00	2.44s	seed 2	İki numara arkalarda, acele etmiyor.	2 numara arkalarda acele etmiyor.
-n2/boxed	1.00	2.37s	seed 1	İki numara sıkıştı, kendine yer arıyor.	İki numara sıkıştı kendine yer arıyor.
-n2/clear	1.00	1.61s	seed 3	İki numara farkı açıyor!	İki numara farkı açıyor.
-n2/comes	0.99	3.26s	seed 1	İki numara geliyor! iki numara geliyor!	İki numara geliyor!  İki numara geliyor!
-n2/fades	0.96	2.43s	seed 1	İki numara yoruldu, geriliyor!	İlk numara yoruldu. Geriliyor.
-n2/fourth	1.00	1.65s	seed 3	Onları iki numara izliyor.	Onları iki numara izliyor.
-n2/holds	1.00	2.07s	seed 2	İki numara direniyor, bırakmıyor!	İki numara direniyor, bırakmıyor.
-n2/inside	1.00	1.70s	seed 2	İçeriden iki numara sokuldu!	İçeriden iki numara sokuldu.
-n2/lead	1.00	1.59s	seed 1	Önde iki numara var.	Önde iki numara var.
-n2/moves	0.92	2.00s	seed 3	İki numara atağa kalktı!	İki numara hata kalktı!
-n2/or	1.00	1.42s	seed 1	Yoksa iki numara mı?	Yoksa 2 numara mı?
-n2/outside	0.95	1.71s	seed 1	Dıştan iki numara geliyor!	Duştan 2 numara geliyor.
-n2/pace	1.00	1.67s	seed 3	Tempoyu iki numara belirliyor.	Tempoyu 2 numara belirliyor.
-n2/place2	0.99	1.24s	seed 2	İkinci iki numara.	İkinci 2 numara
-n2/place3	0.96	1.23s	seed 2	Üçüncü iki numara.	Üçüncü iki numara.
-n2/place4	0.80	1.21s	seed 3	Dördüncü iki numara.	4. 2 numara
-n2/second	1.00	1.74s	seed 3	Hemen arkasında iki numara.	Hemen arkasında iki numara.
-n2/stall	0.96	0.95s	seed 2	İki numarada,	2 numarada
-n2/storms	1.00	1.55s	seed 2	İki numara öne fırladı!	İki numara öne fırladı.
-n2/takes	0.97	2.76s	seed 1	İki numara öne geçti!	İkin numara öne geçti.
-n2/third	1.00	1.50s	seed 4	Üçüncü sırada iki numara.	Üçüncü sırada iki numara.
-n2/wins	0.93	3.09s	seed 1	İki numara kazanıyor! iki numara!	İki nomara kazanıyor. İki nomara.
-n2/won	0.93	1.19s	seed 2	Kazanan iki numara!	Zanan 2 numara
-n20/alone	1.00	2.88s	seed 1	Yirmi numara uçuyor! Kimse yetişemiyor!	Yirmi numara uçuyor. Kimse yetişemiyor.
-n20/ask	0.92	1.08s	seed 3	Yirmi numara mı?	Yer mi numaramı?
-n20/back	1.00	2.43s	seed 1	Yirmi numara arkalarda, acele etmiyor.	20 numara arkalarda acele etmiyor.
-n20/boxed	1.00	2.22s	seed 1	Yirmi numara sıkıştı, kendine yer arıyor.	20 numara sıkıştı kendine yer arıyor.
-n20/clear	0.90	1.64s	seed 3	Yirmi numara farkı açıyor!	20 numara fark açıyor.
-n20/comes	1.00	2.72s	seed 1	Yirmi numara geliyor! yirmi numara geliyor!	Yirmi numara geliyor! Yirmi numara geliyor!
-n20/fades	0.93	2.76s	seed 1	Yirmi numara yoruldu, geriliyor!	Yürmeyi numara yoruldu. Geriliyor.
-n20/fourth	1.00	1.58s	seed 3	Onları yirmi numara izliyor.	Onları 20 numara izliyor.
-n20/holds	0.90	2.08s	seed 1	Yirmi numara direniyor, bırakmıyor!	Yürümün numara direniyor bırakmıyor.
-n20/inside	1.00	1.85s	seed 2	İçeriden yirmi numara sokuldu!	İçeriden 20 numara sokuldu.
-n20/lead	1.00	1.73s	seed 1	Önde yirmi numara var.	Önde 20 numara var.
-n20/moves	1.00	1.79s	seed 3	Yirmi numara atağa kalktı!	20 numara atağa kalktı.
-n20/or	0.92	1.31s	seed 1	Yoksa yirmi numara mı?	Yoksa 20 numara ama.
-n20/outside	0.96	2.08s	seed 1	Dıştan yirmi numara geliyor!	Duştan 20 numara geliyor!
-n20/pace	0.95	1.82s	seed 1	Tempoyu yirmi numara belirliyor.	Telepoyu 20 numara belirliyor.
-n20/place2	0.90	1.34s	seed 2	İkinci yirmi numara.	2. 20 numara
-n20/place3	0.94	1.23s	seed 2	Üçüncü yirmi numara.	Üçüncü yirmi numara
-n20/place4	0.82	1.53s	seed 1	Dördüncü yirmi numara.	4. 20 numara
-n20/second	0.90	1.48s	seed 1	Hemen arkasında yirmi numara.	Hemen arkasında 20 numara.
-n20/stall	1.00	1.40s	seed 7	Yirmi numarada,	20 numarada
-n20/storms	1.00	2.16s	seed 1	Yirmi numara öne fırladı!	Yirmi numara öne fırladı.
-n20/takes	0.91	1.73s	seed 3	Yirmi numara öne geçti!	20 numara öne geçti.
-n20/third	0.90	1.38s	seed 2	Üçüncü sırada yirmi numara.	3. sırada 20 numara
-n20/wins	1.00	2.16s	seed 1	Yirmi numara kazanıyor! yirmi numara!	Yirmi numara kazanıyor! Yirmi numara!
-n20/won	0.94	1.69s	seed 3	Kazanan yirmi numara!	Kazanan yirmi numara!
-n3/alone	1.00	3.51s	seed 1	Üç numara uçuyor! Kimse yetişemiyor!	3 numara uçuyor, kimse yetişemiyor.
-n3/ask	1.00	1.55s	seed 1	Üç numara mı?	Üç numara mı?
-n3/back	1.00	3.31s	seed 1	Üç numara arkalarda, acele etmiyor.	Üç numara arkalarda acele etmiyor.
-n3/boxed	1.00	3.29s	seed 1	Üç numara sıkıştı, kendine yer arıyor.	3 numara sıkıştı, kendine yer arıyor.
-n3/clear	1.00	1.75s	seed 1	Üç numara farkı açıyor!	3 numara farkı açıyor.
-n3/comes	1.00	3.59s	seed 1	Üç numara geliyor! üç numara geliyor!	3 numara geliyor.  3 numara geliyor.
-n3/fades	1.00	2.92s	seed 1	Üç numara yoruldu, geriliyor!	Üç numara yoruldu, geriliyor.
-n3/fourth	1.00	1.67s	seed 3	Onları üç numara izliyor.	Onları üç numara izliyor.
-n3/holds	1.00	2.55s	seed 1	Üç numara direniyor, bırakmıyor!	3 numara direniyor, bırakmıyor.
-n3/inside	1.00	1.83s	seed 2	İçeriden üç numara sokuldu!	İçeriden üç numara sokuldu.
-n3/lead	0.97	1.41s	seed 3	Önde üç numara var.	Bond'e 3 numara var.
-n3/moves	1.00	2.36s	seed 1	Üç numara atağa kalktı!	Üç numara atağa kalktı.
-n3/or	1.00	1.38s	seed 1	Yoksa üç numara mı?	Yoksa üç numara mı?
-n3/outside	0.95	1.69s	seed 1	Dıştan üç numara geliyor!	Duştan 3 numara geliyor.
-n3/pace	1.00	1.66s	seed 3	Tempoyu üç numara belirliyor.	Tempo'yu 3 numara belirliyor.
-n3/place2	0.99	1.24s	seed 2	İkinci üç numara.	ikinci üç numara
-n3/place3	0.97	1.24s	seed 2	Üçüncü üç numara.	Üçüncü üç numara
-n3/place4	0.79	1.53s	seed 1	Dördüncü üç numara.	4.3 numara
-n3/second	1.00	1.92s	seed 3	Hemen arkasında üç numara.	Hemen arkasında 3 numara.
-n3/stall	1.00	1.43s	seed 1	Üç numarada,	Üç numarada!
-n3/storms	1.00	2.62s	seed 1	Üç numara öne fırladı!	3 numara öne fırladı.
-n3/takes	1.00	1.22s	seed 2	Üç numara öne geçti!	3 numara öne geçti
-n3/third	1.00	1.65s	seed 4	Üçüncü sırada üç numara.	Üçüncü sırada üç numara.
-n3/wins	1.00	3.60s	seed 1	Üç numara kazanıyor! üç numara!	Üç numara kazanıyor. Üç numara!
-n3/won	1.00	1.50s	seed 2	Kazanan üç numara!	Kazanan 3 numara
-n4/alone	1.00	2.56s	seed 1	Dört numara uçuyor! Kimse yetişemiyor!	4 numara uçuyor kimse yetişemiyor
-n4/ask	1.00	1.02s	seed 1	Dört numara mı?	Dört numaramı.
-n4/back	0.90	1.79s	seed 2	Dört numara arkalarda, acele etmiyor.	At numara arkalar daha acele etmiyor.
-n4/boxed	1.00	2.24s	seed 1	Dört numara sıkıştı, kendine yer arıyor.	4 numara sıkıştı kendine yer arıyor.
-n4/clear	1.00	1.62s	seed 1	Dört numara farkı açıyor!	4 numara farkı açıyor.
-n4/comes	1.00	2.43s	seed 1	Dört numara geliyor! dört numara geliyor!	4 numara geliyor, 4 numara geliyor.
-n4/fades	1.00	2.05s	seed 1	Dört numara yoruldu, geriliyor!	4 numara yoruldu, geriliyor.
-n4/fourth	1.00	1.58s	seed 3	Onları dört numara izliyor.	Onları 4 numara izliyor.
-n4/holds	1.00	2.07s	seed 1	Dört numara direniyor, bırakmıyor!	Dört numara direniyor, bırakmıyor!
-n4/inside	1.00	1.96s	seed 2	İçeriden dört numara sokuldu!	İçeriden dört numara sokuldu.
-n4/lead	0.94	1.46s	seed 3	Önde dört numara var.	14 numara var.
-n4/moves	0.92	1.59s	seed 1	Dört numara atağa kalktı!	4 numara ta kalktı
-n4/or	1.00	1.72s	seed 1	Yoksa dört numara mı?	Yoksa dört numara mı?
-n4/outside	0.96	2.08s	seed 1	Dıştan dört numara geliyor!	Duştan dört numara geliyor.
-n4/pace	1.00	1.67s	seed 3	Tempoyu dört numara belirliyor.	Tempo'yu 4 numara belirliyor.
-n4/place2	0.91	1.83s	seed 1	İkinci dört numara.	Yukinci dört numara
-n4/place3	1.00	1.25s	seed 2	Üçüncü dört numara.	Üçüncü dört numara
-n4/place4	0.81	1.20s	seed 3	Dördüncü dört numara.	4.4 numara
-n4/second	1.00	1.67s	seed 4	Hemen arkasında dört numara.	Hemen arkasında dört numara.
-n4/stall	1.00	1.22s	seed 1	Dört numarada,	Dört numarada
-n4/storms	1.00	2.13s	seed 1	Dört numara öne fırladı!	4 numara öne fırladı
-n4/takes	1.00	1.57s	seed 1	Dört numara öne geçti!	4 numara öne geçti
-n4/third	1.00	2.05s	seed 1	Üçüncü sırada dört numara.	Üçüncü sırada dört numara
-n4/wins	1.00	2.71s	seed 1	Dört numara kazanıyor! dört numara!	Dört numara kazanıyor! Dört numara!
-n4/won	1.00	1.54s	seed 2	Kazanan dört numara!	Kazanan dört numara
-n5/alone	0.97	2.70s	seed 1	Beş numara uçuyor! Kimse yetişemiyor!	Meş numara uçuyor. Kimse yetişemiyor.
-n5/ask	1.00	1.29s	seed 3	Beş numara mı?	5 numaramı
-n5/back	0.98	2.43s	seed 2	Beş numara arkalarda, acele etmiyor.	Eş numara arkalarda acele etmiyor.
-n5/boxed	0.94	2.25s	seed 1	Beş numara sıkıştı, kendine yer arıyor.	Meşnumara sıkıştı kendine yararıyor.
-n5/clear	0.92	1.53s	seed 1	Beş numara farkı açıyor!	Meş numara farkı açıyo
-n5/comes	1.00	2.64s	seed 2	Beş numara geliyor! beş numara geliyor!	Beş numara geliyor. Beş numara geliyor.
-n5/fades	0.96	1.76s	seed 1	Beş numara yoruldu, geriliyor!	Meş numara yoruldu geriliyor.
-n5/fourth	1.00	1.83s	seed 1	Onları beş numara izliyor.	Onları 5 numara izliyor.
-n5/holds	0.93	2.14s	seed 1	Beş numara direniyor, bırakmıyor!	Meş numara dileniyor bırakmıyor
-n5/inside	1.00	2.01s	seed 2	İçeriden beş numara sokuldu!	İçeriden beş numara sokuldu!
-n5/lead	1.00	1.42s	seed 3	Önde beş numara var.	Önde 5 numara var.
-n5/moves	0.92	2.08s	seed 2	Beş numara atağa kalktı!	Eş numara ata kalktı.
-n5/or	1.00	1.59s	seed 1	Yoksa beş numara mı?	Yoksa beş numaramı.
-n5/outside	0.95	1.66s	seed 1	Dıştan beş numara geliyor!	Duştan 5 numara geliyor.
-n5/pace	1.00	1.60s	seed 3	Tempoyu beş numara belirliyor.	Tempoyu 5 numara belirliyor.
-n5/place2	1.00	1.05s	seed 2	İkinci beş numara.	İkinci beş numara.
-n5/place3	0.96	1.79s	seed 1	Üçüncü beş numara.	Üçüncü beş numara.
-n5/place4	0.80	1.20s	seed 3	Dördüncü beş numara.	4.5 numara
-n5/second	1.00	1.66s	seed 4	Hemen arkasında beş numara.	Hemen arkasında 5 numara.
-n5/stall	1.00	1.12s	seed 3	Beş numarada,	5 numarada
-n5/storms	0.97	2.06s	seed 2	Beş numara öne fırladı!	Eş numara öne fırladı.
-n5/takes	0.92	2.45s	seed 4	Beş numara öne geçti!	İyi, beş numara öne geçti.
-n5/third	1.00	1.72s	seed 4	Üçüncü sırada beş numara.	Üçüncü sırada beş numara.
-n5/wins	1.00	2.43s	seed 2	Beş numara kazanıyor! beş numara!	5 numara kazanıyor, 5 numara!
-n5/won	0.97	1.48s	seed 1	Kazanan beş numara!	Kazanan 5 numara
-n6/alone	0.91	2.94s	seed 1	Altı numara uçuyor! Kimse yetişemiyor!	Altı numara uçuyor. Kimse yetişemiyor.
-n6/ask	1.00	1.12s	seed 1	Altı numara mı?	Altı numaramı.
-n6/back	1.00	2.98s	seed 1	Altı numara arkalarda, acele etmiyor.	6 numara arkalarda acele etmiyor.
-n6/boxed	1.00	3.22s	seed 1	Altı numara sıkıştı, kendine yer arıyor.	Altı numara sıkıştı, kendine yer arıyor.
-n6/clear	0.95	1.76s	seed 2	Altı numara farkı açıyor!	6 numara fark açıyo
-n6/comes	1.00	2.14s	seed 2	Altı numara geliyor! altı numara geliyor!	6 numara geliyor, 6 numara geliyor.
-n6/fades	1.00	1.86s	seed 1	Altı numara yoruldu, geriliyor!	Altı numara yoruldu geriliyor.
-n6/fourth	1.00	1.80s	seed 3	Onları altı numara izliyor.	Onları altı numara izliyor.
-n6/holds	0.97	2.11s	seed 1	Altı numara direniyor, bırakmıyor!	Altı numara dileniyor. Bırakmıyor.
-n6/inside	1.00	2.02s	seed 2	İçeriden altı numara sokuldu!	İçeriden altı numara sokuldu.
-n6/lead	1.00	1.41s	seed 3	Önde altı numara var.	10'de altı numara var.
-n6/moves	1.00	2.17s	seed 3	Altı numara atağa kalktı!	6 numara atağa kalktı
-n6/or	1.00	1.70s	seed 1	Yoksa altı numara mı?	Yoksa altı numara mı?
-n6/outside	1.00	2.05s	seed 2	Dıştan altı numara geliyor!	Dıştan altı numara geliyor.
-n6/pace	1.00	1.88s	seed 3	Tempoyu altı numara belirliyor.	Tempo'yu altı numara belirliyor.
-n6/place2	1.00	1.35s	seed 3	İkinci altı numara.	İkinci 6 numara
-n6/place3	1.00	1.24s	seed 2	Üçüncü altı numara.	Üçüncü altı numara
-n6/place4	0.81	1.38s	seed 4	Dördüncü altı numara.	4. altı numara
-n6/second	1.00	1.79s	seed 3	Hemen arkasında altı numara.	Hemen arkasında altı numara.
-n6/stall	1.00	0.98s	seed 1	Altı numarada,	6 numarada
-n6/storms	1.00	1.65s	seed 2	Altı numara öne fırladı!	6 numara öne fırladı.
-n6/takes	1.00	2.01s	seed 3	Altı numara öne geçti!	6 numara öne geçti
-n6/third	0.90	1.54s	seed 3	Üçüncü sırada altı numara.	3. sırada 6 numara
-n6/wins	1.00	2.58s	seed 3	Altı numara kazanıyor! altı numara!	6 numara kazanıyor, 6 numara!
-n6/won	1.00	1.38s	seed 3	Kazanan altı numara!	Kazanan altı numara
-n7/alone	1.00	2.94s	seed 1	Yedi numara uçuyor! Kimse yetişemiyor!	Yedi numara uçuyor, kimse yetişemiyor.
-n7/ask	1.00	1.55s	seed 1	Yedi numara mı?	Yedi numara mı?
-n7/back	1.00	2.85s	seed 1	Yedi numara arkalarda, acele etmiyor.	7 numara arkalarda acele etmiyor.
-n7/boxed	0.96	3.52s	seed 1	Yedi numara sıkıştı, kendine yer arıyor.	7 numara sıkıştı kendine yer arıyor.
-n7/clear	0.98	1.67s	seed 3	Yedi numara farkı açıyor!	7 numara fark açıyor
-n7/comes	0.97	2.55s	seed 1	Yedi numara geliyor! yedi numara geliyor!	7 numara geliyor! 7 numara geliyor!
-n7/fades	1.00	2.75s	seed 1	Yedi numara yoruldu, geriliyor!	Yedi numara yoruldu, geriliyor!
-n7/fourth	1.00	1.59s	seed 3	Onları yedi numara izliyor.	Onları 7 numara izliyor.
-n7/holds	1.00	2.67s	seed 1	Yedi numara direniyor, bırakmıyor!	Yedi numara direniyor, bırakmıyor.
-n7/inside	1.00	1.85s	seed 2	İçeriden yedi numara sokuldu!	İçeriden 7 numara sokuldu.
-n7/lead	0.91	1.24s	seed 2	Önde yedi numara var.	Ben de 7 numara var.
-n7/moves	1.00	2.01s	seed 3	Yedi numara atağa kalktı!	7 numara atağa kalktı.
-n7/or	1.00	1.71s	seed 3	Yoksa yedi numara mı?	Yoksa yedi numara mı?
-n7/outside	0.96	1.67s	seed 1	Dıştan yedi numara geliyor!	Duştan yedi numara geliyor.
-n7/pace	0.95	2.08s	seed 1	Tempoyu yedi numara belirliyor.	Trumpoyu 7 numara belirliyor.
-n7/place2	1.00	1.05s	seed 3	İkinci yedi numara.	ikinci yedi numara
-n7/place3	1.00	1.30s	seed 2	Üçüncü yedi numara.	Üçüncü 7 numara
-n7/place4	0.81	1.19s	seed 3	Dördüncü yedi numara.	4. 7 numara
-n7/second	0.93	1.79s	seed 4	Hemen arkasında yedi numara.	Hemen arkasında yedi numara.
-n7/stall	1.00	1.07s	seed 3	Yedi numarada,	Yedi numarada
-n7/storms	1.00	2.14s	seed 1	Yedi numara öne fırladı!	7 numara öne fırladı.
-n7/takes	1.00	1.60s	seed 3	Yedi numara öne geçti!	7 numara öne geçti.
-n7/third	0.90	1.38s	seed 2	Üçüncü sırada yedi numara.	3. sırada 7 numara
-n7/wins	1.00	2.02s	seed 2	Yedi numara kazanıyor! yedi numara!	Yedi numara kazanıyor, yedi numara!
-n7/won	0.94	1.24s	seed 2	Kazanan yedi numara!	Kazan ay 7 numara
-n8/alone	1.00	3.31s	seed 1	Sekiz numara uçuyor! Kimse yetişemiyor!	Sekiz numara uçuyor, kimse yetişemiyor!
-n8/ask	1.00	1.58s	seed 1	Sekiz numara mı?	8 numara mı?
-n8/back	0.98	2.21s	seed 2	Sekiz numara arkalarda, acele etmiyor.	8 numar arkalarda acele etmiyor.
-n8/boxed	1.00	2.72s	seed 3	Sekiz numara sıkıştı, kendine yer arıyor.	8 numara sıkıştı, kendine yer arıyor.
-n8/clear	0.91	1.75s	seed 2	Sekiz numara farkı açıyor!	Sekiz numara farkı açıyor.
-n8/comes	1.00	4.07s	seed 1	Sekiz numara geliyor! sekiz numara geliyor!	Sekiz numara geliyor! Sekiz numara geliyor!
-n8/fades	1.00	2.78s	seed 1	Sekiz numara yoruldu, geriliyor!	Sekiz numara yoruldu! Geriliyor!
-n8/fourth	1.00	2.22s	seed 3	Onları sekiz numara izliyor.	Onları 8 numara izliyor.
-n8/holds	1.00	2.78s	seed 1	Sekiz numara direniyor, bırakmıyor!	Sekiz numara direniyor, bırakmıyor
-n8/inside	1.00	1.98s	seed 2	İçeriden sekiz numara sokuldu!	İçeriden sekiz numara sokuldu.
-n8/lead	1.00	1.50s	seed 3	Önde sekiz numara var.	Önde sekiz numara var.
-n8/moves	1.00	1.72s	seed 2	Sekiz numara atağa kalktı!	8 numara atağa kalktı.
-n8/or	1.00	1.73s	seed 1	Yoksa sekiz numara mı?	Yoksa sekiz numara mı?
-n8/outside	0.96	1.68s	seed 1	Dıştan sekiz numara geliyor!	Duştan sekiz numara geliyor.
-n8/pace	1.00	2.02s	seed 3	Tempoyu sekiz numara belirliyor.	Tempo'yu 8 numara belirliyor.
-n8/place2	1.00	1.24s	seed 2	İkinci sekiz numara.	İkinci sekiz numara
-n8/place3	1.00	1.34s	seed 2	Üçüncü sekiz numara.	Üçüncü sekiz numara
-n8/place4	0.82	1.48s	seed 4	Dördüncü sekiz numara.	4. 8 numara
-n8/second	1.00	2.18s	seed 3	Hemen arkasında sekiz numara.	Hemen arkasında 8 numara
-n8/stall	1.00	1.24s	seed 2	Sekiz numarada,	Sekiz numarada
-n8/storms	1.00	2.08s	seed 1	Sekiz numara öne fırladı!	Sekiz numara öne fırladı
-n8/takes	1.00	1.57s	seed 3	Sekiz numara öne geçti!	8 numara öne geçti.
-n8/third	1.00	1.55s	seed 2	Üçüncü sırada sekiz numara.	Üçüncü sırada sekiz numara.
-n8/wins	1.00	2.52s	seed 3	Sekiz numara kazanıyor! sekiz numara!	8 numara kazanıyor! 8 numara!
-n8/won	1.00	1.47s	seed 2	Kazanan sekiz numara!	Kazanan 8 numara
-n9/alone	1.00	2.91s	seed 1	Dokuz numara uçuyor! Kimse yetişemiyor!	Dokuz numara uçuyor. Kimse yetişemiyor.
-n9/ask	0.92	1.18s	seed 1	Dokuz numara mı?	Dokuz numarama
-n9/back	1.00	2.85s	seed 1	Dokuz numara arkalarda, acele etmiyor.	9 numara arkalarda acele etmiyor.
-n9/boxed	1.00	2.88s	seed 1	Dokuz numara sıkıştı, kendine yer arıyor.	9 numara sıkıştı, kendine yer arıyor.
-n9/clear	1.00	1.72s	seed 3	Dokuz numara farkı açıyor!	9 numara farkı açıyor.
-n9/comes	1.00	2.97s	seed 1	Dokuz numara geliyor! dokuz numara geliyor!	Dokuz numara geliyor, dokuz numara geliyor.
-n9/fades	0.96	2.52s	seed 1	Dokuz numara yoruldu, geriliyor!	9 numara yoruldu, geril yo!
-n9/fourth	0.95	2.16s	seed 1	Onları dokuz numara izliyor.	Onları dokuz numara izliyor.
-n9/holds	1.00	2.32s	seed 1	Dokuz numara direniyor, bırakmıyor!	Dokuz numara direniyor, bırakmıyor.
-n9/inside	0.95	2.61s	seed 1	İçeriden dokuz numara sokuldu!	İyi içeriden dokuz numara sokuldu.
-n9/lead	1.00	1.37s	seed 3	Önde dokuz numara var.	10'de 9 numara var.
-n9/moves	0.92	1.81s	seed 2	Dokuz numara atağa kalktı!	9 numara atağa kalktı.
-n9/or	1.00	2.12s	seed 1	Yoksa dokuz numara mı?	Yoksa dokuz numaramı.
-n9/outside	0.96	2.03s	seed 1	Dıştan dokuz numara geliyor!	Duştan dokuz numara geliyor.
-n9/pace	0.96	2.13s	seed 2	Tempoyu dokuz numara belirliyor.	Tampoyu 9 numara belirliyor.
-n9/place2	1.00	1.24s	seed 2	İkinci dokuz numara.	İkinci dokuz numara
-n9/place3	0.98	2.08s	seed 1	Üçüncü dokuz numara.	Üçüncü dokuz numara
-n9/place4	0.82	1.41s	seed 3	Dördüncü dokuz numara.	4.9 numara
-n9/second	1.00	2.19s	seed 3	Hemen arkasında dokuz numara.	Hemen arkasında dokuz numara.
-n9/stall	1.00	1.26s	seed 1	Dokuz numarada,	Dokuz numarada!
-n9/storms	0.95	2.15s	seed 1	Dokuz numara öne fırladı!	Dokuz numara üne fırladı.
-n9/takes	0.95	1.60s	seed 3	Dokuz numara öne geçti!	9 numara öve geçti.
-n9/third	0.90	1.75s	seed 2	Üçüncü sırada dokuz numara.	3. sırada 9 numara
-n9/wins	1.00	2.91s	seed 1	Dokuz numara kazanıyor! dokuz numara!	Dokuz numara kazanıyor! Dokuz numara!
-n9/won	0.92	1.64s	seed 1	Kazanan dokuz numara!	Kazanan dokuz numara.
-words/at.ankara	1.00	4.34s	seed 1	Ankara Yetmiş Beşinci Yıl Hipodromu’ndan herkese merhaba!	Ankara yetmiş beşinci yıl hipodromundan herkese merhaba.
-words/at.antalya	1.00	1.69s	seed 1	Antalya’dan herkese merhaba!	Antalya'dan herkese merhaba.
-words/at.diyarbakir	0.93	1.80s	seed 1	Diyarbakır’dan herkese merhaba!	Diğer bakırdan herkese merhaba.
-words/at.elazig	0.98	1.20s	seed 1	Elazığ’dan herkese merhaba!	Elazıdan herkese merhaba.
-words/at.final_arena	1.00	2.08s	seed 1	Büyük finalden herkese merhaba!	büyük finalden herkese merhaba
-words/at.kartepe	0.98	2.45s	seed 1	Kocaeli Kartepe’den herkese merhaba!	Koçali kartep eden herkese merhaba.
-words/at.osmangazi	1.00	2.56s	seed 1	Bursa Osmangazi’den herkese merhaba!	Bursa Osman Gazi'den herkese merhaba!
-words/at.sanliurfa	0.92	2.00s	seed 3	Şanlıurfa’dan herkese merhaba!	Şan Nurufa'dan herkese merhaba.
-words/at.sirinyer	0.98	2.20s	seed 1	İzmir Şirinyer’den herkese merhaba!	İzmir-i Şirin yerden herkese merhaba.
-words/at.veliefendi	0.97	2.32s	seed 1	İstanbul Veliefendi’den herkese merhaba!	İstanbul Veliye Efendi'den herkese merhaba.
-words/at.yesiloba	0.97	2.00s	seed 2	Adana Yeşiloba’dan herkese merhaba!	Adana Yeşilova'dan, herkese merhaba.
-words/balanced.0	0.94	3.61s	seed 1	Ne önde ne arkada, tam ortada. Diplomat gibi at.	Ne önde ne arkada tam ortada diplomat gibi at
-words/balanced.1	0.96	2.85s	seed 3	Herkesle arası iyi. Ta ki son düzlüğe kadar.	Herkesle arasıyı ta ki son düzlüğe kadar.
-words/balanced.2	1.00	3.61s	seed 1	Ortada bekler, hesap yapar. Muhasebeci gibi, ama hızlı.	Orta da bekler, hesap yapar. Muhasebeci gibi ama hızlı.
-words/bend.0	0.97	3.17s	seed 1	Viraja giriyorlar, iç kulvar altın değerinde.	Viraca giriyorlar, iç kul var altın değerinde
-words/bend.1	1.00	2.66s	seed 1	Ve viraj! Burada cesaret konuşur.	Ve Viraj, burada cesaret konuşur.
-words/bunched.0	1.00	2.79s	seed 1	Hepsi bir arada, aralarında kart geçmez.	Hepsi bir arada aralarında kart geçmez.
-words/bunched.1	0.99	3.99s	seed 1	Grup çok sıkışık, herkes birbirinin nefesini duyuyor.	Rup çok sıkışık herkes birbirinin nefesini duyuyor.
-words/closer.0	0.98	3.32s	seed 1	En arkadan gelir. Randevulara da geç kalır, ama gelir.	En arkadan gelir. Rendevulara da geç kalır ama gelir.
-words/closer.1	1.00	3.53s	seed 3	Yarışın ilk yarısını izler, ikinci yarısını kazanmaya çalışır.	Yarışın ilk yarısını izler, ikinci yarısını kazanmaya çalışır.
-words/closer.2	0.98	2.56s	seed 2	Filmin sonunu sever. Başında uyur.	filmin sonunu sever başında uyu
-words/crowd.0	0.95	2.31s	seed 1	Tribünler ayakta! Yer yerinden oynuyor!	Tribünler ayakta, yer yerinden oynuyor!
-words/crowd.1	1.00	2.45s	seed 1	Duyuyor musunuz bu sesi? Herkes ayakta!	Duyuyor musunuz bu sesi herkes ayakta.
-words/duel.0	1.00	2.06s	seed 1	Kafa kafaya! Kafa kafaya gidiyorlar!	Kafa kafaya! Kafa kafaya gidiyorlar!
-words/duel.1	1.00	2.43s	seed 1	Omuz omuza! Hiçbiri bırakmıyor!	Omuz omuza! Hiçbiri bırakmıyor!
-words/duel.2	1.00	2.68s	seed 1	İnanılmaz bir mücadele! Burun buruna!	İnanılmaz bir mücadele, burun buruna.
-words/front_runner.0	0.99	5.08s	seed 1	Önde koşmayı sever. Trafikten nefret eder, kim etmez ki.	Önde koşmayı sever, trafikten nefret eder. Kim etmez ki?
-words/front_runner.1	0.93	3.90s	seed 2	Kapı açılınca öne fırlar. Sıra beklemek ona göre değil.	Apaçılınca öne fırlar, sıra beklemek ona göre değil.
-words/front_runner.2	1.00	4.59s	seed 1	Kimsenin kuyruğuna bakmaz. Manzarası hep açık olsun ister.	Kimsenin kuyruğuna bakmaz. Manzarası hep açık olsun ister.
-words/gates.0	0.95	2.72s	seed 1	Atlar yerini aldı. Nefesler tutuldu.	Patlar yerine aldı. Nefesler tutuldu.
-words/gates.1	0.97	3.54s	seed 1	Son atlar da giriyor. Birazdan kapılar açılacak.	Sanatlar da giriyor, birazdan kapılar açılacak.
-words/go.dirt.1000	0.91	1.76s	seed 2	Kum pistte bin metre koşacaklar.	Yakun piste bin metre koşacaklar.
-words/go.dirt.1100	0.90	2.28s	seed 1	Kum pistte bin yüz metre koşacaklar.	Home Piste bin yüz metre koşacaklar.
-words/go.dirt.1200	0.95	2.04s	seed 2	Kum pistte bin iki yüz metre koşacaklar.	Komp istebin 200 metre koşacaklar.
-words/go.dirt.1300	0.95	2.71s	seed 1	Kum pistte bin üç yüz metre koşacaklar.	Humpiste bin üç yüz metre koşacaklar.
-words/go.dirt.1400	0.94	2.27s	seed 2	Kum pistte bin dört yüz metre koşacaklar.	Piste bin dört yüz metre koşacaklar.
-words/go.dirt.1500	0.91	2.59s	seed 1	Kum pistte bin beş yüz metre koşacaklar.	Home Piste 1500 metre koşacaklar.
-words/go.dirt.1600	0.96	2.25s	seed 1	Kum pistte bin altı yüz metre koşacaklar.	Humpiste 1600 metre koşacaklar.
-words/go.dirt.1700	0.91	2.55s	seed 1	Kum pistte bin yedi yüz metre koşacaklar.	On Piste bin yedi yüz metre koşacaklar.
-words/go.dirt.1800	0.91	2.74s	seed 1	Kum pistte bin sekiz yüz metre koşacaklar.	Home Piste 1800 metre koşacaklar.
-words/go.dirt.1900	0.96	2.66s	seed 3	Kum pistte bin dokuz yüz metre koşacaklar.	Kompiste bin dokuz yüz metre koşacaklar.
-words/go.dirt.2000	0.95	1.83s	seed 2	Kum pistte iki bin metre koşacaklar.	Kompiste 2000 metre koşacaklar.
-words/go.dirt.2100	0.91	3.15s	seed 1	Kum pistte iki bin yüz metre koşacaklar.	Home Piste 2100 metre koşacaklar.
-words/go.dirt.2200	0.92	3.14s	seed 1	Kum pistte iki bin iki yüz metre koşacaklar.	Home Piste 2200 metre koşacaklar.
-words/go.dirt.2300	0.91	3.18s	seed 1	Kum pistte iki bin üç yüz metre koşacaklar.	Home Piste 2300 metre koşacaklar.
-words/go.dirt.2400	0.96	3.19s	seed 1	Kum pistte iki bin dört yüz metre koşacaklar.	Humpiste 2400 metre koşacaklar.
-words/go.dirt.2500	0.92	3.19s	seed 1	Kum pistte iki bin beş yüz metre koşacaklar.	Home Piste 2500 metre koşacaklar.
-words/go.dirt.2600	0.96	3.30s	seed 1	Kum pistte iki bin altı yüz metre koşacaklar.	Humpiste 2600 metre koşacaklar.
-words/go.dirt.800	0.95	1.89s	seed 2	Kum pistte sekiz yüz metre koşacaklar.	kompiste 800 metre koşacaklar.
-words/go.dirt.900	0.95	1.91s	seed 2	Kum pistte dokuz yüz metre koşacaklar.	Kompiste 900 metre koşacaklar.
-words/go.synthetic.1000	0.95	2.25s	seed 1	Sentetik pistte bin metre koşacaklar.	Sente dik piste bin metre koşacaklar.
-words/go.synthetic.1100	0.93	2.77s	seed 1	Sentetik pistte bin yüz metre koşacaklar.	SENTEDİK PISTEBİN YÜZ METRE KOŞUÇAKLAR
-words/go.synthetic.1200	0.92	2.53s	seed 3	Sentetik pistte bin iki yüz metre koşacaklar.	Synthetic Piste 1200 metre koşacaklar.
-words/go.synthetic.1300	0.96	2.89s	seed 1	Sentetik pistte bin üç yüz metre koşacaklar.	Sente dik piste bin üç yüz metre koşacaklar.
-words/go.synthetic.1400	0.96	2.93s	seed 1	Sentetik pistte bin dört yüz metre koşacaklar.	Sentedik Piste 1400 metre koşacaklar.
-words/go.synthetic.1500	0.96	2.70s	seed 1	Sentetik pistte bin beş yüz metre koşacaklar.	Sente dik piste 1500 metre koşacaklar.
-words/go.synthetic.1600	0.95	3.15s	seed 1	Sentetik pistte bin altı yüz metre koşacaklar.	Senthedik Piste 1600 metre koşacaklar.
-words/go.synthetic.1700	0.92	2.90s	seed 1	Sentetik pistte bin yedi yüz metre koşacaklar.	Synthetic Piste 1700 metre koşacaklar.
-words/go.synthetic.1800	0.96	3.08s	seed 1	Sentetik pistte bin sekiz yüz metre koşacaklar.	Sente dik piste 1800 metre koşacaklar.
-words/go.synthetic.1900	0.94	2.88s	seed 1	Sentetik pistte bin dokuz yüz metre koşacaklar.	Sendedik piste 1900 metre koşacaklar.
-words/go.synthetic.2000	0.91	2.22s	seed 2	Sentetik pistte iki bin metre koşacaklar.	Synthetic Piste 2000 metre koşacaklar.
-words/go.synthetic.2100	0.92	2.45s	seed 2	Sentetik pistte iki bin yüz metre koşacaklar.	Synthetic Piste 2100 metre koşacaklar.
-words/go.synthetic.2200	0.93	2.46s	seed 2	Sentetik pistte iki bin iki yüz metre koşacaklar.	Synthetic Piste 2200 metre koşacaklar.
-words/go.synthetic.2300	0.99	3.55s	seed 3	Sentetik pistte iki bin üç yüz metre koşacaklar.	Sentetik piste 2300 metre koşacaklar.
-words/go.synthetic.2400	0.99	3.74s	seed 3	Sentetik pistte iki bin dört yüz metre koşacaklar.	Sentetik piste 2400 metre koşacaklar.
-words/go.synthetic.2500	0.99	3.29s	seed 3	Sentetik pistte iki bin beş yüz metre koşacaklar.	Sentetik piste 2500 metre koşacaklar.
-words/go.synthetic.2600	0.96	3.64s	seed 3	Sentetik pistte iki bin altı yüz metre koşacaklar.	Sendetik piste 2600 metre koşacaklar.
-words/go.synthetic.800	0.92	2.28s	seed 2	Sentetik pistte sekiz yüz metre koşacaklar.	Synthetic Piste 800 metre koşacaklar.
-words/go.synthetic.900	0.97	3.16s	seed 1	Sentetik pistte dokuz yüz metre koşacaklar.	Scentetik piste 900 metre koşacaklar.
-words/go.turf.1000	0.98	1.96s	seed 4	Çim pistte bin metre koşacaklar.	Çim piste 1000 metre koşacaklar.
-words/go.turf.1100	0.95	2.49s	seed 3	Çim pistte bin yüz metre koşacaklar.	Kim piste bin yüz metre koşacaklar?
-words/go.turf.1200	0.95	2.52s	seed 3	Çim pistte bin iki yüz metre koşacaklar.	Çim Pistebin 200 metre koşacaklar.
-words/go.turf.1300	0.94	2.51s	seed 3	Çim pistte bin üç yüz metre koşacaklar.	İçim piste 1300 metre koşacaklar.
-words/go.turf.1400	0.99	2.43s	seed 4	Çim pistte bin dört yüz metre koşacaklar.	Çimpiste 1400 metre koşacaklar.
-words/go.turf.1500	0.98	3.15s	seed 1	Çim pistte bin beş yüz metre koşacaklar.	Çim Piste 1500 metre koşacaklar.
-words/go.turf.1600	0.95	3.02s	seed 1	Çim pistte bin altı yüz metre koşacaklar.	Çim Piste 1600 metre koşaklar
-words/go.turf.1700	0.99	3.13s	seed 1	Çim pistte bin yedi yüz metre koşacaklar.	Çim Piste 1700 metre koşacaklar.
-words/go.turf.1800	0.91	2.53s	seed 3	Çim pistte bin sekiz yüz metre koşacaklar.	Çin Piste bin sekiz yüz metre koşacaklar.
-words/go.turf.1900	0.96	2.67s	seed 3	Çim pistte bin dokuz yüz metre koşacaklar.	Çin Piste 1900 metre koşacaklar.
-words/go.turf.2000	0.98	1.90s	seed 3	Çim pistte iki bin metre koşacaklar.	Çim Piste 2000 metre koşacaklar.
-words/go.turf.2100	0.91	2.36s	seed 3	Çim pistte iki bin yüz metre koşacaklar.	İçim piste 2.100 metre koşacaklar.
-words/go.turf.2200	0.99	2.46s	seed 4	Çim pistte iki bin iki yüz metre koşacaklar.	Çim Piste 2200 metre koşacaklar.
-words/go.turf.2300	0.99	2.84s	seed 3	Çim pistte iki bin üç yüz metre koşacaklar.	Cimpiste 2300 metre koşacaklar.
-words/go.turf.2400	0.99	2.91s	seed 3	Çim pistte iki bin dört yüz metre koşacaklar.	Çim Piste 2400 metre koşacaklar.
-words/go.turf.2500	0.99	2.87s	seed 3	Çim pistte iki bin beş yüz metre koşacaklar.	Çim Piste 2500 metre koşacaklar.
-words/go.turf.2600	0.99	3.71s	seed 1	Çim pistte iki bin altı yüz metre koşacaklar.	Çim Piste 2600 metre koşacaklar.
-words/go.turf.800	0.95	2.31s	seed 4	Çim pistte sekiz yüz metre koşacaklar.	Çim Biste 800 metre koşacaklar.
-words/go.turf.900	0.94	2.44s	seed 3	Çim pistte dokuz yüz metre koşacaklar.	Cimpiste 900 metre koşacaklar.
-words/going_agir.0	0.92	2.59s	seed 1	Pist çok ağır. Bugün bacaklar yanacak.	Beast çok ağır. Bugün bacaklar yanacak.
-words/going_islak.0	1.00	2.10s	seed 1	Pist ıslak, adımlara dikkat.	Pist ıslak, adımlara dikkat!
-words/going_iyi.0	0.91	2.05s	seed 1	Pist iyi durumda, bahane yok.	Pis diye durumda bahane yok.
-words/going_nemli.0	1.00	1.55s	seed 1	Pist hafif nemli.	Pist hafif, nemli.
-words/jockey.0	0.98	3.72s	seed 1	Jokeyi çok sakin, atı çok sinirli. Birbirlerini dengeliyorlar.	Jokkey çok sakin, atı çok sinirli. Birbirlerini den geliyorlar.
-words/jockey.1	0.97	2.74s	seed 1	Jokeyi tartıya çıkmış, tartı fark etmemiş.	Jokkey tartıya çıkmış, tartı fark etmemiş.
-words/jockey.2	0.95	3.64s	seed 1	Jokeyi kazanma konuşmasını hazırlamış bile. Üç sayfa.	Cokkeyi kazanma konuşmasına hazırlamış bile 3 sayfa
-words/jockey.3	0.96	3.23s	seed 1	Jokeyi atına bir şeyler fısıldadı. At güldü.	Joker atına bir şeyler fısıldadı, at güldü.
-words/joke.0	1.00	2.19s	seed 1	Bu tempoda çay bile soğumaz.	Bu tempoda çay bile soğumaz.
-words/joke.1	1.00	2.75s	seed 1	Benim komşum market kasasında daha hırslı.	Benim komşum market kasasında daha hırslı.
-words/joke.2	0.97	3.15s	seed 1	Atlar hiç konuşmuyor. Jokeyler onların yerine de konuşuyor.	Atlar hiç konuşmuyor. Jokiler onların yerine de konuşuyor.
-words/joke.3	1.00	2.06s	seed 1	Şu an en çok yorulan kişi benim galiba.	Şu an en çok yorulan kişi benim galiba.
-words/joke.4	1.00	3.29s	seed 2	Öndekiler manzaraya, arkadakiler kuyruklara bakıyor.	Öndekiler manzaraya arkadakiler kuyruklara bakıyor.
-words/line.0	1.00	2.54s	seed 2	Çizgi göründü! Son adımlar!	Çizgi göründü. Son adımlar!
-words/line.1	0.98	2.42s	seed 1	Son nefesler, son adımlar!	son nefesler son adımlar
-words/m100.0	0.91	1.10s	seed 3	Son yüz metre!	San yüz metre.
-words/m100.1	1.00	2.47s	seed 1	Yüz metre! Yüz metre kaldı!	100 metre, 100 metre kaldı.
-words/m1000.0	1.00	1.47s	seed 2	Son bin metre.	son bin metre
-words/m1000.1	1.00	1.22s	seed 1	Bin metre kaldı.	1000 metre kaldı.
-words/m200.0	1.00	1.34s	seed 2	Son iki yüz!	Son ikiyüz
-words/m200.1	1.00	3.80s	seed 1	İki yüz metre! Sadece iki yüz metre!	İki yüz metre! Sadece iki yüz metre!
-words/m400.0	0.95	2.88s	seed 1	Son dört yüz! İşte şimdi başlıyor!	SON 400!  İşte şimdi başlıyor!
-words/m400.1	0.98	3.31s	seed 1	Son dört yüz metre! Kırbaçlar kalktı!	Son 400 metre. Kırbaçlar kalktı.
-words/m600.0	1.00	2.40s	seed 1	Son altı yüz! Tempo yükseliyor.	Son altı yüz. Tempo yükseliyor.
-words/m600.1	1.00	3.17s	seed 1	Altı yüz metre kaldı, kıpırdanmalar başladı.	Altı yüz metre kaldı, kıpırdanmalar başladı.
-words/open_race.0	1.00	2.61s	seed 1	Yarış hâlâ açık! Her şey olabilir!	Yarış hala açık. Her şey olabilir.
-words/open_race.1	1.00	2.12s	seed 1	Kim kazanacak? Ben de bilmiyorum!	Kim kazanacak, ben de bilmiyorum.
-words/photo.0	0.97	3.18s	seed 1	Fotofiniş! Aman Allahım, fotofiniş!	Foto finish. Aman Allah'ım. Foto finish.
-words/photo.1	0.98	2.37s	seed 1	Çizgiyi beraber geçtiler! Fotofiniş!	çizgiyi beraber geçtiler foto finish
-words/r_best.0	1.00	3.86s	seed 1	Kâğıt üstünde en güçlüsü bu. Ama yarışı kâğıt koşmuyor.	Kağıt üstünde en güçlüsü bu ama yarışı kağıt koşmuyor.
-words/r_best.1	0.97	3.67s	seed 2	Bugünün favorisi. Kendisi de biliyor, yürüyüşünden belli.	Hıl bugünün favorisi. Kendisi de biliyor yürüyüşünden belli.
-words/r_deep.0	0.99	2.69s	seed 1	Nefesi hiç bitmez. Rakiplerin sabrı biter.	Nefesi hiç bitmez. Rakiplerin sabrı biter.
-words/r_deep.1	1.00	2.01s	seed 2	Üç tur daha at desen, atar.	3 tur daha at desen, atar.
-words/r_fair.0	1.00	4.35s	seed 1	İyi gününde herkesi üzer. Bugün hangi günde, birazdan göreceğiz.	İyi gününde herkesi üzer, bugün hangi günde birazdan göreceğiz.
-words/r_fair.1	0.97	2.94s	seed 2	Sessiz, sakin. Asıl bunlardan korkacaksın.	E sessiz sakin, asıl bunlardan korkacaksın.
-words/r_fair.2	0.93	2.40s	seed 2	Sürpriz seven varsa, buyursun, aradığı at bu.	Sürpriz seven varsa buyursun aradığı ad bu.
-words/r_finish.0	1.00	3.43s	seed 2	Son düzlükte uçar. Kanatlarını veterinerden saklıyor.	Son düzlükte uçar, kanatlarını veterinerden saklıyor.
-words/r_finish.1	1.00	2.64s	seed 3	Son iki yüz metrede başka bir ata dönüşür.	Son 200 metrede başka bir ata dönüşür.
-words/r_quick.0	0.98	2.26s	seed 2	Kapıdan bir çıkar, gölgesi arkada kalır.	Apıdan bir çıkar, gölgesi arkada kalır.
-words/r_quick.1	1.00	2.51s	seed 1	Çıkışı roket. İnişini henüz bilen yok.	Çıkışı roket, inişini henüz bilen yok.
-words/r_strong.0	0.94	3.42s	seed 1	Çok güçlü. Aynaya bakınca kendisi bile çekiniyor.	Çok güçlü, aynaya bakınca kendisi bile çekiniyor.
-words/r_strong.1	0.96	3.19s	seed 1	Bu at yem değil, benzin yiyor galiba.	Bu ATM değil. Benzin yiyor galiba.
-words/r_strong.2	0.93	3.97s	seed 1	Kas var, nefes var, bir de fena halde özgüven var.	Tas var, nefes var, bir de fena halde özgüven var.
-words/r_weak.0	0.90	1.96s	seed 1	Puanı düşük, özgüveni tavan.	Huan'ı düşük, öz güveni tavan.
-words/r_weak.1	0.92	3.16s	seed 1	Bugün buraya biraz da gezmeye gelmiş olabilir.	Bugün buraya biraz da gezmeye gelmiş olabilir.
-words/r_weak.2	0.96	2.93s	seed 2	Kimse şans vermiyor. Tam da filmlerin sevdiği cinsten.	Kimse şans vermiyor tam da filmlerin sevdiği cinsten.
-words/shrinking.0	1.00	2.71s	seed 1	Fark eriyor! Fark her adımda eriyor!	Fark eriyor. Fark her adımda eriyor.
-words/shrinking.1	0.94	2.87s	seed 1	Aradaki fark kapanıyor, bu iş daha bitmedi!	Aradayı fark kapanıyor, bu iş daha bitmedi.
-words/sky_cloud.0	1.00	3.22s	seed 1	Gökyüzü bulutlu, tribünler kalabalık.	Gökyüzü bulutlu, tribünler kalabalık.
-words/sky_dusk.0	1.00	2.34s	seed 1	Güneş batıyor, manzara kartpostal gibi.	Güneş batıyor, manzara kartpostal gibi.
-words/sky_fair.0	1.00	2.30s	seed 1	Hava pırıl pırıl. Tam yarış havası.	hava pırıl pırıl tam yarış havası
-words/sky_fog.0	0.96	3.46s	seed 2	Sis bastı. Karşı düzlüğü ben de merak ediyorum.	Esiz bastı. Karşı düzlüğü ben de merak ediyorum.
-words/sky_night.0	0.92	3.68s	seed 1	Gece yarışı. Işıklar yandı, sahne hazır.	C, C, C yarışı. Işıklar yandı, sahne hazır.
-words/sky_rain.0	1.00	2.99s	seed 1	Yağmur yağıyor. Şemsiyesi olan tek canlı benim.	Yağmur yağıyor. Şemsiyesi olan tek canlı benim.
-words/sky_snow.0	0.93	2.64s	seed 1	Kar yağıyor! Atların burnundan duman çıkıyor.	Karya'yı, atların burnundan duman çıkıyor.
-words/sky_storm.0	0.98	3.87s	seed 1	Sağanak var! Atlar koşacak mı, yüzecek mi, göreceğiz.	Sağınak var. Atlar koşacak mı? Yüzecek mi? Göreceğiz.
-words/sky_wind.0	1.00	2.34s	seed 1	Rüzgâr sert. Şapkanızı tutun.	Rüzgar sert. Şapkanızı tutun.
-words/stalker.0	1.00	4.50s	seed 1	Lideri adım adım takip eder. Dedektif sanki.	Lideri! Adım adım takip eder. Dedektif sanki.
-words/stalker.1	1.00	4.60s	seed 1	Öndekinin ensesinde gezer. Sosyal mesafe nedir, bilmez.	Öndekinin ensesinde gezer. Sosyal mesafe nedir bilmez.
-words/stalker.2	0.91	2.56s	seed 2	Bekler, bekler, sonra faturayı keser.	Bekle, bekle, sana faturayı keser
-words/start.0	0.94	1.54s	seed 2	Kapılar açıldı, yarış başladı!	Apular açıldı, yarış başladı.
-words/start.1	0.95	1.67s	seed 2	Ve çıktılar! Yarış başladı!	Çıktılar yarış başladı.
-words/steady.0	1.00	2.84s	seed 1	Tempo sakin. Herkes gücünü sona saklıyor.	Tempo sakin. Herkes gücünü sona saklıyor.
-words/steady.1	1.00	4.03s	seed 1	Kimse acele etmiyor. Ama bu sakinlik uzun sürmez.	Kimse acele etmiyor ama bu sakinlik uzun sürmez.
-words/steady.2	1.00	2.76s	seed 3	Şimdilik herkes çok kibar. Birazdan görürüz.	Şimdilik herkes çok kibar, birazdan görürüz.
-words/straight.0	1.00	3.31s	seed 1	Ve son düzlük! Şimdi herkes kozunu oynayacak!	Ve son düzlük. Şimdi herkes kozunu oynayacak.
-words/straight.1	1.00	3.74s	seed 1	Son düzlüğe döndüler! Asıl yarış şimdi başlıyor!	Son düzlüğe döndüler. Asıl yarış şimdi başlıyor.
-words/strung.0	1.00	2.64s	seed 1	Grup iyice açıldı, arkadakilerin işi zor.	Grup iyice açıldı, arkadakilerin işi zor.
-words/strung.1	0.94	3.03s	seed 1	Uzun bir kuyruk oluştu. Bilet kuyruğu gibi.	Uluzun bir kuyruğ oluştu. Bilet kuyruğu gibi.
-words/v_all_the_way.0	1.00	2.70s	seed 1	Öne geçti ve arkasına hiç bakmadı.	Öne geçti ve arkasına hiç bakmadı.
-words/v_all_the_way.1	0.95	2.53s	seed 1	Liderlik ona emanet değildi, onundu.	Leaderlik ona emanet değildi, onundu.
-words/v_duel.0	1.00	3.42s	seed 1	İki yürek aynı çizgiye koştu, biri bir adım fazla istedi.	İki yürek aynı çizgiye koştu, biri bir adım fazla istedi.
-words/v_duel.1	1.00	2.15s	seed 1	Kaybeden de alkışı hak etti.	Kaybeden de alkışı hak etti.
-words/v_from_behind.0	1.00	2.13s	seed 1	Herkes önü izliyordu, yarış arkadan geldi.	Herkes önü izliyordu, yarış arkadan geldi.
-words/v_from_behind.1	0.99	3.55s	seed 1	Sabretti, bekledi ve hepsini son düzlükte topladı.	Sabreti bekledi ve hepsini son düzlükte topladı.
-words/v_mud.0	1.00	2.81s	seed 2	Çamur herkese eşitti, cesaret değildi.	Çamur herkese eşitti. Cesaret değildi.
-words/v_photo.0	0.97	2.89s	seed 1	Aylarca emek, bir burunluk farka sığdı.	Aylark'a emek bir burunluk farka sığdı.
-words/v_photo.1	1.00	2.04s	seed 1	Göz ayıramadı, kare karar verdi.	Göz ayıramadı, kare karar verdi.
-words/v_plain.0	0.96	2.91s	seed 1	Doğru tempo, doğru an, doğru at.	Doğru tempo! Doğru an! Doğru at!
-words/v_plain.1	1.00	2.37s	seed 1	Yarış ayakla koşulur, akılla kazanılır.	Yarış ayakla koşulur, akılla kazanılır.
-words/v_romp.0	1.00	3.35s	seed 1	Bu bir yarış değildi, bu bir gövde gösterisiydi.	Bu bir yarış değildi, bu bir gövde gösterisiydi.
-words/v_romp.1	0.92	2.46s	seed 1	Diğerleri birbiriyle yarıştı, o rüzgârla.	Diğerleri birbirleriyle yarıştı o. Rüzgarla bir...
-words/v_upset.0	0.90	2.30s	seed 1	Kâğıt başka söyledi, toynaklar başka.	Haaat başka söyledi. Toynaklar başka.
-words/v_upset.1	1.00	2.40s	seed 1	Onu kimse yazmamıştı, o kendini yazdı.	Onu kimse yazmamıştı. O kendini yazdı.
-words/yours.0	1.00	4.83s	seed 3	Ve bu da senin atın! Baskı yok. Sadece herkes sana bakıyor.	Ve bu da senin atın, baskı yok. Sadece herkes sana bakıyor.
-words/yours.1	1.00	3.46s	seed 1	Bu senin atın. O hazır. Peki sen hazır mısın?	Bu senin atın. O hazır.  Peki sen hazır mısın?
+h--15f-ahbatur/outside	1.00	1.53s	seed 2	Dıştan Şahbatur geliyor!	Dıştan Şahbatur geliyor
+h--15f-ahbatur/place2	1.00	1.00s	seed 2	İkinci Şahbatur.	İkinci Şahbatur
+h-ayabakan/inside	1.00	1.79s	seed 2	İçeriden Ayabakan sokuldu!	İçeriden Ayabakan sokuldu.
+h-ayabakan/outside	1.00	1.38s	seed 2	Dıştan Ayabakan geliyor!	Dıştan Ayabakan geliyor.
+h-ayabakan/place2	0.88	1.23s	seed 2	İkinci Ayabakan.	2. Ayabakan
+h-ayabakan/won	1.00	2.60s	seed 3	Kazanan Ayabakan!	Kazanan Ayabakan
+h-bold_pilot/outside	0.70	1.90s	seed 1	Dıştan Bold Pilot geliyor!	Duştan Bold Pilot Geliyor
+h-bold_pilot/second	0.93	2.22s	seed 3	Hemen arkasında Bold Pilot.	Hemen arkasında Bold Pilot
+h-bosphorus_star/outside	1.00	1.92s	seed 2	Dıştan Bosphorus Star geliyor!	Dıştan Bosphorus Star geliyor
+h-bosphorus_star/second	1.00	2.29s	seed 3	Hemen arkasında Bosphorus Star.	Hemen arkasında Bosphorus Star
+h-h-131-zl-131-batur/outside	1.00	1.40s	seed 2	Dıştan Hızlıbatur geliyor!	Dıştan hızlıbatur geliyor
+h-h-131-zl-131-batur/place2	0.83	1.34s	seed 2	İkinci Hızlıbatur.	2. Hızlıbatur
+h-kafkasl-131-/back	1.00	2.31s	seed 2	Kafkaslı arkalarda, acele etmiyor.	Kafkaslı arkalarda acele etmiyor.
+h-kafkasl-131-/inside	1.00	1.97s	seed 2	İçeriden Kafkaslı sokuldu!	İçeriden Kafkaslı Sokuldu
+h-kafkasl-131-/outside	1.00	1.60s	seed 2	Dıştan Kafkaslı geliyor!	dıştan kafkaslı geliyor
+h-karayel/inside	1.00	1.92s	seed 2	İçeriden Karayel sokuldu!	İçeriden Karayel Sokuldu
+h-karayel/outside	1.00	1.38s	seed 2	Dıştan Karayel geliyor!	Dıştan Karayel geliyor
+h-karayel/won	1.00	1.57s	seed 3	Kazanan Karayel!	Kazanan Karayel
+h-long_runner/inside	1.00	1.93s	seed 2	İçeriden Long Runner sokuldu!	İçeriden Long Runner sokuldu.
+h-long_runner/lead	0.63	1.16s	seed 4	Önde Long Runner var.	Öldü long runner var
+h-long_runner/or	1.00	1.75s	seed 1	Yoksa Long Runner mi?	Yoksa Long Runner mi?
+h-long_runner/outside	1.00	1.91s	seed 3	Dıştan Long Runner geliyor!	Dıştan Long Runner geliyor
+h-long_runner/place2	0.89	1.49s	seed 2	İkinci Long Runner.	2. Long Runner
+h-long_runner/second	0.99	2.38s	seed 3	Hemen arkasında Long Runner.	Hemen arkasında Long Runner
+h-piano_sonata/outside	1.00	1.92s	seed 2	Dıştan Piano Sonata geliyor!	Dıştan Piano Sonata geliyor
+h-ribella/outside	1.00	1.91s	seed 3	Dıştan Ribella geliyor!	Dıştan Ribella geliyor
+h-turbo/outside	1.00	1.92s	seed 3	Dıştan Turbo geliyor!	Dıştan Turbo geliyor!
+h-turbo/won	1.00	2.21s	seed 3	Kazanan Turbo!	Kazanan Turbo
+h-yavuzstar/outside	1.00	1.52s	seed 2	Dıştan Yavuzstar geliyor!	Dıştan Yavuzstar geliyor
+h-yavuzstar/place2	1.00	1.23s	seed 2	İkinci Yavuzstar.	İkinci Yavuzstar
+n1/inside	1.00	1.85s	seed 2	İçeriden bir numara sokuldu!	İçeriden bir numara sokuldu.
+n1/outside	1.00	1.56s	seed 3	Dıştan bir numara geliyor!	Dıştan bir numara geliyor.
+n10/alone	0.72	2.64s	seed 1	On numara uçuyor! Kimse yetişemiyor!	An numara uçuyor, kimse yetişemiyor.
+n10/ask	1.00	1.08s	seed 3	On numara mı?	On numara mı?
+n10/back	1.00	2.19s	seed 3	On numara arkalarda, acele etmiyor.	10 numara arkalarda acele etmiyor.
+n10/comes	1.00	2.10s	seed 4	On numara geliyor! on numara geliyor!	10 numara geliyor. 10 numara geliyor.
+n10/fades	1.00	1.97s	seed 4	On numara yoruldu, geriliyor!	10 numara yoruldu geriliyor.
+n10/inside	1.00	1.85s	seed 2	İçeriden on numara sokuldu!	İçeriden on numara sokuldu.
+n10/outside	1.00	1.51s	seed 2	Dıştan on numara geliyor!	Dıştan 10 numara geliyor.
+n10/pace	1.00	1.78s	seed 3	Tempoyu on numara belirliyor.	Tempoyu 10 numara belirliyor.
+n10/stall	0.55	1.13s	seed 3	On numarada,	Annumerada!
+n10/storms	0.97	1.82s	seed 4	On numara öne fırladı!	O numara öne fırladı.
+n11/ask	1.00	1.50s	seed 4	On bir numara mı?	11 numara mı?
+n11/lead	0.81	1.03s	seed 4	Önde on bir numara var.	Öndüğüm bir numara var.
+n11/outside	1.00	2.27s	seed 3	Dıştan on bir numara geliyor!	Dıştan 11 numara geliyor.
+n11/pace	0.95	2.31s	seed 3	Tempoyu on bir numara belirliyor.	Tempuyon bir numara belirliyor.
+n11/takes	1.00	1.76s	seed 3	On bir numara öne geçti!	11 numara öne geçti.
+n12/inside	1.00	2.15s	seed 2	İçeriden on iki numara sokuldu!	İçeriden 12 numara sokuldu.
+n12/outside	1.00	2.05s	seed 2	Dıştan on iki numara geliyor!	Dıştan 12 numara geliyor.
+n13/inside	1.00	2.15s	seed 2	İçeriden on üç numara sokuldu!	İçeriden 13 numara sokuldu.
+n13/outside	1.00	1.60s	seed 2	Dıştan on üç numara geliyor!	Dıştan 13 numara geliyor.
+n13/pace	1.00	2.39s	seed 3	Tempoyu on üç numara belirliyor.	Tempoyu 13 numara belirliyor.
+n14/lead	1.00	1.78s	seed 3	Önde on dört numara var.	Onde on dört numara var.
+n14/outside	1.00	1.73s	seed 2	Dıştan on dört numara geliyor!	Dıştan 14 numara geliyor.
+n14/pace	1.00	2.15s	seed 3	Tempoyu on dört numara belirliyor.	Tempo'yu 14 numara belirliyor.
+n15/outside	1.00	1.65s	seed 2	Dıştan on beş numara geliyor!	Dıştan 15 numara geliyor.
+n15/pace	1.00	2.24s	seed 3	Tempoyu on beş numara belirliyor.	Tempoyu 15 numara belirliyor.
+n16/inside	1.00	2.20s	seed 2	İçeriden on altı numara sokuldu!	İçeriden 16 numara sokuldu.
+n16/outside	1.00	1.76s	seed 2	Dıştan on altı numara geliyor!	Dıştan 16 numara geliyor.
+n16/pace	1.00	1.98s	seed 3	Tempoyu on altı numara belirliyor.	Tempoyu 16 numara belirliyor.
+n16/won	1.00	1.42s	seed 4	Kazanan on altı numara!	Kazanan 16 numara!
+n17/outside	1.00	1.57s	seed 2	Dıştan on yedi numara geliyor!	Dıştan 17 numara geliyor.
+n18/inside	1.00	2.77s	seed 1	İçeriden on sekiz numara sokuldu!	İçeriden 18 numara sokuldu.
+n18/outside	1.00	1.81s	seed 2	Dıştan on sekiz numara geliyor!	Dıştan 18 numara geliyor.
+n18/pace	0.98	2.25s	seed 3	Tempoyu on sekiz numara belirliyor.	Temp boyu 18 numara belirliyor.
+n18/won	0.97	1.51s	seed 2	Kazanan on sekiz numara!	Kazanan 18 numara
+n19/inside	1.00	2.29s	seed 2	İçeriden on dokuz numara sokuldu!	İçeriden 19 numara sokuldu.
+n19/outside	1.00	1.92s	seed 3	Dıştan on dokuz numara geliyor!	Dıştan 19 numara geliyor.
+n19/pace	1.00	1.81s	seed 3	Tempoyu on dokuz numara belirliyor.	Tempo'yu 19 numara belirliyor.
+n19/won	1.00	2.08s	seed 3	Kazanan on dokuz numara!	Kazanan on dokuz numara.
+n2/alone	1.00	3.15s	seed 1	İki numara uçuyor! Kimse yetişemiyor!	İki numara uçuyor, kimse yetişemiyor.
+n2/ask	0.91	1.18s	seed 1	İki numara mı?	İki numarama!
+n2/fades	1.00	2.22s	seed 2	İki numara yoruldu, geriliyor!	İki numara yoruldu, geriliyor!
+n2/outside	1.00	1.51s	seed 2	Dıştan iki numara geliyor!	Dıştan iki numara geliyor.
+n2/won	1.00	1.47s	seed 3	Kazanan iki numara!	Kazanan iki numara
+n20/ask	0.54	1.14s	seed 4	Yirmi numara mı?	Yürümün numaramı.
+n20/fades	0.96	2.43s	seed 3	Yirmi numara yoruldu, geriliyor!	20 numara yoruldu. Yeriliyor.
+n20/holds	1.00	2.11s	seed 3	Yirmi numara direniyor, bırakmıyor!	Yirmi numara direniyor. Bırakmıyor!
+n20/outside	1.00	1.38s	seed 2	Dıştan yirmi numara geliyor!	Dıştan 20 numara geliyor.
+n3/lead	1.00	1.14s	seed 4	Önde üç numara var.	Önde üç numara var.
+n3/outside	1.00	1.40s	seed 2	Dıştan üç numara geliyor!	Dıştan üç numara geliyor.
+n4/back	0.98	2.27s	seed 1	Dört numara arkalarda, acele etmiyor.	4 numara arkalarda acele etmiyor.
+n4/outside	1.00	1.67s	seed 2	Dıştan dört numara geliyor!	Dıştan dört numara geliyor.
+n4/place2	0.90	1.24s	seed 2	İkinci dört numara.	2. 4 numara
+n5/alone	1.00	2.38s	seed 3	Beş numara uçuyor! Kimse yetişemiyor!	5 numara uçuyor. Kimse yetişemiyor.
+n5/back	1.00	2.34s	seed 3	Beş numara arkalarda, acele etmiyor.	5 numara arkalarda acele etmiyor.
+n5/boxed	1.00	3.20s	seed 3	Beş numara sıkıştı, kendine yer arıyor.	Beş numara sıkıştı, kendine yer arıyor.
+n5/clear	0.95	1.70s	seed 3	Beş numara farkı açıyor!	5 numara fark açıyor.
+n5/fades	1.00	2.04s	seed 3	Beş numara yoruldu, geriliyor!	5 numara yoruldu, geriliyor!
+n5/holds	1.00	2.13s	seed 3	Beş numara direniyor, bırakmıyor!	5 numara direniyor, bırakmıyor!
+n5/moves	0.92	1.58s	seed 3	Beş numara atağa kalktı!	5 numara ta kalktı.
+n5/outside	1.00	1.49s	seed 2	Dıştan beş numara geliyor!	Dıştan 5 numara geliyor.
+n5/storms	0.95	1.84s	seed 3	Beş numara öne fırladı!	5 numara öne fılladı
+n5/takes	1.00	2.44s	seed 4	Beş numara öne geçti!	5 numara öne geçti.
+n7/lead	0.91	1.24s	seed 3	Önde yedi numara var.	Onde yedin o ara var.
+n7/outside	1.00	1.36s	seed 2	Dıştan yedi numara geliyor!	Dıştan 7 numara geliyor.
+n7/pace	1.00	2.02s	seed 3	Tempoyu yedi numara belirliyor.	Tempo'yu 7 numara belirliyor.
+n8/outside	1.00	1.53s	seed 2	Dıştan sekiz numara geliyor!	dıştan 8 numara geliyor
+n9/inside	1.00	2.05s	seed 2	İçeriden dokuz numara sokuldu!	İçeriden dokuz numara sokuldu.
+n9/outside	1.00	1.54s	seed 2	Dıştan dokuz numara geliyor!	Dıştan dokuz numara geliyor.
+n9/pace	1.00	1.93s	seed 3	Tempoyu dokuz numara belirliyor.	Tempoyu 9 numara belirliyor.
+words/bunched.1	1.00	3.27s	seed 3	Grup çok sıkışık, herkes birbirinin nefesini duyuyor.	Grup çok sıkışık herkes birbirinin nefesini duyuyor.
+words/front_runner.1	1.00	3.57s	seed 3	Kapı açılınca öne fırlar. Sıra beklemek ona göre değil.	Kapı açılınca öne fırlar, sıra beklemek ona göre değil.
+words/gates.0	0.97	3.18s	seed 1	Atlar yerini aldı. Nefesler tutuldu.	Atlar yerine aldı. Nefesler tutuldu.
+words/gates.1	1.00	2.96s	seed 3	Son atlar da giriyor. Birazdan kapılar açılacak.	Son atlar da giriyor, birazdan kapılar açılacak.
+words/go.dirt.1000	0.98	1.76s	seed 2	Kum pistte bin metre koşacaklar.	Kump iste bin metre koşacaklar.
+words/go.dirt.1100	0.98	1.98s	seed 4	Kum pistte bin yüz metre koşacaklar.	Kumpiste bin yüz metre koşacaklar.
+words/go.dirt.1200	0.98	2.13s	seed 4	Kum pistte bin iki yüz metre koşacaklar.	Kumpiste 1200 metre koşacaklar.
+words/go.dirt.1300	0.98	1.96s	seed 4	Kum pistte bin üç yüz metre koşacaklar.	Kumpiste 1300 metre koşacaklar.
+words/go.dirt.1400	0.99	2.46s	seed 4	Kum pistte bin dört yüz metre koşacaklar.	Kumpiste 1400 metre koşacaklar.
+words/go.dirt.1500	0.98	2.14s	seed 4	Kum pistte bin beş yüz metre koşacaklar.	Kumpiste 1500 metre koşacaklar.
+words/go.dirt.1600	0.99	2.06s	seed 4	Kum pistte bin altı yüz metre koşacaklar.	Kumpiste 1600 metre koşacaklar.
+words/go.dirt.1700	0.99	2.13s	seed 4	Kum pistte bin yedi yüz metre koşacaklar.	Kumpiste 1700 metre koşacaklar.
+words/go.dirt.1800	0.99	2.32s	seed 4	Kum pistte bin sekiz yüz metre koşacaklar.	Kumpiste 1800 metre koşacaklar.
+words/go.dirt.1900	0.99	2.38s	seed 4	Kum pistte bin dokuz yüz metre koşacaklar.	Kumpiste bin dokuz yüz metre koşacaklar.
+words/go.dirt.2000	0.98	1.96s	seed 2	Kum pistte iki bin metre koşacaklar.	Kumpiste 2000 metre koşacaklar.
+words/go.dirt.2100	0.98	2.32s	seed 4	Kum pistte iki bin yüz metre koşacaklar.	Kumpiste 2100 metre koşacaklar.
+words/go.dirt.2200	0.93	2.47s	seed 4	Kum pistte iki bin iki yüz metre koşacaklar.	Kumpiste 2200m koşacaklar.
+words/go.dirt.2300	0.99	2.47s	seed 4	Kum pistte iki bin üç yüz metre koşacaklar.	Kumpiste 2300 metre koşacaklar.
+words/go.dirt.2400	0.99	2.46s	seed 4	Kum pistte iki bin dört yüz metre koşacaklar.	Kumpiste 2400 metre koşacaklar.
+words/go.dirt.2500	0.99	2.02s	seed 4	Kum pistte iki bin beş yüz metre koşacaklar.	Kumpiste 2500 metre koşacaklar.
+words/go.dirt.2600	0.99	2.45s	seed 4	Kum pistte iki bin altı yüz metre koşacaklar.	Kumpiste 2600 metre koşacaklar.
+words/go.dirt.800	0.95	2.02s	seed 4	Kum pistte sekiz yüz metre koşacaklar.	Kumpis de 800 metre koşacaklar.
+words/go.dirt.900	0.98	1.94s	seed 4	Kum pistte dokuz yüz metre koşacaklar.	Kumpiste 900 metre koşacaklar.
+words/go.synthetic.1200	0.93	2.76s	seed 1	Sentetik pistte bin iki yüz metre koşacaklar.	SENTEDİK PISTE 1200 METRE KOŞUCAKLAR
+words/go.synthetic.1700	0.86	2.87s	seed 2	Sentetik pistte bin yedi yüz metre koşacaklar.	Sen dedik biz de 1700 metre koşacaklar.
+words/go.synthetic.2000	0.99	2.69s	seed 3	Sentetik pistte iki bin metre koşacaklar.	Sentetik piste 2000 metre koşacaklar.
+words/go.synthetic.2100	0.99	3.15s	seed 3	Sentetik pistte iki bin yüz metre koşacaklar.	Sentetik piste 2100 metre koşacaklar.
+words/go.synthetic.2200	0.99	3.59s	seed 3	Sentetik pistte iki bin iki yüz metre koşacaklar.	Sentetik piste 2200 metre koşacaklar.
+words/go.synthetic.800	0.99	2.98s	seed 3	Sentetik pistte sekiz yüz metre koşacaklar.	Sentetik piste 800 metre koşacaklar.
+words/go.synthetic.900	0.93	3.15s	seed 1	Sentetik pistte dokuz yüz metre koşacaklar.	SENTEDİK PISTE 900 METRE KOŞECAKLAR
+words/go.turf.1100	0.98	2.38s	seed 4	Çim pistte bin yüz metre koşacaklar.	Çimpiste bin yüz metre koşacaklar.
+words/go.turf.1300	0.98	2.61s	seed 4	Çim pistte bin üç yüz metre koşacaklar.	Çimpiste bin üç yüz metre koşacaklar.
+words/go.turf.2100	0.98	2.57s	seed 4	Çim pistte iki bin yüz metre koşacaklar.	Çim Piste 2.100 metre koşacaklar.
+words/going_agir.0	0.98	2.87s	seed 3	Pist çok ağır. Bugün bacaklar yanacak.	Pis çok ağır, bugün bacaklar yanacak.
+words/jockey.2	1.00	3.37s	seed 3	Jokeyi kazanma konuşmasını hazırlamış bile. Üç sayfa.	Joke'yi kazanma konuşmasını hazırlamış bile 3 sayfa
+words/m100.0	0.91	1.27s	seed 1	Son yüz metre!	SON NÜZMETRE
+words/r_best.1	0.98	3.87s	seed 3	Bugünün favorisi. Kendisi de biliyor, yürüyüşünden belli.	Bugünün favorisi, kendisi de biliyor yürüyüşünden belli.
+words/r_fair.1	1.00	2.91s	seed 3	Sessiz, sakin. Asıl bunlardan korkacaksın.	Sessiz sakin, asıl bunlardan korkacaksın.
+words/r_quick.0	1.00	2.69s	seed 3	Kapıdan bir çıkar, gölgesi arkada kalır.	Kapıdan bir çıkar, gölgesi arkada kalır.
+words/r_strong.2	1.00	3.90s	seed 3	Kas var, nefes var, bir de fena halde özgüven var.	Kas var, nefes var, bir de fena halde özgüven var.
+words/r_weak.0	1.00	3.20s	seed 2	Puanı düşük, özgüveni tavan.	Puan'ı düşük, özgüveni tavan.
+words/sky_fog.0	0.97	3.20s	seed 3	Sis bastı. Karşı düzlüğü ben de merak ediyorum.	Siz bastı. Karşı düzlüğü ben de merak ediyorum.
+words/sky_night.0	1.00	2.42s	seed 2	Gece yarışı. Işıklar yandı, sahne hazır.	Geçe yarışı. Işıklar yandı. Sahne hazır.
+words/start.0	1.00	2.08s	seed 3	Kapılar açıldı, yarış başladı!	Kapılar açıldı, yarış başladı!
+words/start.1	1.00	2.08s	seed 3	Ve çıktılar! Yarış başladı!	Ve çıktılar. Yarış başladı.
+words/strung.1	0.97	2.69s	seed 2	Uzun bir kuyruk oluştu. Bilet kuyruğu gibi.	Uzun bir kuyruğ oluştu, bilet kuyruğu gibi.
+words/v_all_the_way.1	1.00	2.62s	seed 1	Liderlik ona emanet değildi, onundu.	Liderlik ona emanet değildi, onundu.
+words/v_upset.0	1.00	2.29s	seed 3	Kâğıt başka söyledi, toynaklar başka.	Kağıt başka söyledi. Toynaklar başka.
