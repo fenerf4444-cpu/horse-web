@@ -43,10 +43,10 @@ export const COURSES: readonly OnlineCourse[] = [
   { name: 'Kartepe Kumu', hippodrome: 'kartepe', distance: 1400, surface: 'dirt', weather: 'overcast' },
   { name: 'Kapadokya Balonları', hippodrome: 'kapadokya', distance: 1500, surface: 'dirt', weather: 'sunny' },
   { name: 'Yayla Sisi', hippodrome: 'trabzon', distance: 1600, surface: 'turf', weather: 'foggy' },
-  { name: 'Palandöken Karı', hippodrome: 'erzurum', distance: 1300, surface: 'synthetic', weather: 'snow' },
+  { name: 'Palandöken Karı', hippodrome: 'erzurum', distance: 1300, surface: 'dirt', weather: 'snow' },
   { name: 'Van Gölü Koşusu', hippodrome: 'van', distance: 1800, surface: 'turf', weather: 'partly_cloudy' },
   { name: 'Ayçiçeği Sprinti', hippodrome: 'edirne', distance: 1200, surface: 'turf', weather: 'sunny' },
-  { name: 'Bodrum Gün Batımı', hippodrome: 'bodrum', distance: 1400, surface: 'dirt', weather: 'sunset' },
+  { name: 'Bodrum Gün Batımı', hippodrome: 'bodrum', distance: 1400, surface: 'synthetic', weather: 'sunset' },
 ];
 
 /** One horse as its owner sees it: [index in the field, metres run, metres per second over the ground, lane, lanes per second sideways, tempo 0-100, breath 0-100, flags, strikes so far]. */
