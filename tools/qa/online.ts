@@ -142,20 +142,22 @@ async function main() {
   check('a phone that loads late catches up', Math.abs(catchUp) < 0.2, `${catchUp.toFixed(2)} s`);
 
   // How far apart are the pictures of the same race?
-  let worst = 0;
-  let sum = 0;
-  let n = 0;
+  const off = { calm: { worst: 0, sum: 0, n: 0 }, cut: { worst: 0, sum: 0, n: 0 } };
+  /** Until then somebody has just been away: the computer rode on in their place, so the pictures may differ for a moment. */
+  let unsettled = 0;
   const compare = (riders: Rider[]) => {
+    if (riders.some((r) => r.frozen || r.client.view.lost || r.client.view.status !== 'lobby')) unsettled = performance.now() + 3000;
+    const tally = performance.now() < unsettled ? off.cut : off.calm;
     for (const owner of riders) {
       const real = owner.sim!.getPlayerHorse();
       if (real.finished) continue;
       for (const other of riders) {
         const seen = other.sim!.horses[real.index];
         if (other === owner || seen.finished || other.sim!.phase !== 'racing') continue;
-        const off = Math.abs(seen.distance + (owner.sim!.raceTimeSec - other.sim!.raceTimeSec) * real.speedMs - real.distance);
-        worst = Math.max(worst, off);
-        sum += off;
-        n += 1;
+        const metres = Math.abs(seen.distance + (owner.sim!.raceTimeSec - other.sim!.raceTimeSec) * real.speedMs - real.distance);
+        tally.worst = Math.max(tally.worst, metres);
+        tally.sum += metres;
+        tally.n += 1;
       }
     }
   };
@@ -216,7 +218,7 @@ async function main() {
     const place = official.findIndex((p) => p.index === me.index) + 1;
     check(`${r.name} sees the official place on the own screen`, me.rank === place, `${me.rank} / ${place}`);
   }
-  check('horses are seen where they are', sum / n < 0.5 , `mean ${(sum / n).toFixed(2)} m, worst ${worst.toFixed(2)} m, biggest jump ${jump.toFixed(2)} m`);
+  check('horses are seen where they are', off.calm.n > 500 && off.calm.sum / off.calm.n < 0.3, `${(['calm', 'cut'] as const).map((k) => `${k}: mean ${(off[k].sum / off[k].n).toFixed(2)} m, worst ${off[k].worst.toFixed(2)} m of ${off[k].n}`).join('; ')}; biggest jump ${jump.toFixed(2)} m`);
   await until('the room after the race', () => ali.client.view.room!.racing === false, 5000);
   check('the friends are still together for the next race', ali.client.view.room!.players.length === 3, ali.client.view.room!.players.map((p) => p.name).join(' '));
 
