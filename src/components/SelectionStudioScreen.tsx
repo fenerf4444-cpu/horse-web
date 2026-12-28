@@ -13,6 +13,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { HORSES, JOCKEYS } from '../data/roster';
+import { findHorse } from '../data/stable';
 import { playUiSound } from '../engine/AudioEngine';
 import { LEG_TYPES } from '../engine/pacing';
 import { applyUpgradesToStats } from '../engine/RaceSimulationEngine';
@@ -53,7 +54,7 @@ export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
   const stageSwipeStartRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const dockSwipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  const activeHorse = HORSES.find((h) => h.id === save.selectedHorseId) ?? HORSES[0];
+  const activeHorse = findHorse(save.selectedHorseId) ?? HORSES[0];
   const activeJockey =
     mode === 'jockey'
       ? JOCKEYS[jockeyIdx]

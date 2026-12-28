@@ -1,4 +1,5 @@
 import { ClientMessage, CODE_LETTERS, Placing, PROTOCOL, RaceCard, ROOM_CODE_LENGTH, ServerMessage } from './protocol';
+import type { Dress } from '../data/ownHorse';
 import { riderKey, SERVER } from './identity';
 import { RaceLink } from './RaceLink';
 
@@ -63,7 +64,7 @@ export class RoomClient {
   private readonly listeners = new Set<() => void>();
   private ws: WebSocket | null = null;
   private door: Door = { kind: 'open' };
-  private who = { name: '', horse: '' };
+  private who: { name: string; horse: string; dress?: Dress } = { name: '', horse: '' };
   private table = 0;
   private tries = 0;
   /** When the connection was lost that is being made again. */
@@ -90,10 +91,10 @@ export class RoomClient {
 
   serverNow = () => performance.timeOrigin + performance.now() + this.offset;
 
-  join(door: Door, name: string, horse: string) {
+  join(door: Door, name: string, horse: string, dress?: Dress) {
     this.quit();
     this.door = door;
-    this.who = { name, horse };
+    this.who = { name, horse, dress };
     this.table = 0;
     this.tries = 0;
     this.lostAt = 0;
@@ -130,9 +131,9 @@ export class RoomClient {
     this.ping();
   };
 
-  pick(horse: string) {
-    this.who.horse = horse;
-    this.send({ t: 'pick', horse });
+  pick(horse: string, dress?: Dress) {
+    this.who = { ...this.who, horse, dress };
+    this.send({ t: 'pick', horse, dress });
   }
   ready(on: boolean) {
     this.send({ t: 'ready', on });

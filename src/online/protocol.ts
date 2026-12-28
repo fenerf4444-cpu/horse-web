@@ -1,12 +1,16 @@
+import type { Dress } from '../data/ownHorse';
+
 /**
  * What the game and the room server (online/worker.ts) say to each other. Both sides import this file, so it may
- * not import anything of the game itself.
+ * not import anything of the game itself but types.
  *
  * Every horse has exactly one owner: its rider's phone, or for the horses nobody rides the phone of one player, the
  * "pacer". The owner simulates the horse and reports it a few times a second; everyone else carries the horse on from
  * the last report. The server passes the reports on, keeps the clock and writes the official result.
  */
-export const PROTOCOL = 2;
+export const PROTOCOL = 3;
+/** Phones on this version may still ride along; they show own horses as one from the stable. */
+export const OLDEST_PROTOCOL = 2;
 
 export const FIELD_SIZE = 10;
 /** Open races leave at every full slot of this many seconds, so people who press the button around the same time meet. */
@@ -59,6 +63,8 @@ export interface RoomPlayer {
   name: string;
   horse: string;
   ready: boolean;
+  /** Mane, tack and, for a home-bred horse, the horse itself. */
+  dress?: Dress;
 }
 
 export interface FieldEntry {
@@ -66,6 +72,7 @@ export interface FieldEntry {
   /** The seat of the player who rides it; null when nobody does. */
   seat: number | null;
   name: string | null;
+  dress?: Dress;
 }
 
 export interface RaceCard {
@@ -84,8 +91,8 @@ export interface Placing {
 }
 
 export type ClientMessage =
-  | { t: 'hello'; v: number; key: string; name: string; horse: string }
-  | { t: 'pick'; horse: string }
+  | { t: 'hello'; v: number; key: string; name: string; horse: string; dress?: Dress }
+  | { t: 'pick'; horse: string; dress?: Dress }
   | { t: 'ready'; on: boolean }
   | { t: 'course'; course: number }
   /** The owner of a friends' room sends everybody to the gates. */

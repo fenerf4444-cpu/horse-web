@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Trophy } from 'lucide-react';
 import { portraitOf } from '../components/horsePortraits';
-import { HORSES } from '../data/roster';
+import { horseName } from '../data/stable';
 import { claimName, leagueTable, leaveLeague, moveHere, myName, spelledKey } from './identity';
 import { LEAGUE_POINTS, LeagueRow, LeagueTable, NAME_MINIMUM, NameRefusal } from './league';
 import { NAME_LENGTH } from './protocol';
@@ -147,7 +147,7 @@ const Row: React.FC<{ row: LeagueRow; mine: boolean }> = ({ row, mine }) => (
     <img src={portraitOf(row.horse)} alt="" />
     <span>
       <b>{row.name}</b>
-      <small>{HORSES.find((h) => h.id === row.horse)?.name}, {row.races} yarış, {row.wins} galibiyet</small>
+      <small>{horseName(row.horse)}, {row.races} yarış, {row.wins} galibiyet</small>
     </span>
     <i>{row.points}</i>
   </li>

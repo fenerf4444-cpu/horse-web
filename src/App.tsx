@@ -116,6 +116,9 @@ import {
   WeatherType,
   StorySave,
 } from './types/game';
+import { OWN_ID, isOwn } from './data/ownHorse';
+import { dressFor, findHorse, openStable, trainingFor } from './data/stable';
+import { MyHorseScreen } from './components/MyHorseScreen';
 import { invitedTo, OnlineResult, OnlineScreen } from './online/OnlineScreen';
 import { onlineRaceConfig } from './online/raceConfig';
 import { online } from './online/RoomClient';
@@ -137,6 +140,7 @@ type ScreenId =
   | 'free_race'
   | 'tjk_live'
   | 'online'
+  | 'my_horse'
   | 'photofinish'
   | 'gallery'
   | 'gear_shop'
@@ -205,6 +209,7 @@ const SURFACE_LABEL: Record<SurfaceType, string> = {
 export default function App() {
   const [save, setSave] = useState<CareerSaveData>(() => loadCareerSave() ?? createInitialCareerSave());
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
+  const [myHorseBack, setMyHorseBack] = useState<ScreenId>('hub');
   /** The room a friend's link leads to. */
   const [invitation] = useState(invitedTo);
   const [screen, setScreen] = useState<ScreenId>(() => (invitation ? 'online' : 'title'));
@@ -257,7 +262,8 @@ export default function App() {
 
   const controllerRef = useRef<RaceControllerHandle | null>(null);
 
-  const currentHorse = HORSES.find((h) => h.id === save.selectedHorseId) ?? HORSES[2];
+  openStable(save);
+  const currentHorse = findHorse(save.selectedHorseId) ?? HORSES[2];
   const currentJockey = JOCKEYS.find((j) => j.id === save.selectedJockeyId) ?? JOCKEYS[0];
 
   const musicLevel = settings.masterVolume * settings.musicVolume;
@@ -439,7 +445,7 @@ export default function App() {
     ) => {
       const chosenHorse =
         (teamOverride?.horseId
-          ? HORSES.find((h) => h.id === teamOverride.horseId)
+          ? findHorse(teamOverride.horseId)
           : undefined) ?? currentHorse;
       const chosenJockey =
         (teamOverride?.jockeyId
@@ -529,7 +535,7 @@ export default function App() {
     ) => {
       const chosenHorse =
         (teamOverride?.horseId
-          ? HORSES.find((h) => h.id === teamOverride.horseId)
+          ? findHorse(teamOverride.horseId)
           : undefined) ?? currentHorse;
       const chosenJockey =
         (teamOverride?.jockeyId
@@ -580,7 +586,7 @@ export default function App() {
     ) => {
       const chosenHorse =
         (teamOverride?.horseId
-          ? HORSES.find((h) => h.id === teamOverride.horseId)
+          ? findHorse(teamOverride.horseId)
           : undefined) ?? currentHorse;
       const chosenJockey =
         (teamOverride?.jockeyId
@@ -649,7 +655,7 @@ export default function App() {
       jockeyId: string;
     }) => {
       const hippo = HIPPODROMES.find((h) => h.id === p.hippodromeId) ?? HIPPODROMES[0];
-      const horse = HORSES.find((h) => h.id === p.horseId) ?? currentHorse;
+      const horse = findHorse(p.horseId) ?? currentHorse;
       const jockey = JOCKEYS.find((j) => j.id === p.jockeyId) ?? currentJockey;
       launchRace({
         mode: 'free',
@@ -820,7 +826,7 @@ export default function App() {
           ? { hippodromeId: cfg.regionalRace.hippodromeId, tier: cfg.regionalRace.tier }
           : undefined,
         hippodromeId: cfg.hippodrome.id,
-        horseId: cfg.playerHorse.id,
+        horseId: isOwn(cfg.playerHorse.id) ? OWN_ID : cfg.playerHorse.id,
         horseName: cfg.playerHorse.name,
         jockeyId: cfg.playerJockey.id,
         jockeyName: cfg.playerJockey.name,
@@ -838,7 +844,7 @@ export default function App() {
       }
       setSave(updated);
       setRaceResult({
-        summary,
+        summary: { ...summary, trainingEarned: trainingFor(cfg.playerHorse.id, summary.playerRank) },
         photoEntry,
         historyEntryId: updated.raceHistory[0]?.id,
         replaySaved: false,
@@ -978,6 +984,8 @@ export default function App() {
       if (screen === 'saved_replay') {
         setActiveSavedReplay(null);
         navigateScreen('history', 'back');
+      } else if (screen === 'my_horse') {
+        navigateScreen(myHorseBack, 'back');
       } else if (screen === 'stable') {
         navigateScreen(stableBack, 'back');
         setStableBack('hub');
@@ -1230,6 +1238,7 @@ export default function App() {
 
     const navTabs: { id: ScreenId; label: string }[] = [
       { id: 'career', label: 'Kariyer' },
+      { id: 'my_horse', label: 'Atım' },
       { id: 'online', label: 'Online yarış' },
       { id: 'tjk_live', label: 'Canlı yarış' },
       { id: 'calendar', label: 'Türkiye Haritası' },
@@ -1409,6 +1418,14 @@ export default function App() {
             >
               <Radio className="w-3.5 h-3.5" />
               <span>Canlı yarış</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateScreen('my_horse', 'nav')}
+              className="min-h-[36px] px-2.5 py-1 clay-btn-violet clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Atım</span>
             </button>
             <button
               type="button"
@@ -2280,12 +2297,28 @@ export default function App() {
     );
   }
 
+  if (screen === 'my_horse') {
+    return (
+      <MyHorseScreen
+        save={save}
+        horse={currentHorse}
+        jockey={currentJockey}
+        masterVolume={settings.masterVolume}
+        onSave={updateSave}
+        onTrain={handleUpgradeStat}
+        onBack={() => navigateScreen(myHorseBack, 'back')}
+      />
+    );
+  }
+
   if (screen === 'online') {
     return (
       <OnlineScreen
         horseId={save.selectedHorseId}
+        dress={(id) => dressFor(save, id)}
         masterVolume={settings.masterVolume}
         invitation={invitation}
+        onMyHorse={() => { setMyHorseBack('online'); navigateScreen('my_horse', 'nav'); }}
         onHorse={(id) => updateSave({ ...save, selectedHorseId: id })}
         onBack={() => navigateScreen('title', 'back')}
       />
@@ -2474,7 +2507,7 @@ export default function App() {
           onRoom={() => {
             const again = online.view.room?.open !== false;
             backToRoom();
-            if (again) online.join({ kind: 'open' }, online.nickname, save.selectedHorseId);
+            if (again) online.join({ kind: 'open' }, online.nickname, save.selectedHorseId, dressFor(save, save.selectedHorseId));
           }}
           onMenu={() => {
             backToRoom();

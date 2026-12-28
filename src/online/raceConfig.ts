@@ -1,4 +1,5 @@
 import { HIPPODROMES, HORSES, JOCKEYS } from '../data/roster';
+import { dressedHorse } from '../data/stable';
 import type { RaceConfig } from '../engine/RaceSimulationEngine';
 import type { JockeyProfile } from '../types/game';
 import { COURSES } from './protocol';
@@ -17,7 +18,7 @@ export function onlineRaceConfig(link: RaceLink, seat: number): RaceConfig {
   const { card } = link;
   const course = COURSES[card.course];
   const customField = card.field.map((f, index) => {
-    const horse = HORSES.find((h) => h.id === f.horse) ?? HORSES[index];
+    const horse = dressedHorse(f.horse, f.dress, index) ?? HORSES[index];
     const jockey = JOCKEYS[index % JOCKEYS.length];
     return {
       // The nickname stands where the horse's name would be; the race caller still calls the horse by its own

@@ -90,3 +90,5 @@
   .ol-trouble, .ol-wait, .ol-me, .ol-tabs { grid-column: 1 / -1; } .ol-cta { padding-block: 6px; } .ol-cta .ol-go { min-height: 46px; } .ol-cta p { padding: 8px 0; }
   .ol-result h2 { font-size: 30px; } .ol-result > div { max-width: 560px; padding-block: 12px; }
 }
+.ol-ride { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 8px; } .ol-ride img { width: 72px; height: 72px; flex: none; }
+.ol-ride div { flex: 1; min-width: 0; } .ol-card.ol-ride p { font-size: 14px; } .ol-ride button { min-height: 48px; padding: 0 14px; font-size: 15px; flex: none; }

@@ -4,9 +4,10 @@
  * reports on and writes down who came home when. See online/README.md for how to deploy it and what the free plan carries.
  */
 import { DurableObject } from 'cloudflare:workers';
+import { Dress, OWN_ID, readDress } from '../src/data/ownHorse';
 import { KEY_LENGTH, LEAGUE_RIDERS, pointsFor } from '../src/online/league';
 import {
-  COURSES, ClientMessage, FIELD_SIZE, HORSE_IDS, HorseReport, LAST_CALL_SECONDS, LOADING_SECONDS, PROTOCOL, Placing, RaceCard, ServerMessage, SLOT_SECONDS,
+  COURSES, ClientMessage, FIELD_SIZE, HORSE_IDS, HorseReport, LAST_CALL_SECONDS, LOADING_SECONDS, OLDEST_PROTOCOL, PROTOCOL, Placing, RaceCard, ServerMessage, SLOT_SECONDS,
   cleanCode, cleanName, isCode,
 } from '../src/online/protocol';
 import { League, Score } from './league';
@@ -80,6 +81,7 @@ interface Seat {
   seat: number;
   name: string;
   horse: string;
+  dress?: Dress;
   ready: boolean;
   /** Has a username, so races count for the league. */
   league?: boolean;
@@ -223,9 +225,12 @@ export class Room extends DurableObject<Env> {
         }
         break;
       case 'pick':
-        if (race || !isHorse(m.horse)) break;
-        if (this.seats().some((s) => s.seat !== me.seat && s.horse === m.horse)) this.send(ws, { t: 'taken' });
-        else this.update(ws, { ...me, horse: m.horse });
+        {
+          const dress = readDress(m.dress);
+          if (race || !canRide(m.horse, dress)) break;
+          if (this.seats().some((s) => s.seat !== me.seat && isTaken(s, m.horse))) this.send(ws, { t: 'taken' });
+          else this.update(ws, { ...me, horse: m.horse, dress });
+        }
         break;
       case 'ready':
         if (race || (room.open && room.race)) break;
@@ -326,7 +331,7 @@ export class Room extends DurableObject<Env> {
 
   private async hello(ws: WebSocket, m: Extract<ClientMessage, { t: 'hello' }>) {
     const room = this.room!;
-    if (m.v !== PROTOCOL) return this.refuse(ws, 'version');
+    if (!(m.v >= OLDEST_PROTOCOL && m.v <= PROTOCOL)) return this.refuse(ws, 'version');
     const key = String(m.key ?? '').slice(0, 64);
     if (key.length < KEY_LENGTH || seatOf(ws)) return;
     // Without the league the race goes on, it just does not count
@@ -344,7 +349,7 @@ export class Room extends DurableObject<Env> {
     } else if (last && (race || room.open)) {
       const seat = last.riders[key];
       const entry = seat === undefined ? undefined : last.field.find((f) => f.seat === seat);
-      if (entry) me = { key, seat: seat!, name: entry.name ?? '', horse: entry.horse, ready: false, league: who.name !== null };
+      if (entry) me = { key, seat: seat!, name: entry.name ?? '', horse: entry.horse, dress: entry.dress, ready: false, league: who.name !== null };
     }
     if (me) {
       ws.serializeAttachment(me);
@@ -362,8 +367,9 @@ export class Room extends DurableObject<Env> {
     const seats = [...this.seats(), ...(race?.field.flatMap((f) => (f.seat === null ? [] : [{ seat: f.seat, horse: f.horse }])) ?? [])];
     const seat = firstFree(FIELD_SIZE, (i) => seats.some((s) => s.seat === i));
     if (seat === null) return this.refuse(ws, 'full');
-    const horse = isHorse(m.horse) && !seats.some((s) => s.horse === m.horse) ? m.horse : HORSE_IDS.find((h) => !seats.some((s) => s.horse === h))!;
-    ws.serializeAttachment({ key, seat, name: who.name ?? cleanName(who.taken ? '' : m.name, seat), horse, ready: false, league: who.name !== null } satisfies Seat);
+    const dress = readDress(m.dress);
+    const horse = canRide(m.horse, dress) && !seats.some((s) => isTaken(s, m.horse)) ? m.horse : HORSE_IDS.find((h) => !seats.some((s) => s.horse === h))!;
+    ws.serializeAttachment({ key, seat, name: who.name ?? cleanName(who.taken ? '' : m.name, seat), horse, dress: dress && { ...dress, own: horse === OWN_ID ? dress.own : undefined }, ready: false, league: who.name !== null } satisfies Seat);
     this.arrived(key, seat);
     if (last?.result && last.riders[key] !== undefined) this.send(ws, last.result);
   }
@@ -401,7 +407,7 @@ export class Room extends DurableObject<Env> {
       riders: Object.fromEntries(seats.map((s) => [s.key, s.seat])),
       league: league.length >= LEAGUE_RIDERS ? league : [],
       field: shuffled([
-        ...seats.map((s) => ({ horse: s.horse, seat: s.seat as number | null, name: s.name as string | null })),
+        ...seats.map((s) => ({ horse: s.horse, seat: s.seat as number | null, name: s.name as string | null, dress: s.dress })),
         ...spare.map((horse) => ({ horse, seat: null, name: null })),
       ]),
       pacer: Math.min(...seats.map((s) => s.seat)),
@@ -608,7 +614,7 @@ export class Room extends DurableObject<Env> {
   private tell() {
     const room = this.room;
     if (!room) return;
-    const players = this.seats().sort((a, b) => a.seat - b.seat).map(({ seat, name, horse, ready }) => ({ seat, name, horse, ready }));
+    const players = this.seats().sort((a, b) => a.seat - b.seat).map(({ seat, name, horse, dress, ready }) => ({ seat, name, horse, dress, ready }));
     for (const ws of this.sockets()) {
       const me = seatOf(ws);
       if (me) this.send(ws, { t: 'room', you: me.seat, open: room.open, code: room.code, owner: room.owner, course: room.course, leavesAt: room.leavesAt, racing: !!room.race && !room.race.ended, players });
@@ -652,7 +658,10 @@ export class Room extends DurableObject<Env> {
 }
 
 const seatOf = (ws: WebSocket) => (ws.deserializeAttachment() as Seat | null) ?? null;
-const isHorse = (id: unknown): id is string => (HORSE_IDS as readonly string[]).includes(id as string);
+/** Any horse of the stable, or a home-bred one that came along with its papers. */
+const canRide = (id: unknown, dress: Dress | undefined): id is string => (HORSE_IDS as readonly string[]).includes(id as string) || (id === OWN_ID && !!dress?.own);
+/** There is one Karayel in a race, but everybody can bring a horse of their own. */
+const isTaken = (s: { horse: string }, horse: string) => horse !== OWN_ID && s.horse === horse;
 
 function safeSend(ws: WebSocket, text: string) {
   try {

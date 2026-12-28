@@ -44,6 +44,7 @@ import {
   TRACK_CONDITION_LABELS,
   rollSeasonalWeather,
 } from '../data/roster';
+import { findHorse, stableHorses } from '../data/stable';
 import {
   FullTestSuiteReport,
   runAutomatedTestSuite,
@@ -139,7 +140,7 @@ export const CalendarScreen: React.FC<{
   onStartStage: (stage: CareerStage) => void;
   onBack: () => void;
 }> = ({ save, onStartStage, onBack }) => {
-  const activeHorse = HORSES.find((h) => h.id === save.selectedHorseId) ?? HORSES[0];
+  const activeHorse = findHorse(save.selectedHorseId) ?? HORSES[0];
   const horseUpgrades = getHorseUpgrades(save, activeHorse.id);
   const [filter, setFilter] = useState<CalendarFilter>('all');
   const [page, setPage] = useState(0);
@@ -1588,7 +1589,7 @@ export const FreeRaceScreen: React.FC<{
   const [horseId, setHorseId] = useState(defaultHorseId);
   const [jockeyId, setJockeyId] = useState(defaultJockeyId);
 
-  const selectedHorse = HORSES.find((h) => h.id === horseId) ?? HORSES[0];
+  const selectedHorse = findHorse(horseId) ?? HORSES[0];
   const selectedHippo = HIPPODROMES.find((h) => h.id === hippodromeId) ?? HIPPODROMES[0];
   const upgrades = save ? getHorseUpgrades(save, selectedHorse.id) : undefined;
 
@@ -1853,7 +1854,7 @@ export const FreeRaceScreen: React.FC<{
                   onChange={(e) => setHorseId(e.target.value)}
                   className="min-h-[42px] px-3 py-1.5 rounded-xl bg-white border-2 border-sky-200 text-slate-900 font-bold shadow-sm"
                 >
-                  {HORSES.map((h) => (
+                  {stableHorses().map((h) => (
                     <option key={h.id} value={h.id}>
                       {h.name} ({h.title})
                     </option>

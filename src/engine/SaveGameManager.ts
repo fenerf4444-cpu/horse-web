@@ -1,5 +1,8 @@
 import { isRaining } from '../data/weather';
 import { CAREER_STAGES, HORSES, JOCKEYS, SCENARIOS } from '../data/roster';
+import { readLook } from '../data/look';
+import { OWN_ID, readOwnHorse } from '../data/ownHorse';
+import { trainingFor } from '../data/stable';
 import { readStory } from './careerStory';
 import {
   CareerSaveData,
@@ -132,7 +135,7 @@ export function migrateCareerSave(rawParsed: unknown): CareerSaveData | null {
     schemaVersion: CURRENT_SAVE_SCHEMA_VERSION,
     story: readStory(parsed.story),
     selectedHorseId:
-      typeof parsed.selectedHorseId === 'string' && HORSES.some((h) => h.id === parsed.selectedHorseId)
+      typeof parsed.selectedHorseId === 'string' && (HORSES.some((h) => h.id === parsed.selectedHorseId) || (parsed.selectedHorseId === OWN_ID && readOwnHorse(parsed.ownHorse)))
         ? parsed.selectedHorseId
         : defaults.selectedHorseId,
     selectedJockeyId:
@@ -155,6 +158,8 @@ export function migrateCareerSave(rawParsed: unknown): CareerSaveData | null {
         : {},
     horseUpgrades:
       parsed.horseUpgrades && typeof parsed.horseUpgrades === 'object' ? parsed.horseUpgrades : {},
+    ownHorse: readOwnHorse(parsed.ownHorse) ?? undefined,
+    looks: parsed.looks && typeof parsed.looks === 'object' ? Object.fromEntries(Object.entries(parsed.looks).map(([id, look]) => [id, readLook(look)])) : {},
     horseRecords:
       parsed.horseRecords && typeof parsed.horseRecords === 'object' ? parsed.horseRecords : {},
     unlockedAchievements: Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : [],
@@ -483,6 +488,7 @@ export function recordRaceOutcome(
   const next: CareerSaveData = {
     ...save,
     tokens: (save.tokens ?? 0) + tokensEarned,
+    skillPoints: save.skillPoints + trainingFor(horseId, summary.playerRank),
     clearedStages: { ...save.clearedStages },
     regionalProgress: { ...(save.regionalProgress ?? {}) },
     horseUpgrades: { ...save.horseUpgrades },

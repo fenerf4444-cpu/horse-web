@@ -22,6 +22,7 @@ import {
   getRegionalRaces,
   rollSeasonalWeather,
 } from '../data/roster';
+import { stableHorses } from '../data/stable';
 import { playUiSound, unlockSharedAudioContext } from '../engine/AudioEngine';
 import { distanceMisfit } from '../engine/pacing';
 import { evaluatePerformanceScore } from '../engine/PerformanceScoring';
@@ -271,7 +272,7 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
 
   const suitabilities = useMemo(() => {
     const out: Record<string, Suitability> = {};
-    for (const horse of HORSES) {
+    for (const horse of stableHorses()) {
       const perf = evaluatePerformanceScore({
         horse,
         upgrades: getHorseUpgrades(save, horse.id),

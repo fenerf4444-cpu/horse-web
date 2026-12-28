@@ -3,7 +3,9 @@ import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, Crown, Play, Share2,
 import { Share } from '@capacitor/share';
 import { distanceNote } from '../components/HorsePicker';
 import { portraitOf } from '../components/horsePortraits';
+import { Dress, isOwn } from '../data/ownHorse';
 import { HIPPODROMES, HORSES } from '../data/roster';
+import { findHorse, horseName, stableHorses, trainingFor } from '../data/stable';
 import { WEATHER_NAMES } from '../data/weather';
 import { playUiSound } from '../engine/AudioEngine';
 import { LEG_TYPES } from '../engine/pacing';
@@ -41,13 +43,16 @@ export function invitedTo(): string | null {
 
 interface OnlineScreenProps {
   horseId: string;
+  /** How that horse is turned out. */
+  dress: (horseId: string) => Dress;
   masterVolume: number;
   invitation: string | null;
   onHorse: (id: string) => void;
   onBack: () => void;
+  onMyHorse: () => void;
 }
 
-export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, masterVolume, invitation, onHorse, onBack }) => {
+export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, masterVolume, invitation, onHorse, onBack, onMyHorse }) => {
   const view = useSyncExternalStore(online.subscribe, online.snapshot);
   const [named, setNamed] = useState(() => myName() !== '');
   const [table, setTable] = useState(false);
@@ -65,7 +70,7 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, masterVolum
 
   const enter = (door: Parameters<typeof online.join>[0]) => {
     playUiSound('confirm', masterVolume, false);
-    online.join(door, myName(), horseId);
+    online.join(door, myName(), horseId, dress(horseId));
   };
 
   return (
@@ -77,7 +82,7 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, masterVolum
         <h1>{inside ? (view.room!.open ? 'Açık yarış' : 'Arkadaş odası') : ranking ? 'Lig' : 'Online yarış'}</h1>
       </header>
       {inside ? (
-        <Lobby room={view.room!} lost={view.lost} taken={view.taken} masterVolume={masterVolume} onHorse={onHorse} />
+        <Lobby room={view.room!} lost={view.lost} taken={view.taken} masterVolume={masterVolume} onHorse={onHorse} dress={dress} />
       ) : ranking ? (
         <LeagueScreen onLeft={() => { setTable(false); setNamed(false); }} />
       ) : (
@@ -106,6 +111,14 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, masterVolum
                 <button type="button" className="ol-go clay-btn-amber clay-press" onClick={() => enter({ kind: 'open' })}>
                   <Play size={20} fill="currentColor" /> Yarışa katıl
                 </button>
+              </section>
+              <section className="ol-card ol-ride">
+                <img src={portraitOf(horseId)} alt="" />
+                <div>
+                  <h2>{findHorse(horseId)?.name}</h2>
+                  <p>{isOwn(horseId) ? 'Kendi atınla yarışıyorsun.' : 'Kendi atını yetiştirip online yarışta da koşturabilirsin.'}</p>
+                </div>
+                <button type="button" className="clay-btn-cream clay-press" onClick={onMyHorse}>Atımı süsle</button>
               </section>
               <section className="ol-card">
                 <h2>Arkadaşlarla</h2>
@@ -139,7 +152,7 @@ function useNow(active: boolean) {
   return now;
 }
 
-const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; masterVolume: number; onHorse: (id: string) => void }> = ({ room, lost, taken, masterVolume, onHorse }) => {
+const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; masterVolume: number; onHorse: (id: string) => void; dress: (horseId: string) => Dress }> = ({ room, lost, taken, masterVolume, onHorse, dress }) => {
   const now = useNow(room.leavesAt !== null);
   const [copied, setCopied] = useState(false);
   const me = room.players.find((p) => p.seat === room.you);
@@ -147,11 +160,12 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; masterVolume: 
   const mine = room.owner === room.you;
   const course = COURSES[room.course];
   const hippodrome = HIPPODROMES.find((h) => h.id === course.hippodrome);
-  const horse = HORSES.find((h) => h.id === me?.horse) ?? HORSES[0];
+  const horse = findHorse(me?.horse) ?? HORSES[0];
   const note = distanceNote(horse.preferredDistances, course.distance);
   const ground = groundFit(horse, course.surface);
   /** The horses made for this course; the mood of the day and the surprises only show in the race. */
-  const strong = [...HORSES].sort((a, b) => tripFit(b, course.distance) + groundFit(b, course.surface) - tripFit(a, course.distance) - groundFit(a, course.surface)).slice(0, 4).map((h) => h.id);
+  const horses = stableHorses();
+  const strong = [...horses].sort((a, b) => tripFit(b, course.distance) + groundFit(b, course.surface) - tripFit(a, course.distance) - groundFit(a, course.surface)).slice(0, 4).map((h) => h.id);
   const left = room.leavesAt === null ? 0 : Math.max(0, Math.ceil((room.leavesAt - now) / 1000));
   const spare = FIELD_SIZE - room.players.length;
   const tap = (cue: 'tab' | 'confirm') => playUiSound(cue, masterVolume, false);
@@ -212,8 +226,8 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; masterVolume: 
           <ul className="ol-riders">
             {room.players.map((p) => (
               <li key={p.seat} className={p.seat === room.you ? 'me' : ''}>
-                <img src={portraitOf(p.horse)} alt="" />
-                <span><b>{p.name}{p.seat === room.you && ' (sen)'}</b><small>{HORSES.find((h) => h.id === p.horse)?.name}</small></span>
+                <img src={portraitOf(p.horse, p.dress)} alt="" />
+                <span><b>{p.name}{p.seat === room.you && ' (sen)'}</b><small>{horseName(p.horse, p.dress)}</small></span>
                 {!room.open && p.seat === room.owner && <em><Crown size={14} /> Oda sahibi</em>}
                 {room.open && p.ready && <em className="ok"><Check size={14} /> Hazır</em>}
               </li>
@@ -224,14 +238,14 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; masterVolume: 
 
         <section className="ol-card">
           <h2>Atın: {horse.name}</h2>
-          <p>{LEG_TYPES[horse.style].label}. <b className={note.ok ? 'ok' : 'warn'}>{note.text}.</b> {ground > 0 ? 'En sevdiği zemin.' : ground < 0 ? 'Bu zemini sevmez.' : 'Bu zeminde idare eder.'} Online yarışta geliştirmeler sayılmaz. Atların günü ve sürprizleri yarışta belli olur.</p>
+          <p>{LEG_TYPES[horse.style].label}. <b className={note.ok ? 'ok' : 'warn'}>{note.text}.</b> {ground > 0 ? 'En sevdiği zemin.' : ground < 0 ? 'Bu zemini sevmez.' : 'Bu zeminde idare eder.'} {isOwn(horse.id) ? 'Kendi atın online yarışta da çalıştırıldığı güçle koşar.' : 'Bu atın geliştirmeleri online yarışta sayılmaz.'} Atların günü ve sürprizleri yarışta belli olur.</p>
           <div className="ol-horses">
-            {HORSES.map((h) => {
-              const rider = room.players.find((p) => p.horse === h.id && p.seat !== room.you);
+            {horses.map((h) => {
+              const rider = room.players.find((p) => p.horse === h.id && !isOwn(h.id) && p.seat !== room.you);
               return (
                 <button
                   key={h.id} type="button" aria-pressed={h.id === horse.id} disabled={!!rider || room.racing}
-                  onClick={() => { tap('tab'); online.pick(h.id); onHorse(h.id); }}
+                  onClick={() => { tap('tab'); online.pick(h.id, dress(h.id)); onHorse(h.id); }}
                 >
                   <img src={portraitOf(h.id)} alt="" />
                   {strong.includes(h.id) && <em>Bu piste güçlü</em>}
@@ -262,13 +276,15 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; masterVolume: 
 
 /** The official order of the race that has just been run, filled in while the last horses come home. */
 export const OnlineResult: React.FC<{ onReplay: () => void; onRoom: () => void; onMenu: () => void }> = ({ onReplay, onRoom, onMenu }) => {
-  const { race, room } = useSyncExternalStore(online.subscribe, online.snapshot);
+  const { race, room, trouble, lost } = useSyncExternalStore(online.subscribe, online.snapshot);
   if (!race) return null;
   const { card, seat, home, order, points } = race;
   const rows = order ?? [...home].map(([index, time]) => ({ index, time })).sort((a, b) => a.time - b.time);
   const place = rows.findIndex((r) => card.field[r.index].seat === seat) + 1;
   const best = rows[0]?.time ?? 0;
   const riders = card.field.filter((f) => f.seat !== null).length;
+  const mine = card.field.find((f) => f.seat === seat);
+  const training = mine && order ? trainingFor(mine.horse, place) : 0;
   const won = points?.get(card.field.findIndex((f) => f.seat === seat));
   return (
     <div className="ol-result">
@@ -278,10 +294,12 @@ export const OnlineResult: React.FC<{ onReplay: () => void; onRoom: () => void; 
         {order && (won !== undefined
           ? <p className={`ol-won ${won > 0 ? 'some' : ''}`}>{won > 0 ? <><b>+{won}</b> lig puanı</> : 'İlk dörde giremedin, lig puanı yok.'}</p>
           : <p className="ol-won">Lig puanı için en az iki oyuncu gerekir.</p>)}
+        {training > 0 && <p className="ol-won some"><b>+{training}</b> GP: {horseName(mine!.horse, mine!.dress)} güçlenmeye hazır</p>}
+        {!order && (trouble || lost) && <p className="ol-won">{lost ? 'Bağlantı koptu, yeniden bağlanılıyor. Resmî sonuç gelecek.' : 'Bağlantı kurulamadı, resmî sonuç alınamadı.'}</p>}
         <ol>
           {rows.map((r, i) => {
             const f = card.field[r.index];
-            const horse = HORSES.find((h) => h.id === f.horse)?.name;
+            const horse = horseName(f.horse, f.dress);
             return (
               <li key={r.index} className={f.seat === seat ? 'me' : f.seat !== null ? 'rider' : ''}>
                 <em>{i + 1}</em>

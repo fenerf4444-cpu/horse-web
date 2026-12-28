@@ -1,4 +1,5 @@
 import type { HorseLook } from '../data/look';
+import type { OwnHorse } from '../data/ownHorse';
 import type { DayForm } from '../engine/raceDay';
 import type { AnnouncerLanguage } from '../engine/announcer/phrases';
 export type SurfaceType = 'turf' | 'dirt' | 'synthetic';
@@ -448,6 +449,10 @@ export interface CareerSaveData {
   clearedStages: Record<number, { bestRank: number; trophyWon: boolean; bestTimeSec: number }>;
   regionalProgress?: Record<string, RegionalRaceProgress>;
   horseUpgrades: Record<string, HorseUpgradeState>;
+  /** The horse the player bred and named; src/data/stable.ts turns it into a runner. */
+  ownHorse?: OwnHorse;
+  /** Mane and forelock by horse. */
+  looks?: Record<string, HorseLook>;
   horseRecords: Record<
     string,
     {
@@ -802,6 +807,8 @@ export interface RaceResultSummary {
   xpBreakdown: XpBreakdownItem[];
   totalXp: number;
   skillPointsEarned: number;
+  /** Points the player's own horse earned for its place. */
+  trainingEarned?: number;
   tokensEarned?: number;
   trophyWon: string | null;
   /** Outcome of the rival's challenge. */

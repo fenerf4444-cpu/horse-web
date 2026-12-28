@@ -25,6 +25,7 @@ import {
   getLimitedTimeRemainingLabel,
 } from '../data/cosmetics';
 import { HORSES, JOCKEYS } from '../data/roster';
+import { findHorse } from '../data/stable';
 import { formatRaceTime } from '../utils/timeFormat';
 import {
   canClaimDailyBonus,
@@ -236,7 +237,7 @@ export const CosmeticShopScreen: React.FC<CosmeticShopScreenProps> = ({
   const [previewItem, setPreviewItem] = useState<CosmeticGearItem | null>(null);
   const [page, setPage] = useState(0);
 
-  const activeHorse = HORSES.find((h) => h.id === save.selectedHorseId) ?? HORSES[2];
+  const activeHorse = findHorse(save.selectedHorseId) ?? HORSES[2];
   const activeJockey = JOCKEYS.find((j) => j.id === save.selectedJockeyId) ?? JOCKEYS[0];
 
   const previewGear: EquippedHorseGear = useMemo(() => {
