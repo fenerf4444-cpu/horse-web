@@ -106,10 +106,13 @@ def speak(lang, jobs, out):
     speaker = pitch(librosa.load(voice, sr=16000)[0], 16000)
     log = open(out / 'heard.tsv', 'a')
     began = time.time()
+    last = None
     for job in todo:
-        if time.time() - began > BUDGET:
+        # A horse is spoken to the end: one that has a pack is not asked for again
+        if time.time() - began > BUDGET and not (job['pack'] == last and last.startswith('h-')):
             print('out of time', flush=True)
             break
+        last = job['pack']
         want = letters(job['text'], lang)
         best = None
         for seed in range(1, TRIES + 1):
