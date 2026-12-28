@@ -1,16 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, Pause } from 'lucide-react';
-import { CommentaryEvent, GameSettings } from '../types/game';
+import { ChevronLeft, ChevronRight, Clapperboard, Drone, Eye, LucideIcon, Pause, Rotate3d, Tv, Video, Volume2 } from 'lucide-react';
+import { GameSettings, TempoStep } from '../types/game';
 import { formatRaceTime } from '../utils/timeFormat';
+import { ParadeCard } from '../engine/Parade';
 import { HudSnapshot, RaceControllerHandle } from './RaceCanvas3D';
 import { RideEvent, WHIP_LIMIT } from '../engine/riding';
 import { IS_APP } from '../utils/platform';
+import { PLANS } from '../engine/tactics';
+import { RunningStrip } from './RunningStrip';
 import { TrackMap } from './TrackMap';
 import './liveRaceHud.css';
 
 interface LiveRaceHudProps {
   hud: HudSnapshot;
-  commentary: CommentaryEvent | null;
   settings: GameSettings;
   controllerRef: React.MutableRefObject<RaceControllerHandle | null>;
   onPause: () => void;
@@ -21,6 +23,8 @@ interface LiveRaceHudProps {
 const CAMERA_NAMES: Record<string, string> = {
   director: 'Yönetmen', follow: 'Takip', sprint: 'Takip', drone: 'Dron', jockey: 'Jokey gözü', tv: 'TV yayını', orbit360: '360°', photofinish: 'Foto finiş',
 };
+/** The button shows the camera that is on, so a glance tells which one it is. */
+const CAMERA_ICONS: Record<string, LucideIcon> = { director: Clapperboard, follow: Video, sprint: Video, jockey: Eye, tv: Tv, drone: Drone, orbit360: Rotate3d };
 const LIVE_CAMERAS = ['director', 'follow', 'jockey', 'tv', 'drone'] as const;
 
 /** What the tempo gauge is telling the rider, in a few words. */
@@ -31,6 +35,31 @@ function tempoText(p: NonNullable<HudSnapshot['pace']>, driveReady: boolean, sho
   if (p.inZone) return { text: 'Tempo güzel, böyle tut', tone: 'ok' };
   return p.effort > p.high ? { text: 'Çok hızlı! Dizgini çek', tone: 'warn' } : { text: 'Yavaş! Halka kapanınca Sür’e dokun', tone: 'low' };
 }
+/** From the most to the least the rider can ask, the way the buttons stand on the screen. */
+const TEMPO_STEPS: { id: TempoStep; label: string }[] = [
+  { id: 'all', label: 'Bastır' },
+  { id: 'push', label: 'İt' },
+  { id: 'cruise', label: 'Rahat' },
+  { id: 'hold', label: 'Topla' },
+];
+
+/** What an old hand says to the rider: one tempo, and why. Doing as he says is never the harder way to win. */
+function adviceText(hud: HudSnapshot): { text: string; tone: string } {
+  const { step, why } = hud.plan!.advice;
+  const heard = hud.tempo === step;
+  const tone = heard ? 'go' : why === 'breath' || why === 'spent' ? 'warn' : 'low';
+  const reach = Math.round((hud.allOutFrom ?? 0) / 10) * 10;
+  switch (why) {
+    case 'spent': return { text: 'Nefesi bitti: Topla', tone };
+    case 'breath': return { text: heard ? 'Nefes topluyorsun' : 'Biraz nefes aldır: Topla', tone };
+    case 'home': return { text: heard ? 'Nefesin yeter, kamçıla!' : 'Nefesin yeter: Bastır!', tone };
+    case 'save': return { text: heard ? `Böyle it, son ${reach} metrede bastır` : `Şimdi İt, bastırmayı son ${reach} metreye sakla`, tone };
+    case 'behind': return step === 'push' ? { text: heard ? 'Yerine gidiyorsun' : 'Yerin daha önde: biraz İt', tone } : { text: heard ? 'Acele yok, yerin açılır' : 'Nefesi koru: Rahat', tone };
+    case 'ahead': return { text: heard ? 'Öndesin, rahat git' : 'Yerinden öndesin: Rahat', tone };
+    default: return { text: heard ? 'Yerin tam, böyle git' : 'Yerin tam: Rahat', tone };
+  }
+}
+
 const GATE_TEXT: Record<string, { text: string; tone: string }> = {
   perfect: { text: 'Müthiş çıkış!', tone: 'good' },
   good: { text: 'İyi çıkış', tone: 'ok' },
@@ -65,20 +94,12 @@ function rideNote(hud: HudSnapshot): { text: string; tone: '' | 'bad' | 'ask' } 
   if (r?.balking) return { text: 'Küstü: biraz bekle', tone: 'bad' };
   if (r?.swinging) return { text: 'Savruluyorsun: yavaşla, içe kır', tone: 'bad' };
   if (hud.blockedAhead) return { text: 'Önün kapalı', tone: 'bad' };
-  if (r && r.tactic > 0.35) return { text: 'Atın önde koşmak istiyor', tone: 'ask' };
-  if (r && r.tactic < -0.35) return { text: 'Atın arkada beklemek istiyor', tone: 'ask' };
+  if (r && r.tactic > 0.35) return { text: 'Plandan geridesin, öne yaklaş', tone: 'ask' };
+  if (r && r.tactic < -0.35) return { text: 'Plandan öndesin, arkaya otur', tone: 'ask' };
   if (r?.fighting) return { text: 'Kapışma! Ritimle sür, geç onu', tone: 'ask' };
   if (r && r.cover > 0.3) return { text: 'Rüzgâr siperi: nefes tasarrufu', tone: '' };
   if (hud.onRail) return { text: 'İç kulvar: nefes tasarrufu', tone: '' };
   return null;
-}
-
-/** The two horses the player is racing right now, and the player between them. */
-function towerRows(runners: HudSnapshot['runners']) {
-  const sorted = [...runners].sort((a, b) => a.rank - b.rank);
-  const me = sorted.findIndex((r) => r.isPlayer);
-  const from = Math.max(0, Math.min(me - 1, sorted.length - 3));
-  return sorted.slice(from, from + 3);
 }
 
 /** Some phone browsers draw their bars over the page without telling it. */
@@ -87,8 +108,26 @@ function underSystemBars(): boolean {
   return window.innerHeight >= Math.max(screen.height, 1) - 2 || (window.innerWidth > window.innerHeight && window.innerWidth >= Math.max(screen.width, screen.height) - 2);
 }
 
+/** Who is cantering past the stands, and how good it is today. */
+const HorseCard: React.FC<{ card: ParadeCard }> = ({ card }) => (
+  <div className={`lrh-card ${card.isPlayer ? 'mine' : ''}`}>
+    <header>
+      <i style={{ background: card.colors[0] }}><b style={{ background: card.colors[1] }} /><em>{card.number}</em></i>
+      <div><strong>{card.name}</strong><span>{card.jockey}{card.isPlayer ? ', senin atın' : ''}</span></div>
+      <p><b>{card.rating}</b><span>{card.best ? 'En yüksek puan' : 'Yarış puanı'}</span></p>
+    </header>
+    <ul>
+      {card.skills.map((k) => (
+        <li key={k.label}><span>{k.label}</span><i><b style={{ width: `${k.value}%` }} /></i><em>{k.value}</em></li>
+      ))}
+    </ul>
+    {card.mood && <q>Bugün: {card.mood}</q>}
+    <small>{card.place} / {card.total}. Sonraki at için ekrana dokun</small>
+  </div>
+);
+
 export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
-  hud, commentary, settings, controllerRef, onPause, onOpenResults, tutorialStep,
+  hud, settings, controllerRef, onPause, onOpenResults, tutorialStep,
 }) => {
   const ctl = () => controllerRef.current;
   const [pop, setPop] = useState<{ id: number; text: string; tone: string } | null>(null);
@@ -171,11 +210,33 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
     return (
       <div className="lrh lrh-intro">
         <div className="lrh-bars" />
-        <div className="lrh-title">
-          <strong>{hud.introTitle}</strong>
-          <span>{hud.distanceMeters} metre, {hud.totalRunners} at</span>
-        </div>
+        {hud.parade ? <HorseCard card={hud.parade} key={hud.parade.number} /> : (
+          <div className="lrh-title">
+            <strong>{hud.introTitle}</strong>
+            <span>{hud.distanceMeters} metre, {hud.totalRunners} at</span>
+          </div>
+        )}
         <button type="button" className="lrh-skip" onClick={() => ctl()?.skipIntro()}>Geç</button>
+        <button type="button" className="lrh-skip lrh-sound" onClick={onPause}><Volume2 size={20} aria-hidden="true" />Ses</button>
+      </div>
+    );
+  }
+
+  if (hud.encore) {
+    const { step, winner } = hud.encore;
+    return (
+      <div className="lrh lrh-intro lrh-encore">
+        <div className="lrh-bars" />
+        {!!hud.wipeSeq && <div className="lrh-wipe" key={`w${hud.wipeSeq}`}><i /></div>}
+        {step === 'tape' ? (
+          <div className="lrh-again"><span>Tekrar</span><strong>{hud.encore.remaining > 0 ? `Son ${hud.encore.remaining} m` : 'Finiş'}</strong></div>
+        ) : (
+          <div className={`lrh-winner ${winner.isPlayer ? 'mine' : ''}`}>
+            <i style={{ background: winner.colors[0] }}><b style={{ background: winner.colors[1] }} /><em>{winner.number}</em></i>
+            <div><small>Kazanan</small><strong>{winner.name}</strong><span>{winner.jockey}, {winner.time}</span></div>
+          </div>
+        )}
+        <button type="button" className="lrh-skip" onClick={() => ctl()?.skipEncore()}>Geç</button>
       </div>
     );
   }
@@ -184,14 +245,20 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
     return (
       <div className="lrh lrh-photo" onPointerDown={() => ctl()?.skipPhoto()}>
         <div className="lrh-shot">
-          <img src={hud.photo.url} alt="Fotofiniş karesi" />
-          <i className="lrh-scan" />
-          <i className="lrh-wire" />
+          <div className="lrh-zoom" style={{ transformOrigin: `${hud.photo.noses[0]?.x ?? 50}% ${hud.photo.noses[0]?.y ?? 45}%` }}>
+            <img src={hud.photo.url} alt="Fotofiniş karesi" />
+            {hud.photo.noses.map((n, i) => (
+              <i key={n.place} className={`lrh-nose ${n.isPlayer ? 'me' : ''}`} style={{ left: `${n.x}%`, animationDelay: `${1.1 + i * 0.35}s` }}>
+                <b style={{ top: `${Math.max(4, n.y - 24 + i * 9)}%` }}>{n.number}</b>
+              </i>
+            ))}
+          </div>
           <strong>Fotofiniş</strong>
         </div>
+        <h3>Resmî sonuç</h3>
         <ol>
           {hud.photo.rows.map((r, i) => (
-            <li key={r.place} className={r.isPlayer ? 'me' : ''} style={{ animationDelay: `${1.5 + i * 0.32}s` }}>
+            <li key={r.place} className={r.isPlayer ? 'me' : ''} style={{ animationDelay: `${2.5 + i * 0.3}s` }}>
               <em>{r.place}</em>
               <i style={{ background: r.silk }} />
               <span>{r.name}</span>
@@ -199,7 +266,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
             </li>
           ))}
         </ol>
-        <button type="button" onClick={() => ctl()?.skipPhoto()}>Geç</button>
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => { ctl()?.skipEncore(); ctl()?.skipPhoto(); }}>Geç</button>
       </div>
     );
   }
@@ -215,6 +282,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
     fn();
   };
   const drive = () => (countdown ? ctl()?.triggerStartGate() : ctl()?.triggerRhythm());
+  const CameraIcon = CAMERA_ICONS[hud.cameraMode] ?? Video;
   const nextCamera = () => {
     const i = LIVE_CAMERAS.indexOf(hud.cameraMode as (typeof LIVE_CAMERAS)[number]);
     ctl()?.setCameraMode(LIVE_CAMERAS[(i + 1) % LIVE_CAMERAS.length]);
@@ -223,7 +291,16 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   const tired = hud.stamina < 25;
   const pace = hud.pace;
   const pulling = (hud.ride?.rein ?? 0) > 0.3;
-  const tempo = !pace || !racing ? null : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false, hud.breathShort ?? 0);
+  const askTempo = (step: TempoStep) => (countdown ? step === 'all' && ctl()?.triggerStartGate() : ctl()?.setTempo(step));
+  /** The thumb may slide from one step to the next without letting go. */
+  const slideTempo = (e: React.PointerEvent) => {
+    if (!e.buttons || countdown) return;
+    const step = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-step]')?.dataset.step as TempoStep | undefined;
+    if (step && step !== hud.tempo) ctl()?.setTempo(step);
+  };
+  const steerBy = (side: number) => press(() => ctl()?.setJoystickSteer(side));
+  const buttons = settings.tempoControl === 'buttons';
+  const tempo = !pace || !racing ? null : buttons && hud.plan ? adviceText(hud) : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false, hud.breathShort ?? 0);
   const note = racing ? rideNote(hud) : null;
   const ride = hud.ride;
   // Which way the breath is going, and how fast.
@@ -233,7 +310,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   const pov = racing && !cinematic && (hud.cameraMode === 'jockey' || hud.onAir === 'jockey');
 
   return (
-    <div className={`lrh ${settings.leftHandedMobile ? 'lrh-left' : ''} ${cinematic ? 'lrh-cine' : ''} ${pov ? 'lrh-pov' : ''} ${underSystemBars() ? 'lrh-under' : ''} ${settings.hudTextScale === 'large' ? 'lrh-large' : ''}`}>
+    <div className={`lrh ${settings.leftHandedMobile ? 'lrh-left' : ''} ${cinematic ? 'lrh-cine' : ''} ${pov ? 'lrh-pov' : ''} ${underSystemBars() ? 'lrh-under' : ''} ${settings.hudTextScale === 'large' ? 'lrh-large' : ''}`} style={{ '--pad': settings.buttonScale } as React.CSSProperties}>
       <div className="lrh-bars" />
       {hud.cinematic === 'home' && <div className="lrh-pass">Son 400 metre!</div>}
       {!!hud.flashSeq && <div className="lrh-flash" />}
@@ -268,32 +345,19 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
         <TrackMap outline={hud.minimapOutline} finish={hud.minimapFinish} distance={hud.distanceMeters} runners={hud.runners} rivalId={hud.dare?.kind === 'beat' ? hud.dare.rivalId : undefined}>
           <b className="lrh-remain">{done ? 'Finiş' : `${hud.remainingMeters} m`}</b>
         </TrackMap>
-        <button type="button" className="lrh-icon" onClick={nextCamera} aria-label="Kamerayı değiştir"><Camera size={19} /></button>
+        <button type="button" className="lrh-icon" onClick={nextCamera} aria-label={`Kamerayı değiştir. Şimdi: ${CAMERA_NAMES[hud.cameraMode] ?? hud.cameraMode}`}><CameraIcon key={hud.cameraMode} size={21} /></button>
         <button type="button" className="lrh-icon" onClick={onPause} aria-label="Duraklat"><Pause size={19} /></button>
       </header>
 
-      {!countdown && (
-        <ol className="lrh-tower" aria-label="Koşu sırası">
-          {towerRows(hud.runners).map((r) => (
-            <li key={r.id} className={r.isPlayer ? 'me' : hud.dare?.kind === 'beat' && hud.dare.rivalId === r.id ? 'dare' : ''}>
-              <em>{r.rank}</em>
-              <i style={{ background: r.silkColor }} />
-              <span>{r.name}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+      {!countdown && settings.orderStrip !== false && <RunningStrip runners={hud.runners} distance={hud.distanceMeters} rivalId={hud.dare?.kind === 'beat' ? hud.dare.rivalId : undefined} />}
 
-      {camLabel && <div className="lrh-cam">{camLabel}</div>}
-      {commentary && !camLabel && settings.commentaryEnabled && !done && !cinematic && (
-        <p className="lrh-comment" key={commentary.text}>{commentary.text}</p>
-      )}
+      {camLabel && <div className="lrh-cam"><CameraIcon size={18} aria-hidden="true" />{camLabel}</div>}
       {tutorialStep && !cinematic && !countdown && <p className="lrh-tip">{tutorialStep}</p>}
       {hud.cinematic === 'overtake' && <div className="lrh-pass">{hud.duelTitle}</div>}
       {pop && !cinematic && !hud.signature?.byPlayer && <div key={`p${pop.id}`} className={`lrh-pop lrh-${pop.tone}`}>{pop.text}</div>}
       {racing && !cinematic && !pop && !hud.signature?.byPlayer && hud.driveReady && !hud.isSprinting && hud.sprintCharges > 0 && <div className="lrh-pop lrh-final">Şimdi! Kamçıla!</div>}
-      {racing && !cinematic && hud.laneAdvice && (
-        <div className={`lrh-advice ${hud.laneAdvice === 'inside_open' ? 'in' : 'out'}`}>{hud.laneAdvice === 'inside_open' ? 'Sol boş' : 'Sağ boş'}</div>
+      {racing && !cinematic && hud.blockedAhead && hud.freeSide && (
+        <div className={`lrh-advice ${hud.freeSide}`}>{hud.freeSide === 'left' ? 'Sol boş' : 'Sağ boş'}</div>
       )}
 
       {countdown && (
@@ -310,12 +374,29 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
         <footer className="lrh-bottom">
           <div className="lrh-gauge">
             {note && <div className={`lrh-lap ${note.tone}`}>{note.text}</div>}
+            {hud.plan && !pace?.stretch && !done && (
+              <button type="button" className="lrh-plan" style={{ '--trust': hud.plan.trust } as React.CSSProperties} aria-label={`Taktik: ${PLANS[hud.plan.id].label}. Değiştirmek için dokun`} onPointerDown={press(() => ctl()?.nextPlan())}>
+                <b>{PLANS[hud.plan.id].label}</b>
+                <span>{hud.plan.places[0]}. ile {hud.plan.places[1]}. arası</span>
+              </button>
+            )}
             <div className={`lrh-kmh ${hud.surging ? 'up' : ''}`}><b>{Math.round(hud.speedKmh)}</b> km/sa</div>
-            <div className="lrh-steerhint">Sürükle: sağa sola yön, geri çekince dizgin</div>
+            {settings.steerControl === 'drag' ? <div className="lrh-steerhint">Sürükle: sağa sola yön, geri çekince dizgin</div>
+              : <div className="lrh-steerhint">{settings.steerControl === 'tilt' ? 'Telefonu eğerek yön ver. ' : ''}Ekranı kaydır: etrafa bak</div>}
+            {settings.steerControl === 'buttons' && (
+              <div className="lrh-turn">
+                {([[-1, 'Sola'], [1, 'Sağa']] as const).map(([side, label]) => (
+                  <button key={side} type="button" aria-label={label} disabled={countdown} className={hud.freeSide === (side < 0 ? 'left' : 'right') ? 'ask' : ''}
+                    onPointerDown={steerBy(side)} onPointerUp={steerBy(0)} onPointerCancel={steerBy(0)} onPointerLeave={steerBy(0)} onContextMenu={(e) => e.preventDefault()}>
+                    {side < 0 ? <ChevronLeft size={34} aria-hidden="true" /> : <ChevronRight size={34} aria-hidden="true" />}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="lrh-pads" ref={pads}>
-            {stroke && racing && <b key={stroke.seq} className={`lrh-stroke lrh-${stroke.tone}`}>{stroke.text}</b>}
-            <button
+            {stroke && racing && (!buttons || stroke.text.includes('vur')) && <b key={stroke.seq} className={`lrh-stroke lrh-${stroke.tone}`}>{stroke.text}</b>}
+            {!buttons && <button
               type="button" className={`lrh-pad lrh-rein ${ride?.burnout ? 'hot' : ''}`} disabled={countdown}
               onPointerDown={press(() => { ctl()?.triggerRein(); ctl()?.setEasePace(true); })}
               onPointerUp={press(() => ctl()?.setEasePace(false))}
@@ -324,7 +405,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
               onContextMenu={(e) => e.preventDefault()}
             >
               Dizgin<small>nefes topla</small>
-            </button>
+            </button>}
             <button
               type="button" className={`lrh-pad lrh-whip ${hud.driveReady ? 'hot' : pace?.stretch ? '' : 'early'}`} disabled={countdown || ride?.balking}
               style={{ '--temper': ride?.temper ?? 0 } as React.CSSProperties}
@@ -339,7 +420,17 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
               ) : <small>son düzlükte</small>}
               {strikes > 0 && <em className={strikes >= WHIP_LIMIT ? 'over' : ''}>{strikes}/{WHIP_LIMIT}</em>}
             </button>
-            <button
+            {buttons ? (
+              <div className={`lrh-ladder ${countdown ? 'gate' : ''}`} role="radiogroup" aria-label="Tempo" onPointerMove={slideTempo}>
+                {TEMPO_STEPS.map((s) => (
+                  <button key={s.id} type="button" role="radio" data-step={s.id} aria-checked={racing && hud.tempo === s.id} disabled={countdown && s.id !== 'all'}
+                    className={`${racing && hud.tempo === s.id ? 'on' : ''} ${racing && hud.plan?.advice.step === s.id && hud.tempo !== s.id ? 'ask' : ''}`}
+                    onPointerDown={press(() => askTempo(s.id))} onContextMenu={(e) => e.preventDefault()}>
+                    {countdown && s.id === 'all' ? 'Çık!' : s.label}
+                  </button>
+                ))}
+              </div>
+            ) : <button
               type="button" className={`lrh-pad lrh-drive ${countdown || tempo?.tone === 'low' || pace?.stretch ? 'ready' : ''}`}
               onPointerDown={press(() => { drive(); if (!countdown) ctl()?.setPush(true); })}
               onPointerUp={press(() => ctl()?.setPush(false))}
@@ -350,20 +441,23 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
               {racing && <i className="lrh-ring" />}
               {countdown ? 'Çık!' : 'Sür'}
               <small>{countdown ? 'yeşilde bas' : 'halkada dokun'}</small>
-            </button>
+            </button>}
           </div>
           {pace && (
-            <div className={`lrh-tempo ${tempo?.tone ?? ''}`}>
+            <div className={`lrh-tempo ${tempo?.tone ?? ''} ${buttons ? 'plain' : ''}`}>
               <div className={`lrh-breath ${flowing} ${tired ? 'low' : ''}`} role="meter" aria-label="Atın nefesi" aria-valuenow={hud.stamina} aria-valuemin={0} aria-valuemax={100}>
                 <i style={{ width: `${hud.stamina}%` }} />
                 <span>{ride?.burnout ? 'Nefes bitti' : 'Nefes'}</span>
-                <b>{hud.stamina}</b>
+                <b>{buttons && racing ? `Bastır: son ${Math.round((hud.allOutFrom ?? 0) / 10) * 10} m` : hud.stamina}</b>
               </div>
-              <p>{tempo?.text ?? 'Tempoyu yeşilde tut'}</p>
-              <div className="lrh-track">
+              {buttons && racing && hud.breathDue !== undefined && (
+                <em className={`lrh-due ${hud.stamina < hud.breathDue - 5 ? 'behind' : ''}`} style={{ left: `${hud.breathDue}%` }} title="İyi sürüşte nefesin burada olmalı" />
+              )}
+              <p>{tempo?.text ?? (buttons ? (countdown ? 'Kapı açılınca Çık!' : '\u00a0') : 'Tempoyu yeşilde tut')}</p>
+              {!buttons && <div className="lrh-track">
                 {pace.stretch ? <span className="zone all" /> : <span className="zone" style={{ left: `${pace.low}%`, width: `${pace.high - pace.low}%` }}><i style={{ width: `${pace.flow * 100}%` }} /></span>}
                 <b style={{ left: `${pace.effort}%` }} />
-              </div>
+              </div>}
             </div>
           )}
         </footer>

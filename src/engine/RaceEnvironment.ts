@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createTrackLife } from './environment/trackLife';
+import { createRaceday } from './environment/raceday';
 import { JOCKEYS } from '../data/roster';
 import { createCrowdFlair } from './environment/crowdFlair';
 import { DynamicWeatherState, GraphicsQuality, HorseSimState, SurfaceType, WeatherType } from '../types/game';
@@ -39,9 +40,13 @@ export interface RaceEnvironment {
   sunShine: () => number;
   /** Drops that fall, 0..1, whatever they come from. */
   rainfall: () => number;
+  /** Seconds since the last lightning; the thunder follows it. */
+  lastBolt: () => number;
   setTitle: (title: string) => void;
   /** Puts a fresh picture of the leader on the big screen. */
   broadcast: (leader: HorseSimState, viewer: THREE.PerspectiveCamera) => void;
+  /** Through whose eyes the picture is taken, if anybody's. */
+  seenBy: (riderId: string | null) => void;
   updateWeatherAndEffects: (
     dt: number,
     horses: HorseSimState[],
@@ -131,17 +136,19 @@ export function buildRaceEnvironment(params: {
   const stand = createGrandstand({ track, material: concrete, glass: glass.material, night: atm.night });
   const dry = { metropolis: 0.35, steppe: 1, coastal: 0.5, mediterranean: 0.8, highland: 0.3, arena: 0.6 }[hippo.environmentTheme];
   const ground = createGround({
-    track, surface, loadTexture, dryField: dry, lush: atm.night ? 0.6 : 1 - 0.14 * Math.min(1, atm.rain), apronFrom: stand.from, apronTo: stand.to,
+    track, surface, loadTexture, dryField: dry, lush: atm.night ? 0.8 : 1 - 0.14 * Math.min(1, atm.rain), shade: atm.night ? 0 : 0.85 * (1 - Math.min(1, atm.rain * 1.5)), apronFrom: stand.from, apronTo: stand.to,
   });
+  const raceday = createRaceday(track, paint, stand);
   const boards = createBoards(track);
   const posts = createPosts(track, paint);
   const gate = createStartGate(track, paint);
   const video = createVideoBoard(track, paint);
   const lights = createFloodlights(track, paint, atm.night);
+  ground.uniforms.uLampOn.value = atm.night ? 1 : 0;
   const horizon = createHorizon(track, hippo, atm.night);
   const flags = createFlags(track, wind);
   const courseFlags = createCourseFlags(track, paint, wind);
-  textures.push(boards.texture, video.texture, flags.texture, courseFlags.texture, ...posts.textures, ...gate.textures, ...lights.textures, ...horizon.textures);
+  textures.push(raceday.texture, boards.texture, video.texture, flags.texture, courseFlags.texture, ...posts.textures, ...gate.textures, ...lights.textures, ...horizon.textures);
   const crowd = createCrowd({
     seats: stand.seats,
     accent: hippo.adBoardColors,
@@ -160,7 +167,7 @@ export function buildRaceEnvironment(params: {
   });
   const trees = createTrees({ track, atmosphere: atm, loadTexture, uniforms: wind, density: detail });
   scene.add(
-    ground.mesh, createRails(track, paint), stand.group, boards.mesh, posts.group, posts.inner,
+    ground.mesh, raceday.group, createRails(track, paint), stand.group, boards.mesh, posts.group, posts.inner,
     gate.group, video.group, lights.group, horizon.group, flags.mesh, courseFlags.group, crowd.mesh, flair.group, trees
   );
   if (detail > 0.5 && !isSoftwareGl) {
@@ -196,6 +203,8 @@ export function buildRaceEnvironment(params: {
   let title = hippo.name.toLocaleUpperCase('tr-TR');
   let excitement = 0.15;
   let falling = mood.rain;
+  let bolt = -9;
+  let nextBolt = 3 + Math.random() * 5;
   const snapped = new THREE.Vector3();
   const gaze = new THREE.Vector3();
 
@@ -207,6 +216,8 @@ export function buildRaceEnvironment(params: {
     let front = 0;
     for (const h of horses) front = Math.max(front, h.distance);
     mood.set(front / track.raceDistance);
+    // The moon and the stars stay where they are
+    if (!atm.night) mood.drift.value = Math.min(0.012, time * 0.00007 * mood.wind);
     reflections?.update();
     scene.environmentIntensity = mood.envIntensity;
     renderer.toneMappingExposure = mood.exposure;
@@ -220,7 +231,18 @@ export function buildRaceEnvironment(params: {
     ground.uniforms.uWet.value = wet;
     fog.density = mood.fogDensity + mist * 0.004;
     sun.color.copy(mood.sun);
-    sun.intensity = mood.sunIntensity * (1 + glare * 0.12);
+    let flash = 0;
+    if (atm.lightning) {
+      if (time > nextBolt) {
+        bolt = time;
+        nextBolt = time + 7 + Math.random() * 11;
+      }
+      const t = time - bolt;
+      // Two strokes, the second one weaker
+      flash = t < 0.09 ? 1 : t > 0.16 && t < 0.42 ? 0.55 * (1 - (t - 0.16) / 0.26) : 0;
+      renderer.toneMappingExposure *= 1 + flash * 1.1;
+    }
+    sun.intensity = mood.sunIntensity * (1 + glare * 0.12 + flash * 4);
     sun.shadow.intensity = mood.shadowStrength;
     if (mood.skyFill > 0) {
       hemi.color.copy(mood.sprite.value);
@@ -235,6 +257,11 @@ export function buildRaceEnvironment(params: {
     snapped.set(0, 0, 0).addScaledVector(lightRight, a).addScaledVector(lightUp, b).addScaledVector(sunDir, c);
     sun.target.position.copy(snapped);
     sun.position.copy(snapped).addScaledVector(sunDir, 95);
+
+    if (atm.night) {
+      // The four masts nearest to the field throw their light back from the wet ground
+      [...lights.heads].sort((p, q) => p.distanceToSquared(focus) - q.distanceToSquared(focus)).slice(0, 4).forEach((p, i) => ground.uniforms.uLamps.value[i].copy(p));
+    }
 
     // Ground remembers where the field has been.
     let lead = -Infinity;
@@ -305,7 +332,8 @@ export function buildRaceEnvironment(params: {
     mood,
     sunDir,
     sunShine: () => (atm.night ? 0 : Math.min(1, Math.max(0, mood.sunIntensity / 4 - 0.12)) * (atm.sunElevation < 0.5 ? 1 : 0.35)),
-    rainfall: () => falling,
+    rainfall: () => (atm.snow ? 0 : falling),
+    lastBolt: () => time - bolt,
     hoofSink: surface === 'dirt' ? 0.015 : surface === 'turf' ? 0.009 + atm.wetness * 0.007 : 0.003,
     setTitle: (t) => (title = t.toLocaleUpperCase('tr-TR')),
     broadcast: (h, viewer) => {
@@ -318,6 +346,9 @@ export function buildRaceEnvironment(params: {
       life.group.visible = true;
     },
     updateWeatherAndEffects,
+    seenBy: (id) => {
+      effects.riderId = id;
+    },
     dispose: () => {
       disposed = true;
       scene.traverse((o) => {

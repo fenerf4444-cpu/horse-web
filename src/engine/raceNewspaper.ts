@@ -1,6 +1,7 @@
 import { PhotoFinishEntry, RaceResultSummary } from '../types/game';
 import { formatRaceTime, formatTurfMargin } from '../utils/timeFormat';
 import { genitive } from './BanterDirector';
+import { ClipCaption } from './FinishClip';
 
 /** The made-up morning paper about the race just run. Only horses, hay and bystanders are ever quoted. */
 export interface FrontPage {
@@ -69,6 +70,9 @@ const ADS = [
 const WEATHER: Partial<Record<RaceResultSummary['weather'], string>> = {
   light_rain: 'Hava: yağmurlu, yeleler fönsüz',
   heavy_rain: 'Hava: sırılsıklam, nallar yüzdü',
+  thunderstorm: 'Hava: gök gürledi, atlar üstüne alınmadı',
+  snow: 'Hava: kar yağdı, kardan at yapıldı',
+  night_rain: 'Hava: karanlık ve ıslak, projektör şemsiye istedi',
   night: 'Hava: karanlık, projektör formda',
 };
 
@@ -122,6 +126,17 @@ const NOTES = {
 };
 
 /** Notes on the first three, drawn from how each of them really ran. */
+export const SURFACE_NAMES: Record<RaceResultSummary['surface'], string> = { turf: 'çim', dirt: 'kum', synthetic: 'sentetik' };
+
+/** What stands on the last picture of a shared film. */
+export function clipCaption(summary: RaceResultSummary, photo: PhotoFinishEntry): ClipCaption {
+  return {
+    raceName: summary.raceName,
+    place: `${summary.hippodromeName}, ${summary.distanceMeters} m ${SURFACE_NAMES[summary.surface]}`,
+    podium: podiumNotes(summary, photo).map((n) => ({ name: n.horse, jockey: n.jockey, note: n.mark, silk: n.silk, isPlayer: n.isPlayer })),
+  };
+}
+
 export function podiumNotes(summary: RaceResultSummary, photo: PhotoFinishEntry): PodiumNote[] {
   const pick = pickers(Math.round(photo.timestamp / 1000) + summary.distanceMeters);
   const [first, second] = summary.standings;

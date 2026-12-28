@@ -1,3 +1,4 @@
+import { isPouring, isRaining } from '../data/weather';
 import { RaceResultSummary, VictoryStyle } from '../types/game';
 import { formatRaceTime, formatRaceTimeSpoken } from '../utils/timeFormat';
 
@@ -41,8 +42,9 @@ function formatSecMarginTurkish(marginSec: number): string {
 }
 
 function formatWeatherTurkish(weather: RaceResultSummary['weather']): string {
-  if (weather === 'heavy_rain') return 'ağır sağanak altında';
-  if (weather === 'light_rain') return 'yağışlı zeminde';
+  if (weather === 'snow') return 'kar altında';
+  if (isPouring(weather)) return 'ağır sağanak altında';
+  if (isRaining(weather)) return 'yağışlı zeminde';
   if (weather === 'foggy') return 'sisli hipodromda';
   if (weather === 'night') return 'gece ışıkları altında';
   return '';

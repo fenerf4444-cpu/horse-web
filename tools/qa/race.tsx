@@ -11,10 +11,14 @@ import { LiveRaceHud } from '../../src/components/LiveRaceHud';
 import { ReplayHud } from '../../src/components/ReplayHud';
 import { ReplayHud as ReplayState } from '../../src/engine/ReplayStage';
 import { HudSnapshot, RaceCanvas3D, RaceControllerHandle } from '../../src/components/RaceCanvas3D';
+import { courseFor } from '../../src/data/tracks';
 import { HIPPODROMES, HORSES, JOCKEYS } from '../../src/data/roster';
 import { createDefaultSettings } from '../../src/engine/SaveGameManager';
+import { clipCaption } from '../../src/engine/raceNewspaper';
+import { RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
+import { CameraDirector } from '../../src/engine/CameraDirector';
 import { PostRaceModal } from '../../src/components/PostRaceModal';
-import { CommentaryEvent, PhotoFinishEntry, RaceResultSummary } from '../../src/types/game';
+import { PhotoFinishEntry, RaceResultSummary } from '../../src/types/game';
 
 const q = new URLSearchParams(location.search);
 const w = window as unknown as Record<string, any>;
@@ -33,7 +37,7 @@ let draw = true;
 for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced'] as const) {
   const orig = WebGL2RenderingContext.prototype[name] as (...a: unknown[]) => void;
   (WebGL2RenderingContext.prototype as any)[name] = function (...a: unknown[]) {
-    if (draw) orig.apply(this, a);
+    if (draw || (this.canvas as HTMLCanvasElement).width === 1280) orig.apply(this, a);
   };
 }
 
@@ -43,11 +47,10 @@ const cfg: any = {
   surface: q.get('surface') ?? 'dirt', weather: q.get('weather') ?? 'sunny', playerHorse: HORSES[Number(q.get('horse') ?? 1)], playerJockey: JOCKEYS[0],
   opponentCount: Number(q.get('n') ?? 9), aiDifficulty: Number(q.get('ai') ?? 0.55), seed: Number(q.get('seed') ?? 7),
 };
-const settings = { ...createDefaultSettings(), adaptiveResolution: false, graphicsQuality: (q.get('q') ?? 'high') as any };
+const settings = { ...createDefaultSettings(), adaptiveResolution: false, graphicsQuality: (q.get('q') ?? 'high') as any, announcerLanguage: (q.get('lang') ?? 'tr') as any, tempoControl: (q.get('tempo') ?? 'buttons') as any, steerControl: (q.get('steer') ?? 'buttons') as any, leftHandedMobile: q.has('left'), buttonScale: Number(q.get('size') ?? 1) };
 
 function App() {
   const [hud, setHud] = useState<HudSnapshot | null>(null);
-  const [com, setCom] = useState<CommentaryEvent | null>(null);
   const [tape, setTape] = useState<ReplayState | null>(null);
   const [result, setResult] = useState<{ s: RaceResultSummary; photo: PhotoFinishEntry } | null>(null);
   const ctl = useRef<RaceControllerHandle | null>(null);
@@ -55,15 +58,30 @@ function App() {
   w.hud = hud;
   return (
     <div className="relative w-full h-[100dvh] overflow-hidden">
-      <RaceCanvas3D raceConfig={cfg} settings={settings} controllerRef={ctl} onHudUpdate={(h) => { w.hud = h; setHud(h); }} onReplayUpdate={(r) => { w.tape = r; setTape(r); }} onCommentary={setCom}
+      <RaceCanvas3D raceConfig={cfg} settings={settings} controllerRef={ctl} onHudUpdate={(h) => { w.hud = h; setHud(h); }} onReplayUpdate={(r) => { w.tape = r; setTape(r); }}
         onRaceFinished={(s, photo) => { w.result = s; if (q.has('results')) setResult({ s, photo }); }} onPauseToggle={() => {}} />
-      {hud?.phase === 'replay' && tape && <ReplayHud state={tape} title={cfg.raceName} controls={() => ctl.current?.replay ?? null} canChooseScope onExit={() => {}} />}
-      {hud && hud.phase !== 'replay' && <LiveRaceHud hud={hud} commentary={com} settings={settings} controllerRef={ctl} onPause={() => {}} onOpenResults={() => {}} />}
-      {result && <PostRaceModal summary={result.s} photoEntry={result.photo} hasNextStage={false} onNextStage={() => {}} onRetry={() => {}} onWatchReplay={() => {}} onSaveReplay10s={() => true} film={{ make: (cv, cap, on) => ctl.current!.filmFinish(cv, cap, on), cancel: () => ctl.current?.cancelFilm() }} onUpgradeHorse={() => {}} onMainMenu={() => {}} onDoublePrize={q.has('ads') ? async () => true : undefined} />}
+      {hud?.phase === 'replay' && tape && <ReplayHud state={tape} title={cfg.raceName} controls={() => ctl.current?.replay ?? null} canChooseScope onExit={() => {}}
+        share={result ? { film: { make: (cv, cap, on, cut) => ctl.current!.filmRace(cv, cap, on, cut), cancel: () => ctl.current?.cancelFilm() }, caption: clipCaption(result.s, result.photo) } : undefined} />}
+      {hud && hud.phase !== 'replay' && <LiveRaceHud hud={hud} settings={settings} controllerRef={ctl} onPause={() => {}} onOpenResults={() => {}} />}
+      {result && <PostRaceModal summary={result.s} photoEntry={result.photo} hasNextStage={false} onNextStage={() => {}} onRetry={() => {}} onWatchReplay={() => {}} onSaveReplay10s={() => true} film={{ make: (cv, cap, on, cut) => ctl.current!.filmRace(cv, cap, on, cut), cancel: () => ctl.current?.cancelFilm() }} onUpgradeHorse={() => {}} onMainMenu={() => {}} onDoublePrize={q.has('ads') ? async () => true : undefined} />}
     </div>
   );
 }
 createRoot(document.getElementById('root')!).render(<App />);
+
+const stepRace = RaceSimulationEngine.prototype.step;
+/** The running race, for a page that wants to put its horses somewhere: `w.stage` is called before every step. */
+RaceSimulationEngine.prototype.step = function (dt, input) {
+  w.sim = this;
+  w.stage?.(this);
+  stepRace.call(this, dt, input);
+};
+
+const aim = CameraDirector.prototype.update;
+CameraDirector.prototype.update = function (p) {
+  w.director = this;
+  aim.call(this, p);
+};
 
 let drove = false;
 /** Plays like a decent human: drives on the beat, drifts inside, whips in the straight. */
@@ -74,9 +92,10 @@ function autopilot(h: HudSnapshot) {
   if (h.pace) {
     const beat = c.beat();
     if (beat < 0.08) { if (!drove) c.triggerRhythm(); drove = true; } else drove = false;
+    if (h.tempo) c.setTempo(!h.pace.stretch ? (h.stamina < (h.breathDue ?? 0) - 6 ? 'hold' : 'cruise') : (h.allOutFrom ?? 0) > h.remainingMeters ? 'all' : 'push');
     c.setEasePace(!h.pace.stretch && h.pace.effort > h.pace.high);
   }
-  c.setJoystickSteer(h.blockedAhead ? (h.laneAdvice === 'inside_open' ? -0.8 : 0.8) : h.lane > 2.2 ? -0.35 : 0);
+  c.setJoystickSteer(h.blockedAhead ? (h.freeSide === 'left' ? -0.8 : 0.8) : h.lane > 2.2 ? (courseFor(hippo, cfg.surface).clockwise ? 0.35 : -0.35) : 0);
   if (h.driveReady && !h.isSprinting && h.sprintCharges > 0 && c.beat() < 0.12) c.triggerSprint();
 }
 

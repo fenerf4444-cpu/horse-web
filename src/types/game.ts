@@ -1,3 +1,5 @@
+import type { DayForm } from '../engine/raceDay';
+import type { AnnouncerLanguage } from '../engine/announcer/phrases';
 export type SurfaceType = 'turf' | 'dirt' | 'synthetic';
 
 export type WeatherType =
@@ -6,10 +8,13 @@ export type WeatherType =
   | 'overcast'
   | 'light_rain'
   | 'heavy_rain'
+  | 'thunderstorm'
+  | 'snow'
   | 'foggy'
   | 'windy'
   | 'sunset'
-  | 'night';
+  | 'night'
+  | 'night_rain';
 
 export type DynamicWeatherEventType = 'drizzle' | 'sun_glare' | 'mist';
 
@@ -100,7 +105,10 @@ export interface HorseVisuals {
 
 export interface HorseProfile {
   id: string;
+  /** The short name shown on screen. */
   name: string;
+  /** The whole name, as the race caller says it. */
+  fullName?: string;
   title: string;
   style: RunningStyle;
   idealRankRange: [number, number];
@@ -167,6 +175,10 @@ export interface HippodromeConfig {
   trackLengthMeters: number; // geometric lap length
   straightRatio: number; // 0.30 - 0.42
   turnRadius: number; // world units (meters)
+  /** Circles of the bends where the outline of the course is known; otherwise it is an even oval. */
+  bends?: readonly (readonly [x: number, y: number, radius: number])[];
+  /** Raced clockwise: the picture is shown mirrored, the simulation itself always turns left. */
+  clockwise?: boolean;
   trackWidth: number; // meters
   laneCount: number;
   grandstandStyle: GrandstandStyle;
@@ -176,6 +188,8 @@ export interface HippodromeConfig {
   groundTint: string;
   adBoardColors: [string, string];
   crowdBaseDensity: number; // 0.5 - 1.0
+  /** What the place is known for, seen beyond the course. */
+  landmark?: 'balloons' | 'tea' | 'snowpeaks' | 'lake' | 'sunflowers' | 'bay';
 }
 
 export interface CareerStage {
@@ -239,7 +253,6 @@ export type GateDrawPreference = 'auto' | 'inside' | 'middle' | 'outside';
 
 export type StakesTier = 'standard' | 'elite' | 'legendary';
 
-export type TacticalBriefing = 'balanced' | 'front_push' | 'draft_stalk' | 'late_kick';
 
 export type SeasonType = 'ilkbahar' | 'yaz' | 'sonbahar' | 'kis';
 
@@ -257,7 +270,6 @@ export interface SeasonalWeatherRoll {
 export interface MapRacePreferences {
   gatePreference: GateDrawPreference;
   stakesTier: StakesTier;
-  tacticalBriefing: TacticalBriefing;
   opponentCount: number; // 5 | 7 | 9 (6, 8, or 10 runners total)
   weatherOverride: WeatherType | 'official';
   season: SeasonType;
@@ -481,14 +493,25 @@ export interface GameSettings {
   reducedCameraMotion: boolean;
   masterVolume: number; // 0 - 1
   crowdVolume: number; // 0 - 1
+  /** Hooves, breath, whip and everything else on the course. */
+  raceVolume: number;
+  announcerVolume: number;
+  musicVolume: number;
+  /** The race caller. He is only heard, never written out. */
   commentaryEnabled: boolean;
-  commentaryVoiceEnabled: boolean;
+  announcerLanguage: AnnouncerLanguage;
   leftHandedMobile: boolean;
   joystickSensitivity: number; // 0.5 - 1.8
   vibrationEnabled: boolean;
+  tempoControl: TempoControl;
+  steerControl: SteerControl;
+  /** Size of the buttons on the race screen, 1 being normal. */
+  buttonScale: number;
   autoAdvanceCareer: boolean;
   /** Speech bubbles between jockeys and horses. */
   banterEnabled: boolean;
+  /** The running order as a thin strip at the top right of the race. */
+  orderStrip: boolean;
   /** Short slow-motion cut when the player passes a rival. */
   cinematicOvertakes: boolean;
   colorBlindPalette?: ColorBlindPalette;
@@ -566,6 +589,20 @@ export interface RideState {
   cover: number;
   /** Ridden against its nature: above 0 it wants to go on, below 0 it wants to wait. */
   tactic: number;
+  /** Where in the field this horse is to be ridden before the straight. */
+  plan: RunningStyle;
+  /** The tempo an old hand would ask for now, and for how many seconds he has been saying so. */
+  advice: RideAdvice;
+  adviceFor: number;
+  /** Which way he would go now: -1 towards the rail, 1 away from it. */
+  way: -1 | 0 | 1;
+  /** 0-1: how well the horse and a rider who listens get on by now. */
+  trust: number;
+}
+
+export interface RideAdvice {
+  step: TempoStep;
+  why: 'there' | 'ahead' | 'behind' | 'breath' | 'spent' | 'home' | 'save';
 }
 
 export interface HorseSimState {
@@ -575,6 +612,8 @@ export interface HorseSimState {
   profile: HorseProfile;
   jockey: JockeyProfile;
   effectiveStats: HorseBaseStats;
+  /** Mood, trip and ground on the day of the race. */
+  day?: DayForm;
   gateNumber: number;
   saddleNumber?: number;
   equippedGear?: EquippedHorseGear;
@@ -631,6 +670,8 @@ export interface HorseSimState {
   jockeyCelebrate: number;
   /** After the post: hand held out to the rider alongside, sign = side (+ right). */
   jockeyGreet?: number;
+  /** 0..1 a foot put wrong coming out of the gates. */
+  stumble?: number;
   isCheckingRein: boolean; // holding reins / easing pace
   lastFootStepQuarter: number;
   whipSide?: 'left' | 'right';
@@ -812,6 +853,13 @@ export interface RaceResultSummary {
   };
 }
 
+/** How much the rider asks of the horse when the tempo is chosen with a button instead of being ridden by hand. */
+export type TempoStep = 'hold' | 'cruise' | 'push' | 'all';
+/** Who minds the stride: four tempo buttons, or the player's own thumb on the beat. */
+export type TempoControl = 'buttons' | 'rhythm';
+/** What turns the horse. With `buttons` and `tilt` a finger on the picture turns the rider's head. */
+export type SteerControl = 'buttons' | 'drag' | 'tilt';
+
 export interface PlayerInputState {
   steer: number; // -1 (inside/left) to +1 (outside/right)
   rhythmJustPressed: boolean;
@@ -821,6 +869,8 @@ export interface PlayerInputState {
   /** Drive held down: keeps asking for more tempo. */
   pushHeld?: boolean;
   easePaceHeld: boolean; // small pace check control
+  /** Set while the tempo buttons are in use; the hands then follow the stride by themselves. */
+  tempo?: TempoStep;
   /** 0-1 when the reins are held with a finger or a stick instead of a button. */
   rein?: number;
   lookYaw: number; // -1 left, 0 center, +1 right (for jockey POV)
@@ -854,11 +904,3 @@ export interface ScenarioDef {
     | 'photo_finish_win';
 }
 
-export interface CommentaryEvent {
-  id: string;
-  text: string;
-  priority: number; // 1 (ambient) to 10 (photo finish/win)
-  intensity: number; // 0 - 1
-  timestamp: number;
-  validUntilRaceDist?: number;
-}

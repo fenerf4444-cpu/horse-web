@@ -1,0 +1,413 @@
+import type { RaceShape } from '../raceDay';
+import { HorseSimState, SurfaceType } from '../../types/game';
+import { raceRating } from '../raceRating';
+import { AnnouncerLanguage, CallId, Clip, clipOfDistance, clipOfPhrase, clipOfVenue, packOfHorse, packOfNumber, PhraseId, PHRASES, STALL } from './phrases';
+import { Voice } from './Voice';
+
+export interface RaceMoment {
+  horses: readonly HorseSimState[];
+  distanceMeters: number;
+  phase: 'countdown' | 'racing' | 'cooldown' | 'finished';
+  raceTimeSec: number;
+  wet: boolean;
+  /** How the race is being run, and whether there was trouble at the gates. */
+  shape: RaceShape;
+  rough: boolean;
+}
+
+/** One sentence, chosen at the very moment it is spoken, so it is never a second old. */
+type Sentence = (now: RaceMoment) => Clip | null;
+
+interface Call {
+  /** Higher ones cut lower ones short. */
+  rank: number;
+  /** A sentence is always finished; between two of them the race may take the word. */
+  says: Sentence[];
+  /** Checked before every sentence: a call the race has overtaken is dropped. */
+  holds?: (now: RaceMoment) => boolean;
+}
+
+const ROUTINE = 1;
+const EVENT = 2;
+const START = 3;
+const FINISH = 4;
+const LENGTH_METERS = 2.4;
+const MARKS: [number, PhraseId][] = [[100, 'm100'], [200, 'm200'], [400, 'm400'], [600, 'm600'], [1000, 'm1000']];
+/** Between two sentences of one call, in seconds: he takes a breath at the start and hardly any at the end. */
+const BREATH = 0.28;
+/** The routine goes through the field in this order. */
+const FRONT = 0;
+const CHASERS = 1;
+const COLOUR = 2;
+const BACK = 3;
+/** From here on the drive to the line is told. */
+const STRETCH = 400;
+
+/**
+ * Calls the race like a commentator on television: one voice, whole sentences, each lasting exactly as long as its recording.
+ * It follows the race by itself; the caller only hands over the state of every frame.
+ */
+export class Announcer {
+  enabled = true;
+  language: AnnouncerLanguage = 'tr';
+  /** Told when he starts and stops talking, so the race can make room for him. */
+  onSpeaking?: (speaking: boolean) => void;
+
+  private call: Call | null = null;
+  private step = 0;
+  private left = 0;
+  private rest = 0;
+  private readonly turn = new Map<string, number>();
+
+  private leaderId = '';
+  private challengerFor = 0;
+  private leaders = new Set<string>();
+  private passed = new Set<PhraseId>();
+  private pending: Call | null = null;
+  private trail: { at: number; ranks: Map<string, number>; gaps: Map<string, number> }[] = [];
+  private lastMove = new Map<string, number>();
+  private ranksAt400: Map<string, number> | null = null;
+  private bending = false;
+  private begun = false;
+  private outOfGates = false;
+  private home = false;
+  private placed = false;
+  /** He has already called the winner home, just before the line. */
+  private crowned = '';
+  /** Which part of the field the next routine line is about. */
+  private round = 0;
+  private byNumber = false;
+  /** When each kind of remark was last made, some of them per horse. */
+  private readonly saidAt = new Map<string, number>();
+  private lastMover = -99;
+
+  constructor(private readonly voice: Voice) {}
+
+  get speaking(): boolean {
+    return this.call !== null;
+  }
+
+  reset() {
+    if (this.call) this.onSpeaking?.(false);
+    this.voice.stop();
+    this.call = null;
+    this.pending = null;
+    this.left = 0;
+  }
+
+  /** On the air: where we are, what will be run and what the day is like. */
+  welcome(hippo: { id: string }, distanceMeters: number, surface: SurfaceType, about: PhraseId[]) {
+    if (!this.enabled) return;
+    this.begin({ rank: START, says: [() => clipOfVenue(hippo), () => clipOfDistance(distanceMeters, surface), ...about.map((id) => this.say(id))] });
+  }
+
+  /** Before the start, one horse at a time, with a remark on it if there is time for one. */
+  introduce(h: HorseSimState, remark: PhraseId | null) {
+    if (!this.enabled) return;
+    const presented: Sentence[] = [() => ({ pack: packOfNumber(numberOf(h)), key: STALL }), () => ({ pack: packOfHorse(nameOf(h)), key: 'meet' })];
+    this.begin({ rank: START, says: [...presented, ...(remark ? [this.say(remark)] : [])] });
+  }
+
+  atTheGates() {
+    if (this.enabled) this.begin({ rank: ROUTINE, says: [this.say('gates')] });
+  }
+
+  update(dt: number, now: RaceMoment) {
+    if (!this.enabled) {
+      if (this.call) this.reset();
+      return;
+    }
+    if (now.phase === 'racing' || now.phase === 'cooldown') this.watch(dt, now);
+    const waiting = this.pending;
+    // Only the start and the finish take the word out of his mouth
+    if (waiting && (!this.call || (waiting.rank > this.call.rank && (waiting.rank >= START || this.left <= 0)))) {
+      this.pending = null;
+      this.begin(waiting);
+    }
+    if (this.left > 0) {
+      this.left -= dt;
+      return;
+    }
+    if (this.call) {
+      this.speakNext(now);
+      return;
+    }
+    if (now.phase !== 'racing' || this.home || this.crowned || !this.begun) return;
+    this.rest -= dt;
+    if (this.rest <= 0) {
+      const next = this.routine(now);
+      if (next) this.begin(next);
+      else this.rest = 0.4;
+    }
+  }
+
+  // ---- speaking
+
+  private begin(call: Call) {
+    if (!this.call) this.onSpeaking?.(true);
+    else if (this.left > 0) this.voice.stop();
+    this.call = call;
+    this.step = 0;
+    this.left = 0;
+  }
+
+  private speakNext(now: RaceMoment) {
+    const call = this.call!;
+    const heat = this.heat(now);
+    while (this.step < call.says.length && (!call.holds || call.holds(now))) {
+      const clip = call.says[this.step++](now);
+      const length = clip ? this.voice.play(clip, 1 + heat * 0.04) : 0;
+      if (length === 0) continue;
+      this.left = length + (clip!.key === STALL ? 0.02 : BREATH * (1 - heat * 0.8));
+      return;
+    }
+    this.call = null;
+    this.onSpeaking?.(false);
+    this.rest = 1.7 * (1 - heat) + Math.random() * 0.5 * (1 - heat);
+  }
+
+  /** 0 at the start, 1 at the post and in a tight finish. */
+  private heat(now: RaceMoment): number {
+    if (now.phase !== 'racing') return 0;
+    const [a, b] = order(now);
+    const left = Math.max(0, now.distanceMeters - a.distance);
+    const close = b && a.distance - b.distance < LENGTH_METERS ? 0.2 : 0;
+    return Math.min(1, Math.max(0.15, 1 - left / 1100) + close);
+  }
+
+  private say(id: PhraseId): Sentence {
+    return () => {
+      const wordings = PHRASES[id][this.language].length;
+      const n = this.turn.get(id) ?? Math.floor(Math.random() * wordings);
+      this.turn.set(id, n + 1);
+      const clip = clipOfPhrase(id, n % wordings);
+      // Where one wording has not been recorded another one will do
+      return this.voice.has(clip) ? clip : (PHRASES[id][this.language].map((_, i) => clipOfPhrase(id, i)).find((c) => this.voice.has(c)) ?? null);
+    };
+  }
+
+  /** The sentence about this horse; its name and its number take turns, and an important moment prefers the name. */
+  private about(h: HorseSimState, id: CallId, named = false): Clip | null {
+    const name: Clip = { pack: packOfHorse(nameOf(h)), key: id };
+    const number: Clip = { pack: packOfNumber(numberOf(h)), key: id };
+    if (!named) this.byNumber = !this.byNumber;
+    return (named || !this.byNumber ? [name, number] : [number, name]).find((c) => this.voice.has(c)) ?? null;
+  }
+  private the(h: HorseSimState, id: CallId, named = false): Sentence {
+    return () => this.about(h, id, named);
+  }
+  /** Whoever lies in this place when it is said. */
+  private at(rank: number, id: CallId): Sentence {
+    return (now) => {
+      const h = order(now)[rank - 1];
+      // Naming the new one in front is as good as announcing the change
+      if (rank === 1 && this.leaderId && h) this.leaderId = h.id;
+      return h ? this.about(h, id) : null;
+    };
+  }
+
+  // ---- watching
+
+  private watch(dt: number, now: RaceMoment) {
+    const field = order(now);
+    const [leader, second] = field;
+    const remaining = now.distanceMeters - leader.distance;
+
+    if (!this.begun) {
+      this.begun = true;
+      this.rest = 0.6;
+      this.pending = { rank: START, says: [this.say('start')] };
+    }
+    if (now.phase === 'cooldown' || leader.finished) return this.watchFinish(now, field);
+
+    if (!this.outOfGates && now.raceTimeSec > 1) {
+      this.outOfGates = true;
+      const down = now.horses.find((h) => (h.stumble ?? 0) > 0);
+      if (down) this.pending = { rank: EVENT, says: [this.the(down, 'stumbles')], holds: (n) => n.raceTimeSec < 7 };
+      else if (now.rough) this.pending = { rank: EVENT, says: [this.say('rough')], holds: (n) => n.raceTimeSec < 7 };
+    }
+
+    if (now.raceTimeSec > 3 && this.leaderId === '') this.leaderId = leader.id;
+    if (!this.crowned && this.leaderId && second && leader.id !== this.leaderId && leader.distance - second.distance > 0.5) {
+      this.challengerFor += dt;
+      if (this.challengerFor > 0.35) {
+        this.leaderId = leader.id;
+        const id = leader.id;
+        this.pending = { rank: EVENT, says: [this.the(leader, remaining < STRETCH ? 'storms' : 'takes', true)], holds: (n) => order(n)[0].id === id };
+        // The leader has just been named: go on with those behind
+        this.round = CHASERS;
+      }
+    } else this.challengerFor = 0;
+    if (this.leaderId) this.leaders.add(this.leaderId);
+
+    // The winner is called home over the last strides, when nobody can take it away any more
+    if (!this.crowned && remaining < 30 && (!second || leader.distance - second.distance > 1.4)) {
+      this.crowned = leader.id;
+      // Calling the winner says who has taken the lead
+      this.leaderId = leader.id;
+      this.leaders.add(leader.id);
+      this.pending = { rank: FINISH, says: [this.the(leader, 'wins', true)] };
+      return;
+    }
+
+    for (const [metres, id] of MARKS) {
+      if (remaining > metres || this.passed.has(id)) continue;
+      this.passed.add(id);
+      // A short race starts inside its first marks
+      if (remaining < metres - 25 || now.raceTimeSec < 6) continue;
+      if (metres === 400) this.ranksAt400 = new Map(field.map((h) => [h.id, h.rank]));
+      this.pending = { rank: EVENT, says: [this.say(id)], holds: (n) => n.distanceMeters - order(n)[0].distance > metres - 45 };
+      this.round = FRONT;
+      this.rest = 0;
+    }
+
+    const bending = Math.abs(leader.curvature) > 0.002;
+    if (bending !== this.bending && now.raceTimeSec > 8) {
+      this.bending = bending;
+      if (!this.pending && remaining > 150) {
+        if (bending && this.fresh(now, 'bend', 20)) this.pending = { rank: EVENT, says: [this.say('bend')], holds: (n) => Math.abs(order(n)[0].curvature) > 0.002 };
+        else if (!bending && remaining < 700) this.pending = { rank: EVENT, says: [this.say('straight')] };
+      }
+    }
+
+    const last = this.trail[this.trail.length - 1];
+    if (!last || now.raceTimeSec - last.at >= 1) {
+      this.trail.push({ at: now.raceTimeSec, ranks: new Map(now.horses.map((h) => [h.id, h.rank])), gaps: new Map(now.horses.map((h) => [h.id, leader.distance - h.distance])) });
+      if (this.trail.length > 6) this.trail.shift();
+    }
+  }
+
+  private watchFinish(now: RaceMoment, field: HorseSimState[]) {
+    const [winner, second] = field;
+    if (!this.home) {
+      this.home = true;
+      const tight = second && winner.distance - second.distance < 0.7;
+      if (tight) this.pending = { rank: FINISH, says: [this.say('photo')] };
+      else if (this.crowned !== winner.id) this.pending = { rank: FINISH, says: [this.the(winner, 'wins', true)] };
+      return;
+    }
+    const places = Math.min(4, field.length);
+    if (this.placed || field.filter((h) => h.finished).length < places || this.call || this.pending) return;
+    this.placed = true;
+    const ids = (['won', 'place2', 'place3', 'place4'] as const).slice(0, places);
+    this.pending = { rank: FINISH, says: [...ids.map((id, i) => this.the(field[i], id, true)), this.say(this.verdict(now, field))] };
+  }
+
+  /** What there is to say about the race once it is over. */
+  private verdict(now: RaceMoment, field: HorseSimState[]): PhraseId {
+    const [winner, second] = field;
+    const gap = second ? (second.noseCrossTimeSec ?? second.finishTimeSec ?? 0) - (winner.noseCrossTimeSec ?? winner.finishTimeSec ?? 0) : 9;
+    const metres = gap * 16;
+    const byRating = [...field].sort((a, b) => raceRating(b) - raceRating(a));
+    const was = this.ranksAt400?.get(winner.id) ?? 1;
+    if (metres < 0.7) return 'v_photo';
+    if (metres >= 5 * LENGTH_METERS) return 'v_romp';
+    if (was >= 4 && was > field.length / 2) return 'v_from_behind';
+    if (field.length >= 6 && byRating.indexOf(winner) >= field.length * 0.66) return 'v_upset';
+    if (this.leaders.size === 1 && this.leaders.has(winner.id)) return 'v_all_the_way';
+    if (metres < LENGTH_METERS) return 'v_duel';
+    return now.wet ? 'v_mud' : 'v_plain';
+  }
+
+  /** What to say when nothing has happened. */
+  private routine(now: RaceMoment): Call | null {
+    const field = order(now);
+    const [a, b] = field;
+    const remaining = now.distanceMeters - a.distance;
+    if (now.raceTimeSec < 2.6 || !b) return null;
+    const gap = a.distance - b.distance;
+    if (remaining < STRETCH) return this.stretch(now, field, remaining);
+
+    const mover = this.mover(now);
+    if (mover) return { rank: ROUTINE, says: [this.the(mover, 'moves')] };
+    if (gap > 3 * LENGTH_METERS && remaining < 900 && this.fresh(now, 'clear', 14)) {
+      this.round = CHASERS;
+      return { rank: ROUTINE, says: [this.the(a, 'clear')], holds: (n) => order(n)[0].id === a.id };
+    }
+
+    const part = this.round;
+    this.round = (part + 1) % 4;
+    if (part === COLOUR && remaining > 650) {
+      const spread = a.distance - field[field.length - 1].distance;
+      const { shape } = now;
+      const id: PhraseId =
+        shape === 'breakaway' && gap > 4 ? 'away' : shape === 'hot' ? 'fast' : shape === 'crawl' ? 'crawling' : spread < 11 ? 'bunched' : spread > 26 ? 'strung' : 'steady';
+      if (this.fresh(now, id, 40)) return { rank: ROUTINE, says: [this.say(id)] };
+      if (remaining > 800 && this.fresh(now, 'joke', 999)) return { rank: ROUTINE, says: [this.say('joke')] };
+    }
+    if (part === BACK) {
+      // The player's own horse is not forgotten when it runs behind the first four
+      const own = field.find((h) => h.isPlayer);
+      if (own && own.rank > 4 && own.blockedAhead) return { rank: ROUTINE, says: [this.the(own, 'boxed')] };
+      const back = own && own.rank > 4 ? own : field[4 + (Math.floor(now.raceTimeSec) % Math.max(1, Math.min(3, field.length - 4)))];
+      if (back && this.fresh(now, `back ${back.id}`, 20)) return { rank: ROUTINE, says: [this.the(back, 'back')], holds: (n) => (n.horses.find((h) => h.id === back.id)?.rank ?? 0) > 4 };
+    }
+    const chasers = part === CHASERS && field.length > 2;
+    const front: CallId = this.fresh(now, 'lead', 12) ? 'lead' : 'pace';
+    const places: [number, CallId][] = chasers ? [[3, 'third'], [4, 'fourth']] : [[1, front], [2, 'second']];
+    const there = (n: RaceMoment) => places.map(([rank]) => order(n)[rank - 1]?.id).join();
+    const start = there(now);
+    return { rank: ROUTINE, says: places.map(([rank, id]) => this.at(rank, id)), holds: (n) => there(n) === start };
+  }
+
+  /** Whether this has not been said for so many seconds; from now on it has. */
+  private fresh(now: RaceMoment, what: string, seconds: number): boolean {
+    if (now.raceTimeSec - (this.saidAt.get(what) ?? -999) < seconds) return false;
+    this.saidAt.set(what, now.raceTimeSec);
+    return true;
+  }
+
+  /** The last furlongs as a story: who comes, who holds on, who tires. The order itself is hardly mentioned. */
+  private stretch(now: RaceMoment, field: HorseSimState[], remaining: number): Call | null {
+    const [a, b, c] = field;
+    const gap = a.distance - b.distance;
+    const then = this.trail[Math.max(0, this.trail.length - 4)];
+    const behind = (h: HorseSimState) => a.distance - h.distance;
+    /** Metres won back from the leader within the last three seconds. */
+    const won = (h: HorseSimState) => (then?.gaps.get(h.id) ?? 0) - behind(h);
+    const line = (...says: Sentence[]): Call => ({ rank: ROUTINE, says });
+
+    const chaser = field
+      .slice(1, 6)
+      .filter((h) => behind(h) < 9 && won(h) > 0.5)
+      .sort((x, y) => won(y) - behind(y) * 0.15 - (won(x) - behind(x) * 0.15))[0];
+    if (chaser && this.fresh(now, `chaser ${chaser.id}`, 6)) {
+      const beside = chaser.lane - a.lane;
+      const way: CallId = beside > 1.3 && this.fresh(now, 'outside', 9) ? 'outside' : beside < -1.3 && this.fresh(now, 'inside', 9) ? 'inside' : 'comes';
+      return line(this.the(chaser, way));
+    }
+    if (gap < 1 && this.fresh(now, 'duel', 7)) {
+      // Close enough to the post to wonder aloud
+      const wonder = remaining < 260 && this.fresh(now, 'ask', 99);
+      return line(this.say('duel'), ...(wonder ? [this.the(a, 'ask', true), this.the(b, 'or', true)] : []));
+    }
+    if (remaining < 130 && this.fresh(now, 'line', 99)) return line(this.say('line'));
+    if (gap < 3 && won(b) > 0.2 && this.fresh(now, 'shrinking', 9)) return line(this.say('shrinking'));
+    if (gap < 3 && this.fresh(now, 'holds', 9)) return line(this.the(a, 'holds'));
+    if (gap > 2 * LENGTH_METERS && won(b) < 0.3 && this.fresh(now, 'alone', 14)) return line(this.the(a, 'alone'));
+    const tired = field.slice(1, 7).find((h) => (then?.ranks.get(h.id) ?? 9) <= 3 && won(h) < -1);
+    if (tired && this.fresh(now, 'fades', 8)) return line(this.the(tired, 'fades'));
+    if (c && behind(c) < 5 && this.fresh(now, 'open', 99)) return line(this.say('open_race'));
+    if (this.fresh(now, 'crowd', 14)) return line(this.say('crowd'));
+    return null;
+  }
+
+  /** A horse that has passed at least two others within the last seconds. */
+  private mover(now: RaceMoment): HorseSimState | null {
+    const then = this.trail[0];
+    if (!then || now.raceTimeSec < 12 || now.raceTimeSec - this.lastMover < 9) return null;
+    const h = now.horses.find((x) => (then.ranks.get(x.id) ?? x.rank) - x.rank >= 2 && x.rank <= 5 && now.raceTimeSec - (this.lastMove.get(x.id) ?? -99) > 14);
+    if (h) {
+      this.lastMove.set(h.id, now.raceTimeSec);
+      this.lastMover = now.raceTimeSec;
+    }
+    return h ?? null;
+  }
+}
+
+function order(now: RaceMoment): HorseSimState[] {
+  return [...now.horses].sort((a, b) => a.rank - b.rank);
+}
+
+const numberOf = (h: HorseSimState) => h.saddleNumber ?? h.gateNumber + 1;
+const nameOf = (h: HorseSimState) => h.profile.fullName ?? h.profile.name;

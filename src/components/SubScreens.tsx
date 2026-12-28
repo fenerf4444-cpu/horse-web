@@ -1,3 +1,6 @@
+import { ControlsPanel } from './ControlsPanel';
+import { SoundPanel } from './SoundPanel';
+import { WEATHER_NAMES } from '../data/weather';
 import { courseFor } from '../data/tracks';
 import React, { useEffect, useState } from 'react';
 import { showPrivacyChoices, useAds } from '../utils/ads';
@@ -68,17 +71,6 @@ const SURFACE_TR: Record<SurfaceType, string> = {
   synthetic: 'Sentetik',
 };
 
-const WEATHER_TR: Record<WeatherType, string> = {
-  sunny: 'Güneşli',
-  partly_cloudy: 'Parçalı Bulutlu',
-  overcast: 'Kapalı',
-  light_rain: 'Hafif Yağmur',
-  heavy_rain: 'Şiddetli Yağmur',
-  foggy: 'Sisli',
-  windy: 'Rüzgârlı',
-  sunset: 'Gün Batımı',
-  night: 'Gece',
-};
 
 type CalendarFilter = 'all' | 'grup' | 'acik' | 'enternasyonal';
 
@@ -583,7 +575,7 @@ export const CalendarScreen: React.FC<{
 
                     <div className="flex items-center justify-between pt-1.5 border-t border-sky-100 gap-2">
                       <span className="text-[10px] font-medium text-slate-600 truncate">
-                        {SURFACE_TR[stage.surface]} · {WEATHER_TR[stage.weather]}
+                        {SURFACE_TR[stage.surface]} · {WEATHER_NAMES[stage.weather]}
                       </span>
                       <button
                         disabled={!unlocked}
@@ -1740,7 +1732,7 @@ export const FreeRaceScreen: React.FC<{
               </div>
               <p className="text-slate-600 font-medium mt-0.5 truncate">
                 <strong className="text-amber-700">{SURFACE_TR[surface]}</strong> · {distanceMeters}m ·{' '}
-                {WEATHER_TR[weather]} · Tur {courseFor(selectedHippo, surface).trackLengthMeters}m
+                {WEATHER_NAMES[weather]} · Tur {courseFor(selectedHippo, surface).trackLengthMeters}m
               </p>
             </div>
           </div>
@@ -1831,9 +1823,9 @@ export const FreeRaceScreen: React.FC<{
                   onChange={(e) => setWeather(e.target.value as WeatherType)}
                   className="min-h-[42px] px-3 py-1.5 rounded-xl bg-white border-2 border-sky-200 text-slate-900 font-bold shadow-sm"
                 >
-                  {(Object.keys(WEATHER_TR) as WeatherType[]).map((w) => (
+                  {(Object.keys(WEATHER_NAMES) as WeatherType[]).map((w) => (
                     <option key={w} value={w}>
-                      {WEATHER_TR[w]}
+                      {WEATHER_NAMES[w]}
                     </option>
                   ))}
                 </select>
@@ -2280,7 +2272,7 @@ export const SettingsAndQAScreen: React.FC<{
 
               <label className="clay-card-soft flex flex-col gap-1.5 justify-center p-3 rounded-2xl">
                 <span className="font-extrabold text-slate-800">
-                  Joystick Hassasiyeti ({settings.joystickSensitivity.toFixed(1)}x)
+                  Yön hassasiyeti ({settings.joystickSensitivity.toFixed(1)}x)
                 </span>
                 <input
                   type="range"
@@ -2297,7 +2289,7 @@ export const SettingsAndQAScreen: React.FC<{
 
               <label className="clay-card-soft flex flex-col gap-1.5 justify-center p-3 rounded-2xl">
                 <span className="font-extrabold text-slate-800">
-                  Ana Ses & Menü Müziği ({Math.round(settings.masterVolume * 100)}%)
+                  Genel ses ({Math.round(settings.masterVolume * 100)}%)
                 </span>
                 <input
                   type="range"
@@ -2312,22 +2304,7 @@ export const SettingsAndQAScreen: React.FC<{
                 />
               </label>
 
-              <label className="clay-card-soft flex flex-col gap-1.5 justify-center p-3 rounded-2xl">
-                <span className="font-extrabold text-slate-800">
-                  Tribün Atmosferi ({Math.round(settings.crowdVolume * 100)}%)
-                </span>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={settings.crowdVolume}
-                  onChange={(e) =>
-                    onUpdateSettings({ ...settings, crowdVolume: Number(e.target.value) })
-                  }
-                  className="accent-amber-500"
-                />
-              </label>
+              <SoundPanel settings={settings} onChange={onUpdateSettings} />
 
               {[
                 ['adaptiveResolution', 'Otomatik Çözünürlük Optimizasyonu'],
@@ -2350,17 +2327,16 @@ export const SettingsAndQAScreen: React.FC<{
           )}
 
           {tab === 'controls' && (
-            <div className="flex-1 min-h-0 flex flex-col gap-3 lg:overflow-hidden">
+            <div className="flex-1 min-h-0 flex flex-col gap-3 lg:overflow-y-auto">
+              <ControlsPanel settings={settings} onChange={onUpdateSettings} />
               <div className="shrink-0 clay-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
                 <div className="sm:col-span-2 lg:col-span-3 flex items-center gap-2 text-xs font-extrabold text-amber-700 uppercase tracking-wider">
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Oynanış & Yayın Seçenekleri</span>
                 </div>
                 {[
-                  ['commentaryEnabled', 'Canlı Yarış Anlatım Altyazısı'],
                   ['banterEnabled', 'Atların ve Jokeylerin Laf Atması'],
-                  ['cinematicOvertakes', 'Sinematik geçişler (açılış, laf atma, bitiş)'],
-                  ['leftHandedMobile', 'Mobil Solak Kontrol Düzeni'],
+                  ['cinematicOvertakes', 'Sinematikler (açılış, at tanıtımı, laf atma, bitiş)'],
                   ['vibrationEnabled', 'Mobil Dokunsal Titreşim'],
                   ['autoAdvanceCareer', 'Kariyer Sonraki Yarış Hızlı Geçişi'],
                 ].map(([key, label]) => (
@@ -2387,7 +2363,7 @@ export const SettingsAndQAScreen: React.FC<{
                   </button>
                 )}
                 <p className="text-[13px] font-medium text-slate-600 leading-snug">
-                  horsefun bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur. Program ve AGF bilgileri TJK’nin herkese açık bülteninden, harita Natural Earth’ten alınır.
+                  horsefun bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur. Program ve AGF bilgileri TJK’nin herkese açık bülteninden, harita Natural Earth’ten alınır. Pistlerin biçimi © OpenStreetMap katkıcıları ve Copernicus Sentinel verilerinden çıkarıldı.
                 </p>
               </div>
 

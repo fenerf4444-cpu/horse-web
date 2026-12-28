@@ -13,37 +13,98 @@ export interface TrackSample {
   isHomeStraight: boolean;
 }
 
+/** A bend of the course: centre and radius of the circle it follows, in metres. */
+export type Bend = readonly [x: number, y: number, radius: number];
+
+/** One stretch of constant curvature: where it begins, how long it is and which way it sets out. */
+interface Piece {
+  from: number;
+  length: number;
+  x: number;
+  /** Up on a map, so -Z in the world. */
+  y: number;
+  heading: number;
+  curvature: number;
+}
+
+/**
+ * The rail pulled tight around the circles of the bends, given counter-clockwise on a map and beginning with the one
+ * after the winning post. The home straight comes first and lies along +X.
+ */
+function layOut(bends: readonly Bend[]): Piece[] {
+  const n = bends.length;
+  const tangents = bends.map(([x, y, r], i) => {
+    const [x2, y2, r2] = bends[(i + 1) % n];
+    const d = Math.hypot(x2 - x, y2 - y);
+    return { heading: Math.atan2(y2 - y, x2 - x) + Math.asin((r - r2) / d), length: Math.sqrt(d * d - (r - r2) ** 2) };
+  });
+  const home = tangents[n - 1];
+  let heading = 0;
+  let from = 0;
+  const pieces: Piece[] = [{ from, length: home.length, x: 0, y: 0, heading, curvature: 0 }];
+  from += home.length;
+  bends.forEach(([, , r], i) => {
+    const before = tangents[(i + n - 1) % n].heading;
+    const turn = (((tangents[i].heading - before) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    pieces.push({ from, length: turn * r, x: 0, y: 0, heading, curvature: 1 / r });
+    from += turn * r;
+    heading += turn;
+    if (i === n - 1) return;
+    pieces.push({ from, length: tangents[i].length, x: 0, y: 0, heading, curvature: 0 });
+    from += tangents[i].length;
+  });
+  for (let i = 1; i < pieces.length; i++) Object.assign(pieces[i], along(pieces[i - 1], pieces[i - 1].length));
+  // The middle of the home straight is x = 0, the middle of the oval y = 0
+  let top = 0;
+  for (const p of pieces) for (let k = 0; k <= 8; k++) top = Math.max(top, along(p, (p.length * k) / 8).y);
+  for (const p of pieces) {
+    p.x -= home.length / 2;
+    p.y -= top / 2;
+  }
+  return pieces;
+}
+
+function along(p: Piece, u: number): { x: number; y: number } {
+  if (p.curvature === 0) return { x: p.x + Math.cos(p.heading) * u, y: p.y + Math.sin(p.heading) * u };
+  const r = 1 / p.curvature;
+  const h = p.heading + u * p.curvature;
+  return { x: p.x + (Math.sin(h) - Math.sin(p.heading)) * r, y: p.y - (Math.cos(h) - Math.cos(p.heading)) * r };
+}
+
 export class TrackGeometryEngine {
   public readonly config: HippodromeConfig;
   public readonly lapLength: number;
+  /** The home straight, from bend to bend. */
   public readonly straightLength: number;
+  /** Half the depth of the oval; a single bend may be tighter. */
   public readonly turnRadius: number;
   public readonly laneWidth: number;
   public readonly finishArcS: number; // centerline s where finish post sits
   public readonly startArcS: number; // starting gate s (can be negative, wraps via modulo)
   public readonly raceDistance: number;
+  private readonly pieces: Piece[];
 
   constructor(config: HippodromeConfig, raceDistanceMeters: number) {
     this.config = config;
     this.raceDistance = raceDistanceMeters;
-    this.lapLength = config.trackLengthMeters;
 
-    // Derive exact straightLength and turnRadius so 2*straight + 2*pi*R = lapLength
-    const totalStraight = this.lapLength * config.straightRatio;
-    this.straightLength = totalStraight * 0.5;
-    this.turnRadius = (this.lapLength - totalStraight) / (2 * Math.PI);
+    const straight = config.trackLengthMeters * config.straightRatio * 0.5;
+    const radius = (config.trackLengthMeters - 2 * straight) / (2 * Math.PI);
+    this.pieces = layOut(config.bends ?? [[straight / 2, 0, radius], [-straight / 2, 0, radius]]);
+    const last = this.pieces[this.pieces.length - 1];
+    this.lapLength = last.from + last.length;
+    this.straightLength = this.pieces[0].length;
+    this.turnRadius = -this.pieces[0].y;
     this.laneWidth = (config.trackWidth - 2.4) / Math.max(1, config.laneCount - 1);
 
-    // Home straight is segment [0, straightLength] along +X at z = +turnRadius
-    // Grandstand sits around x = straightLength * 0.55, z = +turnRadius + trackWidth/2 + margin
-    // Finish line is near the end of home straight (85% along home straight)
+    // Finish line is near the end of home straight, in front of the grandstand
     this.finishArcS = this.straightLength * 0.85;
     this.startArcS = this.finishArcS - raceDistanceMeters;
   }
 
   /** Metres from the post at which the last bend begins. */
   public get lastBendMeters(): number {
-    return this.finishArcS + Math.PI * this.turnRadius;
+    return this.finishArcS + this.pieces[this.pieces.length - 1].length;
   }
 
   public wrapS(s: number): number {
@@ -59,81 +120,36 @@ export class TrackGeometryEngine {
     return this.startArcS + raceDist;
   }
 
+  private pieceAt(s: number): Piece {
+    let i = this.pieces.length - 1;
+    while (i > 0 && this.pieces[i].from > s) i--;
+    return this.pieces[i];
+  }
+
   /**
    * Sample centerline point at arbitrary arc distance `s` (wraps around lap).
-   * Counter-clockwise loop when viewed from +Y:
-   * - Segment 1 [0, L]: Home straight, going +X from (-L/2, +R) to (+L/2, +R)
-   * - Segment 2 [L, L + pi*R]: Right turn (East), curving from +Z to -Z around (+L/2, 0)
-   * - Segment 3 [L + pi*R, 2L + pi*R]: Back straight, going -X from (+L/2, -R) to (-L/2, -R)
-   * - Segment 4 [2L + pi*R, lapLength]: Left turn (West), curving from -Z to +Z around (-L/2, 0)
+   * Counter-clockwise loop when viewed from +Y: the home straight runs along +X at z = +turnRadius, then the bends follow.
    */
   public sampleCenterline(rawS: number): TrackSample {
     const s = this.wrapS(rawS);
-    const L = this.straightLength;
-    const R = this.turnRadius;
-    const halfL = L * 0.5;
-    const arcTurn = Math.PI * R;
-
-    let x = 0;
-    let z = 0;
-    let tx = 1;
-    let tz = 0;
-    let curvature = 0;
-    let isHomeStraight = false;
-
-    if (s < L) {
-      // Home straight (+X)
-      x = -halfL + s;
-      z = R;
-      tx = 1;
-      tz = 0;
-      curvature = 0;
-      isHomeStraight = true;
-    } else if (s < L + arcTurn) {
-      // East turn: center at (+halfL, 0), angle from +PI/2 down to -PI/2
-      const u = (s - L) / R; // 0 .. PI
-      const theta = Math.PI * 0.5 - u;
-      x = halfL + Math.cos(theta) * R;
-      z = Math.sin(theta) * R;
-      // Tangent = derivative w.r.t u: (sin(theta), -cos(theta))
-      tx = Math.sin(theta);
-      tz = -Math.cos(theta);
-      curvature = 1 / R;
-    } else if (s < 2 * L + arcTurn) {
-      // Back straight (-X)
-      const u = s - (L + arcTurn);
-      x = halfL - u;
-      z = -R;
-      tx = -1;
-      tz = 0;
-      curvature = 0;
-    } else {
-      // West turn: center at (-halfL, 0), angle from -PI/2 down to -3*PI/2
-      const u = (s - (2 * L + arcTurn)) / R; // 0 .. PI
-      const theta = -Math.PI * 0.5 - u;
-      x = -halfL + Math.cos(theta) * R;
-      z = Math.sin(theta) * R;
-      tx = Math.sin(theta);
-      tz = -Math.cos(theta);
-      curvature = 1 / R;
-    }
-
-    // Outward normal (pointing away from track center)
-    const nx = -tz;
-    const nz = tx;
-    const headingRad = Math.atan2(tz, tx);
-
+    const piece = this.pieceAt(s);
+    const u = s - piece.from;
+    const { x, y } = along(piece, u);
+    const heading = piece.heading + u * piece.curvature;
+    const tx = Math.cos(heading);
+    const tz = -Math.sin(heading);
     return {
       x,
       y: 0,
-      z,
-      headingRad,
+      z: -y,
+      headingRad: Math.atan2(tz, tx),
       tangentX: tx,
       tangentZ: tz,
-      normalX: nx,
-      normalZ: nz,
-      curvature,
-      isHomeStraight,
+      // Outward, away from the infield
+      normalX: -tz,
+      normalZ: tx,
+      curvature: piece.curvature,
+      isHomeStraight: piece === this.pieces[0],
     };
   }
 
@@ -142,26 +158,36 @@ export class TrackGeometryEngine {
    */
   public getTurnBankFactor(rawS: number): number {
     const s = this.wrapS(rawS);
-    const L = this.straightLength;
-    const R = this.turnRadius;
-    const arcTurn = Math.PI * R;
-    const ramp = Math.min(28, L * 0.12);
+    const piece = this.pieceAt(s);
+    if (piece.curvature === 0) return 0;
+    const ramp = Math.min(28, this.straightLength * 0.12, piece.length * 0.4);
+    const edge = Math.min(s - piece.from, piece.from + piece.length - s);
+    return edge >= ramp ? 1 : 0.5 - 0.5 * Math.cos((Math.max(0, edge) / ramp) * Math.PI);
+  }
 
-    // Turn 1: [L, L + arcTurn], Turn 2: [2L + arcTurn, lapLength]
-    const smoothInOut = (u: number, len: number) => {
-      if (u <= 0 || u >= len) return 0;
-      if (u < ramp) return 0.5 - 0.5 * Math.cos((u / ramp) * Math.PI);
-      if (u > len - ramp) return 0.5 - 0.5 * Math.cos(((len - u) / ramp) * Math.PI);
-      return 1;
-    };
-
-    if (s >= L && s <= L + arcTurn) {
-      return smoothInOut(s - L, arcTurn);
+  /** How far a point of the ground lies outside the centerline, negative on the infield side. */
+  public lateralAt(x: number, z: number): number {
+    let best = Infinity;
+    for (const p of this.pieces) {
+      const dx = x - p.x;
+      const dy = -z - p.y;
+      let lat: number;
+      if (p.curvature === 0) {
+        const u = dx * Math.cos(p.heading) + dy * Math.sin(p.heading);
+        if (u < 0 || u > p.length) continue;
+        lat = dx * Math.sin(p.heading) - dy * Math.cos(p.heading);
+      } else {
+        const r = 1 / p.curvature;
+        const cx = dx + Math.sin(p.heading) * r;
+        const cy = dy - Math.cos(p.heading) * r;
+        const turned = (((Math.atan2(cx, -cy) - p.heading) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        if (turned > p.length * p.curvature) continue;
+        lat = Math.hypot(cx, cy) - r;
+      }
+      if (Math.abs(lat) < Math.abs(best)) best = lat;
     }
-    if (s >= 2 * L + arcTurn) {
-      return smoothInOut(s - (2 * L + arcTurn), arcTurn);
-    }
-    return 0;
+    // Only the middle of the infield belongs to no stretch at all
+    return Number.isFinite(best) ? best : -this.turnRadius;
   }
 
   /**
@@ -203,8 +229,8 @@ export class TrackGeometryEngine {
     const sample = this.sampleCenterline(this.raceDistanceToArcS(raceDistance));
     if (sample.curvature <= 0) return 1.0;
     const lat = this.laneToLateralOffset(lane);
-    const effectiveRadius = Math.max(20, this.turnRadius + lat);
-    return this.turnRadius / effectiveRadius;
+    const radius = 1 / sample.curvature;
+    return radius / Math.max(20, radius + lat);
   }
 
   /**

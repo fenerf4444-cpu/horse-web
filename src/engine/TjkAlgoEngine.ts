@@ -334,6 +334,7 @@ function buildGameHorseProfile(
   return {
     id: `tjk_h_${horse.no}_${h % 99999}`,
     name: horse.name,
+    fullName: horse.fullName,
     title: `${horse.age}y ${horse.coat} ${isArabian ? 'Arap' : 'İngiliz'} · ${horse.pedigree || 'TJK'}`,
     style: mapTjkStyleToGameStyle(style),
     idealRankRange: style === 'KACAK' ? [1, 3] : style === 'BEKLEME' ? [4, 9] : [2, 6],

@@ -1,6 +1,8 @@
+import { RaceFoley } from './RaceFoley';
+import { isPouring, isRaining } from '../data/weather';
 import {
   CameraMode,
-  CommentaryEvent,
+  GameSettings,
   DynamicWeatherEventType,
   HorseSimState,
   RaceResultSummary,
@@ -328,6 +330,7 @@ export class SpatialAudioEngine {
   // Layered SFX Sub-Buses
   private hoofBus: GainNode | null = null;
   private breathBus: GainNode | null = null;
+  private foley: RaceFoley | null = null;
   private jockeyBus: GainNode | null = null;
   private crowdBus: GainNode | null = null;
   private crowdWeatherFilter: BiquadFilterNode | null = null;
@@ -348,6 +351,8 @@ export class SpatialAudioEngine {
 
   private masterVolume = 0.75;
   private crowdVolume = 0.72;
+  private raceVolume = 0.9;
+  private announcerVolume = 0.6;
   private muted = false;
   private duckLevel = 1.0;
 
@@ -356,7 +361,6 @@ export class SpatialAudioEngine {
   private lastJockeyUrgeSec = 0;
   private lastSaddleCreakSec = 0;
   private currentCameraMode: CameraMode = 'follow';
-  private commentarySpeaking = false;
   private pausedSilenced = false;
 
   public isMuted(): boolean {
@@ -372,7 +376,7 @@ export class SpatialAudioEngine {
 
       // 1. Isolated SFX Master Bus (Hoof, Breath, Jockey, Crowd, Wind) -> Safety Limiter
       this.sfxMasterGain = this.ctx.createGain();
-      this.sfxMasterGain.gain.value = this.muted || this.pausedSilenced ? 0 : this.masterVolume * SFX_LEVEL;
+      this.sfxMasterGain.gain.value = this.muted || this.pausedSilenced ? 0 : this.sfxLevel;
 
       this.sfxLimiter = this.ctx.createDynamicsCompressor();
       this.sfxLimiter.threshold.value = -16;
@@ -412,6 +416,7 @@ export class SpatialAudioEngine {
       this.breathBus = this.ctx.createGain();
       this.breathBus.gain.value = 0.92;
       this.breathBus.connect(this.sfxMasterGain);
+      this.foley = new RaceFoley(this.ctx, this.breathBus);
 
       this.jockeyBus = this.ctx.createGain();
       this.jockeyBus.gain.value = 0.96;
@@ -428,7 +433,7 @@ export class SpatialAudioEngine {
       // 2. Isolated Broadcast Studio Voice Bus (Never squashed or crackled by SFX peaks!)
       this.voiceMasterGain = this.ctx.createGain();
       this.voiceMasterGain.gain.value =
-        this.muted || this.pausedSilenced ? 0 : Math.min(1.0, this.masterVolume * 1.15);
+        this.muted || this.pausedSilenced ? 0 : this.voiceLevel;
       this.voiceMasterGain.connect(this.ctx.destination);
 
       this.voiceBus = this.ctx.createGain();
@@ -531,11 +536,11 @@ export class SpatialAudioEngine {
     }
     const now = this.ctx.currentTime;
     if (this.sfxMasterGain) {
-      this.sfxMasterGain.gain.setTargetAtTime(this.muted ? 0 : this.masterVolume * SFX_LEVEL, now, 0.03);
+      this.sfxMasterGain.gain.setTargetAtTime(this.muted ? 0 : this.sfxLevel, now, 0.03);
     }
     if (this.voiceMasterGain) {
       this.voiceMasterGain.gain.setTargetAtTime(
-        this.muted ? 0 : Math.min(1.0, this.masterVolume * 1.15),
+        this.muted ? 0 : this.voiceLevel,
         now,
         0.03
       );
@@ -559,19 +564,29 @@ export class SpatialAudioEngine {
     return { ctx, destination: this.voiceBus };
   }
 
-  public setVolumes(master: number, crowd: number, muted: boolean) {
-    this.masterVolume = master;
-    this.crowdVolume = crowd;
+  private get sfxLevel(): number {
+    return this.masterVolume * this.raceVolume * SFX_LEVEL;
+  }
+
+  private get voiceLevel(): number {
+    return Math.min(1, this.masterVolume * this.announcerVolume * 1.35);
+  }
+
+  public setVolumes(levels: Pick<GameSettings, 'masterVolume' | 'crowdVolume' | 'raceVolume' | 'announcerVolume'>, muted: boolean) {
+    this.masterVolume = levels.masterVolume;
+    this.crowdVolume = levels.crowdVolume;
+    this.raceVolume = levels.raceVolume;
+    this.announcerVolume = levels.announcerVolume;
     this.muted = muted;
     this.pausedSilenced = false;
     if (this.ctx) {
       const now = this.ctx.currentTime;
       if (this.sfxMasterGain) {
-        this.sfxMasterGain.gain.setTargetAtTime(muted ? 0 : master * SFX_LEVEL, now, 0.04);
+        this.sfxMasterGain.gain.setTargetAtTime(muted ? 0 : this.sfxLevel, now, 0.04);
       }
       if (this.voiceMasterGain) {
         this.voiceMasterGain.gain.setTargetAtTime(
-          muted ? 0 : Math.min(1.0, master * 1.15),
+          muted ? 0 : this.voiceLevel,
           now,
           0.04
         );
@@ -580,8 +595,12 @@ export class SpatialAudioEngine {
   }
 
   public setCommentaryDucking(active: boolean) {
-    this.commentarySpeaking = active;
     this.duckLevel = active ? 0.68 : 1.0;
+    if (this.ctx) {
+      const now = this.ctx.currentTime;
+      this.hoofBus?.gain.setTargetAtTime(active ? 0.4 : 0.62, now, 0.12);
+      this.crowdBus?.gain.setTargetAtTime(active ? 0.66 : 1, now, 0.12);
+    }
   }
 
   /**
@@ -691,9 +710,9 @@ export class SpatialAudioEngine {
     if (this.crowdWeatherFilter) {
       const drizzle = params.drizzleIntensity ?? 0;
       let cutoff = 14000;
-      if (params.weather === 'heavy_rain' || drizzle > 0.55) {
+      if (isPouring(params.weather) || drizzle > 0.55) {
         cutoff = 3400;
-      } else if (params.weather === 'light_rain' || drizzle > 0.12) {
+      } else if (isRaining(params.weather) || params.weather === 'snow' || drizzle > 0.12) {
         cutoff = 4800;
       } else if (params.weather === 'foggy' || params.weather === 'overcast') {
         cutoff = 6500;
@@ -742,6 +761,35 @@ export class SpatialAudioEngine {
     if (!this.samples) return;
     if (this.muted || this.pausedSilenced) this.samples.silenceGallop();
     else this.samples.updateGallop(runners, this.listenerAt, this.listenerDir, surface, wet);
+  }
+
+  private get audible(): boolean {
+    return !!this.ctx && this.ctx.state === 'running' && !this.muted && !this.pausedSilenced;
+  }
+
+  /** One breath with the stride. `metres` is 0 for the horse underneath, otherwise how far off the other one is. */
+  public breathe(o: { effort: number; spent: number; pan?: number; strideSec: number; metres?: number }) {
+    if (!this.audible || !this.foley) return;
+    const seat = this.currentCameraMode === 'jockey' ? 1 : this.currentCameraMode === 'follow' ? 0.72 : 0.42;
+    const gain = o.metres ? 0.3 / (1 + (o.metres / 2.6) ** 2) : 0.5 * seat;
+    this.foley.breathe({ ...o, gain: gain * this.duckLevel });
+    // The recorded blow lies under every deep one and gives it a body
+    if (!o.metres && this.breathBus) this.samples?.playShot('blow', this.breathBus, (0.05 + o.effort * 0.16) * seat * this.duckLevel, 0, 1.02 - o.effort * 0.1);
+  }
+
+  /** Sand or mud on the goggles. */
+  public playGrit(size: number, mud: boolean) {
+    if (this.audible) this.foley?.grit(size, mud, (mud ? 0.42 : 0.3) * this.duckLevel);
+  }
+
+  public playGoggles() {
+    if (this.audible) this.foley?.goggles(0.5 * this.duckLevel);
+  }
+
+  /** Rain all around, and on the helmet when the picture is the rider's own. */
+  public setRain(amount: number) {
+    if (!this.foley) return;
+    this.foley.rain(this.audible ? amount * this.duckLevel : 0, this.currentCameraMode === 'jockey');
   }
 
   /**
@@ -1056,6 +1104,33 @@ export class SpatialAudioEngine {
     }
   }
 
+  /** Thunder rolling in from afar, a moment after its lightning. */
+  public playThunder(delay = 1.3) {
+    this.runWithRunningCtx(() => {
+      if (!this.ctx || !this.crowdBus || !this.noiseBuffer) return;
+      const t = this.ctx.currentTime + delay;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      src.loop = true;
+      const low = this.ctx.createBiquadFilter();
+      low.type = 'lowpass';
+      low.frequency.setValueAtTime(420, t);
+      low.frequency.exponentialRampToValueAtTime(70, t + 3.4);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.5, t + 0.12);
+      g.gain.linearRampToValueAtTime(0.16, t + 0.7);
+      g.gain.linearRampToValueAtTime(0.34, t + 1.1);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 3.8);
+      src.connect(low);
+      low.connect(g);
+      g.connect(this.crowdBus);
+      src.onended = () => g.disconnect();
+      src.start(t);
+      src.stop(t + 4);
+    });
+  }
+
   public playGateBell() {
     this.runWithRunningCtx(() => {
       if (!this.ctx || !this.sfxMasterGain) return;
@@ -1151,7 +1226,7 @@ export class SpatialAudioEngine {
   /** Wooden tick of a stroke in time, a step higher for every one in a row; a dull one when it is not. */
   public playStroke(quality: 'perfect' | 'good' | 'miss', combo: number) {
     if (!this.ctx || !this.sfxMasterGain || this.muted || this.pausedSilenced || this.ctx.state !== 'running') return;
-    const base = quality === 'perfect' ? 392 * Math.pow(2, [0, 2, 4, 7, 9][Math.min(4, combo - 1)] / 12) : quality === 'good' ? 330 : 130;
+    const base = quality === 'perfect' ? 392 * Math.pow(2, [0, 2, 4, 7, 9][Math.max(0, Math.min(4, combo - 1))] / 12) : quality === 'good' ? 330 : 130;
     this.thump(base, base * 0.98, quality === 'miss' ? 0.05 : 0.045, quality === 'perfect' ? 0.14 : 0.08, 0.008, 'triangle');
   }
 
@@ -1283,929 +1358,6 @@ export class SpatialAudioEngine {
       this.sfxMasterGain?.gain.setTargetAtTime(0.0001, now, 0.03);
       this.windGain?.gain.setTargetAtTime(0.0001, now, 0.03);
     }
-  }
-}
-
-export type SpeakerEmotion =
-  | 'calm'
-  | 'focused'
-  | 'charged'
-  | 'neck_and_neck_frenzy'
-  | 'victory_photo'
-  | 'victory_dominant'
-  | 'victory_record';
-
-interface QueuedCommentaryClip {
-  text: string;
-  priority: number;
-  intensity: number;
-  emotion: SpeakerEmotion;
-  neckAndNeck: boolean;
-}
-
-/**
- * CommentaryEngine: Offline-ready Turkish race announcer with non-interrupting
- * sequential voice queue, watchdog anti-hang, emotional cadence modulation,
- * and native Turkish Web Speech playback (no API key or server required).
- */
-export class CommentaryEngine {
-  private lastCallTime = -10;
-  private lastSpeechEndWallMs = 0;
-  private currentPriority = 0;
-  private isSpeaking = false;
-  private triggeredMilestones = new Set<string>();
-  private lastLeaderId = '';
-  private lastOvertakeCheckTime = 0;
-  private prevPlayerRank = 1;
-  private lastSprintCallTime = -10;
-  private lastRhythmCallTime = -10;
-  private lastAiSprintCallTime = -10;
-  private lastRankCallTime = -10;
-  private lastPhotoProxCallTime = -10;
-  private lastSprintIntensityCallTime = -10;
-  private lastDuelShiftCallTime = -10;
-  private postRaceCalled = false;
-  private recentTexts: string[] = [];
-
-  private speakerEmotion: SpeakerEmotion = 'calm';
-  private emotionalLevel = 0.25;
-  private liveRankGapScore = 0;
-  private liveSprintLoadScore = 0;
-  private isNeckAndNeck = false;
-
-  private queuedClip: QueuedCommentaryClip | null = null;
-  private audioEngine: SpatialAudioEngine | null = null;
-  private sessionSeq = 0;
-
-  public voiceEnabled = false;
-  public enabled = true;
-  public onCommentary?: (ev: CommentaryEvent) => void;
-  public onSpeakingChange?: (speaking: boolean) => void;
-  public onVoiceError?: (msg: string | null) => void;
-
-  public attachAudioEngine(engine: SpatialAudioEngine) {
-    this.audioEngine = engine;
-  }
-
-  public reset() {
-    this.sessionSeq += 1;
-    this.lastCallTime = -10;
-    this.lastSpeechEndWallMs = 0;
-    this.currentPriority = 0;
-    this.isSpeaking = false;
-    this.queuedClip = null;
-    this.triggeredMilestones.clear();
-    this.lastLeaderId = '';
-    this.lastOvertakeCheckTime = 0;
-    this.prevPlayerRank = 1;
-    this.lastSprintCallTime = -10;
-    this.lastRhythmCallTime = -10;
-    this.lastAiSprintCallTime = -10;
-    this.lastRankCallTime = -10;
-    this.lastPhotoProxCallTime = -10;
-    this.lastSprintIntensityCallTime = -10;
-    this.lastDuelShiftCallTime = -10;
-    this.postRaceCalled = false;
-    this.recentTexts = [];
-    this.speakerEmotion = 'calm';
-    this.emotionalLevel = 0.25;
-    this.liveRankGapScore = 0;
-    this.liveSprintLoadScore = 0;
-    this.isNeckAndNeck = false;
-    this.stopCurrentVoiceImmediate();
-  }
-
-  public updateEmotionalContext(params: {
-    gap12Meters: number;
-    playerGapMeters: number;
-    playerClosestGapMeters?: number;
-    activeSprinters: number;
-    remainingMeters: number;
-    distanceMeters: number;
-    isFinished?: boolean;
-  }) {
-    const {
-      gap12Meters,
-      playerGapMeters,
-      playerClosestGapMeters = playerGapMeters,
-      activeSprinters,
-      remainingMeters,
-      isFinished = false,
-    } = params;
-
-    const effectiveClosestGap = Math.min(gap12Meters, Math.max(0.4, playerClosestGapMeters));
-    const rankGapScore =
-      effectiveClosestGap <= 1.6
-        ? 1.0
-        : effectiveClosestGap <= 2.6
-          ? 0.82
-          : effectiveClosestGap <= 5.0
-            ? 0.56
-            : effectiveClosestGap <= 9.0
-              ? 0.30
-              : 0.14;
-
-    const sprintLoadScore =
-      activeSprinters >= 3
-        ? 1.0
-        : activeSprinters === 2
-          ? 0.76
-          : activeSprinters === 1
-            ? 0.44
-            : 0.12;
-
-    const stretchScore =
-      remainingMeters <= 240
-        ? 0.96
-        : remainingMeters <= 440
-          ? 0.74
-          : remainingMeters <= 760
-            ? 0.45
-            : 0.16;
-
-    this.liveRankGapScore = rankGapScore;
-    this.liveSprintLoadScore = sprintLoadScore;
-
-    const neckAndNeckByGap =
-      (gap12Meters <= 2.35 && remainingMeters <= 480) ||
-      (effectiveClosestGap <= 1.85 && remainingMeters <= 420) ||
-      (gap12Meters <= 1.65 && activeSprinters >= 2);
-    this.isNeckAndNeck = neckAndNeckByGap;
-
-    let targetEmotionLevel = Math.min(
-      1,
-      0.42 * rankGapScore + 0.30 * sprintLoadScore + 0.28 * stretchScore
-    );
-    if (neckAndNeckByGap) {
-      targetEmotionLevel = Math.max(targetEmotionLevel, 0.94);
-    }
-    if (isFinished && gap12Meters <= 2.5) {
-      targetEmotionLevel = Math.max(targetEmotionLevel, 0.96);
-    }
-
-    // Fast rise on surging drama, gentle hysteresis decay so excitement carries naturally
-    const alpha = targetEmotionLevel >= this.emotionalLevel ? 0.38 : 0.12;
-    this.emotionalLevel = Math.max(
-      0.18,
-      Math.min(1, this.emotionalLevel + (targetEmotionLevel - this.emotionalLevel) * alpha)
-    );
-
-    if (this.isNeckAndNeck || this.emotionalLevel >= 0.85) {
-      this.speakerEmotion = 'neck_and_neck_frenzy';
-    } else if (this.emotionalLevel >= 0.62) {
-      this.speakerEmotion = 'charged';
-    } else if (this.emotionalLevel >= 0.40) {
-      this.speakerEmotion = 'focused';
-    } else {
-      this.speakerEmotion = 'calm';
-    }
-  }
-
-  public getSpeakerEmotionState(): {
-    emotion: SpeakerEmotion;
-    emotionalLevel: number;
-    rankGapScore: number;
-    sprintLoadScore: number;
-    isNeckAndNeck: boolean;
-  } {
-    return {
-      emotion: this.speakerEmotion,
-      emotionalLevel: Math.round(this.emotionalLevel * 1000) / 1000,
-      rankGapScore: Math.round(this.liveRankGapScore * 1000) / 1000,
-      sprintLoadScore: Math.round(this.liveSprintLoadScore * 1000) / 1000,
-      isNeckAndNeck: this.isNeckAndNeck,
-    };
-  }
-
-  private computeEffectiveIntensity(
-    baseIntensity: number,
-    forceNeckAndNeck = false
-  ): {
-    intensity: number;
-    emotion: SpeakerEmotion;
-    neckAndNeck: boolean;
-  } {
-    const sprintAndGapBoost =
-      (this.liveRankGapScore * 0.10) + (this.liveSprintLoadScore * 0.08);
-    let intensity = Math.max(
-      0.2,
-      Math.min(1, baseIntensity * 0.68 + this.emotionalLevel * 0.24 + sprintAndGapBoost)
-    );
-
-    const neckAndNeck =
-      forceNeckAndNeck ||
-      this.isNeckAndNeck ||
-      this.speakerEmotion === 'neck_and_neck_frenzy' ||
-      baseIntensity >= 0.96;
-
-    if (neckAndNeck) {
-      intensity = Math.max(intensity, 0.93);
-    }
-
-    const emotion: SpeakerEmotion = neckAndNeck
-      ? 'neck_and_neck_frenzy'
-      : intensity >= 0.76
-        ? 'charged'
-        : intensity >= 0.56
-          ? 'focused'
-          : this.speakerEmotion;
-
-    return {
-      intensity: Math.round(intensity * 1000) / 1000,
-      emotion,
-      neckAndNeck,
-    };
-  }
-
-  public preloadRaceClips(params: {
-    playerName: string;
-    raceName: string;
-    distanceMeters: number;
-  }) {
-    void params;
-    this.onVoiceError?.(null);
-  }
-
-  private clearWatchdog() {
-    // No-op: synthetic TTS removed
-  }
-
-  private stopCurrentVoiceImmediate() {
-    this.clearWatchdog();
-    this.queuedClip = null;
-    if (this.isSpeaking) {
-      this.isSpeaking = false;
-      this.currentPriority = 0;
-      this.onSpeakingChange?.(false);
-    }
-  }
-
-  private fadeOutActiveVoice(durationSec = 0.085) {
-    void durationSec;
-    this.stopCurrentVoiceImmediate();
-  }
-
-  public notifyWeatherShift(
-    type: DynamicWeatherEventType,
-    label: string,
-    leaderName: string,
-    raceTimeSec: number
-  ) {
-    if (!this.enabled) return;
-    if (raceTimeSec - this.lastCallTime < 2.2) return;
-
-    const templates =
-      type === 'drizzle'
-        ? [
-            `Hipodrom üzerinde ${label.toLowerCase()} başladı; pist ağırlaşırken denge ve ayak tutuşu önem kazanıyor.`,
-            `Yağış piste iniyor! ${leaderName} ön grupta zemin tutuşunu koruyarak liderliği sürdürüyor.`,
-          ]
-        : type === 'sun_glare'
-          ? [
-              `Bulutlar aralandı, karşı düzlükte güneş ışıkları piste vuruyor; tempo giderek yükseliyor.`,
-              `Gün ışığı pisti aydınlattı! Safkanlar ön düzlüğe yaklaşırken adımlarını sıklaştırıyor.`,
-            ]
-          : [
-              `Pist üzerinde hafif bir sis tabakası yoğunlaşıyor; jokeyler kulvar çizgisini dikkatle takip ediyor.`,
-              `Hipodromda sis etkisini artırıyor, grup birbirine yakın bir düzende ilerliyor.`,
-            ];
-
-    this.emit(this.pickUnique(templates), 6, 0.70, raceTimeSec);
-  }
-
-  public notifyPlayerRhythm(
-    quality: HorseSimState['rhythm']['lastQuality'],
-    streak: number,
-    player: HorseSimState,
-    raceTimeSec: number
-  ) {
-    if (!this.enabled || quality !== 'perfect') return;
-    if (raceTimeSec - this.lastRhythmCallTime < 5.0) return;
-    this.lastRhythmCallTime = raceTimeSec;
-
-    const templates =
-      streak >= 2
-        ? [
-            `${player.jockey.name} ve ${player.profile.name} kusursuz bir dörtnal uyumu yakaladı; aksiyonları çok akıcı!`,
-            `Üst üste ${streak}. tam isabet ritim! ${player.profile.name} enerjisini harcamadan hız kazanıyor!`,
-          ]
-        : [
-            `${player.profile.name} dörtnal ritmine çok temiz oturdu, adımları su gibi akıyor.`,
-            `Jokey ${player.jockey.name} temposunu tam ayarında tutuyor, ${player.profile.name} çok rahat ilerliyor.`,
-          ];
-    this.emit(this.pickUnique(templates), 6, 0.72, raceTimeSec);
-  }
-
-  public notifyStartGateReflex(
-    quality: StartGateState['quality'],
-    player: HorseSimState,
-    leader: HorseSimState,
-    raceTimeSec: number
-  ) {
-    if (!this.enabled || this.triggeredMilestones.has('start')) return;
-    this.triggeredMilestones.add('start');
-    this.lastLeaderId = leader.id;
-    this.prevPlayerRank = player.rank;
-
-    let text: string;
-    let intensity = 0.78;
-    if (quality === 'perfect') {
-      intensity = 0.88;
-      text = `Start verildi ve şimşek gibi bir çıkış! ${player.profile.name} kapıdan yıldırım hızıyla fırlayıp öne atıldı!`;
-    } else if (quality === 'good') {
-      intensity = 0.78;
-      text = `Kapılar açıldı, koşu başladı! ${player.profile.name} temiz bir refleksle çıkışını aldı, ${leader.profile.name} ön grupta yerini alıyor!`;
-    } else {
-      intensity = 0.72;
-      text = `Start verildi! ${leader.profile.name} serice öne çıkarken ${player.profile.name} biraz ağır kaldı ve dengesini topluyor.`;
-    }
-    this.emit(text, 9, intensity, raceTimeSec);
-  }
-
-  public notifyRankChange(
-    ev: {
-      horseName: string;
-      jockeyName: string;
-      isPlayer: boolean;
-      lane: number;
-      fromRank: number;
-      toRank: number;
-      overtakenName?: string;
-      gapMeters?: number;
-      remainingMeters: number;
-    },
-    leader: HorseSimState,
-    raceTimeSec: number
-  ) {
-    if (!this.enabled) return;
-    const minSpacing = ev.toRank === 1 ? 1.8 : 2.8;
-    if (raceTimeSec - this.lastRankCallTime < minSpacing) return;
-    if (raceTimeSec - this.lastCallTime < 1.8 && ev.toRank !== 1) return;
-
-    this.lastRankCallTime = raceTimeSec;
-    const laneText = ev.lane < 2.1 ? 'içten' : 'dıştan';
-    const isFinal = ev.remainingMeters <= 320;
-    const isMidLate = ev.remainingMeters <= 600;
-    const rivalPart = ev.overtakenName ? ` ${ev.overtakenName}'i geçip` : '';
-
-    if (ev.toRank === 1) {
-      this.lastLeaderId = ev.horseName;
-      const intensity = isFinal ? 0.98 : isMidLate ? 0.89 : 0.81;
-      const text = ev.isPlayer
-        ? isFinal
-          ? this.pickUnique([
-              `${ev.horseName} ${laneText} liderliği aldı!`,
-              `Son metrelerde ${ev.horseName} başa geçti!`,
-            ])
-          : this.pickUnique([
-              `${ev.horseName}${rivalPart} öne fırladı, lider!`,
-              `${ev.horseName} ${laneText} birinci sıraya yerleşti!`,
-            ])
-        : this.pickUnique([
-            `${ev.horseName}${rivalPart} liderliği devraldı!`,
-            `Yeni lider ${ev.horseName}!`,
-          ]);
-      this.emit(text, isFinal ? 9 : 8, intensity, raceTimeSec);
-      return;
-    }
-
-    if (ev.isPlayer && ev.toRank < ev.fromRank) {
-      this.prevPlayerRank = ev.toRank;
-      const intensity = isFinal ? 0.90 : ev.toRank <= 3 ? 0.82 : 0.72;
-      const text =
-        ev.toRank <= 3
-          ? this.pickUnique([
-              `${ev.horseName} ${laneText} ${ev.toRank}. sıraya girdi!`,
-              `${ev.horseName}${rivalPart} podyuma tırmandı!`,
-            ])
-          : `${ev.horseName} ${ev.toRank}. sıraya yükseldi.`;
-      this.emit(text, ev.toRank <= 3 ? 8 : 7, intensity, raceTimeSec);
-      return;
-    }
-
-    if (ev.isPlayer && ev.toRank > ev.fromRank && ev.fromRank <= 3) {
-      this.prevPlayerRank = ev.toRank;
-      const intensity = isFinal ? 0.86 : 0.74;
-      const passer = ev.overtakenName ? `${ev.overtakenName} öne geçti; ` : '';
-      this.emit(
-        `${passer}${ev.horseName} ${ev.toRank}. sıraya düştü.`,
-        7,
-        intensity,
-        raceTimeSec
-      );
-      return;
-    }
-
-    if (!ev.isPlayer && ev.toRank <= 3 && ev.toRank < ev.fromRank) {
-      const intensity = isFinal ? 0.88 : 0.79;
-      this.emit(
-        `${ev.horseName} ${ev.toRank}. sıraya sokuldu!`,
-        7,
-        intensity,
-        raceTimeSec
-      );
-    }
-  }
-
-  public notifySprintIntensity(
-    ev: {
-      kind: 'single' | 'counter' | 'frenzy' | 'chain_fatigue';
-      horseName: string;
-      jockeyName: string;
-      isPlayer: boolean;
-      rivalName?: string;
-      rank: number;
-      activeSprinters: number;
-      chainCount: number;
-      stamina: number;
-      remainingMeters: number;
-    },
-    raceTimeSec: number
-  ) {
-    if (!this.enabled) return;
-    if (raceTimeSec - this.lastSprintIntensityCallTime < 3.4) return;
-    if (raceTimeSec - this.lastCallTime < 1.8 && ev.kind !== 'frenzy') return;
-
-    this.lastSprintIntensityCallTime = raceTimeSec;
-    const isFinal = ev.remainingMeters <= 340;
-
-    if (ev.kind === 'frenzy') {
-      this.emit(
-        `${ev.activeSprinters} safkan birden kamçıya sarıldı!`,
-        8,
-        isFinal ? 0.99 : 0.92,
-        raceTimeSec
-      );
-      return;
-    }
-
-    if (ev.kind === 'counter') {
-      this.emit(
-        `${ev.horseName} kamçıyla yanıt verdi!`,
-        8,
-        isFinal ? 0.95 : 0.86,
-        raceTimeSec
-      );
-      return;
-    }
-
-    if (ev.kind === 'chain_fatigue' && ev.isPlayer) {
-      this.emit(
-        `Üst üste kamçı! ${ev.horseName} yoruluyor (%${ev.stamina}).`,
-        7,
-        0.84,
-        raceTimeSec
-      );
-    }
-  }
-
-  public notifyDuelShift(
-    ev: {
-      kind: 'shoulder_duel' | 'gap_closing';
-      leaderName: string;
-      challengerName: string;
-      gapMeters: number;
-      remainingMeters: number;
-      involvesPlayer: boolean;
-    },
-    raceTimeSec: number
-  ) {
-    if (!this.enabled) return;
-    if (raceTimeSec - this.lastDuelShiftCallTime < 5.5) return;
-    if (raceTimeSec - this.lastCallTime < 2.2) return;
-
-    this.lastDuelShiftCallTime = raceTimeSec;
-    const isFinal = ev.remainingMeters <= 360;
-    const intensity = isFinal ? 0.94 : 0.83;
-
-    const text =
-      ev.kind === 'shoulder_duel'
-        ? `${ev.leaderName} ve ${ev.challengerName} omuz omuza!`
-        : ev.gapMeters < 0.6
-          ? `${ev.challengerName} yetişti, ${ev.leaderName} ile burun buruna!`
-          : `${ev.challengerName} arayı ${ev.gapMeters.toFixed(1)} metreye indirdi!`;
-    this.emit(text, ev.involvesPlayer ? 8 : 7, intensity, raceTimeSec);
-  }
-
-  public notifyPhotoFinishProximity(
-    ev: {
-      leaderName: string;
-      secondName: string;
-      playerName: string;
-      playerRank: number;
-      playerInvolved: boolean;
-      gapMeters: number;
-      remainingMeters: number;
-    },
-    raceTimeSec: number
-  ) {
-    if (!this.enabled) return;
-    if (raceTimeSec - this.lastPhotoProxCallTime < 4.5) return;
-    this.lastPhotoProxCallTime = raceTimeSec;
-
-    const neckAndNeck = ev.gapMeters <= 1.85;
-    const intensity = neckAndNeck ? 1.0 : 0.93;
-    const text = neckAndNeck
-      ? `${ev.leaderName} ve ${ev.secondName} burun buruna!`
-      : `${ev.secondName} lider ${ev.leaderName}'i sıkıştırıyor!`;
-    this.emit(text, 9, intensity, raceTimeSec, neckAndNeck);
-  }
-
-  public notifyDramaticPhotoMoment(
-    ev: {
-      stage: 'stretch_tension' | 'photo_approach' | 'wire_climax' | 'nose_swap';
-      leaderName: string;
-      challengerName: string;
-      thirdName?: string;
-      headToHeadCount: number;
-      gapMeters: number;
-      gapSec: number;
-      remainingMeters: number;
-      involvesPlayer: boolean;
-    },
-    raceTimeSec: number
-  ) {
-    if (!this.enabled) return;
-    if (ev.stage !== 'wire_climax' && raceTimeSec - this.lastPhotoProxCallTime < 2.4) return;
-    this.lastPhotoProxCallTime = raceTimeSec;
-
-    let text = '';
-    let intensity = 0.92;
-    const closeBattle = ev.gapMeters <= 2.1 || ev.headToHeadCount >= 2;
-
-    if (ev.stage === 'nose_swap') {
-      intensity = 0.96;
-      text = `Burun farkı değişti! ${ev.leaderName} öne uzandı!`;
-    } else if (ev.stage === 'wire_climax') {
-      intensity = 1.0;
-      text =
-        ev.headToHeadCount >= 3 && ev.thirdName
-          ? `Üç safkan fotoya başa baş giriyor!`
-          : `Fotofinişe başa baş! ${ev.leaderName} ve ${ev.challengerName}!`;
-    } else if (ev.stage === 'photo_approach') {
-      intensity = 0.95;
-      text = `Son ${ev.remainingMeters}m! ${ev.leaderName} ve ${ev.challengerName} yan yana!`;
-    } else {
-      intensity = 0.9;
-      text = `${ev.challengerName} son düzlükte ${ev.leaderName}'e yapıştı!`;
-    }
-
-    this.emit(text, 10, intensity, raceTimeSec, closeBattle);
-  }
-
-  public notifyAiSprint(
-    ev: { horseName: string; rank: number; remainingMeters: number },
-    raceTimeSec: number
-  ) {
-    if (!this.enabled) return;
-    if (raceTimeSec < 4.5 || raceTimeSec - this.lastAiSprintCallTime < 6.0) return;
-    if (raceTimeSec - this.lastCallTime < 2.5) return;
-
-    this.lastAiSprintCallTime = raceTimeSec;
-    const intensity = ev.remainingMeters <= 320 ? 0.92 : 0.78;
-    const text =
-      ev.remainingMeters <= 360
-        ? `${ev.horseName} son metrelerde kamçı vurdu!`
-        : `${ev.horseName} dıştan atağa kalktı.`;
-    this.emit(text, 7, intensity, raceTimeSec);
-  }
-
-  public notifyPlayerSprint(
-    player: HorseSimState,
-    remainingMeters: number,
-    raceTimeSec: number,
-    gapToLeaderMeters = 0
-  ) {
-    if (!this.enabled) return;
-    if (raceTimeSec - this.lastSprintCallTime < 3.6) return;
-    this.lastSprintCallTime = raceTimeSec;
-
-    const isFinalAttack = player.sprint.specialFinalActive;
-    const intensity = isFinalAttack
-      ? 1.0
-      : remainingMeters <= 320
-        ? 0.93
-        : remainingMeters <= 600
-          ? 0.83
-          : 0.75;
-
-    const templates = isFinalAttack
-      ? [
-          `${player.profile.name} final kamçısıyla fırladı!`,
-          `${player.jockey.name} son hamleyi vurdu, ${player.profile.name} uçuyor!`,
-        ]
-      : player.rank === 1
-        ? [
-            `${player.profile.name} önde kamçıya dokundu!`,
-          ]
-        : gapToLeaderMeters > 8
-          ? [
-              `${player.profile.name} kamçıyla farkı kapatıyor!`,
-            ]
-          : [
-              `${player.profile.name} kamçıyı bastı, öne yürüyor!`,
-            ];
-    this.emit(this.pickUnique(templates), 8, intensity, raceTimeSec);
-  }
-
-  public notifyPostRaceAnalysis(summary: RaceResultSummary) {
-    if (!this.enabled || this.postRaceCalled) return;
-    this.postRaceCalled = true;
-
-    const analysis = analyzeRacePerformance(summary);
-    const text = analysis.spikerDialogue;
-    const neckAndNeck =
-      analysis.victoryStyle === 'photo_cliffhanger' ||
-      (summary.isPhotoFinish && summary.playerRank <= 2);
-    const emotion: SpeakerEmotion = analysis.emotion;
-
-    const ev: CommentaryEvent = {
-      id: `cm_post_${Date.now()}`,
-      text,
-      priority: 9,
-      intensity: analysis.intensity,
-      timestamp: summary.totalTimeSec,
-    };
-    this.onCommentary?.(ev);
-  }
-
-  public update(params: {
-    raceTimeSec: number;
-    distanceMeters: number;
-    horses: HorseSimState[];
-    player: HorseSimState;
-    isFinished: boolean;
-  }) {
-    if (!this.enabled) return;
-    const { raceTimeSec, distanceMeters, horses, player, isFinished } = params;
-
-    const sorted = [...horses].sort((a, b) => a.rank - b.rank);
-    const leader = sorted[0];
-    const second = sorted[1] ?? sorted[0];
-    const third = sorted[2] ?? second;
-    const remaining = Math.max(0, distanceMeters - leader.distance);
-    const gap12Meters = Math.max(0, leader.distance - second.distance);
-    const playerGapMeters = Math.max(0, leader.distance - player.distance);
-    const activeSprinters = horses.reduce(
-      (acc, h) => acc + (h.sprint.activeBoostRemaining > 0.08 ? 1 : 0),
-      0
-    );
-    let playerClosestGapMeters = playerGapMeters;
-    for (const h of horses) {
-      if (h.id === player.id) continue;
-      const d = Math.abs(h.distance - player.distance);
-      if (d < playerClosestGapMeters) playerClosestGapMeters = d;
-    }
-
-    this.updateEmotionalContext({
-      gap12Meters,
-      playerGapMeters,
-      playerClosestGapMeters,
-      activeSprinters,
-      remainingMeters: remaining,
-      distanceMeters,
-      isFinished,
-    });
-
-    const remFactor = Math.min(0.35, (1 - remaining / distanceMeters) * 0.35);
-    const battleFactor = gap12Meters < 2.8 ? 0.25 : gap12Meters < 7 ? 0.12 : 0;
-    const finishFactor = remaining < 250 ? 0.28 : remaining < 600 ? 0.15 : 0;
-    const intensity = Math.min(
-      1,
-      Math.max(this.emotionalLevel, remFactor + battleFactor + finishFactor + 0.24)
-    );
-
-    if (isFinished && !this.triggeredMilestones.has('finish')) {
-      this.triggeredMilestones.add('finish');
-      // Synchronize announcement strictly with real physical gap at the wire!
-      const marginSec =
-        second.noseCrossTimeSec != null && leader.noseCrossTimeSec != null
-          ? Math.max(0, second.noseCrossTimeSec - leader.noseCrossTimeSec)
-          : gap12Meters / Math.max(13.5, second.speedMs);
-
-      const estLengths = Math.max(1, Math.round((marginSec * Math.max(14, leader.speedMs)) / 2.4));
-      const closeFinish = marginSec < 0.095 && gap12Meters < 1.8;
-
-      let text: string;
-      if (closeFinish) {
-        text = this.pickUnique([
-          `Fotofiniş! ${leader.profile.name} burun farkıyla kazandı!`,
-          `Aynayı önde gören ${leader.profile.name}!`,
-        ]);
-      } else if (marginSec < 0.34 && gap12Meters < 6.0) {
-        text = `${leader.profile.name}, ${second.profile.name} önünde çizgiyi geçti!`;
-      } else {
-        text = `${leader.profile.name} ${estLengths} boy farkla kazandı!`;
-      }
-      const finishEmotion: SpeakerEmotion = closeFinish ? 'victory_photo' : 'victory_dominant';
-      this.emit(text, 10, 1.0, raceTimeSec, closeFinish, finishEmotion);
-      return;
-    }
-
-    if (raceTimeSec > 0.28 && !this.triggeredMilestones.has('start')) {
-      this.triggeredMilestones.add('start');
-      this.lastLeaderId = leader.id;
-      this.prevPlayerRank = player.rank;
-      const templates = [
-        `Start verildi! ${leader.profile.name} öne çıktı.`,
-        `Kapılar açıldı! ${leader.profile.name} başı çekiyor.`,
-      ];
-      this.emit(this.pickUnique(templates), 9, 0.74, raceTimeSec);
-      return;
-    }
-
-    const milestones: {
-      key: string;
-      threshold: number;
-      minTotal: number;
-      priority: number;
-      msg: () => string;
-      int: number;
-    }[] = [
-      {
-        key: '100m',
-        threshold: 105,
-        minTotal: 800,
-        priority: 9,
-        int: 0.99,
-        msg: () =>
-          gap12Meters < 2.2
-            ? `Son 100 metre! ${leader.profile.name} ve ${second.profile.name} başa baş!`
-            : `Son 100 metre! ${leader.profile.name} önde!`,
-      },
-      {
-        key: '200m',
-        threshold: 210,
-        minTotal: 800,
-        priority: 9,
-        int: 0.96,
-        msg: () =>
-          gap12Meters < 3.6
-            ? `Son 200 metre! ${leader.profile.name} ile ${second.profile.name} kapışıyor!`
-            : `Son 200 metre! Finiş göründü.`,
-      },
-      {
-        key: '300m',
-        threshold: 315,
-        minTotal: 900,
-        priority: 8,
-        int: 0.90,
-        msg: () => `Son 300 metre! Kamçılar konuşuyor.`,
-      },
-      {
-        key: '400m',
-        threshold: 415,
-        minTotal: 900,
-        priority: 8,
-        int: 0.88,
-        msg: () => `Son 400 metre! ${leader.profile.name} düzlüğe önde girdi.`,
-      },
-      {
-        key: '600m',
-        threshold: 615,
-        minTotal: 1000,
-        priority: 7,
-        int: 0.78,
-        msg: () => `Son viraj dönülüyor, ${leader.profile.name} lider.`,
-      },
-      {
-        key: '800m',
-        threshold: 820,
-        minTotal: 1400,
-        priority: 7,
-        int: 0.72,
-        msg: () => `Son 800 metre! Tempo yükseliyor.`,
-      },
-    ];
-
-    for (const m of milestones) {
-      if (
-        distanceMeters >= m.minTotal &&
-        remaining <= m.threshold &&
-        !this.triggeredMilestones.has(m.key)
-      ) {
-        this.triggeredMilestones.add(m.key);
-        this.emit(m.msg(), m.priority, m.int, raceTimeSec);
-        return;
-      }
-    }
-
-    if (raceTimeSec > 2.8 && leader.id !== this.lastLeaderId) {
-      this.lastLeaderId = leader.id;
-      if (raceTimeSec - this.lastCallTime > 2.2) {
-        const laneHint = leader.lane < 2.2 ? 'içten' : 'dıştan';
-        const text = `Lider değişti! ${leader.profile.name} ${laneHint} başa geçti.`;
-        this.emit(text, 8, Math.max(0.78, intensity), raceTimeSec);
-        return;
-      }
-    }
-
-    if (
-      raceTimeSec > 5.0 &&
-      raceTimeSec - this.lastAiSprintCallTime > 7.5 &&
-      raceTimeSec - this.lastCallTime > 2.8
-    ) {
-      const surgingRival = sorted.find(
-        (h) => !h.isPlayer && h.sprint.activeBoostRemaining > 0.8 && h.rank <= 3
-      );
-      if (surgingRival) {
-        this.lastAiSprintCallTime = raceTimeSec;
-        this.emit(
-          `${surgingRival.profile.name} kamçıyla öne yükleniyor!`,
-          6,
-          Math.max(0.74, intensity),
-          raceTimeSec
-        );
-        return;
-      }
-    }
-
-    if (raceTimeSec - this.lastOvertakeCheckTime > 1.6) {
-      this.lastOvertakeCheckTime = raceTimeSec;
-
-      if (player.rank < this.prevPlayerRank && raceTimeSec - this.lastCallTime > 2.6) {
-        const gained = this.prevPlayerRank - player.rank;
-        this.prevPlayerRank = player.rank;
-        if (gained >= 2 || (gained >= 1 && player.rank <= 3)) {
-          const side = player.lane < 2 ? 'iç kulvardan' : 'dıştan';
-          this.emit(
-            `${player.profile.name} ${side} ${player.rank}. sıraya çıktı.`,
-            6,
-            Math.max(0.72, intensity),
-            raceTimeSec
-          );
-          return;
-        }
-      }
-      this.prevPlayerRank = player.rank;
-
-      // Only speak between real actions if genuinely long silence & meaningful tactical action occurs
-      const quietThreshold = remaining <= 300 ? 6.5 : 13.0;
-      const sinceLast = raceTimeSec - this.lastCallTime;
-      const sinceVoiceEndedSec = (performance.now() - this.lastSpeechEndWallMs) / 1000;
-
-      if (
-        raceTimeSec > 4.5 &&
-        !this.isSpeaking &&
-        sinceLast > quietThreshold &&
-        sinceVoiceEndedSec > 1.2
-      ) {
-        if (player.blockedAhead) {
-          this.emit(
-            `${player.profile.name} önü kapandı, boş kulvar arıyor!`,
-            6,
-            intensity,
-            raceTimeSec
-          );
-        } else if (remaining <= 340 && gap12Meters < 2.2) {
-          this.emit(
-            `${leader.profile.name} ve ${second.profile.name} omuz omuza finişe gidiyor!`,
-            6,
-            intensity,
-            raceTimeSec
-          );
-        }
-      }
-    }
-  }
-
-  private pickUnique(list: string[]): string {
-    const fresh = list.filter((s) => !this.recentTexts.includes(s));
-    const pool = fresh.length > 0 ? fresh : list;
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    this.recentTexts.push(chosen);
-    if (this.recentTexts.length > 10) this.recentTexts.shift();
-    return chosen;
-  }
-
-  private emit(
-    text: string,
-    priority: number,
-    baseIntensity: number,
-    raceTimeSec: number,
-    forceNeckAndNeck = false,
-    overrideEmotion?: SpeakerEmotion
-  ) {
-    if (this.isSpeaking && priority < this.currentPriority) return;
-    if (raceTimeSec - this.lastCallTime < 1.25 && priority < 9) return;
-
-    this.lastCallTime = raceTimeSec;
-    const modulated = this.computeEffectiveIntensity(baseIntensity, forceNeckAndNeck);
-    const emotion = overrideEmotion ?? modulated.emotion;
-
-    const ev: CommentaryEvent = {
-      id: `cm_${Date.now()}_${Math.random()}`,
-      text,
-      priority,
-      intensity: modulated.intensity,
-      timestamp: raceTimeSec,
-    };
-    this.onCommentary?.(ev);
-    void emotion;
-  }
-
-  public getLastError(): string | null {
-    return null;
   }
 }
 
@@ -2993,4 +2145,3 @@ export function playUiSound(
 }
 
 export const menuMusicEngine = new MenuMusicEngine();
-export { CommentaryEngine as DynamicCommentaryEngine };

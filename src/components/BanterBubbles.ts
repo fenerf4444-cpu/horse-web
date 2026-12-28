@@ -40,7 +40,7 @@ export class BanterBubbles {
     this.bubbles.push({ el, line, age: 0, x: 0, y: 0, w: el.offsetWidth, h: el.offsetHeight, placed: false });
   }
 
-  update(dt: number, camera: THREE.PerspectiveCamera, width: number, height: number, directedShot: boolean, anchorOf: (line: BanterLine) => THREE.Object3D | null) {
+  update(dt: number, camera: THREE.PerspectiveCamera, width: number, height: number, directedShot: boolean, mirrored: boolean, anchorOf: (line: BanterLine) => THREE.Object3D | null) {
     // Keep clear of the running order in the top-left corner.
     const landscape = width > height;
     const top = landscape ? 58 : directedShot ? height * 0.09 + 12 : 200;
@@ -60,6 +60,7 @@ export class BanterBubbles {
       anchor.getWorldPosition(_p);
       _p.y += b.line.voice === 'horse' ? 0.22 : 0.3;
       _p.project(camera);
+      if (mirrored) _p.x = -_p.x;
       const behind = _p.z > 1;
       const px = behind ? width / 2 : (_p.x * 0.5 + 0.5) * width;
       const py = behind ? bottom : (-_p.y * 0.5 + 0.5) * height;

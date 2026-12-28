@@ -22,7 +22,7 @@ export function savedField(replay: SavedRaceReplay): HorseSimState[] {
       speedMs: 0, speedKmh: 0, targetSpeedKmh: 0, accelerationMs2: 0, maxSpeedReachedKmh: 0,
       stamina: 100, harmony: 80, harmonySum: 80, harmonySamples: 1,
       pace: createPace(),
-      ride: createRide(),
+      ride: createRide(profile.style),
       onRail: false,
       rhythm: { progress: 0, lastQuality: 'none', lastTriggerTime: 0, bonusRemaining: 0, bonusStrength: 0, streak: 0, totalAttempts: 0, perfectCount: 0, goodCount: 0 },
       sprint: { charges: 0, maxCharges: 5, regenTimer: 0, activeBoostRemaining: 0, chainCount: 0, totalUsed: 0, specialFinalAvailable: false, specialFinalActive: false, specialFinalUsed: false },

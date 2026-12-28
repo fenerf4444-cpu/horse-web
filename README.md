@@ -66,3 +66,5 @@ Ayrıca oyun içinde **Ayarlar & Simülasyon Doğrulama** ekranından aynı 11 f
 ## Kaynaklar
 
 - Gökyüzü, zemin ve ağaç kaynak dosyaları: [Poly Haven](https://polyhaven.com), CC0.
+- Yarış spikerinin sesi: [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache-2.0) ve Kürtçe için [Anadil Kurmanji TTS](https://huggingface.co/Anadilorg/Anadil_Kurmanji_TTS) (MIT). Nasıl üretildiği: [tools/spiker](tools/spiker/README.md).
+- Veliefendi, Ankara ve Şirinyer pistlerinin biçimi: © OpenStreetMap katkıcıları (ODbL, Overture Maps üzerinden) ve değiştirilmiş Copernicus Sentinel-2 verileri (2025 ve 2026). Tur uzunlukları ve pist genişlikleri: TJK.

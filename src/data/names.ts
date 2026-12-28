@@ -1,6 +1,7 @@
 /**
  * Horses and people appear under short nicknames, from the roster and from the live programme alike.
  * Horses: "Karayel" is Karay, "Bold Pilot" is BolPil. People: "Halis Karataş" is H. Kar.
+ * Only the race caller says a horse's name in full.
  * To change how names look, change these two functions; the data behind them stays as it came.
  */
 const RUDE = /s[iı]k|g[öo]t|am[cı]|p[iı]ç|yar[ra]|oros|kah|fuc|cun|dic|nig|fag|ass|tit|cum|sex/i;
@@ -33,6 +34,9 @@ export function shortHorse(name: string): string {
   const short = word.slice(0, word.length > 6 ? 5 : Math.max(3, word.length - 1));
   return RUDE.test(short) ? word : short;
 }
+
+/** The whole name as it is spoken. */
+export const fullHorse = (name: string) => words(name).join(' ') || name.trim();
 
 export function shortPerson(name: string): string {
   const all = words(name).filter((w) => !/^(jr|sr)$/i.test(w));

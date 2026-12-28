@@ -1,14 +1,14 @@
 /* Everything after the race: one full sheet, made for a thumb first. */
+.prz, .prz-film { --navy: #10264a; --line: #d5e2f3; --dim: #4d5f7a; --gold: #ffc52e; }
 .prz {
-  --navy: #10264a; --line: #d5e2f3; --dim: #4d5f7a; --gold: #ffc52e;
   position: fixed; inset: 0; z-index: 30; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   background: #eaf2fc; color: var(--navy); font: 500 16px/1.45 var(--font-sans); animation: prz-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes prz-in { from { opacity: 0; transform: translateY(18px); } }
-.prz svg { width: 21px; height: 21px; flex: none; }
+.prz svg, .prz-film svg { width: 21px; height: 21px; flex: none; }
 .prz button { cursor: pointer; }
 .prz button:focus-visible { outline: 3px solid #1667c7; outline-offset: 2px; }
-.prz h2 { font: 800 23px/1.1 var(--font-display); margin: 0; }
+.prz h2, .prz-film h2 { font: 800 23px/1.1 var(--font-display); margin: 0; }
 .prz .dim { color: var(--dim); font-size: 14.5px; }
 
 .prz-rail { background: var(--navy); color: #fff; padding-top: env(safe-area-inset-top); }

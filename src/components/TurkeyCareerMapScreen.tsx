@@ -1,3 +1,4 @@
+import { isDark, isRaining, WEATHER_NAMES } from '../data/weather';
 import { courseFor, lapsOf } from '../data/tracks';
 import { TurkeyMap } from './TurkeyMap';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -54,7 +55,6 @@ import {
   SeasonType,
   StakesTier,
   SurfaceType,
-  TacticalBriefing,
   TrackConditionType,
   WeatherType,
 } from '../types/game';
@@ -65,17 +65,6 @@ const SURFACE_TR: Record<SurfaceType, string> = {
   synthetic: 'Sentetik',
 };
 
-const WEATHER_TR: Record<WeatherType, string> = {
-  sunny: 'Güneşli',
-  partly_cloudy: 'Parçalı Bulutlu',
-  overcast: 'Kapalı',
-  light_rain: 'Hafif Yağmur',
-  heavy_rain: 'Şiddetli Yağmur',
-  foggy: 'Sisli',
-  windy: 'Rüzgârlı',
-  sunset: 'Gün Batımı',
-  night: 'Gece',
-};
 
 type MapFilter = 'all' | 'acik' | 'grup' | 'enternasyonal';
 type CityLaunchMode = 'regional' | 'career' | 'city_custom';
@@ -193,13 +182,6 @@ const STAKES_OPTIONS: {
 
 const SEASON_LIST: SeasonType[] = ['ilkbahar', 'yaz', 'sonbahar', 'kis'];
 
-const TACTIC_OPTIONS: { id: TacticalBriefing; label: string; sub: string }[] = [
-  { id: 'balanced', label: 'Dengeli', sub: 'Standart çıkış' },
-  { id: 'front_push', label: 'Agresif Çıkış', sub: 'Hızlı kapı & ritim' },
-  { id: 'draft_stalk', label: 'Rüzgâr Takibi', sub: 'Draft güç artışı' },
-  { id: 'late_kick', label: 'Son Düzlük', sub: 'Son 400m sprint+' },
-];
-
 export function computePreferenceRewardMultiplier(
   stakesTier: StakesTier,
   weatherOverride: WeatherType | 'official',
@@ -208,11 +190,13 @@ export function computePreferenceRewardMultiplier(
 ): number {
   const stakesMult = stakesTier === 'legendary' ? 1.65 : stakesTier === 'elite' ? 1.3 : 1.0;
   let weatherBonus = 0;
-  if (trackCondition === 'agir' || weatherOverride === 'heavy_rain') {
+  if (trackCondition === 'agir' || weatherOverride === 'heavy_rain' || weatherOverride === 'thunderstorm') {
     weatherBonus = 0.25;
   } else if (
     trackCondition === 'islak' ||
     weatherOverride === 'light_rain' ||
+    weatherOverride === 'night_rain' ||
+    weatherOverride === 'snow' ||
     weatherOverride === 'night' ||
     weatherOverride === 'foggy'
   ) {
@@ -283,7 +267,6 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
     () => Math.floor((Date.now() % 89000) + 10000)
   );
   const [stakesTier, setStakesTier] = useState<StakesTier>('standard');
-  const [tacticalBriefing, setTacticalBriefing] = useState<TacticalBriefing>('balanced');
   const [opponentCount, setOpponentCount] = useState<number>(9);
 
   // City Custom Race Overrides
@@ -504,7 +487,6 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
   const buildPreferences = (): MapRacePreferences => ({
     gatePreference: 'auto',
     stakesTier,
-    tacticalBriefing,
     opponentCount,
     weatherOverride: effectiveWeather,
     season,
@@ -634,7 +616,7 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
 
           <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
             <div className="clay-card-soft px-2.5 py-1.5 rounded-xl font-bold text-slate-700">
-              Bölge: <strong className="text-emerald-700">{totalRegionalWins}/110</strong>
+              Bölge: <strong className="text-emerald-700">{totalRegionalWins}/{HIPPODROMES.length * 10}</strong>
             </div>
             <div className="clay-card-soft px-2.5 py-1.5 rounded-xl font-bold text-slate-700">
               Kupa:{' '}
@@ -783,7 +765,7 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
                       : `${selectedHippo.city} · Serbest Şehir Koşusu`}
                 </span>
                 <span className="font-mono font-bold text-slate-600 tabular-nums shrink-0">
-                  {effectiveDistance}m · {SURFACE_TR[effectiveSurface]} · {WEATHER_TR[effectiveWeather]}
+                  {effectiveDistance}m · {SURFACE_TR[effectiveSurface]} · {WEATHER_NAMES[effectiveWeather]}
                 </span>
               </div>
               <h2 className="font-display-turf font-black italic text-xl sm:text-2xl text-slate-900 mt-0.5 leading-tight truncate">
@@ -1198,33 +1180,6 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
                     </button>
                   </div>
 
-                  {/* Tactical Start & Pace Briefing */}
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-extrabold text-slate-800 flex items-center gap-1">
-                      <Zap className="w-3.5 h-3.5 text-emerald-600" />
-                      Koşu Taktiği
-                    </span>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                      {TACTIC_OPTIONS.map((t) => {
-                        const active = tacticalBriefing === t.id;
-                        return (
-                          <button
-                            key={t.id}
-                            type="button"
-                            onClick={() => setTacticalBriefing(t.id)}
-                            className={`clay-press min-h-[40px] px-2 py-1 rounded-xl text-center flex flex-col items-center justify-center ${
-                              active
-                                ? 'clay-btn-emerald'
-                                : 'clay-btn-cream text-slate-700'
-                            }`}
-                          >
-                            <span className="text-[10.5px] font-extrabold truncate">{t.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
                   {/* Seasonal Climate & Field Size */}
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
                     <div className="sm:col-span-8 flex flex-col gap-1">
@@ -1262,11 +1217,11 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
                       </div>
                       <div className="clay-inset px-2.5 py-1.5 rounded-xl flex items-center justify-between text-[10.5px] font-semibold">
                         <span className="flex items-center gap-1 text-slate-800 truncate">
-                          {effectiveWeather === 'heavy_rain' || effectiveWeather === 'light_rain' ? (
+                          {isRaining(effectiveWeather) || effectiveWeather === 'snow' ? (
                             <CloudRain className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                           ) : effectiveWeather === 'foggy' || effectiveWeather === 'overcast' ? (
                             <CloudFog className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                          ) : effectiveWeather === 'night' ? (
+                          ) : isDark(effectiveWeather) ? (
                             <Moon className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                           ) : effectiveWeather === 'sunset' ? (
                             <Sunset className="w-3.5 h-3.5 text-orange-600 shrink-0" />
@@ -1275,7 +1230,7 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
                           ) : (
                             <Sun className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                           )}
-                          {WEATHER_TR[effectiveWeather]} · {seasonalRoll.tempC}°C
+                          {WEATHER_NAMES[effectiveWeather]} · {seasonalRoll.tempC}°C
                         </span>
                         <span className="font-extrabold text-sky-700 flex items-center gap-0.5 shrink-0">
                           <Droplets className="w-3.5 h-3.5" />

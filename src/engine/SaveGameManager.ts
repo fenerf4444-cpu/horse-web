@@ -1,3 +1,4 @@
+import { isRaining } from '../data/weather';
 import { CAREER_STAGES, HORSES, JOCKEYS, SCENARIOS } from '../data/roster';
 import { readStory } from './careerStory';
 import {
@@ -88,19 +89,27 @@ export function createInitialCareerSave(
 
 export function createDefaultSettings(): GameSettings {
   return {
-    graphicsQuality: 'high',
+    // The best there is; the picture gets lighter by itself on a phone that cannot keep up
+    graphicsQuality: 'ultra',
     cinematicSky: true,
     adaptiveResolution: true,
     reducedCameraMotion: false,
-    masterVolume: 0.75,
-    crowdVolume: 0.72,
+    masterVolume: 0.8,
+    crowdVolume: 0.7,
+    raceVolume: 0.9,
+    announcerVolume: 0.6,
+    musicVolume: 0.8,
     commentaryEnabled: true,
-    commentaryVoiceEnabled: false,
+    announcerLanguage: 'tr',
     leftHandedMobile: false,
+    tempoControl: 'buttons',
+    steerControl: 'buttons',
+    buttonScale: 1,
     joystickSensitivity: 1.0,
     vibrationEnabled: true,
     autoAdvanceCareer: true,
     banterEnabled: true,
+    orderStrip: true,
     cinematicOvertakes: true,
     colorBlindPalette: 'none',
     hudTextScale: 'normal',
@@ -259,6 +268,8 @@ export function loadSettings(): GameSettings {
     return {
       ...defaults,
       ...parsed,
+      // Settings from before the sounds had levels of their own never chose this
+      graphicsQuality: parsed.raceVolume === undefined && parsed.graphicsQuality === 'high' ? defaults.graphicsQuality : (parsed.graphicsQuality ?? defaults.graphicsQuality),
       keyBindings: {
         ...DEFAULT_KEY_BINDINGS,
         ...(parsed.keyBindings ?? {}),
@@ -657,7 +668,7 @@ export function recordRaceOutcome(
   const dirtWins = next.raceHistory.filter((r) => r.rank === 1 && r.surface === 'dirt').length;
   if (dirtWins >= 3) achSet.add('dirt_champion');
   const wetWins = next.raceHistory.filter(
-    (r) => r.rank === 1 && (r.weather === 'light_rain' || r.weather === 'heavy_rain')
+    (r) => r.rank === 1 && isRaining(r.weather)
   ).length;
   if (wetWins >= 2) achSet.add('wet_specialist');
   const wonSynthetic = next.raceHistory.some((r) => r.rank === 1 && r.surface === 'synthetic');

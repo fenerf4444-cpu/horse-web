@@ -15,7 +15,8 @@ const VIEW = { x: -14, y: -66, w: 1028, h: 566 };
 /** Where each name stands, in map units: clear of the neighbours, with a line back to the course itself. */
 const LABEL_AT: Record<string, [number, number]> = {
   veliefendi: [88, 10], final_arena: [284, -22], kartepe: [420, 62], osmangazi: [160, 238], ankara: [420, 160],
-  sirinyer: [86, 356], antalya: [250, 456], yesiloba: [446, 436], sanliurfa: [672, 440], elazig: [668, 196], diyarbakir: [860, 250],
+  sirinyer: [86, 356], antalya: [272, 458], yesiloba: [446, 436], sanliurfa: [672, 440], elazig: [668, 196], diyarbakir: [842, 352],
+  kapadokya: [520, 300], trabzon: [700, 40], erzurum: [840, 116], van: [946, 214], edirne: [66, 134], bodrum: [98, 446],
 };
 const WINS_TO_MASTER = 10;
 

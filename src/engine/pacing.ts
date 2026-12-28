@@ -1,4 +1,4 @@
-import { HorseSimState, PaceState, RunningStyle } from '../types/game';
+import { HorseSimState, PaceState, RunningStyle, TempoStep } from '../types/game';
 
 /** How each leg type likes its race to be run. Efforts are positions on the 0-100 tempo gauge. */
 export interface LegType {
@@ -31,8 +31,13 @@ const STYLE_OF_ARCHETYPE: Record<HorseSimState['aiPlan']['archetype'], RunningSt
   explosive_sprinter: 'closer',
 };
 
-export function legTypeOf(h: Pick<HorseSimState, 'isPlayer' | 'profile' | 'aiPlan'>): LegType {
-  return LEG_TYPES[h.isPlayer ? h.profile.style : STYLE_OF_ARCHETYPE[h.aiPlan.archetype]];
+/** How the horse is ridden today: by the plan of the player, or the way its own rider goes about it. */
+export function legTypeOf(h: Pick<HorseSimState, 'isPlayer' | 'ride' | 'aiPlan'>): LegType {
+  return LEG_TYPES[h.isPlayer ? h.ride.plan : STYLE_OF_ARCHETYPE[h.aiPlan.archetype]];
+}
+/** A plan does not change what a horse finds under the whip. */
+export function kickOf(h: Pick<HorseSimState, 'isPlayer' | 'profile' | 'aiPlan'>): number {
+  return LEG_TYPES[h.isPlayer ? h.profile.style : STYLE_OF_ARCHETYPE[h.aiPlan.archetype]].kick;
 }
 
 /** Metres outside the range the horse is bred for: negative when the race is too short, positive when too long. */
@@ -73,6 +78,22 @@ export function rideEffort(p: PaceState, dt: number, pushing: boolean, rein: num
   p.effort = Math.max(12, Math.min(100, p.effort));
 }
 
+/** Where on the tempo gauge each button takes the horse. */
+export function effortOf(step: TempoStep, p: PaceState): number {
+  switch (step) {
+    case 'hold': return p.center - p.half - 12;
+    case 'cruise': return p.center;
+    case 'push': return p.stretch ? 76 : p.center + p.half + 7;
+    case 'all': return 100;
+  }
+}
+
+/** The rider works towards the chosen tempo and then keeps it. */
+export function rideStep(p: PaceState, dt: number, step: TempoStep) {
+  const way = effortOf(step, p) - p.effort;
+  p.effort += Math.max(-CHECK_PER_SEC * dt, Math.min((step === 'all' ? 1.5 : 1) * PUSH_PER_SEC * dt, way));
+}
+
 /** Returns true in the step the horse finds its flow. */
 export function updateFlow(p: PaceState, dt: number): boolean {
   p.inZone = p.stretch || Math.abs(p.effort - p.center) <= p.half;
@@ -106,6 +127,16 @@ export function selfPreservation(stamina: number, toGo: number, stretchShare: nu
 
 /** Tank a full whip drive burns per metre; from here on the horse can be asked for everything and still last. */
 const DRIVE_PER_METER = 0.21;
+
+/** Metres before the post from which this much breath carries the horse flat out. */
+export const allOutFrom = (stamina: number): number => stamina / DRIVE_PER_METER;
+
+/** Breath an evenly ridden horse still has at this point; less than this means it has been asked for too much too soon. */
+export function breathDue(remaining: number, distanceMeters: number, stretchMeters: number): number {
+  const home = Math.min(100, stretchMeters * DRIVE_PER_METER * 0.78);
+  if (remaining <= stretchMeters) return home * (remaining / stretchMeters);
+  return home + (100 - home) * ((remaining - stretchMeters) / Math.max(1, distanceMeters - stretchMeters));
+}
 
 /** 1 when the horse has exactly enough left for an all-out drive to the post, below 1 when it would come up short. */
 export function driveReserve(stamina: number, remaining: number): number {

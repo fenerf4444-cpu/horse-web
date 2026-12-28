@@ -1,3 +1,4 @@
+import { WEATHER_NAMES } from '../data/weather';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { OnBack } from '../utils/backStack';
 import { ArrowLeft, ChevronLeft, ChevronRight, Dice5 } from 'lucide-react';
@@ -225,7 +226,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
             <button type="button" onClick={() => void openDay(shiftIsoDate(dateStr, 1))} aria-label="Sonraki gün"><ChevronRight size={20} /></button>
           </div>
         ) : step === 'mount' && race ? (
-          <p>{race.distanceMeters} m {SURFACES[race.surface].toLocaleLowerCase('tr')}</p>
+          <p>{race.distanceMeters} m {SURFACES[race.surface].toLocaleLowerCase('tr')}, {(race.reported?.weather || WEATHER_NAMES[race.weather]).toLocaleLowerCase('tr')}{Number.isFinite(race.reported?.tempC) ? ` ${race.reported!.tempC}°` : ''}{race.reported?.going ? `, pist ${race.reported.going.toLocaleLowerCase('tr')}` : ''}</p>
         ) : (
           <p>{dayName(dateStr)}</p>
         )}

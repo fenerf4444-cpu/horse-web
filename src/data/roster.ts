@@ -1,3 +1,4 @@
+import { WEATHER_NAMES } from './weather';
 import { shortHorse, shortPerson } from './names';
 import {
   AchievementDef,
@@ -437,7 +438,7 @@ const STABLE: HorseProfile[] = [
     },
   },
 ];
-export const HORSES: HorseProfile[] = STABLE.map((h) => ({ ...h, name: shortHorse(h.name) }));
+export const HORSES: HorseProfile[] = STABLE.map((h) => ({ ...h, name: shortHorse(h.name), fullName: h.name }));
 
 const RIDERS: JockeyProfile[] = [
   {
@@ -928,6 +929,126 @@ export const HIPPODROMES: HippodromeConfig[] = [
     groundTint: '#25522c',
     adBoardColors: ['#b45309', '#fef08a'],
     crowdBaseDensity: 1.0,
+  },
+  {
+    id: 'kapadokya',
+    name: 'Kapadokya Vadi Pisti',
+    city: 'Nevşehir',
+    coords: { lat: 38.64, lon: 34.83 },
+    description: 'Peribacaları ve sıcak hava balonlarının altında, oyuna özel hızlı kum pist.',
+    trackLengthMeters: 1700,
+    straightRatio: 0.36,
+    turnRadius: 130,
+    trackWidth: 24,
+    laneCount: 10,
+    grandstandStyle: 'classic_column',
+    environmentTheme: 'steppe',
+    foliageType: 'poplar',
+    horizonColor: '#f0c9a0',
+    groundTint: '#8a7350',
+    adBoardColors: ['#9a3412', '#fde68a'],
+    crowdBaseDensity: 0.84,
+    landmark: 'balloons',
+  },
+  {
+    id: 'trabzon',
+    name: 'Trabzon Yayla Pisti',
+    city: 'Trabzon',
+    coords: { lat: 40.98, lon: 39.72 },
+    description: 'Çay yamaçları ve yayla sisi arasında, yağmuru eksik olmayan oyuna özel çim pist.',
+    trackLengthMeters: 1600,
+    straightRatio: 0.34,
+    turnRadius: 126,
+    trackWidth: 24,
+    laneCount: 10,
+    grandstandStyle: 'mountain_lodge',
+    environmentTheme: 'highland',
+    foliageType: 'pine',
+    horizonColor: '#a9c0c4',
+    groundTint: '#2c6130',
+    adBoardColors: ['#14532d', '#67e8f9'],
+    crowdBaseDensity: 0.86,
+    landmark: 'tea',
+  },
+  {
+    id: 'erzurum',
+    name: 'Erzurum Kar Pisti',
+    city: 'Erzurum',
+    coords: { lat: 39.9, lon: 41.27 },
+    description: 'Karlı zirvelerin eteğinde, soğuk havada nefesi sınayan oyuna özel kum pist.',
+    trackLengthMeters: 1750,
+    straightRatio: 0.38,
+    turnRadius: 132,
+    trackWidth: 25,
+    laneCount: 10,
+    grandstandStyle: 'mountain_lodge',
+    environmentTheme: 'highland',
+    foliageType: 'pine',
+    horizonColor: '#c9dcec',
+    groundTint: '#6f7a62',
+    adBoardColors: ['#1e3a8a', '#e0f2fe'],
+    crowdBaseDensity: 0.76,
+    landmark: 'snowpeaks',
+  },
+  {
+    id: 'van',
+    name: 'Van Göl Pisti',
+    city: 'Van',
+    coords: { lat: 38.49, lon: 43.38 },
+    description: 'Masmavi göl kıyısında, akşam ışığıyla parlayan oyuna özel çim pist.',
+    trackLengthMeters: 1850,
+    straightRatio: 0.39,
+    turnRadius: 136,
+    trackWidth: 26,
+    laneCount: 10,
+    grandstandStyle: 'coastal_arch',
+    environmentTheme: 'coastal',
+    foliageType: 'poplar',
+    horizonColor: '#93c9e4',
+    groundTint: '#4d6b3a',
+    adBoardColors: ['#075985', '#fef3c7'],
+    crowdBaseDensity: 0.8,
+    landmark: 'lake',
+  },
+  {
+    id: 'edirne',
+    name: 'Edirne Ayçiçeği Pisti',
+    city: 'Edirne',
+    coords: { lat: 41.67, lon: 26.56 },
+    description: 'Göz alabildiğine sarı tarlalar ve bitmeyen rüzgârıyla oyuna özel uzun düzlüklü çim pist.',
+    trackLengthMeters: 1950,
+    straightRatio: 0.42,
+    turnRadius: 146,
+    trackWidth: 27,
+    laneCount: 10,
+    grandstandStyle: 'classic_column',
+    environmentTheme: 'steppe',
+    foliageType: 'poplar',
+    horizonColor: '#a9d2ee',
+    groundTint: '#5d7a34',
+    adBoardColors: ['#a16207', '#fef9c3'],
+    crowdBaseDensity: 0.82,
+    landmark: 'sunflowers',
+  },
+  {
+    id: 'bodrum',
+    name: 'Bodrum Koy Pisti',
+    city: 'Muğla',
+    coords: { lat: 37.03, lon: 27.43 },
+    description: 'Beyaz evler, yelkenliler ve gün batımıyla sezonun en keyifli, oyuna özel sentetik pisti.',
+    trackLengthMeters: 1500,
+    straightRatio: 0.35,
+    turnRadius: 118,
+    trackWidth: 24,
+    laneCount: 10,
+    grandstandStyle: 'coastal_arch',
+    environmentTheme: 'coastal',
+    foliageType: 'palm',
+    horizonColor: '#8fd3f0',
+    groundTint: '#55703c',
+    adBoardColors: ['#0e7490', '#fbcfe8'],
+    crowdBaseDensity: 0.9,
+    landmark: 'bay',
   },
 ];
 
@@ -1431,6 +1552,108 @@ const REGIONAL_FLAVORS: Record<
     weathers: ['sunny', 'partly_cloudy', 'sunset', 'windy', 'overcast', 'sunset', 'windy', 'sunset', 'overcast', 'night'],
     marqueeDistance: 2200,
   },
+  kapadokya: {
+    titles: [
+      'Göreme Açılış Koşusu',
+      'Uçhisar Şartlı',
+      'Peribacası Koşusu',
+      'Avanos Kısa Vade',
+      'Güvercinlik Grup 3',
+      'Ürgüp Grup 2',
+      'Ihlara Grup 1',
+      'Balon Klasik Açık',
+      'Vadi Büyük Şampiyonası',
+      'Kapadokya Efsanevi Grand Prix',
+    ],
+    surfaces: ['dirt', 'dirt', 'dirt', 'turf', 'dirt', 'dirt', 'turf', 'dirt', 'dirt', 'dirt'],
+    weathers: ['sunny', 'partly_cloudy', 'sunset', 'windy', 'sunny', 'sunset', 'partly_cloudy', 'sunny', 'night', 'sunset'],
+    marqueeDistance: 2200,
+  },
+  trabzon: {
+    titles: [
+      'Akçaabat Açılış Koşusu',
+      'Maçka Şartlı',
+      'Uzungöl Koşusu',
+      'Of Kısa Vade',
+      'Sümela Grup 3',
+      'Boztepe Grup 2',
+      'Zigana Grup 1',
+      'Karadeniz Klasik Açık',
+      'Yayla Büyük Şampiyonası',
+      'Fırtına Efsanevi Grand Prix',
+    ],
+    surfaces: ['turf', 'turf', 'turf', 'turf', 'turf', 'dirt', 'turf', 'turf', 'turf', 'turf'],
+    weathers: ['foggy', 'light_rain', 'overcast', 'partly_cloudy', 'heavy_rain', 'foggy', 'light_rain', 'windy', 'thunderstorm', 'heavy_rain'],
+    marqueeDistance: 2100,
+  },
+  erzurum: {
+    titles: [
+      'Aziziye Açılış Koşusu',
+      'Pasinler Şartlı',
+      'Çifte Minare Koşusu',
+      'Tortum Kısa Vade',
+      'Ilıca Grup 3',
+      'Palandöken Grup 2',
+      'Aras Grup 1',
+      'Kar Klasik Açık',
+      'Zirve Büyük Şampiyonası',
+      'Dadaş Efsanevi Grand Prix',
+    ],
+    surfaces: ['dirt', 'dirt', 'dirt', 'dirt', 'dirt', 'dirt', 'dirt', 'dirt', 'dirt', 'dirt'],
+    weathers: ['snow', 'overcast', 'sunny', 'snow', 'windy', 'snow', 'partly_cloudy', 'night', 'snow', 'snow'],
+    marqueeDistance: 2300,
+  },
+  van: {
+    titles: [
+      'Edremit Açılış Koşusu',
+      'Gevaş Şartlı',
+      'Akdamar Koşusu',
+      'Erciş Kısa Vade',
+      'Muradiye Grup 3',
+      'Kale Grup 2',
+      'Artos Grup 1',
+      'Göl Klasik Açık',
+      'Mavi Büyük Şampiyonası',
+      'İnci Efsanevi Grand Prix',
+    ],
+    surfaces: ['turf', 'dirt', 'turf', 'turf', 'turf', 'dirt', 'turf', 'turf', 'turf', 'turf'],
+    weathers: ['sunny', 'partly_cloudy', 'sunset', 'windy', 'sunny', 'overcast', 'sunset', 'night', 'partly_cloudy', 'sunset'],
+    marqueeDistance: 2400,
+  },
+  edirne: {
+    titles: [
+      'Kaleiçi Açılış Koşusu',
+      'Meriç Şartlı',
+      'Tunca Koşusu',
+      'Keşan Kısa Vade',
+      'Uzunköprü Grup 3',
+      'Kırkpınar Grup 2',
+      'Selimiye Grup 1',
+      'Trakya Klasik Açık',
+      'Ayçiçeği Büyük Şampiyonası',
+      'Serhat Efsanevi Grand Prix',
+    ],
+    surfaces: ['turf', 'turf', 'dirt', 'turf', 'turf', 'turf', 'turf', 'dirt', 'turf', 'turf'],
+    weathers: ['sunny', 'windy', 'partly_cloudy', 'sunny', 'windy', 'sunset', 'light_rain', 'windy', 'sunny', 'sunset'],
+    marqueeDistance: 2400,
+  },
+  bodrum: {
+    titles: [
+      'Gümbet Açılış Koşusu',
+      'Bitez Şartlı',
+      'Yelkenli Koşusu',
+      'Turgutreis Kısa Vade',
+      'Kale Grup 3',
+      'Yalıkavak Grup 2',
+      'Gökova Grup 1',
+      'Mavi Yolculuk Klasik Açık',
+      'Halikarnas Büyük Şampiyonası',
+      'Koy Efsanevi Grand Prix',
+    ],
+    surfaces: ['synthetic', 'synthetic', 'turf', 'synthetic', 'synthetic', 'turf', 'synthetic', 'synthetic', 'synthetic', 'synthetic'],
+    weathers: ['sunny', 'sunny', 'sunset', 'windy', 'sunny', 'sunset', 'partly_cloudy', 'night', 'windy', 'sunset'],
+    marqueeDistance: 2000,
+  },
   final_arena: {
     titles: [
       'Boğaziçi Arena Isınma',
@@ -1496,17 +1719,6 @@ export const TRACK_CONDITION_LABELS: Record<TrackConditionType, string> = {
   agir: 'Ağır (Çamur)',
 };
 
-const WEATHER_LABELS_CLIMATE: Record<WeatherType, string> = {
-  sunny: 'Güneşli',
-  partly_cloudy: 'Parçalı Bulutlu',
-  overcast: 'Kapalı',
-  light_rain: 'Hafif Yağmur',
-  heavy_rain: 'Sağanak Yağış',
-  foggy: 'Sisli',
-  windy: 'Rüzgârlı',
-  sunset: 'Gün Batımı',
-  night: 'Gece Koşusu',
-};
 
 interface SeasonClimateProfile {
   weights: [WeatherType, number][];
@@ -1575,6 +1787,42 @@ const CITY_CLIMATE_PROFILES: Record<string, Record<SeasonType, SeasonClimateProf
     sonbahar: { weights: [['sunny', 38], ['partly_cloudy', 26], ['sunset', 20], ['overcast', 16]], tempRange: [17, 27], windRange: [10, 22] },
     kis: { weights: [['overcast', 30], ['light_rain', 26], ['foggy', 22], ['heavy_rain', 12], ['partly_cloudy', 10]], tempRange: [3, 10], windRange: [12, 26] },
   },
+  kapadokya: {
+    ilkbahar: { weights: [['sunny', 40], ['partly_cloudy', 30], ['windy', 16], ['light_rain', 14]], tempRange: [8, 19], windRange: [10, 24] },
+    yaz: { weights: [['sunny', 62], ['sunset', 24], ['partly_cloudy', 14]], tempRange: [20, 31], windRange: [8, 20] },
+    sonbahar: { weights: [['sunny', 36], ['sunset', 24], ['partly_cloudy', 24], ['foggy', 16]], tempRange: [8, 20], windRange: [8, 20] },
+    kis: { weights: [['snow', 34], ['overcast', 28], ['sunny', 22], ['foggy', 16]], tempRange: [-6, 4], windRange: [8, 22] },
+  },
+  trabzon: {
+    ilkbahar: { weights: [['foggy', 28], ['light_rain', 28], ['overcast', 24], ['partly_cloudy', 20]], tempRange: [8, 16], windRange: [8, 20] },
+    yaz: { weights: [['partly_cloudy', 30], ['light_rain', 26], ['foggy', 22], ['sunny', 22]], tempRange: [19, 27], windRange: [8, 18] },
+    sonbahar: { weights: [['heavy_rain', 28], ['light_rain', 28], ['overcast', 22], ['thunderstorm', 22]], tempRange: [11, 19], windRange: [12, 28] },
+    kis: { weights: [['heavy_rain', 28], ['snow', 24], ['overcast', 26], ['foggy', 22]], tempRange: [2, 9], windRange: [12, 30] },
+  },
+  erzurum: {
+    ilkbahar: { weights: [['snow', 26], ['overcast', 28], ['partly_cloudy', 26], ['windy', 20]], tempRange: [-2, 10], windRange: [14, 30] },
+    yaz: { weights: [['sunny', 48], ['partly_cloudy', 30], ['windy', 22]], tempRange: [14, 27], windRange: [12, 26] },
+    sonbahar: { weights: [['overcast', 30], ['partly_cloudy', 26], ['snow', 24], ['windy', 20]], tempRange: [0, 12], windRange: [12, 28] },
+    kis: { weights: [['snow', 62], ['overcast', 24], ['sunny', 14]], tempRange: [-18, -4], windRange: [10, 28] },
+  },
+  van: {
+    ilkbahar: { weights: [['partly_cloudy', 34], ['sunny', 30], ['windy', 20], ['light_rain', 16]], tempRange: [5, 16], windRange: [12, 26] },
+    yaz: { weights: [['sunny', 58], ['sunset', 28], ['windy', 14]], tempRange: [17, 29], windRange: [10, 22] },
+    sonbahar: { weights: [['sunny', 32], ['sunset', 26], ['partly_cloudy', 26], ['overcast', 16]], tempRange: [8, 19], windRange: [10, 24] },
+    kis: { weights: [['snow', 46], ['overcast', 32], ['partly_cloudy', 22]], tempRange: [-7, 2], windRange: [12, 26] },
+  },
+  edirne: {
+    ilkbahar: { weights: [['windy', 34], ['sunny', 28], ['partly_cloudy', 24], ['light_rain', 14]], tempRange: [9, 20], windRange: [18, 36] },
+    yaz: { weights: [['sunny', 56], ['windy', 28], ['sunset', 16]], tempRange: [22, 34], windRange: [16, 30] },
+    sonbahar: { weights: [['windy', 30], ['overcast', 26], ['partly_cloudy', 24], ['light_rain', 20]], tempRange: [10, 20], windRange: [18, 36] },
+    kis: { weights: [['overcast', 30], ['windy', 26], ['snow', 24], ['foggy', 20]], tempRange: [-1, 7], windRange: [18, 38] },
+  },
+  bodrum: {
+    ilkbahar: { weights: [['sunny', 44], ['partly_cloudy', 28], ['windy', 28]], tempRange: [15, 23], windRange: [14, 28] },
+    yaz: { weights: [['sunny', 54], ['sunset', 30], ['windy', 16]], tempRange: [27, 36], windRange: [14, 28] },
+    sonbahar: { weights: [['sunny', 40], ['sunset', 32], ['partly_cloudy', 28]], tempRange: [18, 27], windRange: [10, 24] },
+    kis: { weights: [['partly_cloudy', 34], ['light_rain', 26], ['sunny', 22], ['windy', 18]], tempRange: [9, 16], windRange: [14, 30] },
+  },
   final_arena: {
     ilkbahar: { weights: [['partly_cloudy', 28], ['sunny', 24], ['windy', 22], ['light_rain', 18], ['sunset', 8]], tempRange: [13, 21], windRange: [14, 28] },
     yaz: { weights: [['sunny', 38], ['sunset', 26], ['night', 22], ['windy', 14]], tempRange: [24, 32], windRange: [14, 26] },
@@ -1616,27 +1864,22 @@ export function rollSeasonalWeather(
     }
   }
 
-  let trackCondition: TrackConditionType = 'iyi';
-  if (weather === 'heavy_rain') {
-    trackCondition = r4 < 0.72 ? 'agir' : 'islak';
-  } else if (weather === 'light_rain') {
-    trackCondition = r4 < 0.56 ? 'islak' : 'nemli';
-  } else if (weather === 'foggy' || weather === 'overcast') {
-    trackCondition =
-      season === 'kis' || season === 'sonbahar'
-        ? r4 < 0.58
-          ? 'nemli'
-          : 'iyi'
-        : r4 < 0.28
-          ? 'nemli'
-          : 'iyi';
-  } else if (season === 'kis' && r4 < 0.30) {
-    trackCondition = 'nemli';
-  }
+  // The tables name the usual weather of the season; the day itself brings the rarer kinds
+  const r5 = hashSeed(`${hippodromeId}:${season}:${seed}:x`);
+  if (weather === 'heavy_rain' && r5 < 0.45) weather = 'thunderstorm';
+  else if (weather === 'light_rain' && r5 < 0.3) weather = 'night_rain';
+  else if (season === 'kis' && !['antalya', 'yesiloba', 'sirinyer'].includes(hippodromeId) && r5 < (profile.tempRange[0] <= 3 ? 0.3 : 0.12)) weather = 'snow';
+  else if (['sunny', 'partly_cloudy'].includes(weather) && r5 < 0.2) weather = r5 < 0.12 ? 'night' : 'sunset';
 
-  const tempC = Math.round(
-    profile.tempRange[0] + r2 * (profile.tempRange[1] - profile.tempRange[0])
-  );
+  // It rained last night, the sprinklers ran, the wind has dried it: the track has a memory of its own
+  const odds: Partial<Record<WeatherType, [number, number, number]>> = {
+    thunderstorm: [0, 0.05, 0.3], heavy_rain: [0, 0.06, 0.36], light_rain: [0.05, 0.38, 0.85], night_rain: [0.05, 0.35, 0.82], snow: [0.12, 0.5, 0.82], foggy: [0.4, 0.8, 0.96], overcast: [0.48, 0.78, 0.95],
+  };
+  const [dry, damp, soft] = odds[weather] ?? (season === 'kis' ? [0.5, 0.78, 0.94] : season === 'yaz' ? [0.82, 0.94, 0.99] : [0.62, 0.84, 0.96]);
+  const trackCondition: TrackConditionType = r4 < dry ? 'iyi' : r4 < damp ? 'nemli' : r4 < soft ? 'islak' : 'agir';
+
+  const degrees = Math.round(profile.tempRange[0] + r2 * (profile.tempRange[1] - profile.tempRange[0]));
+  const tempC = weather === 'snow' ? Math.min(1, degrees - 4) : degrees;
   const windKmh = Math.round(
     profile.windRange[0] + r3 * (profile.windRange[1] - profile.windRange[0])
   );
@@ -1647,6 +1890,6 @@ export function rollSeasonalWeather(
     trackCondition,
     tempC,
     windKmh,
-    summaryLabel: `${SEASON_LABELS[season]} · ${WEATHER_LABELS_CLIMATE[weather]} · ${tempC}°C`,
+    summaryLabel: `${SEASON_LABELS[season]} · ${WEATHER_NAMES[weather]} · ${tempC}°C`,
   };
 }

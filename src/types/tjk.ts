@@ -20,6 +20,7 @@ export interface TjkSilkSpec {
 export interface TjkHorseEntry {
   no: number;
   name: string;
+  fullName?: string;
   age: number;
   ageRaw: string;
   coat: TjkCoatType;
@@ -88,6 +89,8 @@ export interface TjkRaceEntry {
   surfaceRaw: string;
   weather: WeatherType;
   trackCondition: TrackConditionType;
+  /** The racecourse's own words, where it has reported. */
+  reported?: { weather: string; going: string; tempC: number };
   breed: TjkBreed;
   groupLabel: string;
   prizeLabel: string;

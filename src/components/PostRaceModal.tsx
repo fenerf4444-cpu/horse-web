@@ -5,9 +5,8 @@ import {
 } from 'lucide-react';
 import { analyzeRacePerformance } from '../engine/AnalysisEngine';
 import { playUiSound } from '../engine/AudioEngine';
-import { ClipCaption } from '../engine/FinishClip';
 import { ACHIEVEMENTS } from '../data/roster';
-import { podiumNotes } from '../engine/raceNewspaper';
+import { clipCaption, podiumNotes, SURFACE_NAMES } from '../engine/raceNewspaper';
 import { PhotoFinishEntry, RaceResultSummary } from '../types/game';
 import { OnBack } from '../utils/backStack';
 import { shareFile } from '../utils/platform';
@@ -45,7 +44,6 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
-const SURFACES: Record<RaceResultSummary['surface'], string> = { turf: 'çim', dirt: 'kum', synthetic: 'sentetik' };
 
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'yaris';
 
@@ -109,14 +107,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
 
   const notes = useMemo(() => podiumNotes(summary, photoEntry), [summary, photoEntry]);
   const report = useMemo(() => analyzeRacePerformance(summary), [summary]);
-  const caption = useMemo<ClipCaption>(
-    () => ({
-      raceName: summary.raceName,
-      place: `${summary.hippodromeName}, ${summary.distanceMeters} m ${SURFACES[summary.surface]}`,
-      podium: notes.map((n) => ({ name: n.horse, jockey: n.jockey, note: n.mark, silk: n.silk, isPlayer: n.isPlayer })),
-    }),
-    [summary, notes]
-  );
+  const caption = useMemo(() => clipCaption(summary, photoEntry), [summary, photoEntry]);
 
   const winner = summary.standings[0];
   const margin = formatTurfMargin(summary.photoFinishMarginSec);
@@ -151,7 +142,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
           <div>
             <h1>{won ? 'Kazandın!' : rank <= 3 ? 'Kürsüdesin!' : `${rank}. sırada bitirdin`}</h1>
             <p>{summary.raceName}</p>
-            <p className="dim">{summary.hippodromeName}, {summary.distanceMeters} m {SURFACES[summary.surface]}</p>
+            <p className="dim">{summary.hippodromeName}, {summary.distanceMeters} m {SURFACE_NAMES[summary.surface]}</p>
           </div>
         </header>
         <nav className="prz-tabs" aria-label="Sonuç bölümleri">

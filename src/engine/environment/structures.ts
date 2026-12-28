@@ -1,3 +1,4 @@
+import { createLandmark } from './landmarks';
 import * as THREE from 'three';
 import { HippodromeConfig } from '../../types/game';
 import { TrackGeometryEngine } from '../TrackGeometryEngine';
@@ -27,6 +28,8 @@ function canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D)
   return t;
 }
 
+/** About how far apart the posts of the rails stand; the lap is divided evenly. */
+export const RAIL_POST_METERS = 3.75;
 /** Running rails: fat white top rail and a thin one under it, on green goose-neck posts. Split in chunks so culling works. */
 export function createRails(track: TrackGeometryEngine, material: THREE.Material): THREE.Group {
   const group = new THREE.Group();
@@ -36,8 +39,7 @@ export function createRails(track: TrackGeometryEngine, material: THREE.Material
     { lat: halfW + 0.45, lean: -0.42 },
     { lat: -halfW - 3.6 - 13.4, lean: 0.3 },
   ];
-  const step = 3.75;
-  const total = Math.floor(track.lapLength / step);
+  const total = Math.floor(track.lapLength / RAIL_POST_METERS);
   const perChunk = 20;
   for (const { lat, lean } of sides) {
     for (let c = 0; c < total; c += perChunk) {
@@ -378,7 +380,7 @@ export function createBoards(track: TrackGeometryEngine) {
     const v0 = 1 - ((i % 8) + 1) / 8 + 0.004;
     const v1 = 1 - (i % 8) / 8 - 0.004;
     const [l, r] = facing < 0 ? [q, p] : [p, q];
-    b.quad(at(l, 0.08), at(r, 0.08), at(r, 1.0), at(l, 1.0), '#ffffff', 1, [0, v0, 1, v1]);
+    b.quad(at(l, 0.08), at(r, 0.08), at(r, 1.0), at(l, 1.0), '#ffffff', 1, hippo.clockwise ? [1, v0, 0, v1] : [0, v0, 1, v1]);
     // Painted ply on timber battens, sampled from a blank corner of a light board.
     const blank: [number, number, number, number] = [0.01, 0.76, 0.02, 0.77];
     const behind = (t: number, y: number, off: number): [number, number, number] => {
@@ -432,7 +434,7 @@ export function createPosts(track: TrackGeometryEngine, material: THREE.Material
     const rz = -nx * r;
     const u = (cell % 8) / 8;
     const v = 1 - (Math.floor(cell / 8) + 1) / 2;
-    disc.quad([x - rx, y - r, z - rz], [x + rx, y - r, z + rz], [x + rx, y + r, z + rz], [x - rx, y + r, z - rz], '#ffffff', 1, [u, v, u + 0.125, v + 0.5]);
+    disc.quad([x - rx, y - r, z - rz], [x + rx, y - r, z + rz], [x + rx, y + r, z + rz], [x - rx, y + r, z - rz], '#ffffff', 1, track.config.clockwise ? [u + 0.125, v, u, v + 0.5] : [u, v, u + 0.125, v + 0.5]);
   };
   for (let m = 100; m < Math.min(track.raceDistance, 1500); m += m < 600 ? 100 : 200) {
     const p = track.sampleCenterline(track.finishArcS - m);
@@ -457,7 +459,7 @@ export function createPosts(track: TrackGeometryEngine, material: THREE.Material
     m.box(x, h + 0.08, z, w * 1.12, 0.16, w, '#d9b13b');
     return [x, z] as const;
   };
-  const cell: [number, number, number, number] = [0.875, 0, 1, 0.5];
+  const cell: [number, number, number, number] = track.config.clockwise ? [1, 0, 0.875, 0.5] : [0.875, 0, 1, 0.5];
   const roundel = (m: MeshBuilder, x: number, y: number, z: number, rad: number, off: number) => {
     m.quad([x - off, y - rad, z - rad], [x - off, y - rad, z + rad], [x - off, y + rad, z + rad], [x - off, y + rad, z - rad], '#ffffff', 1, cell);
     m.quad([x + off, y - rad, z + rad], [x + off, y - rad, z - rad], [x + off, y + rad, z - rad], [x + off, y + rad, z + rad], '#ffffff', 1, cell);
@@ -535,6 +537,31 @@ export interface StartGate {
   textures: THREE.Texture[];
 }
 
+const PAD = '#1c5a44';
+const PAD_SEAM = '#133f30';
+const CREAM = '#d8d0b8';
+
+/** One leaf of a stall door, hinged at z = 0 and reaching `width` towards `dir`: padded below, wire mesh above. */
+function stallDoor(b: MeshBuilder, x: number, z0: number, dir: number, width: number, low: number, inner: number, outer: number) {
+  const at = (t: number) => z0 + dir * width * t;
+  const top = (t: number) => outer + (inner - outer) * t;
+  const waist = low + 0.62;
+  b.box(x, (low + waist) / 2, at(0.5), 0.07, waist - low, width * 0.94, PAD);
+  for (let i = 0; i < 3; i++) {
+    const y = low + 0.11 + i * 0.2;
+    b.tube([x, y, at(0.05)], [x, y, at(0.95)], 0.085, 0.085, i === 2 ? CREAM : PAD, 9);
+  }
+  b.tube([x, low, at(0.02)], [x, top(0.02), at(0.02)], 0.03, 0.03, WHITE, 7);
+  b.tube([x, low, at(0.98)], [x, top(0.98), at(0.98)], 0.03, 0.03, WHITE, 7);
+  b.tube([x, top(0.02), at(0.02)], [x, top(0.98), at(0.98)], 0.034, 0.034, WHITE, 7);
+  b.tube([x, waist + 0.05, at(0.02)], [x, waist + 0.05, at(0.98)], 0.024, 0.024, WHITE, 6);
+  for (let i = 1; i < 8; i++) b.tube([x, waist, at(i / 8)], [x, top(i / 8), at(i / 8)], 0.0075, 0.0075, STEEL, 4);
+  for (let y = waist + 0.13; y < outer; y += 0.1) {
+    const reach = y < inner ? 0.98 : Math.min(0.98, (outer - y) / Math.max(0.01, outer - inner));
+    if (reach > 0.08) b.tube([x, y, at(0.02)], [x, y, at(reach)], 0.0075, 0.0075, STEEL, 4);
+  }
+}
+
 export function createStartGate(track: TrackGeometryEngine, material: THREE.Material): StartGate {
   const hippo = track.config;
   const group = new THREE.Group();
@@ -543,30 +570,73 @@ export function createStartGate(track: TrackGeometryEngine, material: THREE.Mate
   const total = hippo.laneCount * width;
   const accent = '#0f6b46';
   const b = new MeshBuilder();
-  const back = -2.0;
-  const nose = 1.75;
+  const back = -2.05;
+  const nose = 1.95;
+  const roof = 2.78;
   for (let l = 0; l <= hippo.laneCount; l++) {
     const z = track.laneToLateralOffset(l - 0.5);
-    b.box((back + nose) / 2, 0.98, z, nose - back, 1.05, 0.16, '#d8ddd8');
-    b.box((back + nose) / 2, 1.0, z, nose - back - 0.5, 0.7, 0.22, accent);
-    b.tube([back, 0, z], [back, 2.75, z], 0.06, 0.06, WHITE, 8);
-    b.tube([nose, 0, z], [nose, 2.75, z], 0.07, 0.07, WHITE, 8);
-    b.tube([back, 2.1, z], [nose, 2.1, z], 0.04, 0.04, WHITE, 6);
-    b.tube([back, 2.75, z], [nose, 2.75, z], 0.05, 0.05, WHITE, 6);
-    b.box(back - 0.05, 0.35, z, 0.5, 0.12, 0.3, '#2b2f33');
-  }
-  for (const x of [back, nose]) b.box(x, 2.95, 0, 0.35, 0.42, total + 0.5, x > 0 ? accent : WHITE);
-  b.box(nose + 0.01, 3.28, 0, 0.25, 0.1, total + 0.5, WHITE);
-  for (const z of [-total / 2 - 0.9, total / 2 + 0.9]) {
-    b.box(-0.2, 1.2, z, 3.9, 1.5, 0.9, WHITE);
-    b.box(-0.2, 0.75, z, 3.94, 0.35, 0.94, accent);
-    for (const x of [-1.4, 1.1]) {
-      b.tube([x, 0.42, z - 0.5], [x, 0.42, z + 0.5], 0.42, 0.42, '#1b1c1e', 16, true);
-      b.tube([x, 0.42, z + 0.5], [x, 0.42, z - 0.5], 0.2, 0.2, '#c9ccd0', 12, true);
+    // Partition: a quilted wall with rolled padding where the rider's knees go
+    b.box((back + nose) / 2, 0.86, z, nose - back - 0.1, 1.02, 0.09, PAD);
+    for (let x = back + 0.5; x < nose - 0.2; x += 0.5) b.box(x, 0.86, z, 0.02, 1.0, 0.1, PAD_SEAM);
+    b.tube([back + 0.06, 0.42, z], [nose - 0.06, 0.42, z], 0.07, 0.07, PAD_SEAM, 9);
+    b.tube([back + 0.06, 0.95, z], [nose - 0.06, 0.95, z], 0.085, 0.085, PAD, 10);
+    b.tube([back + 0.06, 1.42, z], [nose - 0.06, 1.42, z], 0.105, 0.105, CREAM, 12);
+    for (const x of [-1.15, -0.1, 0.95]) b.tube([x, 1.42, z], [x + 0.05, 1.42, z], 0.109, 0.109, PAD, 12);
+    b.box((back + nose) / 2, 0.12, z, nose - back, 0.1, 0.18, '#2b2f33');
+    // Uprights and rails
+    for (const x of [back, nose]) {
+      b.tube([x, 0, z], [x, roof, z], 0.06, 0.055, WHITE, 10);
+      b.tube([x, 0.5, z], [x, 1.75, z], 0.095, 0.095, x > 0 ? accent : PAD, 11);
+      b.tube([x, 1.75, z], [x, 1.8, z], 0.1, 0.1, CREAM, 11, true);
     }
+    b.tube([-0.05, 1.45, z], [-0.05, roof, z], 0.035, 0.035, WHITE, 7);
+    b.tube([back, 1.98, z], [nose, 1.98, z], 0.032, 0.032, WHITE, 7);
+    b.tube([back, roof, z], [nose, roof, z], 0.045, 0.045, WHITE, 7);
+    b.tube([nose, 2.02, z], [nose - 0.72, roof, z], 0.025, 0.025, WHITE, 6);
+    b.tube([back, 2.02, z], [back + 0.72, roof, z], 0.025, 0.025, WHITE, 6);
+    if (l < hippo.laneCount) {
+      // Tail gates are shut behind the horses
+      const near = z + (track.laneToLateralOffset(l + 0.5) - z) * 0.03;
+      const far = track.laneToLateralOffset(l + 0.5) - (near - z);
+      stallDoor(b, back, near, Math.sign(far - near), Math.abs(far - near) * 0.49, 0.42, 1.62, 1.86);
+      stallDoor(b, back, far, Math.sign(near - far), Math.abs(far - near) * 0.49, 0.42, 1.62, 1.86);
+    }
+  }
+  // Header beams, with a lattice girder along the front that carries the whole gate
+  for (const x of [back, nose]) b.box(x, 2.97, 0, 0.3, 0.4, total + 0.3, x > 0 ? accent : WHITE);
+  b.box(nose, 3.19, 0, 0.34, 0.05, total + 0.4, WHITE);
+  b.box(nose, 2.76, 0, 0.32, 0.04, total + 0.32, CREAM);
+  const half = total / 2;
+  b.tube([nose, 3.62, -half], [nose, 3.62, half], 0.05, 0.05, WHITE, 8);
+  const bays = hippo.laneCount * 2;
+  for (let i = 0; i < bays; i++) {
+    const z0 = -half + (i / bays) * total;
+    const z1 = -half + ((i + 1) / bays) * total;
+    b.tube([nose, i % 2 ? 3.62 : 3.2, z0], [nose, i % 2 ? 3.2 : 3.62, z1], 0.022, 0.022, WHITE, 5);
+  }
+  // The starter's lamp
+  b.box(nose, 3.86, 0, 0.3, 0.4, 0.5, '#23272b');
+  for (const z of [-0.12, 0.12]) b.tube([nose + 0.15, 3.86, z], [nose + 0.18, 3.86, z], 0.085, 0.085, z < 0 ? '#ffcf3a' : '#47ff8a', 14, true);
+  // Wheeled ends with a platform and steps for the handlers
+  for (const side of [-1, 1]) {
+    const z = side * (half + 0.95);
+    b.box(-0.05, 1.05, z, 3.7, 0.12, 1.1, '#3a4046');
+    b.box(-0.05, 0.8, z, 3.74, 0.38, 1.0, accent);
+    b.box(-0.05, 0.98, z, 3.76, 0.05, 1.12, CREAM);
+    for (const x of [-1.8, -0.05, 1.7]) b.tube([x, 1.1, z + side * 0.5], [x, 2.05, z + side * 0.5], 0.026, 0.026, WHITE, 7);
+    for (const y of [1.6, 2.05]) b.tube([-1.8, y, z + side * 0.5], [1.7, y, z + side * 0.5], 0.026, 0.026, WHITE, 7);
+    for (let i = 0; i < 3; i++) b.box(-2.15 - i * 0.24, 0.85 - i * 0.28, z, 0.26, 0.05, 0.7, STEEL);
+    for (const x of [-1.25, 1.15]) {
+      b.tube([x, 0.44, z - 0.52], [x, 0.44, z + 0.52], 0.44, 0.44, '#1b1c1e', 20, true);
+      b.tube([x, 0.44, z + 0.52], [x, 0.44, z - 0.52], 0.44, 0.44, '#1b1c1e', 20, true);
+      b.tube([x, 0.44, z], [x, 0.44, z + side * 0.54], 0.23, 0.23, '#c9ccd0', 14, true);
+      b.tube([x, 0.44, z], [x, 0.44, z + side * 0.57], 0.07, 0.07, '#6d747b', 10, true);
+    }
+    b.tube([1.8, 0.7, z], [3.0, 0.45, z], 0.05, 0.05, STEEL, 8);
   }
   const frame = new THREE.Mesh(b.build(), material);
   frame.castShadow = true;
+  frame.receiveShadow = true;
   group.add(frame);
 
   const numbers = canvasTexture(1024, 128, (c) => {
@@ -586,23 +656,24 @@ export function createStartGate(track: TrackGeometryEngine, material: THREE.Mate
   });
   const nb = new MeshBuilder();
   const doors: THREE.Group[] = [];
-  const doorMesh = new MeshBuilder();
-  doorMesh.box(0, 0, 0, 0.08, 1.05, width * 0.46, '#e9ecea');
-  doorMesh.box(0.01, 0, 0, 0.12, 0.68, width * 0.36, accent);
-  const doorGeo = doorMesh.build();
+  const [leftLeaf, rightLeaf] = [1, -1].map((dir) => {
+    const d = new MeshBuilder();
+    stallDoor(d, 0, 0, dir, width * 0.445, 0.4, 1.66, 2.02);
+    return d.build();
+  });
   for (let l = 0; l < hippo.laneCount; l++) {
     const z = track.laneToLateralOffset(l);
     const u = (l % 16) / 16;
+    const digit: [number, number, number, number] = hippo.clockwise ? [u + 0.0625, 0.05, u, 0.95] : [u, 0.05, u + 0.0625, 0.95];
     for (const [x, d] of [[nose + 0.19, 1], [back - 0.19, -1]] as const) {
       const r = 0.2;
-      if (d > 0) nb.quad([x, 2.75, z + r], [x, 2.75, z - r], [x, 3.15, z - r], [x, 3.15, z + r], '#ffffff', 1, [u, 0.05, u + 0.0625, 0.95]);
-      else nb.quad([x, 2.75, z - r], [x, 2.75, z + r], [x, 3.15, z + r], [x, 3.15, z - r], '#ffffff', 1, [u, 0.05, u + 0.0625, 0.95]);
+      if (d > 0) nb.quad([x, 2.75, z + r], [x, 2.75, z - r], [x, 3.15, z - r], [x, 3.15, z + r], '#ffffff', 1, digit);
+      else nb.quad([x, 2.75, z - r], [x, 2.75, z + r], [x, 3.15, z + r], [x, 3.15, z - r], '#ffffff', 1, digit);
     }
     for (const side of [-1, 1]) {
       const hinge = new THREE.Group();
-      hinge.position.set(nose, 1.0, z + side * width * 0.47);
-      const leaf = new THREE.Mesh(doorGeo, material);
-      leaf.position.z = -side * width * 0.235;
+      hinge.position.set(nose, 0, z + side * width * 0.45);
+      const leaf = new THREE.Mesh(side < 0 ? leftLeaf : rightLeaf, material);
       leaf.castShadow = true;
       hinge.add(leaf);
       group.add(hinge);
@@ -645,6 +716,10 @@ export function createVideoBoard(track: TrackGeometryEngine, material: THREE.Mat
   const ctx = canvas.getContext('2d');
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  if (track.config.clockwise) {
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.repeat.x = -1;
+  }
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(W, H),
     new THREE.MeshBasicMaterial({ map: texture, color: '#d8dce2', toneMapped: false })
@@ -745,10 +820,10 @@ export function createFloodlights(track: TrackGeometryEngine, material: THREE.Ma
     [track.straightLength * 0.95, halfW + 44],
     [track.straightLength * 0.2, -halfW - 24],
     [track.straightLength * 0.62, -halfW - 24],
-    [track.straightLength + Math.PI * track.turnRadius * 0.5, halfW + 18],
-    [track.straightLength + Math.PI * track.turnRadius + track.straightLength * 0.3, halfW + 18],
-    [track.straightLength + Math.PI * track.turnRadius + track.straightLength * 0.8, halfW + 18],
-    [track.lapLength - Math.PI * track.turnRadius * 0.5, halfW + 18],
+    [track.straightLength + (track.lapLength - 2 * track.straightLength) * 0.25, halfW + 18],
+    [track.lapLength / 2 + track.straightLength * 0.3, halfW + 18],
+    [track.lapLength / 2 + track.straightLength * 0.8, halfW + 18],
+    [track.lapLength - (track.lapLength - 2 * track.straightLength) * 0.25, halfW + 18],
   ];
   for (const [s, lat] of spots) {
     const p = track.sampleCenterline(s);
@@ -808,17 +883,21 @@ export function createFloodlights(track: TrackGeometryEngine, material: THREE.Ma
       group.add(s);
     }
   }
-  return { group, textures };
+  return { group, textures, heads: glows };
 }
 
 /** Far silhouettes: hills everywhere, a skyline for the city tracks. */
+/** Colour of the hills around the places that have their own. */
+const LAND: Record<string, string> = { balloons: '#b08a5e', tea: '#3c7a3a', snowpeaks: '#5f6b62', lake: '#7a7458', sunflowers: '#7c8a3c', bay: '#6d7a4c' };
+
 export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfig, night: boolean) {
   const rnd = seededRandom(hashString(hippo.id) ^ 77);
   const group = new THREE.Group();
   const theme = hippo.environmentTheme;
   const high = theme === 'highland' ? 1.9 : theme === 'steppe' ? 1.1 : theme === 'coastal' ? 1.2 : theme === 'mediterranean' ? 1.4 : 0.7;
-  const base = theme === 'steppe' ? '#6f6c46' : theme === 'mediterranean' ? '#4f6140' : '#3f5a3c';
-  for (let layer = 0; layer < 3; layer++) {
+  const base = LAND[hippo.landmark ?? ''] ?? (theme === 'steppe' ? '#6f6c46' : theme === 'mediterranean' ? '#4f6140' : '#3f5a3c');
+  // Places with a landscape of their own only need the farthest line of hills
+  for (let layer = hippo.landmark ? 2 : 0; layer < 3; layer++) {
     const b = new MeshBuilder();
     const r = 620 + layer * 170;
     const n = 96;
@@ -838,7 +917,8 @@ export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfi
     const m = new THREE.Mesh(b.build(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
     group.add(m);
   }
-  const towers = theme === 'metropolis' ? 34 : theme === 'arena' ? 22 : theme === 'coastal' ? 16 : 6;
+  if (hippo.landmark) group.add(createLandmark(hippo.landmark, track, rnd, night));
+  const towers = hippo.landmark && hippo.landmark !== 'bay' ? 0 : theme === 'metropolis' ? 34 : theme === 'arena' ? 22 : theme === 'coastal' ? 16 : 6;
   const facade = canvasTexture(128, 256, (c) => {
     c.fillStyle = night ? '#1a2130' : '#d8d5cc';
     c.fillRect(0, 0, 128, 256);

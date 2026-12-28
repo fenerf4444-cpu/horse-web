@@ -1,7 +1,7 @@
 import { setHaptics } from './utils/haptics';
 import { breakBetweenRaces, countRace, startAds, useAds, watchForReward } from './utils/ads';
 import { connectPhone, IS_APP, leaveApp } from './utils/platform';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { inOwnColours } from './engine/silkImage';
 import { OnBack, useRootBack } from './utils/backStack';
 import {
@@ -10,6 +10,7 @@ import {
   Camera,
   Check,
   Clapperboard,
+  Mic,
   ChevronLeft,
   ChevronRight,
   Coins,
@@ -43,7 +44,11 @@ import {
   RaceControllerHandle,
 } from './components/RaceCanvas3D';
 import { LiveRaceHud } from './components/LiveRaceHud';
+import { FilmMaker } from './components/ShareClip';
+import { clipCaption } from './engine/raceNewspaper';
 import { ReplayHud } from './components/ReplayHud';
+import { ControlsPanel } from './components/ControlsPanel';
+import { SoundPanel } from './components/SoundPanel';
 import { ReplayHud as ReplayState } from './engine/ReplayStage';
 import { PostRaceModal } from './components/PostRaceModal';
 import { SelectionStudioScreen } from './components/SelectionStudioScreen';
@@ -94,7 +99,6 @@ import {
 import {
   CareerSaveData,
   CareerStage,
-  CommentaryEvent,
   CosmeticGearItem,
   CosmeticGearSlot,
   GameSettings,
@@ -168,14 +172,13 @@ const INITIAL_HUD: HudSnapshot = {
   draftingActive: false,
   blockedAhead: false,
   curvature: 0,
-  laneAdvice: null,
+  freeSide: null,
   cameraMode: 'follow',
   minimapOutline: [],
   minimapFinish: 0,
   runners: [],
   weatherEventType: null,
   weatherEventLabel: null,
-  voiceError: null,
   startGate: {
     cursor: 8,
     locked: false,
@@ -222,7 +225,6 @@ export default function App() {
   const [raceRunKey, setRaceRunKey] = useState(0);
 
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
-  const [commentary, setCommentary] = useState<CommentaryEvent | null>(null);
   const [paused, setPaused] = useState(false);
   const [raceResult, setRaceResult] = useState<{
     summary: RaceResultSummary;
@@ -238,6 +240,7 @@ export default function App() {
   /** The last 400 metres are being filmed for sharing, so no menu music over them. */
   const [filming, setFilming] = useState(false);
   const [replayState, setReplayState] = useState<ReplayState | null>(null);
+  const [quickSettings, setQuickSettings] = useState(false);
   const [transitionBanner, setTransitionBanner] = useState<string | null>(null);
   const [tjkResumeContext, setTjkResumeContext] = useState<{
     dateStr?: string;
@@ -249,6 +252,8 @@ export default function App() {
 
   const currentHorse = HORSES.find((h) => h.id === save.selectedHorseId) ?? HORSES[2];
   const currentJockey = JOCKEYS.find((j) => j.id === save.selectedJockeyId) ?? JOCKEYS[0];
+
+  const musicLevel = settings.masterVolume * settings.musicVolume;
 
   const navigateScreen = useCallback(
     (next: ScreenId, cue: 'nav' | 'confirm' | 'back' | 'tab' = 'nav') => {
@@ -272,7 +277,7 @@ export default function App() {
             : screen === 'stable' || screen === 'select_horse' || screen === 'select_jockey' || screen === 'gear_shop' || screen === 'career'
               ? 'stable'
               : 'hub';
-    menuMusicEngine.setState(musicActive, settings.masterVolume, mood);
+    menuMusicEngine.setState(musicActive, musicLevel, mood);
     setMusicRunning(menuMusicEngine.isRunning());
 
     const unlock = () => {
@@ -296,19 +301,7 @@ export default function App() {
       window.removeEventListener('click', unlock, { capture: true });
       window.removeEventListener('keydown', unlock, { capture: true });
     };
-  }, [screen, introDone, resultsModalOpen, inReplay, filming, ads.playing, settings.masterVolume]);
-
-  useEffect(() => {
-    if (hud.phase === 'cooldown' || hud.phase === 'replay' || resultsModalOpen) {
-      if (commentary) setCommentary(null);
-      return;
-    }
-    if (!commentary) return;
-    const timer = window.setTimeout(() => {
-      setCommentary(null);
-    }, 3400);
-    return () => window.clearTimeout(timer);
-  }, [commentary, hud.phase, resultsModalOpen]);
+  }, [screen, introDone, resultsModalOpen, inReplay, filming, ads.playing, musicLevel]);
 
   useEffect(() => {
     if (screen !== 'hub' || dailyBonusOpen) return;
@@ -405,7 +398,6 @@ export default function App() {
       setResultsModalOpen(false);
       setInReplay(false);
       setPaused(false);
-      setCommentary(null);
       setHud(INITIAL_HUD);
       setRaceRunKey((k) => k + 1);
       setScreen('racing');
@@ -466,7 +458,6 @@ export default function App() {
         alreadyWonTrophy: alreadyWon,
         preferredGateZone: 'auto',
         stakesTier,
-        tacticalBriefing: prefs?.tacticalBriefing ?? 'balanced',
         rewardMultiplier,
         seed: prefs?.kuraSeed,
       });
@@ -548,7 +539,6 @@ export default function App() {
         existingRecordSec: existingRec,
         preferredGateZone: 'auto',
         stakesTier: cfg.preferences.stakesTier,
-        tacticalBriefing: cfg.preferences.tacticalBriefing,
         rewardMultiplier,
         seed: cfg.preferences.kuraSeed,
       });
@@ -605,7 +595,6 @@ export default function App() {
         existingRecordSec: existingRec,
         preferredGateZone: 'auto',
         stakesTier,
-        tacticalBriefing: prefs?.tacticalBriefing ?? 'balanced',
         rewardMultiplier,
         seed: prefs?.kuraSeed,
         regionalRace: {
@@ -771,18 +760,22 @@ export default function App() {
     (snap: HudSnapshot) => {
       if (!isTutorialRace || snap.phase !== 'racing') return;
       if (snap.raceTimeSec < 5) {
-        setTutorialHint('1/4 Yön: Parmağını sola sürükle ve iç kulvara geç. Virajda iç kulvar daha kısadır ve güç harcatmaz. (Klavye: A ve D)');
+        setTutorialHint(`1/4 Yön: ${settings.steerControl === 'buttons' ? 'Ok tuşlarıyla' : settings.steerControl === 'tilt' ? 'Telefonu eğerek' : 'Parmağını sürükleyerek'} iç kulvara geç. Virajda iç kulvar daha kısadır ve güç harcatmaz. (Klavye: A ve D)`);
       } else if (snap.pace && !snap.pace.stretch) {
         setTutorialHint(
           snap.blockedAhead
-            ? '3/4 Geçiş: Önün kapalı! Boş tarafa sürükle, ritimle sürerek rakibini geç.'
+            ? '3/4 Geçiş: Önün kapalı! Boş tarafa dön ve rakibini geç.'
+            : settings.tempoControl === 'buttons'
+            ? '2/4 Nefes: Rahat git. Nefesin beyaz çizginin gerisine düşerse Topla’ya bas, yetişsin. (Klavye: Boşluk artırır, S azaltır)'
             : '2/4 Ritim: Halka düğmeye kapandığı anda Sür’e dokun, at hızlanır. Nefes azalırsa Dizgini çek, geri dolar. (Klavye: Boşluk ve S)'
         );
       } else {
-        setTutorialHint('4/4 Son düzlük: Ritimle sür, Kamçı parlayınca halkada vur. Üst üste vurursan at küser! (Klavye: Shift)');
+        setTutorialHint(settings.tempoControl === 'buttons'
+          ? '4/4 Son düzlük: Önce İt. Nefesin bitişe yetince Bastır, Kamçı parlayınca vur. Üst üste vurursan at küser! (Klavye: Shift)'
+          : '4/4 Son düzlük: Ritimle sür, Kamçı parlayınca halkada vur. Üst üste vurursan at küser! (Klavye: Shift)');
       }
     },
-    [isTutorialRace]
+    [isTutorialRace, settings.steerControl, settings.tempoControl]
   );
 
   const handleRaceFinished = useCallback(
@@ -845,7 +838,6 @@ export default function App() {
     if (!loaded) return;
     setActiveSavedReplay(loaded);
     setSavedReplayKey((k) => k + 1);
-    setCommentary(null);
     setPaused(false);
     setReplayState(null);
     setScreen('saved_replay');
@@ -913,6 +905,21 @@ export default function App() {
     setResultsModalOpen(true);
     menuMusicEngine.unlock();
   }, []);
+
+  const film = useMemo<FilmMaker>(
+    () => ({
+      make: async (canvas, caption, onProgress, cut) => {
+        setFilming(true);
+        try {
+          return (await controllerRef.current?.filmRace(canvas, caption, onProgress, cut)) ?? null;
+        } finally {
+          setFilming(false);
+        }
+      },
+      cancel: () => controllerRef.current?.cancelFilm(),
+    }),
+    []
+  );
 
   const togglePause = useCallback(() => {
     if (resultsModalOpen || inReplay || hud.phase === 'cooldown') return;
@@ -996,7 +1003,7 @@ export default function App() {
 
         {!introDone && (
           <CinematicIntroOverlay
-            masterVolume={settings.masterVolume}
+            masterVolume={musicLevel}
             onComplete={() => {
               setIntroDone(true);
               setTitleRevealKey((k) => k + 1);
@@ -1006,6 +1013,31 @@ export default function App() {
           />
         )}
 
+        {introDone && quickSettings && (
+          <div className="absolute inset-0 z-30 bg-[#0d1c38]/75 flex items-center justify-center p-4" onClick={() => setQuickSettings(false)}>
+            <OnBack run={() => setQuickSettings(false)} />
+            <div className="anim-modal-enter w-full max-w-sm max-h-full overflow-y-auto clay-card p-5 flex flex-col gap-2.5" onClick={(e) => e.stopPropagation()}>
+              <h2 className="font-display-turf text-3xl font-black italic text-slate-900 text-center">Ayarlar</h2>
+              <SoundPanel settings={settings} onChange={updateSettings} />
+            <ControlsPanel settings={settings} onChange={updateSettings} />
+              <div role="radiogroup" aria-label="Görüntü kalitesi" className="clay-card-soft p-1.5 pl-3 rounded-2xl flex items-center justify-between gap-1 text-sm font-bold text-slate-800">
+                <span>Görüntü</span>
+                <span className="flex">
+                  {([['ultra', 'En iyi'], ['high', 'Yüksek'], ['medium', 'Orta'], ['low', 'Hafif']] as const).map(([id, label]) => (
+                    <button
+                      key={id} type="button" role="radio" aria-checked={settings.graphicsQuality === id}
+                      onClick={() => updateSettings({ ...settings, graphicsQuality: id })}
+                      className={`min-h-[44px] px-2 rounded-xl ${settings.graphicsQuality === id ? 'bg-amber-400 text-slate-900' : 'text-slate-700'}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </span>
+              </div>
+              <button type="button" onClick={() => setQuickSettings(false)} className="min-h-[50px] clay-cushion-amber font-extrabold text-base">Tamam</button>
+            </div>
+          </div>
+        )}
         {lastExitHint && <p className="exit-hint" role="status">Çıkmak için bir kez daha geri bas</p>}
         {introDone && (
           <div
@@ -1013,12 +1045,20 @@ export default function App() {
             className="relative z-10 h-full flex flex-col justify-between p-4 sm:p-10 lg:p-14 short:p-4 pointer-events-none"
           >
             {/* Top-right clay audio trigger when autoplay awaits first tap */}
-            <div className="flex justify-end pointer-events-auto">
-              {!musicRunning && settings.masterVolume > 0.01 && (
+            <div className="flex justify-end gap-2 pointer-events-auto">
+              <button
+                type="button"
+                onClick={() => { playUiSound('tab', settings.masterVolume, false); setQuickSettings(true); }}
+                className="min-h-[44px] px-4 py-2 clay-btn-cream clay-press text-sm font-extrabold flex items-center gap-2 whitespace-nowrap shrink-0"
+              >
+                <Settings className="w-4 h-4" />
+                <span>Ayarlar</span>
+              </button>
+              {!musicRunning && musicLevel > 0.01 && (
                 <button
                   type="button"
                   onClick={() => {
-                    menuMusicEngine.setState(true, settings.masterVolume, 'title');
+                    menuMusicEngine.setState(true, musicLevel, 'title');
                     menuMusicEngine.unlock();
                     window.setTimeout(() => setMusicRunning(menuMusicEngine.isRunning()), 80);
                   }}
@@ -1061,7 +1101,7 @@ export default function App() {
                 <button
                   onClick={() => {
                     unlockSharedAudioContext();
-                    menuMusicEngine.setState(true, settings.masterVolume, 'stable');
+                    menuMusicEngine.setState(true, musicLevel, 'stable');
                     menuMusicEngine.unlock();
                     setScreen('career');
                   }}
@@ -1074,7 +1114,7 @@ export default function App() {
                 <button
                   onClick={() => {
                     unlockSharedAudioContext();
-                    menuMusicEngine.setState(true, settings.masterVolume, 'map');
+                    menuMusicEngine.setState(true, musicLevel, 'map');
                     menuMusicEngine.unlock();
                     setScreen('tjk_live');
                   }}
@@ -1088,7 +1128,7 @@ export default function App() {
                   <button
                     onClick={() => {
                       unlockSharedAudioContext();
-                      menuMusicEngine.setState(true, settings.masterVolume, 'hub');
+                      menuMusicEngine.setState(true, musicLevel, 'hub');
                       menuMusicEngine.unlock();
                       setScreen('calendar');
                     }}
@@ -1101,7 +1141,7 @@ export default function App() {
                   <button
                     onClick={() => {
                       unlockSharedAudioContext();
-                      menuMusicEngine.setState(true, settings.masterVolume, 'hub');
+                      menuMusicEngine.setState(true, musicLevel, 'hub');
                       menuMusicEngine.unlock();
                       setScreen('hub');
                     }}
@@ -1605,7 +1645,7 @@ export default function App() {
                               }}
                               className="text-amber-700 underline"
                             >
-                              {regionalTotalWins}/110 Bölge
+                              {regionalTotalWins}/{HIPPODROMES.length * 10} Bölge
                             </button>
                           </span>
                         </div>
@@ -2212,7 +2252,6 @@ export default function App() {
           controllerRef={controllerRef}
           onHudUpdate={setHud}
           onReplayUpdate={setReplayState}
-          onCommentary={setCommentary}
           onRaceFinished={() => {}}
           onPauseToggle={() => {}}
         />
@@ -2260,7 +2299,6 @@ export default function App() {
           controllerRef={controllerRef}
           onHudUpdate={setHud}
           onReplayUpdate={setReplayState}
-          onCommentary={setCommentary}
           onRaceFinished={handleRaceFinished}
           onPauseToggle={togglePause}
           tutorialHook={isTutorialRace ? handleTutorialHook : undefined}
@@ -2274,13 +2312,13 @@ export default function App() {
             title={activeRaceConfig?.raceName ?? ''}
             controls={() => controllerRef.current?.replay ?? null}
             canChooseScope
+            share={raceResult ? { film, caption: clipCaption(raceResult.summary, raceResult.photoEntry) } : undefined}
             onExit={leaveReplay}
           />
         )
       ) : (
         <LiveRaceHud
           hud={hud}
-          commentary={commentary}
           settings={settings}
           controllerRef={controllerRef}
           onPause={togglePause}
@@ -2313,7 +2351,7 @@ export default function App() {
 
       {paused && !resultsModalOpen && (
         <div className="absolute inset-0 z-30 bg-[#0d1c38]/75 flex items-center justify-center p-4">
-          <div className="anim-modal-enter w-full max-w-sm clay-card p-6 flex flex-col gap-3 text-center">
+          <div className="anim-modal-enter w-full max-w-sm max-h-full overflow-y-auto clay-card p-5 flex flex-col gap-2.5 text-center">
             <h2 className="font-display-turf text-3xl font-black italic text-slate-900">
               Yarış Duraklatıldı
             </h2>
@@ -2347,6 +2385,8 @@ export default function App() {
               <span className="flex items-center gap-2"><Clapperboard className="w-4 h-4" /> Sinematik geçişler</span>
               <span>{settings.cinematicOvertakes ? 'Açık' : 'Gizli'}</span>
             </button>
+            <SoundPanel settings={settings} onChange={updateSettings} />
+            <ControlsPanel settings={settings} onChange={updateSettings} />
             <button
               onClick={leaveRace}
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
@@ -2394,17 +2434,7 @@ export default function App() {
             setInReplay(true);
             controllerRef.current?.startReplay(scope);
           }}
-          film={{
-            make: async (canvas, caption, onProgress) => {
-              setFilming(true);
-              try {
-                return (await controllerRef.current?.filmFinish(canvas, caption, onProgress)) ?? null;
-              } finally {
-                setFilming(false);
-              }
-            },
-            cancel: () => controllerRef.current?.cancelFilm(),
-          }}
+          film={film}
           onUpgradeHorse={() => setScreen('stable')}
           onDoublePrize={ads.rewardReady && !isTutorialRace ? earnTokens : undefined}
           onBackToTjkProgram={

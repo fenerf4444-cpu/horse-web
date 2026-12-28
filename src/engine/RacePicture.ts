@@ -12,7 +12,12 @@ export interface PictureState {
   /** 0..1 how hard the edges of the picture rush past. */
   rush: number;
   time: number;
+  /** What sticks to the rider's goggles, and 0..1 of sand or spray in the air before them. */
+  grit?: { texture: THREE.Texture; haze: number; color: THREE.Color } | null;
 }
+
+const NOTHING = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+NOTHING.needsUpdate = true;
 
 /**
  * The lens in front of the finished frame: light that spills around the sun, rain on the glass, speed at the edges
@@ -69,9 +74,10 @@ export class RacePicture {
     this.final = pass(
       {
         tFrame: null, tGlow: null, uSun: new THREE.Vector2(), uSunColor: new THREE.Color(), uSunOn: 0, uAspect: 1, uDrops: 0, uRush: 0, uTime: 0,
+        tGrit: NOTHING, uHaze: 0, uGrit: new THREE.Color(),
       },
       /* glsl */ `
-      uniform sampler2D tFrame, tGlow; uniform vec2 uSun; uniform vec3 uSunColor;
+      uniform sampler2D tFrame, tGlow, tGrit; uniform vec2 uSun; uniform vec3 uSunColor, uGrit; uniform float uHaze;
       uniform float uSunOn, uAspect, uDrops, uRush, uTime; varying vec2 vUv;
       vec3 rnd3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
       /** One sheet of drops: xy = way the glass bends the picture, z = cover, w = how round the edge is. */
@@ -82,7 +88,10 @@ export class RacePicture {
         vec3 k = rnd3(vec3(id + 17.0, seed + turn));
         if (k.z > uDrops * 0.62) return vec4(0.0);
         // A drop lands, sits, then lets go and runs down
-        vec2 at = (k.xy - 0.5) * 0.62; float run = smoothstep(0.62, 1.0, t); at.y -= run * run * 0.34;
+        vec2 at = (k.xy - 0.5) * 0.62; float run = smoothstep(0.62, 1.0, t);
+        // Standing still it runs down, at a gallop the wind drives it out to the rim
+        vec2 out_ = normalize(id + 0.5 - n * vec2(0.5 * uAspect, 0.45) + 0.01);
+        at += run * run * 0.34 * mix(vec2(0.0, -1.0), out_, clamp(uRush * 1.4, 0.0, 0.85));
         float r = (0.035 + 0.095 * k.x * k.x) * smoothstep(0.0, 0.03, t) * (1.0 - smoothstep(0.82, 1.0, t));
         vec2 d = f - at; d.y *= mix(0.86, 0.6, run); d.x *= 1.0 + 0.25 * run * step(0.0, d.y) * d.y / max(r, 0.01);
         float l = length(d) / max(r, 0.001);
@@ -114,6 +123,18 @@ export class RacePicture {
           seen += 0.65 * smoothstep(0.34, 0.12, length(drop.xy - vec2(-0.34, 0.42)));
           col = mix(col, seen, drop.z * 0.92);
         }
+        if (uHaze > 0.01) {
+          // Sand in the air: a veil that thickens low in the picture and grains that shoot outwards past the eyes
+          float a = atan(c.y, c.x * uAspect), rr = length(c * vec2(uAspect, 1.0));
+          vec2 cell = vec2(floor(a * 34.0), 0.0); float lane = rnd3(vec3(cell, 3.0)).x;
+          float fly = fract(lane * 7.0 - uTime * (2.2 + 2.6 * lane) + 0.0); float at = 0.10 + fly * fly * 1.0;
+          float grain = step(1.0 - uHaze * 0.55, rnd3(vec3(cell, floor(lane * 7.0 - uTime * (2.2 + 2.6 * lane)) + 9.0)).y)
+            * smoothstep(0.075 * at + 0.004, 0.0, abs(rr - at)) * smoothstep(0.5, 0.18, abs(fract(a * 34.0) - 0.5)) * smoothstep(0.1, 0.3, at);
+          float veil = uHaze * (0.05 + 0.26 * smoothstep(0.75, 0.05, uv.y));
+          col = mix(col, uGrit, clamp(veil + grain * 0.62, 0.0, 0.8));
+        }
+        vec4 grit = texture2D(tGrit, uv);
+        if (grit.a > 0.004) col = col * (1.0 - grit.a) + grit.rgb * (0.35 + 0.85 * dot(uGrit, vec3(0.6)));
         vec3 glow = texture2D(tGlow, uv).rgb;
         vec2 s = (uv - uSun) * vec2(uAspect, 1.0); float ds = length(s);
         glow = glow * 0.5 + uSunColor * uSunOn * (0.30 * exp(-ds * 4.0) + 0.07 * exp(-ds * 1.2));
@@ -121,13 +142,13 @@ export class RacePicture {
         // Film grade: quieter colour, more depth, darker corners
         float l = dot(col, vec3(0.3, 0.59, 0.11));
         // Real film light keeps the greens and yellows quiet; only the strong reds stay strong
-        col = mix(vec3(l), col, 0.84 + 0.30 * smoothstep(0.02, 0.22, col.r - max(col.g, col.b))
+        col = mix(vec3(l), col, 0.95 + 0.30 * smoothstep(0.02, 0.22, col.r - max(col.g, col.b))
           + 0.45 * smoothstep(0.08, 0.45, col.r - col.b) * smoothstep(0.45, 0.8, l));
         // Grass keeps its own colour when low light turns everything else to honey
         float grass = smoothstep(0.0, 0.07, col.g - col.b) * smoothstep(-0.10, -0.01, col.g - col.r) * (1.0 - smoothstep(0.03, 0.12, col.g - col.r)) * (1.0 - smoothstep(0.42, 0.62, l));
         col = mix(col, vec3(l) + (col - vec3(l)) * 1.18 + l * vec3(-0.17, 0.085, -0.03), grass * 0.45);
         col = mix(col, col * col * (3.0 - 2.0 * col), 0.30);
-        col *= 1.0 - 0.34 * smoothstep(0.35, 1.05, length((uv - 0.5) * vec2(min(uAspect, 1.5), 1.05)));
+        col *= 1.0 - 0.24 * smoothstep(0.35, 1.05, length((uv - 0.5) * vec2(min(uAspect, 1.5), 1.05)));
         gl_FragColor = vec4(col, 1.0);
       }`
     );
@@ -184,6 +205,9 @@ export class RacePicture {
     u.uDrops.value = p.drops;
     u.uRush.value = p.rush;
     u.uTime.value = p.time % 600;
+    u.tGrit.value = p.grit?.texture ?? NOTHING;
+    u.uHaze.value = p.grit?.haze ?? 0;
+    if (p.grit) u.uGrit.value.copy(p.grit.color);
     this.draw(this.final, null);
   }
 

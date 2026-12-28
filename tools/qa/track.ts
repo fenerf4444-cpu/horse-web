@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { courseFor } from '../../src/data/tracks';
 import { HIPPODROMES, HORSES, JOCKEYS } from '../../src/data/roster';
 import { buildHorseRig, preloadHorseGlbModel, updateHorseRigAnimation } from '../../src/engine/HorseMeshBuilder';
 import { buildRaceEnvironment } from '../../src/engine/RaceEnvironment';
@@ -13,7 +14,7 @@ document.body.appendChild(renderer.domElement);
 const w = window as unknown as Record<string, unknown>;
 w.show = async (o: any) => {
   renderer.setSize(o.w, o.h);
-  const track = new TrackGeometryEngine(HIPPODROMES[o.hippo ?? 0], o.dist ?? 1600);
+  const track = new TrackGeometryEngine(courseFor(HIPPODROMES[o.hippo ?? 0], o.surface), o.dist ?? 1600);
   const env = buildRaceEnvironment({ renderer, track, surface: o.surface, weather: o.weather, isSoftwareGl: false, quality: o.quality ?? 'high' });
   await Promise.all([env.ready, preloadHorseGlbModel()]);
   const cam = new THREE.PerspectiveCamera(o.fov ?? 55, o.w / o.h, 0.14, 1300);
