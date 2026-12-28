@@ -232,7 +232,7 @@ async function main() {
   check('whoever comes after the start gets a room of their own', next.client.view.room!.players.length === 1);
 }
 const bred = (name: string, coat: string, trained: number[], more: object = {}) => ({
-  look: { mane: 'crown', forelock: 'plait', tie: 'red' }, gear: { charm: 'gear_charm_nazar' }, ...more,
+  look: { mane: 'net', forelock: 'long', tie: 2 }, gear: { charm: 'gear_charm_nazar' }, ...more,
   own: { name, coat, blaze: true, socks: [true, false, false, true], style: 'stalker', trip: 'middle', ground: 'turf', trained },
 }) as unknown as Dress;
 
@@ -277,7 +277,7 @@ async function rough() {
   await until('the gates of the second race', () => host.sim?.phase === 'racing' && guest.sim?.phase === 'racing', 20_000);
 
   const own = [host, guest].map((r) => r.sim!.horses[indexOf(host)]);
-  check('everybody sees the same own horse', own[0].id === own[1].id && own[0].profile.visuals.coatHex === own[1].profile.visuals.coatHex && JSON.stringify(own[0].effectiveStats) === JSON.stringify(own[1].effectiveStats) && own[0].profile.look?.mane === own[1].profile.look?.mane, `${own[0].id} ${own[0].profile.look?.mane}`);
+  check('everybody sees the same own horse', own[0].id === own[1].id && own[0].profile.visuals.coatHex === own[1].profile.visuals.coatHex && JSON.stringify(own[0].effectiveStats) === JSON.stringify(own[1].effectiveStats) && own.every((h) => h.profile.look?.mane === 'net'), `${own[0].id} ${own[0].profile.look?.mane}`);
   const parts = [host, guest].map((r) => JSON.stringify([r.sim!.story.shape, r.sim!.story.runaway, [...r.sim!.story.gate]]));
   const ridden = card.field.flatMap((f, i) => (f.seat === null ? [] : [host.sim!.horses[i].id]));
   check('the story of the race is the same everywhere and leaves the riders alone', parts[0] === parts[1] && !ridden.some((id) => host.sim!.story.gate.has(id) || host.sim!.story.runaway === id), parts[0]);

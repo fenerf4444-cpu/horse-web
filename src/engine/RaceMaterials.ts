@@ -642,6 +642,12 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
     side: THREE.DoubleSide,
     alphaTest: 0.34,
     alphaToCoverage: true,
+    // The strands' alpha is for the coverage only: left in the picture, the page behind the canvas shines through the hair
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.ZeroFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.OneFactor,
     envMapIntensity: 0.7,
   });
   patch(
