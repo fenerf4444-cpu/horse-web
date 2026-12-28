@@ -28,6 +28,8 @@ function canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D)
   return t;
 }
 
+/** About how far apart the posts of the rails stand; the lap is divided evenly. */
+export const RAIL_POST_METERS = 3.75;
 /** Running rails: fat white top rail and a thin one under it, on green goose-neck posts. Split in chunks so culling works. */
 export function createRails(track: TrackGeometryEngine, material: THREE.Material): THREE.Group {
   const group = new THREE.Group();
@@ -37,8 +39,7 @@ export function createRails(track: TrackGeometryEngine, material: THREE.Material
     { lat: halfW + 0.45, lean: -0.42 },
     { lat: -halfW - 3.6 - 13.4, lean: 0.3 },
   ];
-  const step = 3.75;
-  const total = Math.floor(track.lapLength / step);
+  const total = Math.floor(track.lapLength / RAIL_POST_METERS);
   const perChunk = 20;
   for (const { lat, lean } of sides) {
     for (let c = 0; c < total; c += perChunk) {

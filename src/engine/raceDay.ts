@@ -137,12 +137,16 @@ export function drawStory(race: RaceTerms, field: readonly (Bred & { style: Runn
     .sort((a, b) => Number(b.style === 'front_runner') - Number(a.style === 'front_runner') || draw(race.seed, a.id, 'bold') - draw(race.seed, b.id, 'bold'));
   if (shape === 'breakaway' && !bold.length) shape = 'hot';
   const gate = new Map<string, GateMoment>();
-  for (const h of field) {
+  let down = false;
+  for (const h of [...field].sort((a, b) => (a.id < b.id ? -1 : 1))) {
     const mood = days.get(h.id)?.mood;
     let at = draw(race.seed, h.id, 'gate');
-    for (const [kind, share] of GATE_MOMENTS) {
+    for (const [what, share] of GATE_MOMENTS) {
+      // One of them on its nose is a drama, three are a farce
+      const kind: GateMoment['kind'] = what === 'stumble' && down ? 'slow' : what;
       const suits = (mood === 'nervous' && kind !== 'flyer') || (mood === 'sleepy' && kind === 'slow') || (mood === 'fiery' && kind === 'flyer');
       if ((at -= share * (suits ? 2 : 1)) >= 0) continue;
+      down ||= kind === 'stumble';
       const long = draw(race.seed, h.id, 'gate', kind);
       gate.set(h.id, { kind, seconds: kind === 'swerve' ? 0.8 + long * 0.9 : 0.8 + long * 0.35, side: draw(race.seed, h.id, 'side') < 0.5 ? -1 : 1 });
       break;

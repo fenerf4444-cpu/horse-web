@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CameraMode, HorseSimState } from '../types/game';
+import { RAIL_POST_METERS } from './environment/structures';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 
 // Module-scope reusable math helpers (Zero GC in render loop)
@@ -508,7 +509,10 @@ export class CameraDirector {
     if ((busy && SIDE_ON.has(next[0])) || hidden(next[0])) next = ['chase', 3];
     if (next[0] !== this.angle) this.cutPending = true;
     if (next[0] === 'flyby') {
-      const spot = track.sampleHorsePosition(player.distance + player.speedMs * next[1] * 0.6, 0);
+      // Half way between two posts of the rail, so none of them fills the lens
+      const gap = track.lapLength / Math.floor(track.lapLength / RAIL_POST_METERS);
+      const arc = track.raceDistanceToArcS(player.distance + player.speedMs * next[1] * 0.6);
+      const spot = track.sampleHorsePosition((Math.floor(arc / gap) + 0.5) * gap - track.startArcS, 0);
       // On its tripod behind the rail, or in the grass at the foot of it with the hooves coming down on the lens
       const inGrass = Math.random() < 0.5;
       this.postHeight = inGrass ? 0.46 : 1.55;
