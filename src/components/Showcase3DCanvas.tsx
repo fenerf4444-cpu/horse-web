@@ -21,6 +21,8 @@ interface Showcase3DCanvasProps {
   onHorseTap?: () => void;
   /** Part of a page that scrolls: up and down moves the page, sideways turns the horse. */
   inPage?: boolean;
+  /** Goes up to one part of the horse instead of showing all of it: metres in front of and above its middle, distance, and side. */
+  focus?: { x: number; y: number; dist: number; yaw: number };
 }
 
 const _look = new THREE.Vector3();
@@ -38,10 +40,11 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
   inPage = false,
   number = 1,
   onHorseTap,
+  focus,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const propsRef = useRef({ mode, horse, jockey, autoRotate, equippedGear, number, onHorseTap });
-  propsRef.current = { mode, horse, jockey, autoRotate, equippedGear, number, onHorseTap };
+  const propsRef = useRef({ mode, horse, jockey, autoRotate, equippedGear, number, onHorseTap, focus });
+  propsRef.current = { mode, horse, jockey, autoRotate, equippedGear, number, onHorseTap, focus };
   const [contextLost, setContextLost] = useState(false);
   const [dressed, setDressed] = useState(false);
 
@@ -54,7 +57,7 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
   const tapBounceRef = useRef(0);
   const rebuildRigRef = useRef<(() => void) | null>(null);
 
-  const gearKey = JSON.stringify(equippedGear ?? {});
+  const gearKey = JSON.stringify([equippedGear ?? {}, horse.look, horse.visuals]);
   useEffect(() => {
     rebuildRigRef.current?.();
   }, [horse.id, jockey.id, jockey.silkPrimary, jockey.silkSecondary, number, gearKey]);
@@ -123,6 +126,8 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
     env.scene.add(camera);
 
     let rig: HorseRig | null = null;
+    /** Where the camera has got to on its way to `focus`. */
+    const eye = { x: 0, y: 0, dist: 0, yaw: HOME_YAW };
     const setupRig = () => {
       if (disposed || isContextLost) return;
       if (rig) {
@@ -223,7 +228,11 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
       const focusY = jockeyView ? 1.95 : 1.3;
       const dist = (framed ? Math.max(4.3, 4.9 / aspect) : jockeyView ? (portrait ? 4 : 3.4) : portrait ? (cur.mode === 'hub' ? 8 : picking ? 8.6 : 6.2) : picking ? 7.4 : 5.4) * zoomOffsetRef.current;
       const sway = cur.autoRotate && !draggingRef.current ? Math.sin(elapsed * 0.22) * 0.42 : 0;
-      const yaw = HOME_YAW + yawOffsetRef.current + sway;
+      const goal = cur.focus ?? { x: 0, y: focusY, dist, yaw: HOME_YAW };
+      const pull = eye.dist === 0 ? 1 : 1 - Math.exp(-dt * 5);
+      for (const k of ['x', 'y', 'yaw'] as const) eye[k] += (goal[k] - eye[k]) * pull;
+      eye.dist += ((cur.focus ? goal.dist * (portrait ? 1.35 : 1) * zoomOffsetRef.current : dist) - eye.dist) * pull;
+      const yaw = eye.yaw + yawOffsetRef.current + sway * (cur.focus ? 0.4 : 1);
       const pitch = pitchOffsetRef.current;
       camera.aspect = aspect;
       camera.fov = framed ? 42 : portrait ? 56 : 40;
@@ -233,13 +242,13 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
       else camera.clearViewOffset();
       camera.updateProjectionMatrix();
       camera.position.set(
-        Math.cos(yaw) * Math.cos(pitch) * dist,
-        Math.max(0.35, focusY + Math.sin(pitch) * dist),
-        Math.sin(yaw) * Math.cos(pitch) * dist
+        eye.x + Math.cos(yaw) * Math.cos(pitch) * eye.dist,
+        Math.max(0.35, eye.y + Math.sin(pitch) * eye.dist),
+        Math.sin(yaw) * Math.cos(pitch) * eye.dist
       );
       stage.updateMatrixWorld();
       stage.localToWorld(camera.position);
-      _look.set(0, focusY, 0);
+      _look.set(eye.x, eye.y, 0);
       camera.lookAt(stage.localToWorld(_look));
 
       env.updateWeatherAndEffects(dt, NO_RUNNERS, stage.position, true, undefined, true);

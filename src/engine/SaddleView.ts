@@ -44,6 +44,8 @@ export interface SaddleFrame {
 
 export interface SaddleView {
   group: THREE.Group;
+  /** Off for a mane that is cut or plaited; the rider then sees that one. */
+  looseMane: (on: boolean) => void;
   update: (f: SaddleFrame) => void;
   dispose: () => void;
 }
@@ -400,6 +402,7 @@ export function createSaddleView(body: THREE.BufferGeometry, hair: THREE.Color, 
 
   return {
     group,
+    looseMane: (on) => { hairMesh.visible = on; },
     update,
     dispose: () => {
       for (const g of [hairGeo, reinGeo, shaft.geometry, handle.geometry, flap.geometry]) g.dispose();

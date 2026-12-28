@@ -1,4 +1,5 @@
 import { WEATHER_NAMES } from './weather';
+import type { HorseLook } from './look';
 import { shortHorse, shortPerson } from './names';
 import {
   AchievementDef,
@@ -438,7 +439,17 @@ const STABLE: HorseProfile[] = [
     },
   },
 ];
-export const HORSES: HorseProfile[] = STABLE.map((h) => ({ ...h, name: shortHorse(h.name), fullName: h.name }));
+/** Not every horse comes to the races with its mane loose. */
+const TURNED_OUT: Record<string, HorseLook> = {
+  karayel: { mane: 'short', forelock: 'short', tie: 0 },
+  ribella: { mane: 'braids', forelock: 'braid', tie: 6 },
+  yavuzstar: { mane: 'buns', forelock: 'bun', tie: 0 },
+  hizlibatur: { mane: 'roached', forelock: 'thin', tie: 0 },
+  ayabakan: { mane: 'running', forelock: 'normal', tie: 3 },
+  piano_sonata: { mane: 'wavy', forelock: 'long', tie: 0 },
+  bosphorus_star: { mane: 'parted', forelock: 'parted', tie: 0 },
+};
+export const HORSES: HorseProfile[] = STABLE.map((h) => ({ ...h, name: shortHorse(h.name), fullName: h.name, look: TURNED_OUT[h.id] }));
 
 const RIDERS: JockeyProfile[] = [
   {

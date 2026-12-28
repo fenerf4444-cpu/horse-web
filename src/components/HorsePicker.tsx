@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
-import { HORSES, JOCKEYS } from '../data/roster';
+import { JOCKEYS } from '../data/roster';
+import { stableHorses } from '../data/stable';
 import { signatureOf } from '../data/signatures';
 import { playUiSound } from '../engine/AudioEngine';
 import { distanceMisfit, LEG_TYPES } from '../engine/pacing';
@@ -59,8 +60,9 @@ export function distanceNote(range: [number, number], meters: number): { ok: boo
 /** Full-screen horse choice, laid over the live 3D stage that shows the horse being considered. */
 export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
   const { save, masterVolume, race, suitability, onBack } = props;
-  const index = Math.max(0, HORSES.findIndex((h) => h.id === props.horseId));
-  const horse = HORSES[index];
+  const horses = stableHorses();
+  const index = Math.max(0, horses.findIndex((h) => h.id === props.horseId));
+  const horse = horses[index];
   const [, planChanged] = useState(0);
   const plan = planFor(horse);
   const day = race?.seed === undefined ? null : dayForm({ ...race, seed: race.seed }, horse);
@@ -74,7 +76,7 @@ export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
 
   const pick = (i: number) => {
     playUiSound('tab', masterVolume, false);
-    props.onHorse(HORSES[(i + HORSES.length) % HORSES.length].id);
+    props.onHorse(horses[(i + horses.length) % horses.length].id);
   };
   const pickRef = useRef(pick);
   pickRef.current = pick;
@@ -124,7 +126,7 @@ export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
       </div>
 
       <div className="hp-strip" ref={stripRef}>
-        {HORSES.map((h, i) => {
+        {horses.map((h, i) => {
           const fit = suitability?.(h);
           return (
             <button key={h.id} type="button" className="hp-horse" aria-pressed={i === index} onClick={() => pick(i)}>

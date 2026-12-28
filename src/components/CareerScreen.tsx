@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { OnBack } from '../utils/backStack';
 import { ArrowLeft, Check, Dumbbell, Lock, Plus } from 'lucide-react';
 import { HIPPODROMES, HORSES, JOCKEYS } from '../data/roster';
+import { findHorse } from '../data/stable';
 import { CHAPTERS, NEW_HORSE, PROLOGUE, StoryLine, StoryOption, TWIST_TEXT } from '../data/story';
 import { playUiSound } from '../engine/AudioEngine';
 import {
@@ -34,7 +35,7 @@ type Scene = { title: string; lines: StoryLine[]; then: () => void; back?: () =>
 
 export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, outcome, onOutcomeSeen, onSave, onRace, onStable, onBack }) => {
   const story = save.story;
-  const horse = HORSES.find((h) => h.id === save.selectedHorseId) ?? HORSES[0];
+  const horse = findHorse(save.selectedHorseId) ?? HORSES[0];
   const jockey = JOCKEYS.find((j) => j.id === save.selectedJockeyId) ?? JOCKEYS[0];
   const [market, setMarket] = useState(false);
   const [asking, setAsking] = useState<string | null>(null);
@@ -76,7 +77,7 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
   const rights = rightsLeft(story);
   // What the villains are up to is only known once the scene has been heard
   const twist = !done && story.heard >= no ? twistOf(story) : undefined;
-  const collected = story.horses.length === HORSES.length;
+  const collected = HORSES.every((h) => story.horses.includes(h.id));
 
   const race = () => {
     playUiSound('confirm', masterVolume, false);
@@ -205,7 +206,7 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
 
         <nav className="cs-horses" aria-label="Atların">
           {story.horses.map((id) => {
-            const h = HORSES.find((x) => x.id === id)!;
+            const h = findHorse(id)!;
             return (
               <button key={id} type="button" aria-pressed={id === horse.id} onClick={() => { playUiSound('tab', masterVolume, false); put(story, id); }}>
                 <img src={portraitOf(id)} alt="" /><span>{h.name}</span>

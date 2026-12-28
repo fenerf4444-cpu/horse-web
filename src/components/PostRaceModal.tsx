@@ -203,11 +203,12 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                   ))}
                 </ol>
               </section>
-              {(summary.trophyWon || summary.dare || summary.isNewRecord || Boolean(summary.tokensEarned) || summary.unlockedAchievements.length > 0) && (
+              {(summary.trophyWon || summary.trainingEarned || summary.dare || summary.isNewRecord || Boolean(summary.tokensEarned) || summary.unlockedAchievements.length > 0) && (
                 <section className="prz-card prz-prizes">
                   <h2>Kazandıkların</h2>
                   {summary.trophyWon && <p><Trophy /> {summary.trophyWon}</p>}
                   {summary.isNewRecord && <p><Sparkles /> Yeni kişisel rekor</p>}
+                  {Boolean(summary.trainingEarned) && <p><Sparkles /> Atın {summary.trainingEarned} GP kazandı, ahırda güçlendirebilirsin</p>}
                   {Boolean(summary.tokensEarned) && <p><Sparkles /> {(summary.tokensEarned ?? 0) * (doubled ? 2 : 1)} jeton{doubled && ', ikiye katlandı'}</p>}
                   {Boolean(summary.tokensEarned) && !doubled && onDoublePrize && (
                     <button type="button" className="prz-big sky" onClick={() => void onDoublePrize(summary.tokensEarned ?? 0).then((paid) => paid && setDoubled(true))}>

@@ -1,3 +1,5 @@
+import type { HorseLook } from '../data/look';
+import type { OwnHorse } from '../data/ownHorse';
 import type { DayForm } from '../engine/raceDay';
 import type { AnnouncerLanguage } from '../engine/announcer/phrases';
 export type SurfaceType = 'turf' | 'dirt' | 'synthetic';
@@ -123,6 +125,10 @@ export interface HorseProfile {
   morphology: HorseMorphology;
   visuals: HorseVisuals;
   defaultGear?: EquippedHorseGear;
+  /** Mane and forelock; natural when absent. */
+  look?: HorseLook;
+  /** Ridden by a person: its own saddle cloth is shown on every phone. */
+  ownCloth?: boolean;
 }
 
 export interface JockeySpecialty {
@@ -342,7 +348,10 @@ export interface TrackRecord {
   achievedAt: number;
 }
 
-export type CosmeticGearSlot = 'headgear' | 'bridle' | 'saddle_pad' | 'leg_wraps';
+export type CosmeticGearSlot = 'headgear' | 'bridle' | 'saddle_pad' | 'leg_wraps' | 'charm';
+
+/** Ornaments, modelled in src/engine/ManeStyles.ts. */
+export type CharmStyle = 'nazar' | 'plume' | 'garland' | 'collar' | 'bells';
 
 export type CosmeticStyleVariant =
   | 'ear_bonnet'
@@ -353,7 +362,8 @@ export type CosmeticStyleVariant =
   | 'pro_leather'
   | 'royal_trim'
   | 'wrap_classic'
-  | 'wrap_chevron';
+  | 'wrap_chevron'
+  | CharmStyle;
 
 export interface CosmeticGearItem {
   id: string;
@@ -439,6 +449,10 @@ export interface CareerSaveData {
   clearedStages: Record<number, { bestRank: number; trophyWon: boolean; bestTimeSec: number }>;
   regionalProgress?: Record<string, RegionalRaceProgress>;
   horseUpgrades: Record<string, HorseUpgradeState>;
+  /** The horse the player bred and named; src/data/stable.ts turns it into a runner. */
+  ownHorse?: OwnHorse;
+  /** Mane and forelock by horse. */
+  looks?: Record<string, HorseLook>;
   horseRecords: Record<
     string,
     {
@@ -795,6 +809,8 @@ export interface RaceResultSummary {
   xpBreakdown: XpBreakdownItem[];
   totalXp: number;
   skillPointsEarned: number;
+  /** Points the player's own horse earned for its place. */
+  trainingEarned?: number;
   tokensEarned?: number;
   trophyWon: string | null;
   /** Outcome of the rival's challenge. */

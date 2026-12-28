@@ -5,6 +5,7 @@ export const COSMETIC_SLOT_LABELS: Record<CosmeticGearSlot, string> = {
   bridle: 'Yarış Başlığı',
   saddle_pad: 'Eyer Altlığı',
   leg_wraps: 'Bacak Bandajı',
+  charm: 'Süs & Takı',
 };
 
 export const COSMETIC_GEAR_CATALOG: CosmeticGearItem[] = [
@@ -176,6 +177,90 @@ export const COSMETIC_GEAR_CATALOG: CosmeticGearItem[] = [
     badgeLabel: 'Sınırlı Seri',
     rotationGroup: 2,
   },
+  {
+    id: 'gear_charm_nazar',
+    name: 'Nazar Boncuğu',
+    slot: 'charm',
+    description: 'Alnında mavi boncuk, kem gözden korur.',
+    priceTokens: 90,
+    primaryColor: '#1f55c4',
+    accentColor: '#8a5a2b',
+    styleVariant: 'nazar',
+    badgeLabel: 'Uğurlu',
+    rotationGroup: 0,
+  },
+  {
+    id: 'gear_charm_collar',
+    name: 'Püsküllü Göğüslük',
+    slot: 'charm',
+    description: 'Kırmızı sarı dokuma, püskülleri dörtnalda savrulur.',
+    priceTokens: 160,
+    primaryColor: '#a51d2a',
+    accentColor: '#e8b431',
+    styleVariant: 'collar',
+    badgeLabel: 'El Dokuması',
+    rotationGroup: 0,
+  },
+  {
+    id: 'gear_charm_bells',
+    name: 'Pirinç Çıngıraklar',
+    slot: 'charm',
+    description: 'Deri kayışa dizilmiş on beş parlak çıngırak.',
+    priceTokens: 140,
+    primaryColor: '#3a2014',
+    accentColor: '#d9a13a',
+    styleVariant: 'bells',
+    badgeLabel: 'Bayram',
+    rotationGroup: 0,
+  },
+  {
+    id: 'gear_charm_plume',
+    name: 'Tören Sorgucu',
+    slot: 'charm',
+    description: 'Kulakların arasında kırmızı beyaz tüyler.',
+    priceTokens: 190,
+    primaryColor: '#c81e2b',
+    accentColor: '#f7f3ea',
+    styleVariant: 'plume',
+    badgeLabel: 'Tören',
+    rotationGroup: 0,
+  },
+  {
+    id: 'gear_charm_plume_blue',
+    name: 'Gece Sorgucu',
+    slot: 'charm',
+    description: 'Lacivert ve gümüş tüylü sorguç.',
+    priceTokens: 190,
+    primaryColor: '#1c2f6e',
+    accentColor: '#cfd8e6',
+    styleVariant: 'plume',
+    badgeLabel: 'Tören',
+    rotationGroup: 0,
+  },
+  {
+    id: 'gear_charm_garland',
+    name: 'Şampiyon Çelengi',
+    slot: 'charm',
+    description: 'Kırmızı beyaz çiçeklerden boyun çelengi.',
+    priceTokens: 240,
+    primaryColor: '#d3202f',
+    accentColor: '#ffffff',
+    styleVariant: 'garland',
+    badgeLabel: 'Şampiyon',
+    rotationGroup: 0,
+  },
+  {
+    id: 'gear_charm_garland_spring',
+    name: 'Bahar Çelengi',
+    slot: 'charm',
+    description: 'Pembe ve sarı kır çiçekleri.',
+    priceTokens: 240,
+    primaryColor: '#f07fae',
+    accentColor: '#ffe27a',
+    styleVariant: 'garland',
+    badgeLabel: 'Bahar',
+    rotationGroup: 0,
+  },
 ];
 
 const INTERNAL_RACING_TACK_PRESETS: Record<string, CosmeticGearItem> = {
@@ -302,6 +387,7 @@ export function resolveEquippedGearItems(equipped?: EquippedHorseGear): {
   bridle?: CosmeticGearItem;
   saddle_pad?: CosmeticGearItem;
   leg_wraps?: CosmeticGearItem;
+  charm?: CosmeticGearItem;
 } {
   if (!equipped) return {};
   return {
@@ -309,6 +395,7 @@ export function resolveEquippedGearItems(equipped?: EquippedHorseGear): {
     bridle: getGearById(equipped.bridle),
     saddle_pad: getGearById(equipped.saddle_pad),
     leg_wraps: getGearById(equipped.leg_wraps),
+    charm: getGearById(equipped.charm),
   };
 }
 

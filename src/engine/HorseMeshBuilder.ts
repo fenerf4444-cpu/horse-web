@@ -14,6 +14,9 @@ import {
   maneColor,
   RigUniforms,
 } from './RaceMaterials';
+import { NATURAL } from '../data/look';
+import type { CharmStyle } from '../types/game';
+import { turnOut } from './ManeStyles';
 import { createContactShadowTexture } from './ProceduralTextures';
 import { createSaddleView, type SaddleView } from './SaddleView';
 import { createGlovedHands, GlovedHands } from './GlovedHands';
@@ -507,6 +510,11 @@ export function buildHorseRig(
   const gear = resolveEquippedGearItems(equippedGear ?? horse.defaultGear) ?? EMPTY;
   const u = createRigUniforms();
   const materials: THREE.Material[] = [];
+  const ownGeometries: THREE.BufferGeometry[] = [];
+  const look = horse.look ?? NATURAL;
+  /** Cut or plaited: the rider sees the same mane as everybody else, not loose locks. */
+  const tied = !['loose', 'wavy', 'parted'].includes(look.mane);
+  u.uManePaint.value = tied || look.mane === 'parted' ? 0 : 1;
   const root = new THREE.Group();
   const bodyPivot = new THREE.Group();
   root.add(bodyPivot);
@@ -620,6 +628,7 @@ export function buildHorseRig(
     view: null,
     makeView: () => {
       const view = createSaddleView(state.t!.data.geometries.body0, maneColor(horse), jockey.silkPrimary);
+      view.looseMane(!tied);
       bodyPivot.add(view.group);
       return view;
     },
@@ -649,13 +658,14 @@ export function buildHorseRig(
     }
     writeMatrices(state, false);
 
-    const add = (name: string, mat: THREE.Material, cast: boolean) => {
+    const add = (what: string | THREE.BufferGeometry, mat: THREE.Material, cast: boolean, name = String(what)) => {
       if (!materials.includes(mat)) materials.push(mat);
-      const mesh = new THREE.SkinnedMesh(t.data.geometries[name], mat);
+      const geometry = typeof what === 'string' ? t.data.geometries[what] : what;
+      const mesh = new THREE.SkinnedMesh(geometry, mat);
       mesh.name = name;
       mesh.bindMode = THREE.DetachedBindMode;
       mesh.bind(skeleton, new THREE.Matrix4());
-      mesh.boundingSphere = t.data.geometries[name].boundingSphere!.clone();
+      mesh.boundingSphere = geometry.boundingSphere!.clone();
       mesh.castShadow = cast;
       mesh.receiveShadow = true;
       bodyPivot.add(mesh);
@@ -663,7 +673,7 @@ export function buildHorseRig(
     };
 
     // Race cloths are black with a white number; only the player's own pad brings its colours
-    const pad = _options?.isPlayer ? gear.saddle_pad : undefined;
+    const pad = _options?.isPlayer || horse.ownCloth ? gear.saddle_pad : undefined;
     const clothHex = pad?.primaryColor ?? '#0c0d10';
     const clothTrim = pad?.accentColor ?? '#f4f4f0';
     const bridleHex = gear.bridle?.primaryColor ?? '#17110d';
@@ -673,7 +683,11 @@ export function buildHorseRig(
     const leather = createLeatherMaterial(gear.bridle?.accentColor ?? jockey.silkSecondary, bridleHex, u, ['rnL', 'rnR', 'rmL', 'rmR', 'rb'].map((b) => t.index[b]));
     const near = state.meshes.near;
     near.push(add('leather', leather, false));
-    near.push(add('hair', createHairMaterial(horse, u), true));
+    const charm = gear.charm && { style: gear.charm.styleVariant as CharmStyle, primary: gear.charm.primaryColor, accent: gear.charm.accentColor };
+    const turnout = turnOut(t.data.geometries, look, maneColor(horse), u, charm);
+    near.push(add(turnout?.hair ?? t.data.geometries.hair, createHairMaterial(horse, tied ? { ...u, uOwn: { value: 0 } } : u), true, 'hair'));
+    if (turnout?.solids) near.push(add(turnout.solids.geometry, turnout.solids.material, true, 'plaits'));
+    if (turnout) ownGeometries.push(...[turnout.hair, turnout.solids?.geometry].filter((g) => g && g !== t.data.geometries.hair) as THREE.BufferGeometry[]);
     near.push(add('cloth', createClothMaterial(createNumberClothTexture(raceNumber, clothHex, clothTrim, _options?.mirrored), u), false));
     if (gear.headgear || seed % 5 === 0) {
       near.push(
@@ -726,6 +740,7 @@ export function buildHorseRig(
       state.view?.dispose();
       materials.forEach((mat) => mat.dispose());
       shadowGeo.dispose();
+      ownGeometries.forEach((g) => g.dispose());
       states.delete(rig);
     },
   };

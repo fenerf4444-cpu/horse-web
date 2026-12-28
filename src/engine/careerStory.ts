@@ -1,3 +1,4 @@
+import { OWN_ID } from '../data/ownHorse';
 import { CAREER_STAGES, HORSES } from '../data/roster';
 import { CHAPTERS, ENDINGS, HORSE_PRICES, RaceTwist, StoryBonus, StoryChapter, StoryLine } from '../data/story';
 import { CareerStage, HorseProfile, RaceResultSummary, StorySave } from '../types/game';
@@ -130,7 +131,7 @@ export const nextSeason = (story: StorySave): StorySave => ({ ...story, season: 
 export function readStory(raw: unknown): StorySave | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const r = raw as Partial<StorySave>;
-  const horses = Array.isArray(r.horses) ? r.horses.filter((id) => HORSES.some((h) => h.id === id)) : [];
+  const horses = Array.isArray(r.horses) ? r.horses.filter((id) => id === OWN_ID || HORSES.some((h) => h.id === id)) : [];
   if (!horses.length) return undefined;
   const num = (v: unknown, min: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.round(v)) : min);
   return {

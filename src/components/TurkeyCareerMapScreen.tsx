@@ -43,6 +43,7 @@ import {
   getRegionalRaces,
   rollSeasonalWeather,
 } from '../data/roster';
+import { findHorse, stableHorses } from '../data/stable';
 import { renderHippodromeMenuIcon } from '../engine/HippodromeMenuIcon';
 import { evaluatePerformanceScore } from '../engine/PerformanceScoring';
 import { getHorseUpgrades, getRegionalProgress } from '../engine/SaveGameManager';
@@ -217,7 +218,7 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
   onSelectTeam,
   onBack,
 }) => {
-  const activeHorse = HORSES.find((h) => h.id === save.selectedHorseId) ?? HORSES[0];
+  const activeHorse = findHorse(save.selectedHorseId) ?? HORSES[0];
   const activeJockey = JOCKEYS.find((j) => j.id === save.selectedJockeyId) ?? JOCKEYS[0];
   const horseUpgrades = getHorseUpgrades(save, activeHorse.id);
 
@@ -1095,7 +1096,7 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
                         onChange={(e) => onSelectTeam(e.target.value, activeJockey.id)}
                         className="min-h-[42px] px-2.5 py-1.5 rounded-xl bg-white border-2 border-sky-200 text-slate-900 font-bold shadow-sm"
                       >
-                        {HORSES.map((h) => (
+                        {stableHorses().map((h) => (
                           <option key={h.id} value={h.id}>
                             {h.name} ({h.stats.speed}H/{h.stats.stamina}D)
                           </option>

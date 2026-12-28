@@ -34,6 +34,9 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
+      # The same debug key every time, or the phone refuses the next trial APK as an update
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: debug-keystore }
       - run: bun install --frozen-lockfile
       - run: bun run build
       - run: node_modules/.bin/cap sync android

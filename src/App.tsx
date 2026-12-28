@@ -34,6 +34,7 @@ import {
   User,
   Volume2,
   X,
+  Users,
 } from 'lucide-react';
 import { CinematicIntroOverlay } from './components/CinematicIntroOverlay';
 import { CAREER_STAGES, HIPPODROMES, HORSES, JOCKEYS, getRegionalRaces } from './data/roster';
@@ -115,6 +116,12 @@ import {
   WeatherType,
   StorySave,
 } from './types/game';
+import { OWN_ID, isOwn } from './data/ownHorse';
+import { dressFor, findHorse, openStable, trainingFor } from './data/stable';
+import { MyHorseScreen } from './components/MyHorseScreen';
+import { invitedTo, OnlineResult, OnlineScreen } from './online/OnlineScreen';
+import { onlineRaceConfig } from './online/raceConfig';
+import { online } from './online/RoomClient';
 import { deleteRaceReplay10s, loadRaceReplay10s, saveRaceReplay10s } from './utils/replayStorage';
 
 type ScreenId =
@@ -132,6 +139,8 @@ type ScreenId =
   | 'stats'
   | 'free_race'
   | 'tjk_live'
+  | 'online'
+  | 'my_horse'
   | 'photofinish'
   | 'gallery'
   | 'gear_shop'
@@ -200,10 +209,13 @@ const SURFACE_LABEL: Record<SurfaceType, string> = {
 export default function App() {
   const [save, setSave] = useState<CareerSaveData>(() => loadCareerSave() ?? createInitialCareerSave());
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
-  const [screen, setScreen] = useState<ScreenId>('title');
+  const [myHorseBack, setMyHorseBack] = useState<ScreenId>('hub');
+  /** The room a friend's link leads to. */
+  const [invitation] = useState(invitedTo);
+  const [screen, setScreen] = useState<ScreenId>(() => (invitation ? 'online' : 'title'));
   const [pickingHorse, setPickingHorse] = useState(false);
   const ads = useAds();
-  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes);
+  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes || invitation !== null);
   const [lastExitHint, setLastExitHint] = useState(false);
   const [titleRevealKey, setTitleRevealKey] = useState(1);
   const [musicRunning, setMusicRunning] = useState(() => menuMusicEngine.isRunning());
@@ -250,7 +262,8 @@ export default function App() {
 
   const controllerRef = useRef<RaceControllerHandle | null>(null);
 
-  const currentHorse = HORSES.find((h) => h.id === save.selectedHorseId) ?? HORSES[2];
+  openStable(save);
+  const currentHorse = findHorse(save.selectedHorseId) ?? HORSES[2];
   const currentJockey = JOCKEYS.find((j) => j.id === save.selectedJockeyId) ?? JOCKEYS[0];
 
   const musicLevel = settings.masterVolume * settings.musicVolume;
@@ -405,6 +418,25 @@ export default function App() {
     [save.jockeyRating]
   );
 
+  useEffect(() => {
+    // Friends may start the next race while we still look at the last result
+    online.onGo = (link, seat) => launchRace(onlineRaceConfig(link, seat));
+  }, [launchRace]);
+  useEffect(() => {
+    if (screen !== 'online' && screen !== 'racing') online.quit();
+  }, [screen]);
+  const backToRoom = useCallback(() => {
+    controllerRef.current?.silenceCommentaryAndSfx();
+    setRaceResult(null);
+    setResultsModalOpen(false);
+    setInReplay(false);
+    setPaused(false);
+    online.leaveRace();
+    // An open race has no room to go back to: on to the next one
+    if (online.view.room?.open !== false) online.quit();
+    setScreen('online');
+  }, []);
+
   const startCareerStage = useCallback(
     (
       stage: CareerStage,
@@ -413,7 +445,7 @@ export default function App() {
     ) => {
       const chosenHorse =
         (teamOverride?.horseId
-          ? HORSES.find((h) => h.id === teamOverride.horseId)
+          ? findHorse(teamOverride.horseId)
           : undefined) ?? currentHorse;
       const chosenJockey =
         (teamOverride?.jockeyId
@@ -503,7 +535,7 @@ export default function App() {
     ) => {
       const chosenHorse =
         (teamOverride?.horseId
-          ? HORSES.find((h) => h.id === teamOverride.horseId)
+          ? findHorse(teamOverride.horseId)
           : undefined) ?? currentHorse;
       const chosenJockey =
         (teamOverride?.jockeyId
@@ -554,7 +586,7 @@ export default function App() {
     ) => {
       const chosenHorse =
         (teamOverride?.horseId
-          ? HORSES.find((h) => h.id === teamOverride.horseId)
+          ? findHorse(teamOverride.horseId)
           : undefined) ?? currentHorse;
       const chosenJockey =
         (teamOverride?.jockeyId
@@ -623,7 +655,7 @@ export default function App() {
       jockeyId: string;
     }) => {
       const hippo = HIPPODROMES.find((h) => h.id === p.hippodromeId) ?? HIPPODROMES[0];
-      const horse = HORSES.find((h) => h.id === p.horseId) ?? currentHorse;
+      const horse = findHorse(p.horseId) ?? currentHorse;
       const jockey = JOCKEYS.find((j) => j.id === p.jockeyId) ?? currentJockey;
       launchRace({
         mode: 'free',
@@ -794,7 +826,7 @@ export default function App() {
           ? { hippodromeId: cfg.regionalRace.hippodromeId, tier: cfg.regionalRace.tier }
           : undefined,
         hippodromeId: cfg.hippodrome.id,
-        horseId: cfg.playerHorse.id,
+        horseId: isOwn(cfg.playerHorse.id) ? OWN_ID : cfg.playerHorse.id,
         horseName: cfg.playerHorse.name,
         jockeyId: cfg.playerJockey.id,
         jockeyName: cfg.playerJockey.name,
@@ -812,7 +844,7 @@ export default function App() {
       }
       setSave(updated);
       setRaceResult({
-        summary,
+        summary: { ...summary, trainingEarned: trainingFor(cfg.playerHorse.id, summary.playerRank) },
         photoEntry,
         historyEntryId: updated.raceHistory[0]?.id,
         replaySaved: false,
@@ -890,13 +922,14 @@ export default function App() {
   );
 
   const leaveRace = useCallback(() => {
+    if (activeRaceConfig?.online) return backToRoom();
     controllerRef.current?.silenceCommentaryAndSfx();
     setRaceResult(null);
     setResultsModalOpen(false);
     setInReplay(false);
     setPaused(false);
     setScreen(activeRaceConfig?.mode === 'tjk_live' ? 'tjk_live' : activeRaceConfig?.story ? 'career' : 'hub');
-  }, [activeRaceConfig]);
+  }, [activeRaceConfig, backToRoom]);
 
   const leaveReplay = useCallback(() => {
     controllerRef.current?.stopReplay();
@@ -925,10 +958,11 @@ export default function App() {
     if (resultsModalOpen || inReplay || hud.phase === 'cooldown') return;
     setPaused((p) => {
       const next = !p;
-      controllerRef.current?.setPaused(next);
+      // Online the others ride on, so only the menu opens
+      if (!activeRaceConfig?.online) controllerRef.current?.setPaused(next);
       return next;
     });
-  }, [resultsModalOpen, inReplay, hud.phase]);
+  }, [resultsModalOpen, inReplay, hud.phase, activeRaceConfig]);
 
   // ------------------ BACK BUTTON OF THE PHONE OR THE BROWSER ------------------
   useRootBack(
@@ -950,11 +984,13 @@ export default function App() {
       if (screen === 'saved_replay') {
         setActiveSavedReplay(null);
         navigateScreen('history', 'back');
+      } else if (screen === 'my_horse') {
+        navigateScreen(myHorseBack, 'back');
       } else if (screen === 'stable') {
         navigateScreen(stableBack, 'back');
         setStableBack('hub');
       } else {
-        navigateScreen(screen === 'hub' || screen === 'career' || screen === 'tjk_live' ? 'title' : 'hub', 'back');
+        navigateScreen(screen === 'hub' || screen === 'career' || screen === 'tjk_live' || screen === 'online' ? 'title' : 'hub', 'back');
       }
       return true;
     },
@@ -1124,6 +1160,19 @@ export default function App() {
                   <span>CANLI YARIŞ</span>
                 </button>
 
+                <button
+                  onClick={() => {
+                    unlockSharedAudioContext();
+                    menuMusicEngine.setState(true, musicLevel, 'hub');
+                    menuMusicEngine.unlock();
+                    setScreen('online');
+                  }}
+                  className="min-h-[52px] px-6 py-3 clay-btn-coral clay-press font-display-turf text-xl font-black tracking-wide flex items-center gap-2 whitespace-nowrap shrink-0"
+                >
+                  <Users className="w-5 h-5" />
+                  <span>ONLINE YARIŞ</span>
+                </button>
+
                 <div className="flex items-center gap-2.5">
                   <button
                     onClick={() => {
@@ -1189,6 +1238,8 @@ export default function App() {
 
     const navTabs: { id: ScreenId; label: string }[] = [
       { id: 'career', label: 'Kariyer' },
+      { id: 'my_horse', label: 'Atım' },
+      { id: 'online', label: 'Online yarış' },
       { id: 'tjk_live', label: 'Canlı yarış' },
       { id: 'calendar', label: 'Türkiye Haritası' },
       { id: 'stable', label: 'Ahır' },
@@ -1354,11 +1405,27 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => navigateScreen('online', 'nav')}
+              className="min-h-[36px] px-2.5 py-1 clay-btn-coral clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Online yarış</span>
+            </button>
+            <button
+              type="button"
               onClick={() => navigateScreen('tjk_live', 'nav')}
               className="min-h-[36px] px-2.5 py-1 clay-btn-emerald clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <Radio className="w-3.5 h-3.5" />
               <span>Canlı yarış</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateScreen('my_horse', 'nav')}
+              className="min-h-[36px] px-2.5 py-1 clay-btn-violet clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Atım</span>
             </button>
             <button
               type="button"
@@ -2230,6 +2297,34 @@ export default function App() {
     );
   }
 
+  if (screen === 'my_horse') {
+    return (
+      <MyHorseScreen
+        save={save}
+        horse={currentHorse}
+        jockey={currentJockey}
+        masterVolume={settings.masterVolume}
+        onSave={updateSave}
+        onTrain={handleUpgradeStat}
+        onBack={() => navigateScreen(myHorseBack, 'back')}
+      />
+    );
+  }
+
+  if (screen === 'online') {
+    return (
+      <OnlineScreen
+        horseId={save.selectedHorseId}
+        dress={(id) => dressFor(save, id)}
+        masterVolume={settings.masterVolume}
+        invitation={invitation}
+        onMyHorse={() => { setMyHorseBack('online'); navigateScreen('my_horse', 'nav'); }}
+        onHorse={(id) => updateSave({ ...save, selectedHorseId: id })}
+        onBack={() => navigateScreen('title', 'back')}
+      />
+    );
+  }
+
   if (screen === 'settings') {
     return (
       <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
@@ -2353,7 +2448,7 @@ export default function App() {
         <div className="absolute inset-0 z-30 bg-[#0d1c38]/75 flex items-center justify-center p-4">
           <div className="anim-modal-enter w-full max-w-sm max-h-full overflow-y-auto clay-card p-5 flex flex-col gap-2.5 text-center">
             <h2 className="font-display-turf text-3xl font-black italic text-slate-900">
-              Yarış Duraklatıldı
+              {activeRaceConfig?.online ? 'Yarış sürüyor' : 'Yarış Duraklatıldı'}
             </h2>
             <p className="text-xs font-semibold text-slate-600">
               {activeRaceConfig?.raceName} · {activeRaceConfig?.hippodrome.name}
@@ -2364,18 +2459,20 @@ export default function App() {
             >
               <Play className="w-4 h-4 fill-current" /> Yarışa Devam Et
             </button>
-            <button
-              onClick={() =>
-                activeRaceConfig &&
-                launchRace(activeRaceConfig, {
-                  scenarioId: activeScenarioId,
-                  tutorial: isTutorialRace,
-                })
-              }
-              className="min-h-[46px] w-full py-2.5 clay-btn-sky clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
-            >
-              <RotateCcw className="w-4 h-4" /> Yarışı Yeniden Başlat
-            </button>
+            {!activeRaceConfig?.online && (
+              <button
+                onClick={() =>
+                  activeRaceConfig &&
+                  launchRace(activeRaceConfig, {
+                    scenarioId: activeScenarioId,
+                    tutorial: isTutorialRace,
+                  })
+                }
+                className="min-h-[46px] w-full py-2.5 clay-btn-sky clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
+              >
+                <RotateCcw className="w-4 h-4" /> Yarışı Yeniden Başlat
+              </button>
+            )}
             <button
               role="switch"
               aria-checked={settings.cinematicOvertakes}
@@ -2392,13 +2489,34 @@ export default function App() {
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <Home className="w-4 h-4" />{' '}
-              {activeRaceConfig?.mode === 'tjk_live' ? 'Programa Dön' : 'Yarıştan Çık (Ana Menü)'}
+              {activeRaceConfig?.online ? 'Yarışı Bırak' : activeRaceConfig?.mode === 'tjk_live' ? 'Programa Dön' : 'Yarıştan Çık (Ana Menü)'}
             </button>
           </div>
         </div>
       )}
 
-      {raceResult && resultsModalOpen && !inReplay && (
+      {activeRaceConfig?.online && hud.phase === 'countdown' && hud.countdownSec > 3 && (
+        <p className="ol-gates">Kapılar <b>{Math.ceil(hud.countdownSec)}</b> sn sonra açılıyor</p>
+      )}
+      {activeRaceConfig?.online && resultsModalOpen && !inReplay && (
+        <OnlineResult
+          onReplay={() => {
+            setInReplay(true);
+            controllerRef.current?.startReplay();
+          }}
+          onRoom={() => {
+            const again = online.view.room?.open !== false;
+            backToRoom();
+            if (again) online.join({ kind: 'open' }, online.nickname, save.selectedHorseId, dressFor(save, save.selectedHorseId));
+          }}
+          onMenu={() => {
+            backToRoom();
+            setScreen('title');
+          }}
+        />
+      )}
+
+      {raceResult && resultsModalOpen && !inReplay && !activeRaceConfig?.online && (
         <PostRaceModal
           summary={raceResult.summary}
           photoEntry={raceResult.photoEntry}

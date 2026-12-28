@@ -531,7 +531,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     });
     raceController.syncSettings(settingsRef.current, mutedRef.current);
     /** With the cinematics switched off nobody talks either. */
-    const banterOn = () => settingsRef.current.banterEnabled && settingsRef.current.cinematicOvertakes;
+    const banterOn = () => !raceConfig.online && settingsRef.current.banterEnabled && settingsRef.current.cinematicOvertakes;
 
     const view = new RaceView(sim.horses);
     const rigs = new FieldRigs(
@@ -900,7 +900,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     /** Breath spent per metre, smoothed over roughly a hundred metres. */
     let breathBurn = 0;
     let breathMark: { at: number; breath: number } | null = null;
-    let introRemaining = settingsRef.current.reducedCameraMotion || !settingsRef.current.cinematicOvertakes ? 0 : INTRO_SECONDS;
+    let introRemaining = raceConfig.online || settingsRef.current.reducedCameraMotion || !settingsRef.current.cinematicOvertakes ? 0 : INTRO_SECONDS;
     let introShot = 0;
     let parade = introRemaining > 0 && !callbacksRef.current.tutorialHook ? Parade.of(view.horses, raceConfig.raceName, sim.track, raceConfig.distanceMeters) : null;
     const presentHorse = () => {
@@ -916,7 +916,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let nextPulse = 0;
     let shotBefore: string | null = null;
     let duelRival: HorseSimState | null = null;
-    const dare = callbacksRef.current.tutorialHook ? null : makeDare(sim.horses);
+    const dare = callbacksRef.current.tutorialHook || raceConfig.online ? null : makeDare(sim.horses);
     /** Who the picture is about right now: the one talking in a two-shot, otherwise the player's rider. */
     const starring = (field: readonly HorseSimState[]): HudSnapshot['starring'] => {
       const kind = camDirector.activeShot;
