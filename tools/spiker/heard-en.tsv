@@ -19,6 +19,7 @@ h--15f-ahbatur/place3	1.00	1.83s	seed 3	In third, Şahbatur.	In third, Şahbatur
 h--15f-ahbatur/place4	1.00	1.73s	seed 1	And in fourth, Şahbatur.	And in fourth, Şahbatur
 h--15f-ahbatur/second	1.00	2.24s	seed 2	Şahbatur sits in second.	Şahbatur sits in second
 h--15f-ahbatur/storms	1.00	1.64s	seed 1	Şahbatur hits the front!	Şahbatur hits the front
+h--15f-ahbatur/stumbles	1.00	1.90s	seed 1	Şahbatur stumbled at the start!	Şahbatur stumbled at the start
 h--15f-ahbatur/takes	1.00	1.46s	seed 1	Şahbatur takes the lead!	Şahbatur takes the lead
 h--15f-ahbatur/third	1.00	1.54s	seed 2	Şahbatur is third.	Şahbatur is third
 h--15f-ahbatur/wins	1.00	2.24s	seed 1	Şahbatur wins it! Şahbatur!	Şahbatur wins it. Şahbatur
@@ -44,6 +45,7 @@ h-ayabakan/place3	1.00	2.08s	seed 1	In third, Ayabakan.	In third, Ayabakan
 h-ayabakan/place4	1.00	1.91s	seed 1	And in fourth, Ayabakan.	and in fourth Ayabakan
 h-ayabakan/second	1.00	1.87s	seed 1	Ayabakan sits in second.	Ayabakan sits in second
 h-ayabakan/storms	1.00	1.63s	seed 1	Ayabakan hits the front!	Ayabakan hits the front
+h-ayabakan/stumbles	0.98	1.90s	seed 1	Ayabakan stumbled at the start!	Ayabakan stumble at the start
 h-ayabakan/takes	1.00	1.74s	seed 1	Ayabakan takes the lead!	Ayabakan takes the lead
 h-ayabakan/third	1.00	2.10s	seed 1	Ayabakan is third.	Ayabakan is third
 h-ayabakan/wins	1.00	2.46s	seed 1	Ayabakan wins it! Ayabakan!	Ayabakan wins it! Ayabakan!
@@ -69,6 +71,7 @@ h-bold_pilot/place3	1.00	1.83s	seed 1	In third, Bold Pilot.	In third, Bold Pilot
 h-bold_pilot/place4	1.00	2.10s	seed 1	And in fourth, Bold Pilot.	And in fourth, Bold Pilot
 h-bold_pilot/second	1.00	1.42s	seed 1	Bold Pilot sits in second.	Bold Pilot sits in second
 h-bold_pilot/storms	0.95	1.50s	seed 1	Bold Pilot hits the front!	Bold Pilot hits the front
+h-bold_pilot/stumbles	1.00	2.08s	seed 1	Bold Pilot stumbled at the start!	Bold Pilot stumbled at the start
 h-bold_pilot/takes	0.97	2.04s	seed 2	Bold Pilot takes the lead!	Bold Pilot takes the lead
 h-bold_pilot/third	1.00	1.53s	seed 1	Bold Pilot is third.	Bold Pilot is third
 h-bold_pilot/wins	1.00	2.19s	seed 1	Bold Pilot wins it! Bold Pilot!	Bold Pilot wins it! Bold Pilot!
@@ -94,6 +97,7 @@ h-bosphorus_star/place3	1.00	2.08s	seed 1	In third, Bosphorus Star.	In third, Bo
 h-bosphorus_star/place4	1.00	2.19s	seed 1	And in fourth, Bosphorus Star.	And in fourth, Bosphorus Star
 h-bosphorus_star/second	1.00	2.08s	seed 1	Bosphorus Star sits in second.	Bosphorus Star sits in second
 h-bosphorus_star/storms	1.00	2.02s	seed 1	Bosphorus Star hits the front!	Bosphorus Star hits the front
+h-bosphorus_star/stumbles	1.00	2.40s	seed 1	Bosphorus Star stumbled at the start!	Bosphorus Star stumbled at the start
 h-bosphorus_star/takes	1.00	2.19s	seed 1	Bosphorus Star takes the lead!	Bosphorus Star takes the lead
 h-bosphorus_star/third	1.00	1.76s	seed 1	Bosphorus Star is third.	Bosphorus Star is third
 h-bosphorus_star/wins	1.00	3.34s	seed 1	Bosphorus Star wins it! Bosphorus Star!	Bosphorus Star wins it! Bosphorus Star!
@@ -119,6 +123,7 @@ h-h-131-zl-131-batur/place3	1.00	1.76s	seed 4	In third, Hızlıbatur.	In third, 
 h-h-131-zl-131-batur/place4	0.95	1.66s	seed 1	And in fourth, Hızlıbatur.	And in fourth, Hızlıbat
 h-h-131-zl-131-batur/second	1.00	2.14s	seed 2	Hızlıbatur sits in second.	Hızlıbatur sits in second
 h-h-131-zl-131-batur/storms	1.00	2.77s	seed 1	Hızlıbatur hits the front!	Hızlıbatur hits the front
+h-h-131-zl-131-batur/stumbles	0.94	1.59s	seed 1	Hızlıbatur stumbled at the start!	Hızlıbatur stumbled at the start
 h-h-131-zl-131-batur/takes	0.93	1.50s	seed 1	Hızlıbatur takes the lead!	Hızlıbatur takes the lead
 h-h-131-zl-131-batur/third	0.93	1.50s	seed 2	Hızlıbatur is third.	Hızlıbatur is third
 h-h-131-zl-131-batur/wins	1.00	2.47s	seed 1	Hızlıbatur wins it! Hızlıbatur!	Hızlıbatur wins it! Hızlıbatur!
@@ -144,6 +149,7 @@ h-kafkasl-131-/place3	1.00	1.91s	seed 1	In third, Kafkaslı.	In third, Kafkaslı
 h-kafkasl-131-/place4	1.00	1.60s	seed 1	And in fourth, Kafkaslı.	And in fourth, Kafkaslı
 h-kafkasl-131-/second	1.00	2.31s	seed 1	Kafkaslı sits in second.	Kafkaslı sits in second
 h-kafkasl-131-/storms	1.00	1.59s	seed 1	Kafkaslı hits the front!	Kafkaslı hits the front
+h-kafkasl-131-/stumbles	0.98	1.91s	seed 1	Kafkaslı stumbled at the start!	Kafkaslı stumbled at the start
 h-kafkasl-131-/takes	0.94	1.53s	seed 1	Kafkaslı takes the lead!	Kafkaslı takes the lead
 h-kafkasl-131-/third	1.00	1.50s	seed 1	Kafkaslı is third.	Kafkaslı is third
 h-kafkasl-131-/wins	1.00	2.26s	seed 1	Kafkaslı wins it! Kafkaslı!	Kafkaslı wins it! Kafkaslı!
@@ -169,6 +175,7 @@ h-karayel/place3	1.00	1.64s	seed 1	In third, Karayel.	In third Karayel
 h-karayel/place4	1.00	1.65s	seed 1	And in fourth, Karayel.	And in fourth, Karayel
 h-karayel/second	1.00	1.44s	seed 1	Karayel sits in second.	Karayel sits in second.
 h-karayel/storms	1.00	1.06s	seed 1	Karayel hits the front!	Karayel hits the front
+h-karayel/stumbles	1.00	1.82s	seed 1	Karayel stumbled at the start!	Karayel stumbled at the start
 h-karayel/takes	1.00	1.44s	seed 1	Karayel takes the lead!	Karayel takes the lead
 h-karayel/third	1.00	1.87s	seed 2	Karayel is third.	Karayel is third
 h-karayel/wins	1.00	1.60s	seed 1	Karayel wins it! Karayel!	Karayel wins it. Karayel
@@ -194,6 +201,7 @@ h-long_runner/place3	1.00	1.76s	seed 2	In third, Long Runner.	In third, Long Run
 h-long_runner/place4	1.00	2.49s	seed 2	And in fourth, Long Runner.	And in fourth, Long Runner
 h-long_runner/second	1.00	1.89s	seed 1	Long Runner sits in second.	Long Runner sits in second
 h-long_runner/storms	1.00	1.86s	seed 1	Long Runner hits the front!	Long Runner hits the front
+h-long_runner/stumbles	1.00	1.82s	seed 1	Long Runner stumbled at the start!	Long Runner stumbled at the start
 h-long_runner/takes	1.00	1.64s	seed 1	Long Runner takes the lead!	Long Runner takes the lead
 h-long_runner/third	1.00	1.59s	seed 1	Long Runner is third.	Long Runner is third
 h-long_runner/wins	1.00	2.14s	seed 1	Long Runner wins it! Long Runner!	Long Runner wins it! Long Runner!
@@ -219,6 +227,7 @@ h-piano_sonata/place3	1.00	2.13s	seed 1	In third, Piano Sonata.	In third, Piano 
 h-piano_sonata/place4	1.00	1.91s	seed 1	And in fourth, Piano Sonata.	And in fourth, Piano Sonata
 h-piano_sonata/second	1.00	2.31s	seed 1	Piano Sonata sits in second.	Piano Sonata sits in second
 h-piano_sonata/storms	1.00	1.64s	seed 1	Piano Sonata hits the front!	Piano Sonata hits the front
+h-piano_sonata/stumbles	1.00	2.11s	seed 1	Piano Sonata stumbled at the start!	Piano Sonata stumbled at the start
 h-piano_sonata/takes	0.90	2.02s	seed 1	Piano Sonata takes the lead!	Piano Sonata takes the lead
 h-piano_sonata/third	1.00	2.97s	seed 1	Piano Sonata is third.	Piano Sonata is third
 h-piano_sonata/wins	1.00	3.16s	seed 1	Piano Sonata wins it! Piano Sonata!	Piano Sonata wins it. Piano Sonata
@@ -244,6 +253,7 @@ h-ribella/place3	1.00	2.14s	seed 2	In third, Ribella.	In third, Ribella
 h-ribella/place4	0.86	1.86s	seed 1	And in fourth, Ribella.	And in force, Ribella
 h-ribella/second	1.00	1.92s	seed 2	Ribella sits in second.	Ribella sits in second.
 h-ribella/storms	1.00	1.18s	seed 1	Ribella hits the front!	Ribella hits the front
+h-ribella/stumbles	1.00	1.57s	seed 1	Ribella stumbled at the start!	Ribella stumbled at the start
 h-ribella/takes	1.00	1.39s	seed 1	Ribella takes the lead!	Ribella takes the lead
 h-ribella/third	0.97	1.54s	seed 2	Ribella is third.	Ribella is third
 h-ribella/wins	1.00	1.76s	seed 1	Ribella wins it! Ribella!	Ribella wins it! Ribella!
@@ -269,6 +279,7 @@ h-turbo/place3	1.00	1.76s	seed 2	In third, Turbo.	In third, Turbo
 h-turbo/place4	1.00	1.63s	seed 1	And in fourth, Turbo.	And in fourth, Turbo
 h-turbo/second	1.00	1.39s	seed 2	Turbo sits in second.	Turbo sits in second.
 h-turbo/storms	0.92	1.43s	seed 1	Turbo hits the front!	Turbo hits the front!
+h-turbo/stumbles	1.00	1.74s	seed 1	Turbo stumbled at the start!	Turbo stumbled at the start
 h-turbo/takes	1.00	1.76s	seed 2	Turbo takes the lead!	Turbo takes the lead
 h-turbo/third	0.97	1.38s	seed 2	Turbo is third.	Turbo is third
 h-turbo/wins	1.00	1.58s	seed 1	Turbo wins it! Turbo!	Turbo wins it! Turbo!
@@ -294,6 +305,7 @@ h-yavuzstar/place3	1.00	2.24s	seed 2	In third, Yavuzstar.	In third, Yavuzstar
 h-yavuzstar/place4	0.97	1.86s	seed 1	And in fourth, Yavuzstar.	And in forth Yavuzstar
 h-yavuzstar/second	1.00	2.30s	seed 2	Yavuzstar sits in second.	Yavuzstar sits in second
 h-yavuzstar/storms	1.00	2.13s	seed 1	Yavuzstar hits the front!	Yavuzstar hits the front
+h-yavuzstar/stumbles	1.00	1.99s	seed 1	Yavuzstar stumbled at the start!	Yavuzstar stumbled at the start
 h-yavuzstar/takes	1.00	1.60s	seed 1	Yavuzstar takes the lead!	Yavuzstar takes the lead
 h-yavuzstar/third	1.00	1.92s	seed 2	Yavuzstar is third.	Yavuzstar is third
 h-yavuzstar/wins	1.00	2.84s	seed 2	Yavuzstar wins it! Yavuzstar!	Yavuzstar wins it! Yavuzstar
@@ -319,6 +331,7 @@ n1/place4	1.00	2.02s	seed 2	And in fourth, number one.	And in fourth number one
 n1/second	1.00	1.99s	seed 2	Number one sits in second.	Number one sits in second.
 n1/stall	1.00	1.00s	seed 2	Number one,	Number one
 n1/storms	1.00	1.92s	seed 2	Number one hits the front!	Number one hits the front.
+n1/stumbles	1.00	2.00s	seed 2	Number one stumbled at the start!	Number one, stumbled at the start.
 n1/takes	1.00	1.58s	seed 1	Number one takes the lead!	Number one takes the lead
 n1/third	1.00	1.69s	seed 2	Number one is third.	Number one is third.
 n1/wins	1.00	2.97s	seed 1	Number one wins it! number one!	Number one wins it number one
@@ -344,6 +357,7 @@ n10/place4	1.00	1.76s	seed 2	And in fourth, number ten.	And in fourth, number 10
 n10/second	0.96	2.30s	seed 2	Number ten sits in second.	Number 10 sits in second.
 n10/stall	1.00	1.12s	seed 1	Number ten,	Number 10.
 n10/storms	1.00	1.86s	seed 1	Number ten hits the front!	Number 10 hits the front
+n10/stumbles	1.00	2.31s	seed 1	Number ten stumbled at the start!	Number 10 stumbled at the start
 n10/takes	1.00	1.82s	seed 1	Number ten takes the lead!	Number 10 takes the lead
 n10/third	1.00	2.08s	seed 1	Number ten is third.	Number 10 is third.
 n10/wins	1.00	2.14s	seed 1	Number ten wins it! number ten!	Number 10 wins it number 10
@@ -369,6 +383,7 @@ n11/place4	1.00	1.68s	seed 1	And in fourth, number eleven.	And in fourth, number
 n11/second	1.00	2.69s	seed 2	Number eleven sits in second.	number 11 sits in second
 n11/stall	1.00	1.22s	seed 1	Number eleven,	Number 11
 n11/storms	1.00	2.36s	seed 2	Number eleven hits the front!	Number 11 hits the front.
+n11/stumbles	1.00	2.14s	seed 1	Number eleven stumbled at the start!	Number 11, stumbled at the start.
 n11/takes	1.00	1.92s	seed 1	Number eleven takes the lead!	Number 11 takes the lead.
 n11/third	1.00	1.99s	seed 2	Number eleven is third.	Number 11 is third.
 n11/wins	1.00	2.83s	seed 2	Number eleven wins it! number eleven!	Number 11 wins it. Number 11.
@@ -394,6 +409,7 @@ n12/place4	1.00	2.02s	seed 2	And in fourth, number twelve.	And in fourth number 
 n12/second	1.00	1.87s	seed 1	Number twelve sits in second.	Number 12 sits in second.
 n12/stall	1.00	1.22s	seed 2	Number twelve,	Number 12.
 n12/storms	1.00	1.92s	seed 2	Number twelve hits the front!	Number 12 hits the front.
+n12/stumbles	1.00	2.79s	seed 2	Number twelve stumbled at the start!	Number 12 stumbled at the start.
 n12/takes	1.00	1.64s	seed 1	Number twelve takes the lead!	Number 12 takes the lead.
 n12/third	1.00	1.89s	seed 1	Number twelve is third.	Number 12 is third.
 n12/wins	1.00	2.84s	seed 2	Number twelve wins it! number twelve!	Number 12 wins it. Number 12.
@@ -419,6 +435,7 @@ n13/place4	1.00	2.02s	seed 2	And in fourth, number thirteen.	And in fourth, numb
 n13/second	1.00	2.36s	seed 2	Number thirteen sits in second.	Number 13 sits in second.
 n13/stall	1.00	1.33s	seed 2	Number thirteen,	Number 13.
 n13/storms	1.00	2.14s	seed 1	Number thirteen hits the front!	Number 13 hits the front.
+n13/stumbles	1.00	2.72s	seed 1	Number thirteen stumbled at the start!	Number 13 stumbled at the start.
 n13/takes	1.00	1.98s	seed 1	Number thirteen takes the lead!	Number 13 takes the lead.
 n13/third	1.00	1.99s	seed 1	Number thirteen is third.	Number 13 is third.
 n13/wins	1.00	2.56s	seed 1	Number thirteen wins it! number thirteen!	Number 13 wins it number 13
@@ -444,6 +461,7 @@ n14/place4	1.00	1.86s	seed 1	And in fourth, number fourteen.	And in fourth, numb
 n14/second	1.00	2.49s	seed 2	Number fourteen sits in second.	Number 14 sits in second.
 n14/stall	1.00	1.28s	seed 2	Number fourteen,	Number 14.
 n14/storms	1.00	1.87s	seed 1	Number fourteen hits the front!	Number 14 hits the front.
+n14/stumbles	1.00	2.24s	seed 1	Number fourteen stumbled at the start!	Number 14, stumbled at the start.
 n14/takes	1.00	1.85s	seed 1	Number fourteen takes the lead!	Number 14 takes the lead.
 n14/third	1.00	1.89s	seed 1	Number fourteen is third.	Number 14 is third.
 n14/wins	1.00	2.86s	seed 1	Number fourteen wins it! number fourteen!	Number 14 wins it number 14
@@ -469,6 +487,7 @@ n15/place4	1.00	2.01s	seed 1	And in fourth, number fifteen.	And in fourth, numbe
 n15/second	1.00	2.63s	seed 2	Number fifteen sits in second.	Number 15 sits in second.
 n15/stall	1.00	1.39s	seed 2	Number fifteen,	Number 15.
 n15/storms	1.00	2.13s	seed 1	Number fifteen hits the front!	Number 15 hits the front.
+n15/stumbles	1.00	2.46s	seed 1	Number fifteen stumbled at the start!	Number 15. Stumbled at the start.
 n15/takes	1.00	2.08s	seed 1	Number fifteen takes the lead!	Number 15 takes the lead.
 n15/third	1.00	2.36s	seed 2	Number fifteen is third.	Number 15 is third.
 n15/wins	1.00	3.04s	seed 1	Number fifteen wins it! number fifteen!	Number 15 wins it!  Number 15!
@@ -494,6 +513,7 @@ n16/place4	1.00	1.93s	seed 1	And in fourth, number sixteen.	And in fourth, numbe
 n16/second	1.00	2.36s	seed 2	Number sixteen sits in second.	Number 16 sits in second.
 n16/stall	1.00	1.28s	seed 2	Number sixteen,	Number 16.
 n16/storms	1.00	1.74s	seed 1	Number sixteen hits the front!	Number 16 hits the front.
+n16/stumbles	1.00	2.56s	seed 1	Number sixteen stumbled at the start!	Number 16, stumbled at the start.
 n16/takes	1.00	1.95s	seed 1	Number sixteen takes the lead!	Number 16 takes the lead.
 n16/third	1.00	2.03s	seed 2	Number sixteen is third.	Number 16 is third.
 n16/wins	1.00	3.16s	seed 1	Number sixteen wins it! number sixteen!	Number 16 wins it number 16
@@ -519,6 +539,7 @@ n17/place4	1.00	2.27s	seed 1	And in fourth, number seventeen.	And in fourth, num
 n17/second	1.00	2.40s	seed 2	Number seventeen sits in second.	Number 17 sits in second.
 n17/stall	1.00	1.54s	seed 2	Number seventeen,	Number 17.
 n17/storms	1.00	1.82s	seed 1	Number seventeen hits the front!	Number 17 hits the front.
+n17/stumbles	1.00	2.30s	seed 1	Number seventeen stumbled at the start!	Number 17 stumbled at the start.
 n17/takes	1.00	1.95s	seed 1	Number seventeen takes the lead!	Number 17 takes the lead.
 n17/third	1.00	2.31s	seed 1	Number seventeen is third.	Number 17 is third.
 n17/wins	0.97	2.56s	seed 1	Number seventeen wins it! number seventeen!	Number 17 wins at number 17.
@@ -544,6 +565,7 @@ n18/place4	1.00	1.83s	seed 1	And in fourth, number eighteen.	And in fourth, numb
 n18/second	1.00	2.36s	seed 2	Number eighteen sits in second.	Number 18 sits in second.
 n18/stall	1.00	1.59s	seed 1	Number eighteen,	Number 18.
 n18/storms	1.00	1.99s	seed 1	Number eighteen hits the front!	Number 18 hits the front.
+n18/stumbles	1.00	2.56s	seed 1	Number eighteen stumbled at the start!	Number 18. Stumbled at the start.
 n18/takes	1.00	2.08s	seed 1	Number eighteen takes the lead!	Number 18 takes the lead
 n18/third	1.00	1.98s	seed 1	Number eighteen is third.	Number 18 is third.
 n18/wins	1.00	2.85s	seed 1	Number eighteen wins it! number eighteen!	Number 18 wins it.  Number 18.
@@ -569,6 +591,7 @@ n19/place4	1.00	1.92s	seed 1	And in fourth, number nineteen.	And in fourth, numb
 n19/second	0.96	2.36s	seed 2	Number nineteen sits in second.	Number 19 sits in second.
 n19/stall	1.00	1.28s	seed 2	Number nineteen,	Number 19
 n19/storms	1.00	2.10s	seed 1	Number nineteen hits the front!	Number 19 hits the front.
+n19/stumbles	0.98	2.56s	seed 1	Number nineteen stumbled at the start!	Number 19, Stumbled at the Starts.
 n19/takes	1.00	1.96s	seed 1	Number nineteen takes the lead!	Number 19 takes the lead.
 n19/third	1.00	1.88s	seed 1	Number nineteen is third.	Number 19 is third.
 n19/wins	1.00	2.88s	seed 1	Number nineteen wins it! number nineteen!	Number 19 wins it number 19
@@ -594,6 +617,7 @@ n2/place4	1.00	2.24s	seed 2	And in fourth, number two.	And in fourth, number two
 n2/second	1.00	2.36s	seed 2	Number two sits in second.	Number two sits in second.
 n2/stall	1.00	1.17s	seed 2	Number two,	Number two.
 n2/storms	1.00	1.97s	seed 1	Number two hits the front!	Number two hits the front
+n2/stumbles	1.00	1.98s	seed 1	Number two stumbled at the start!	Number two stumbled at the start
 n2/takes	1.00	1.85s	seed 1	Number two takes the lead!	Number two takes the lead
 n2/third	1.00	1.64s	seed 1	Number two is third.	Number two is third.
 n2/wins	1.00	2.72s	seed 1	Number two wins it! number two!	Number two wins it number two
@@ -619,6 +643,7 @@ n20/place4	1.00	1.75s	seed 1	And in fourth, number twenty.	And in fourth, number
 n20/second	1.00	2.24s	seed 1	Number twenty sits in second.	Number 20, sits in second.
 n20/stall	1.00	1.21s	seed 1	Number twenty,	Number 20.
 n20/storms	1.00	1.82s	seed 1	Number twenty hits the front!	Number 20 hits the front
+n20/stumbles	1.00	2.14s	seed 1	Number twenty stumbled at the start!	Number 20, stumbled at the start.
 n20/takes	1.00	1.82s	seed 1	Number twenty takes the lead!	Number 20 takes the lead
 n20/third	1.00	1.89s	seed 1	Number twenty is third.	Number 20 is third.
 n20/wins	0.97	2.14s	seed 1	Number twenty wins it! number twenty!	Number 20 wins at number 20
@@ -644,6 +669,7 @@ n3/place4	1.00	2.02s	seed 2	And in fourth, number three.	And in fourth number th
 n3/second	1.00	2.49s	seed 2	Number three sits in second.	Number three sits in second.
 n3/stall	1.00	1.44s	seed 1	Number three,	Number three
 n3/storms	1.00	1.92s	seed 1	Number three hits the front!	Number three hits the front
+n3/stumbles	0.98	2.14s	seed 1	Number three stumbled at the start!	Number three stumble at the start
 n3/takes	1.00	1.97s	seed 1	Number three takes the lead!	Number three takes the lead
 n3/third	1.00	1.99s	seed 1	Number three is third.	Number three is third.
 n3/wins	0.96	2.14s	seed 1	Number three wins it! number three!	Number three wins at number three
@@ -669,6 +695,7 @@ n4/place4	1.00	2.14s	seed 2	And in fourth, number four.	And in fourth, number fo
 n4/second	1.00	2.46s	seed 1	Number four sits in second.	Number four sits in second
 n4/stall	1.00	1.22s	seed 2	Number four,	Number four.
 n4/storms	1.00	2.14s	seed 1	Number four hits the front!	Number four hits the front
+n4/stumbles	1.00	2.69s	seed 2	Number four stumbled at the start!	Number four, stumbled at the start.
 n4/takes	1.00	1.86s	seed 1	Number four takes the lead!	Number four takes the lead
 n4/third	1.00	1.74s	seed 1	Number four is third.	Number four is third.
 n4/wins	1.00	2.14s	seed 1	Number four wins it! number four!	Number four wins it number four
@@ -694,6 +721,7 @@ n5/place4	1.00	2.14s	seed 2	And in fourth, number five.	And in fourth, number fi
 n5/second	1.00	1.86s	seed 1	Number five sits in second.	Number five sits in second.
 n5/stall	1.00	1.23s	seed 1	Number five,	Number five
 n5/storms	1.00	1.82s	seed 1	Number five hits the front!	Number five hits the front
+n5/stumbles	1.00	2.40s	seed 1	Number five stumbled at the start!	Number five stumbled at the start
 n5/takes	1.00	1.88s	seed 1	Number five takes the lead!	Number five takes the lead
 n5/third	1.00	2.14s	seed 2	Number five is third.	Number five is third.
 n5/wins	1.00	3.16s	seed 1	Number five wins it! number five!	Number five wins it number five
@@ -719,6 +747,7 @@ n6/place4	1.00	2.24s	seed 2	And in fourth, number six.	And in fourth number six
 n6/second	1.00	1.76s	seed 2	Number six sits in second.	Number six sits in second.
 n6/stall	1.00	1.23s	seed 1	Number six,	Number six
 n6/storms	1.00	1.87s	seed 1	Number six hits the front!	Number six hits the front
+n6/stumbles	0.98	2.14s	seed 1	Number six stumbled at the start!	Number six, stumble at the start.
 n6/takes	1.00	1.64s	seed 1	Number six takes the lead!	Number six takes the lead.
 n6/third	1.00	1.99s	seed 1	Number six is third.	Number six is third
 n6/wins	1.00	2.40s	seed 1	Number six wins it! number six!	Number six wins it number six
@@ -744,6 +773,7 @@ n7/place4	1.00	2.69s	seed 2	And in fourth, number seven.	And in fourth number se
 n7/second	1.00	2.40s	seed 2	Number seven sits in second.	number seven sits in second
 n7/stall	1.00	1.28s	seed 1	Number seven,	Number seven
 n7/storms	1.00	1.59s	seed 1	Number seven hits the front!	Number seven hits the front
+n7/stumbles	1.00	2.14s	seed 1	Number seven stumbled at the start!	Number seven stumbled at the start
 n7/takes	1.00	1.82s	seed 1	Number seven takes the lead!	Number seven takes the lead.
 n7/third	1.00	2.01s	seed 1	Number seven is third.	Number seven is third.
 n7/wins	1.00	2.31s	seed 1	Number seven wins it! number seven!	Number seven wins it. Number seven.
@@ -769,6 +799,7 @@ n8/place4	1.00	2.14s	seed 2	And in fourth, number eight.	And in fourth number ei
 n8/second	1.00	2.14s	seed 2	Number eight sits in second.	Number eight sits in second.
 n8/stall	1.00	0.84s	seed 2	Number eight,	Number eight.
 n8/storms	1.00	2.14s	seed 1	Number eight hits the front!	Number eight hits the front
+n8/stumbles	1.00	2.37s	seed 1	Number eight stumbled at the start!	Number eight stumbled at the start
 n8/takes	1.00	1.64s	seed 1	Number eight takes the lead!	Number eight takes the lead
 n8/third	1.00	1.64s	seed 1	Number eight is third.	Number eight is third.
 n8/wins	1.00	2.14s	seed 1	Number eight wins it! number eight!	Number eight wins it number eight
@@ -794,6 +825,7 @@ n9/place4	1.00	1.63s	seed 1	And in fourth, number nine.	And in fourth, number ni
 n9/second	1.00	2.03s	seed 2	Number nine sits in second.	Number nine sits in second.
 n9/stall	1.00	1.28s	seed 1	Number nine,	Number 9
 n9/storms	1.00	1.64s	seed 1	Number nine hits the front!	Number nine hits the front
+n9/stumbles	1.00	2.14s	seed 1	Number nine stumbled at the start!	Number nine stumbled at the start
 n9/takes	1.00	1.97s	seed 1	Number nine takes the lead!	Number nine takes the lead
 n9/third	1.00	1.99s	seed 1	Number nine is third.	Number nine is third.
 n9/wins	1.00	2.45s	seed 1	Number nine wins it! number nine!	Number nine wins it number nine
@@ -815,6 +847,8 @@ words/at.trabzon	1.00	2.72s	seed 1	Hello, everyone, from the green hills of Trab
 words/at.van	1.00	2.41s	seed 2	Hello, everyone, from the shore of Lake Van!	Hello everyone from the shore of Lake Van
 words/at.veliefendi	0.99	2.92s	seed 1	Hello, everyone, from Veliefendi in Istanbul!	Hello everyone from Veli Fendi in Istanbul.
 words/at.yesiloba	0.95	2.64s	seed 1	Hello, everyone, from Yeşiloba in Adana!	Hello, everyone, from Yeshilova in Adana.
+words/away.0	1.00	1.61s	seed 1	The leader has run off! Can they catch it?	The leader has run off. Can they catch it?
+words/away.1	1.00	3.63s	seed 1	All alone out there! Very brave, or it forgot to wait.	All alone out there very brave or it forgot to wait
 words/balanced.0	1.00	2.97s	seed 1	Never first, never last. A born diplomat.	Never first never last a born diplomat
 words/balanced.1	1.00	2.97s	seed 1	Friends with everyone. Until the home straight.	Friends with everyone until the home straight
 words/balanced.2	1.00	4.42s	seed 1	Sits in the middle and does the maths. An accountant, but a fast one.	Sits in the middle and does the maths. An accountant, but a fast one.
@@ -825,6 +859,8 @@ words/bunched.1	1.00	2.88s	seed 1	So tightly packed, they can hear each other br
 words/closer.0	1.00	4.08s	seed 1	Comes from the very back. Late for everything, but always turns up.	Comes from the very back late for everything but always turns up
 words/closer.1	1.00	3.04s	seed 1	Watches the first half, and tries to win the second.	Watches the first half and tries to win the second
 words/closer.2	1.00	2.65s	seed 1	Loves the end of the film. Sleeps through the start.	Loves the end of the film. Sleeps through the start.
+words/crawling.0	1.00	3.16s	seed 1	A very slow pace. It will all come down to the straight.	A very slow pace. It will all come down to the straight.
+words/crawling.1	1.00	3.68s	seed 1	Nobody wants the lead. As if the leader had to pay the bill.	Nobody wants the lead, as if the leader had to pay the bill.
 words/crowd.0	1.00	3.48s	seed 1	The stands are on their feet! The ground is shaking!	The stands are on their feet. The ground is shaking.
 words/crowd.1	1.00	2.97s	seed 1	Can you hear that? Everybody is up!	Can you hear that? Everybody is up.
 words/d_calm.0	1.00	3.84s	seed 1	Very calm. Either it has a plan, or it has no idea.	Very calm either it has a plan or it has no idea
@@ -862,6 +898,8 @@ words/d_trip.1	1.00	2.72s	seed 1	This trip fits like a tailored suit.	This trip 
 words/duel.0	1.00	2.46s	seed 1	Head to head! They are head to head!	Head-to-head! They are head-to-head!
 words/duel.1	1.00	2.04s	seed 1	Shoulder to shoulder! Neither gives in!	Shoulder to shoulder neither gives in
 words/duel.2	1.00	2.25s	seed 1	What a battle! Nose to nose!	What a battle nose to nose
+words/fast.0	1.00	3.15s	seed 1	They are going very fast! The bill comes in the straight.	They are going very fast.  The bill comes in the straight.
+words/fast.1	0.98	3.04s	seed 2	The front ones went off like it was a two hundred metre race.	The front ones went off like it was a 200 meter race.
 words/front_runner.0	1.00	3.61s	seed 1	Loves to run in front. Hates traffic. Who does not?	Loves to run in front hates traffic who does not
 words/front_runner.1	0.92	2.78s	seed 1	Goes straight to the lead. Queueing is for other horses.	Go straight to the lead. Q-wing is for other horses.
 words/front_runner.2	0.97	3.20s	seed 2	Never looks at another tail. Likes an open view.	Never looks at another tale, likes an open view.
@@ -970,6 +1008,8 @@ words/r_strong.2	1.00	2.72s	seed 1	Muscle, lungs, and a frightening amount of co
 words/r_weak.0	1.00	3.26s	seed 2	Low on points, sky high on confidence.	Low on points, sky high on confidence.
 words/r_weak.1	1.00	1.92s	seed 2	May have come just for the view.	May have come just for the view.
 words/r_weak.2	1.00	5.00s	seed 2	Nobody gives this one a chance. Exactly the kind films are made about.	Nobody gives this one a chance. Exactly the kind films are made about.
+words/rough.0	1.00	2.10s	seed 1	A messy start out there!	A messy start out there.
+words/rough.1	1.00	3.22s	seed 1	Plenty of pushing at the gates. Like the morning bus.	Plenty of pushing at the gates like the morning bus
 words/shrinking.0	1.00	3.16s	seed 1	The gap is melting! With every stride!	The gap is melting with every stride
 words/shrinking.1	1.00	2.49s	seed 2	The gap is closing, this is not over!	The gap is closing. This is not over.
 words/sky_cloud.0	1.00	2.97s	seed 1	Clouds in the sky, and crowds in the stands.	Clouds in the sky and crowds in the stands.

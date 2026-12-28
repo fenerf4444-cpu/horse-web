@@ -19,6 +19,7 @@ h--15f-ahbatur/place3	1.00	1.16s	seed 1	Sêyem Şahbatur.
 h--15f-ahbatur/place4	1.00	1.22s	seed 1	Çarem Şahbatur.	
 h--15f-ahbatur/second	1.00	1.61s	seed 1	Li pey wî Şahbatur.	
 h--15f-ahbatur/storms	1.00	1.50s	seed 1	Şahbatur derket pêş!	
+h--15f-ahbatur/stumbles	1.00	1.99s	seed 1	Şahbatur di destpêkê de terpilî!	
 h--15f-ahbatur/takes	1.00	1.43s	seed 1	Şahbatur ket pêş!	
 h--15f-ahbatur/third	1.00	1.59s	seed 2	Di rêza sêyem de Şahbatur.	
 h--15f-ahbatur/wins	1.00	2.19s	seed 1	Şahbatur bi ser dikeve! Şahbatur!	
@@ -44,6 +45,7 @@ h-ayabakan/place3	1.00	1.21s	seed 1	Sêyem Ayabakan.
 h-ayabakan/place4	1.00	1.42s	seed 1	Çarem Ayabakan.	
 h-ayabakan/second	1.00	1.75s	seed 1	Li pey wî Ayabakan.	
 h-ayabakan/storms	1.00	1.79s	seed 1	Ayabakan derket pêş!	
+h-ayabakan/stumbles	1.00	2.37s	seed 1	Ayabakan di destpêkê de terpilî!	
 h-ayabakan/takes	1.00	1.49s	seed 1	Ayabakan ket pêş!	
 h-ayabakan/third	1.00	1.70s	seed 1	Di rêza sêyem de Ayabakan.	
 h-ayabakan/wins	1.00	2.61s	seed 1	Ayabakan bi ser dikeve! Ayabakan!	
@@ -69,6 +71,7 @@ h-bold_pilot/place3	1.00	1.25s	seed 1	Sêyem Bold Pilot.
 h-bold_pilot/place4	1.00	1.20s	seed 1	Çarem Bold Pilot.	
 h-bold_pilot/second	1.00	2.14s	seed 1	Li pey wî Bold Pilot.	
 h-bold_pilot/storms	1.00	1.60s	seed 1	Bold Pilot derket pêş!	
+h-bold_pilot/stumbles	1.00	1.93s	seed 1	Bold Pilot di destpêkê de terpilî!	
 h-bold_pilot/takes	1.00	1.45s	seed 1	Bold Pilot ket pêş!	
 h-bold_pilot/third	1.00	2.10s	seed 1	Di rêza sêyem de Bold Pilot.	
 h-bold_pilot/wins	1.00	2.76s	seed 1	Bold Pilot bi ser dikeve! Bold Pilot!	
@@ -94,6 +97,7 @@ h-bosphorus_star/place3	1.00	1.43s	seed 1	Sêyem Bosphorus Star.
 h-bosphorus_star/place4	1.00	1.83s	seed 1	Çarem Bosphorus Star.	
 h-bosphorus_star/second	1.00	2.11s	seed 1	Li pey wî Bosphorus Star.	
 h-bosphorus_star/storms	1.00	1.90s	seed 1	Bosphorus Star derket pêş!	
+h-bosphorus_star/stumbles	1.00	2.45s	seed 1	Bosphorus Star di destpêkê de terpilî!	
 h-bosphorus_star/takes	1.00	1.90s	seed 1	Bosphorus Star ket pêş!	
 h-bosphorus_star/third	1.00	2.05s	seed 1	Di rêza sêyem de Bosphorus Star.	
 h-bosphorus_star/wins	1.00	3.35s	seed 1	Bosphorus Star bi ser dikeve! Bosphorus Star!	
@@ -119,6 +123,7 @@ h-h-131-zl-131-batur/place3	1.00	1.15s	seed 1	Sêyem Hızlıbatur.
 h-h-131-zl-131-batur/place4	1.00	1.26s	seed 1	Çarem Hızlıbatur.	
 h-h-131-zl-131-batur/second	0.90	1.79s	seed 1	Li pey wî Hızlıbatur.	
 h-h-131-zl-131-batur/storms	1.00	1.98s	seed 1	Hızlıbatur derket pêş!	
+h-h-131-zl-131-batur/stumbles	1.00	2.78s	seed 1	Hızlıbatur di destpêkê de terpilî!	
 h-h-131-zl-131-batur/takes	1.00	1.48s	seed 1	Hızlıbatur ket pêş!	
 h-h-131-zl-131-batur/third	1.00	1.74s	seed 2	Di rêza sêyem de Hızlıbatur.	
 h-h-131-zl-131-batur/wins	1.00	3.07s	seed 1	Hızlıbatur bi ser dikeve! Hızlıbatur!	
@@ -144,6 +149,7 @@ h-kafkasl-131-/place3	1.00	1.10s	seed 1	Sêyem Kafkaslı.
 h-kafkasl-131-/place4	1.00	1.26s	seed 1	Çarem Kafkaslı.	
 h-kafkasl-131-/second	1.00	1.70s	seed 1	Li pey wî Kafkaslı.	
 h-kafkasl-131-/storms	1.00	1.75s	seed 1	Kafkaslı derket pêş!	
+h-kafkasl-131-/stumbles	1.00	2.80s	seed 1	Kafkaslı di destpêkê de terpilî!	
 h-kafkasl-131-/takes	1.00	1.78s	seed 1	Kafkaslı ket pêş!	
 h-kafkasl-131-/third	1.00	2.08s	seed 1	Di rêza sêyem de Kafkaslı.	
 h-kafkasl-131-/wins	1.00	2.97s	seed 1	Kafkaslı bi ser dikeve! Kafkaslı!	
@@ -169,6 +175,7 @@ h-karayel/place3	1.00	1.22s	seed 1	Sêyem Karayel.
 h-karayel/place4	1.00	1.11s	seed 1	Çarem Karayel.	
 h-karayel/second	1.00	1.68s	seed 1	Li pey wî Karayel.	
 h-karayel/storms	1.00	1.60s	seed 1	Karayel derket pêş!	
+h-karayel/stumbles	1.00	1.99s	seed 1	Karayel di destpêkê de terpilî!	
 h-karayel/takes	1.00	1.61s	seed 1	Karayel ket pêş!	
 h-karayel/third	1.00	1.86s	seed 1	Di rêza sêyem de Karayel.	
 h-karayel/wins	1.00	2.46s	seed 1	Karayel bi ser dikeve! Karayel!	
@@ -194,6 +201,7 @@ h-long_runner/place3	1.00	1.15s	seed 1	Sêyem Long Runner.
 h-long_runner/place4	1.00	1.39s	seed 1	Çarem Long Runner.	
 h-long_runner/second	1.00	1.76s	seed 1	Li pey wî Long Runner.	
 h-long_runner/storms	1.00	1.60s	seed 1	Long Runner derket pêş!	
+h-long_runner/stumbles	1.00	2.35s	seed 1	Long Runner di destpêkê de terpilî!	
 h-long_runner/takes	1.00	1.46s	seed 1	Long Runner ket pêş!	
 h-long_runner/third	1.00	1.71s	seed 1	Di rêza sêyem de Long Runner.	
 h-long_runner/wins	1.00	2.75s	seed 1	Long Runner bi ser dikeve! Long Runner!	
@@ -219,6 +227,7 @@ h-piano_sonata/place3	1.00	1.71s	seed 1	Sêyem Piano Sonata.
 h-piano_sonata/place4	1.00	1.77s	seed 1	Çarem Piano Sonata.	
 h-piano_sonata/second	1.00	2.24s	seed 1	Li pey wî Piano Sonata.	
 h-piano_sonata/storms	1.00	1.89s	seed 1	Piano Sonata derket pêş!	
+h-piano_sonata/stumbles	1.00	2.53s	seed 1	Piano Sonata di destpêkê de terpilî!	
 h-piano_sonata/takes	1.00	1.79s	seed 1	Piano Sonata ket pêş!	
 h-piano_sonata/third	1.00	2.10s	seed 1	Di rêza sêyem de Piano Sonata.	
 h-piano_sonata/wins	1.00	3.00s	seed 1	Piano Sonata bi ser dikeve! Piano Sonata!	
@@ -244,6 +253,7 @@ h-ribella/place3	0.98	1.06s	seed 1	Sêyem Ribella.
 h-ribella/place4	1.00	1.25s	seed 1	Çarem Ribella.	
 h-ribella/second	1.00	1.68s	seed 1	Li pey wî Ribella.	
 h-ribella/storms	1.00	1.52s	seed 1	Ribella derket pêş!	
+h-ribella/stumbles	1.00	2.75s	seed 1	Ribella di destpêkê de terpilî!	
 h-ribella/takes	1.00	1.22s	seed 1	Ribella ket pêş!	
 h-ribella/third	1.00	1.56s	seed 1	Di rêza sêyem de Ribella.	
 h-ribella/wins	1.00	2.46s	seed 1	Ribella bi ser dikeve! Ribella!	
@@ -269,6 +279,7 @@ h-turbo/place3	1.00	1.04s	seed 2	Sêyem Turbo.
 h-turbo/place4	1.00	1.22s	seed 1	Çarem Turbo.	
 h-turbo/second	1.00	1.57s	seed 1	Li pey wî Turbo.	
 h-turbo/storms	1.00	1.49s	seed 1	Turbo derket pêş!	
+h-turbo/stumbles	1.00	2.10s	seed 1	Turbo di destpêkê de terpilî!	
 h-turbo/takes	1.00	1.33s	seed 1	Turbo ket pêş!	
 h-turbo/third	0.94	1.59s	seed 1	Di rêza sêyem de Turbo.	
 h-turbo/wins	1.00	2.77s	seed 1	Turbo bi ser dikeve! Turbo!	
@@ -294,6 +305,7 @@ h-yavuzstar/place3	1.00	1.30s	seed 2	Sêyem Yavuzstar.
 h-yavuzstar/place4	1.00	1.07s	seed 1	Çarem Yavuzstar.	
 h-yavuzstar/second	1.00	1.73s	seed 1	Li pey wî Yavuzstar.	
 h-yavuzstar/storms	1.00	2.27s	seed 1	Yavuzstar derket pêş!	
+h-yavuzstar/stumbles	1.00	2.60s	seed 1	Yavuzstar di destpêkê de terpilî!	
 h-yavuzstar/takes	0.87	1.91s	seed 1	Yavuzstar ket pêş!	
 h-yavuzstar/third	1.00	1.71s	seed 1	Di rêza sêyem de Yavuzstar.	
 h-yavuzstar/wins	1.00	2.75s	seed 1	Yavuzstar bi ser dikeve! Yavuzstar!	
@@ -319,6 +331,7 @@ n1/place4	1.00	1.56s	seed 1	Çarem hejmar yek.
 n1/second	1.00	2.10s	seed 1	Li pey wî hejmar yek.	
 n1/stall	0.98	1.76s	seed 1	Hejmar yek,	
 n1/storms	1.00	1.98s	seed 1	Hejmar yek derket pêş!	
+n1/stumbles	1.00	2.46s	seed 1	Hejmar yek di destpêkê de terpilî!	
 n1/takes	1.00	2.30s	seed 2	Hejmar yek ket pêş!	
 n1/third	1.00	1.79s	seed 2	Di rêza sêyem de hejmar yek.	
 n1/wins	1.00	2.74s	seed 1	Hejmar yek bi ser dikeve! hejmar yek!	
@@ -344,6 +357,7 @@ n10/place4	1.00	1.41s	seed 1	Çarem hejmar deh.
 n10/second	1.00	1.46s	seed 1	Li pey wî hejmar deh.	
 n10/stall	1.00	1.00s	seed 2	Hejmar deh,	
 n10/storms	1.00	1.90s	seed 1	Hejmar deh derket pêş!	
+n10/stumbles	0.93	2.75s	seed 1	Hejmar deh di destpêkê de terpilî!	
 n10/takes	1.00	1.79s	seed 1	Hejmar deh ket pêş!	
 n10/third	1.00	1.68s	seed 2	Di rêza sêyem de hejmar deh.	
 n10/wins	1.00	2.75s	seed 1	Hejmar deh bi ser dikeve! hejmar deh!	
@@ -369,6 +383,7 @@ n11/place4	1.00	1.69s	seed 1	Çarem hejmar yanzdeh.
 n11/second	1.00	2.25s	seed 1	Li pey wî hejmar yanzdeh.	
 n11/stall	0.99	1.23s	seed 1	Hejmar yanzdeh,	
 n11/storms	1.00	2.10s	seed 1	Hejmar yanzdeh derket pêş!	
+n11/stumbles	1.00	2.81s	seed 1	Hejmar yanzdeh di destpêkê de terpilî!	
 n11/takes	0.94	1.76s	seed 1	Hejmar yanzdeh ket pêş!	
 n11/third	1.00	1.96s	seed 2	Di rêza sêyem de hejmar yanzdeh.	
 n11/wins	1.00	3.52s	seed 1	Hejmar yanzdeh bi ser dikeve! hejmar yanzdeh!	
@@ -394,6 +409,7 @@ n12/place4	1.00	1.69s	seed 1	Çarem hejmar duwanzdeh.
 n12/second	1.00	1.82s	seed 1	Li pey wî hejmar duwanzdeh.	
 n12/stall	0.96	1.38s	seed 1	Hejmar duwanzdeh,	
 n12/storms	1.00	2.39s	seed 1	Hejmar duwanzdeh derket pêş!	
+n12/stumbles	1.00	2.81s	seed 1	Hejmar duwanzdeh di destpêkê de terpilî!	
 n12/takes	1.00	2.39s	seed 1	Hejmar duwanzdeh ket pêş!	
 n12/third	0.91	2.10s	seed 1	Di rêza sêyem de hejmar duwanzdeh.	
 n12/wins	1.00	3.59s	seed 1	Hejmar duwanzdeh bi ser dikeve! hejmar duwanzdeh!	
@@ -419,6 +435,7 @@ n13/place4	1.00	1.71s	seed 1	Çarem hejmar sêzdeh.
 n13/second	1.00	1.71s	seed 1	Li pey wî hejmar sêzdeh.	
 n13/stall	1.00	1.23s	seed 1	Hejmar sêzdeh,	
 n13/storms	1.00	2.29s	seed 1	Hejmar sêzdeh derket pêş!	
+n13/stumbles	1.00	2.60s	seed 1	Hejmar sêzdeh di destpêkê de terpilî!	
 n13/takes	1.00	2.06s	seed 1	Hejmar sêzdeh ket pêş!	
 n13/third	1.00	2.28s	seed 1	Di rêza sêyem de hejmar sêzdeh.	
 n13/wins	1.00	3.43s	seed 1	Hejmar sêzdeh bi ser dikeve! hejmar sêzdeh!	
@@ -444,6 +461,7 @@ n14/place4	1.00	1.71s	seed 1	Çarem hejmar çardeh.
 n14/second	1.00	1.64s	seed 1	Li pey wî hejmar çardeh.	
 n14/stall	0.96	1.36s	seed 2	Hejmar çardeh,	
 n14/storms	1.00	2.30s	seed 1	Hejmar çardeh derket pêş!	
+n14/stumbles	1.00	2.75s	seed 1	Hejmar çardeh di destpêkê de terpilî!	
 n14/takes	1.00	1.97s	seed 1	Hejmar çardeh ket pêş!	
 n14/third	1.00	1.97s	seed 1	Di rêza sêyem de hejmar çardeh.	
 n14/wins	1.00	3.51s	seed 1	Hejmar çardeh bi ser dikeve! hejmar çardeh!	
@@ -469,6 +487,7 @@ n15/place4	1.00	1.72s	seed 1	Çarem hejmar panzdeh.
 n15/second	0.99	1.75s	seed 1	Li pey wî hejmar panzdeh.	
 n15/stall	0.99	1.23s	seed 1	Hejmar panzdeh,	
 n15/storms	1.00	2.19s	seed 1	Hejmar panzdeh derket pêş!	
+n15/stumbles	1.00	2.81s	seed 1	Hejmar panzdeh di destpêkê de terpilî!	
 n15/takes	1.00	2.10s	seed 1	Hejmar panzdeh ket pêş!	
 n15/third	0.92	2.08s	seed 1	Di rêza sêyem de hejmar panzdeh.	
 n15/wins	1.00	3.60s	seed 1	Hejmar panzdeh bi ser dikeve! hejmar panzdeh!	
@@ -494,6 +513,7 @@ n16/place4	1.00	1.71s	seed 1	Çarem hejmar şanzdeh.
 n16/second	1.00	1.74s	seed 1	Li pey wî hejmar şanzdeh.	
 n16/stall	0.99	1.23s	seed 1	Hejmar şanzdeh,	
 n16/storms	1.00	2.28s	seed 1	Hejmar şanzdeh derket pêş!	
+n16/stumbles	1.00	3.24s	seed 1	Hejmar şanzdeh di destpêkê de terpilî!	
 n16/takes	1.00	1.96s	seed 1	Hejmar şanzdeh ket pêş!	
 n16/third	1.00	2.28s	seed 1	Di rêza sêyem de hejmar şanzdeh.	
 n16/wins	1.00	3.51s	seed 1	Hejmar şanzdeh bi ser dikeve! hejmar şanzdeh!	
@@ -519,6 +539,7 @@ n17/place4	1.00	1.55s	seed 1	Çarem hejmar hivdeh.
 n17/second	1.00	1.60s	seed 1	Li pey wî hejmar hivdeh.	
 n17/stall	1.00	0.98s	seed 1	Hejmar hivdeh,	
 n17/storms	1.00	1.90s	seed 1	Hejmar hivdeh derket pêş!	
+n17/stumbles	1.00	2.56s	seed 1	Hejmar hivdeh di destpêkê de terpilî!	
 n17/takes	1.00	1.75s	seed 1	Hejmar hivdeh ket pêş!	
 n17/third	0.99	1.89s	seed 1	Di rêza sêyem de hejmar hivdeh.	
 n17/wins	1.00	2.78s	seed 1	Hejmar hivdeh bi ser dikeve! hejmar hivdeh!	
@@ -544,6 +565,7 @@ n18/place4	1.00	1.54s	seed 1	Çarem hejmar hijdeh.
 n18/second	1.00	2.13s	seed 1	Li pey wî hejmar hijdeh.	
 n18/stall	0.92	0.96s	seed 1	Hejmar hijdeh,	
 n18/storms	1.00	1.78s	seed 1	Hejmar hijdeh derket pêş!	
+n18/stumbles	1.00	2.45s	seed 1	Hejmar hijdeh di destpêkê de terpilî!	
 n18/takes	1.00	2.02s	seed 2	Hejmar hijdeh ket pêş!	
 n18/third	1.00	2.22s	seed 1	Di rêza sêyem de hejmar hijdeh.	
 n18/wins	1.00	3.16s	seed 1	Hejmar hijdeh bi ser dikeve! hejmar hijdeh!	
@@ -569,6 +591,7 @@ n19/place4	1.00	1.70s	seed 1	Çarem hejmar nozdeh.
 n19/second	1.00	1.73s	seed 1	Li pey wî hejmar nozdeh.	
 n19/stall	1.00	1.28s	seed 1	Hejmar nozdeh,	
 n19/storms	1.00	2.30s	seed 1	Hejmar nozdeh derket pêş!	
+n19/stumbles	1.00	2.87s	seed 1	Hejmar nozdeh di destpêkê de terpilî!	
 n19/takes	1.00	1.96s	seed 1	Hejmar nozdeh ket pêş!	
 n19/third	1.00	2.35s	seed 1	Di rêza sêyem de hejmar nozdeh.	
 n19/wins	1.00	3.44s	seed 1	Hejmar nozdeh bi ser dikeve! hejmar nozdeh!	
@@ -594,6 +617,7 @@ n2/place4	1.00	1.35s	seed 1	Çarem hejmar du.
 n2/second	1.00	1.77s	seed 1	Li pey wî hejmar du.	
 n2/stall	1.00	0.99s	seed 1	Hejmar du,	
 n2/storms	1.00	1.97s	seed 1	Hejmar du derket pêş!	
+n2/stumbles	1.00	2.75s	seed 1	Hejmar du di destpêkê de terpilî!	
 n2/takes	1.00	1.82s	seed 1	Hejmar du ket pêş!	
 n2/third	1.00	1.90s	seed 1	Di rêza sêyem de hejmar du.	
 n2/wins	1.00	2.96s	seed 1	Hejmar du bi ser dikeve! hejmar du!	
@@ -619,6 +643,7 @@ n20/place4	1.00	1.58s	seed 1	Çarem hejmar bîst.
 n20/second	1.00	2.24s	seed 1	Li pey wî hejmar bîst.	
 n20/stall	0.96	1.30s	seed 2	Hejmar bîst,	
 n20/storms	1.00	1.91s	seed 1	Hejmar bîst derket pêş!	
+n20/stumbles	1.00	2.46s	seed 1	Hejmar bîst di destpêkê de terpilî!	
 n20/takes	1.00	1.80s	seed 1	Hejmar bîst ket pêş!	
 n20/third	1.00	1.80s	seed 1	Di rêza sêyem de hejmar bîst.	
 n20/wins	1.00	3.33s	seed 1	Hejmar bîst bi ser dikeve! hejmar bîst!	
@@ -644,6 +669,7 @@ n3/place4	1.00	1.39s	seed 1	Çarem hejmar sê.
 n3/second	1.00	2.01s	seed 1	Li pey wî hejmar sê.	
 n3/stall	0.96	1.18s	seed 2	Hejmar sê,	
 n3/storms	1.00	1.92s	seed 1	Hejmar sê derket pêş!	
+n3/stumbles	0.99	2.77s	seed 1	Hejmar sê di destpêkê de terpilî!	
 n3/takes	1.00	1.76s	seed 1	Hejmar sê ket pêş!	
 n3/third	1.00	1.68s	seed 2	Di rêza sêyem de hejmar sê.	
 n3/wins	1.00	3.21s	seed 1	Hejmar sê bi ser dikeve! hejmar sê!	
@@ -669,6 +695,7 @@ n4/place4	1.00	1.44s	seed 1	Çarem hejmar çar.
 n4/second	1.00	2.03s	seed 1	Li pey wî hejmar çar.	
 n4/stall	1.00	1.08s	seed 3	Hejmar çar,	
 n4/storms	1.00	1.91s	seed 1	Hejmar çar derket pêş!	
+n4/stumbles	1.00	2.56s	seed 1	Hejmar çar di destpêkê de terpilî!	
 n4/takes	1.00	1.79s	seed 1	Hejmar çar ket pêş!	
 n4/third	1.00	1.98s	seed 1	Di rêza sêyem de hejmar çar.	
 n4/wins	1.00	3.29s	seed 1	Hejmar çar bi ser dikeve! hejmar çar!	
@@ -694,6 +721,7 @@ n5/place4	1.00	1.57s	seed 1	Çarem hejmar pênc.
 n5/second	1.00	2.24s	seed 1	Li pey wî hejmar pênc.	
 n5/stall	1.00	1.21s	seed 3	Hejmar pênc,	
 n5/storms	1.00	2.26s	seed 1	Hejmar pênc derket pêş!	
+n5/stumbles	1.00	3.12s	seed 1	Hejmar pênc di destpêkê de terpilî!	
 n5/takes	0.96	1.79s	seed 1	Hejmar pênc ket pêş!	
 n5/third	1.00	2.26s	seed 1	Di rêza sêyem de hejmar pênc.	
 n5/wins	1.00	3.31s	seed 1	Hejmar pênc bi ser dikeve! hejmar pênc!	
@@ -719,6 +747,7 @@ n6/place4	1.00	1.59s	seed 1	Çarem hejmar şeş.
 n6/second	1.00	1.62s	seed 1	Li pey wî hejmar şeş.	
 n6/stall	0.90	1.26s	seed 2	Hejmar şeş,	
 n6/storms	1.00	1.90s	seed 1	Hejmar şeş derket pêş!	
+n6/stumbles	1.00	2.77s	seed 1	Hejmar şeş di destpêkê de terpilî!	
 n6/takes	1.00	1.79s	seed 1	Hejmar şeş ket pêş!	
 n6/third	1.00	2.10s	seed 1	Di rêza sêyem de hejmar şeş.	
 n6/wins	1.00	3.22s	seed 1	Hejmar şeş bi ser dikeve! hejmar şeş!	
@@ -744,6 +773,7 @@ n7/place4	1.00	1.54s	seed 1	Çarem hejmar heft.
 n7/second	1.00	2.25s	seed 1	Li pey wî hejmar heft.	
 n7/stall	1.00	0.80s	seed 1	Hejmar heft,	
 n7/storms	1.00	1.93s	seed 1	Hejmar heft derket pêş!	
+n7/stumbles	1.00	2.45s	seed 1	Hejmar heft di destpêkê de terpilî!	
 n7/takes	1.00	1.79s	seed 1	Hejmar heft ket pêş!	
 n7/third	1.00	2.00s	seed 1	Di rêza sêyem de hejmar heft.	
 n7/wins	1.00	2.69s	seed 1	Hejmar heft bi ser dikeve! hejmar heft!	
@@ -769,6 +799,7 @@ n8/place4	1.00	1.58s	seed 1	Çarem hejmar heşt.
 n8/second	1.00	1.60s	seed 1	Li pey wî hejmar heşt.	
 n8/stall	0.97	1.16s	seed 2	Hejmar heşt,	
 n8/storms	1.00	1.76s	seed 1	Hejmar heşt derket pêş!	
+n8/stumbles	1.00	2.63s	seed 1	Hejmar heşt di destpêkê de terpilî!	
 n8/takes	1.00	1.77s	seed 1	Hejmar heşt ket pêş!	
 n8/third	1.00	2.12s	seed 1	Di rêza sêyem de hejmar heşt.	
 n8/wins	1.00	2.64s	seed 1	Hejmar heşt bi ser dikeve! hejmar heşt!	
@@ -794,6 +825,7 @@ n9/place4	1.00	1.40s	seed 1	Çarem hejmar neh.
 n9/second	1.00	1.43s	seed 1	Li pey wî hejmar neh.	
 n9/stall	1.00	1.00s	seed 1	Hejmar neh,	
 n9/storms	1.00	1.91s	seed 1	Hejmar neh derket pêş!	
+n9/stumbles	1.00	2.54s	seed 1	Hejmar neh di destpêkê de terpilî!	
 n9/takes	1.00	1.90s	seed 1	Hejmar neh ket pêş!	
 n9/third	1.00	1.73s	seed 1	Di rêza sêyem de hejmar neh.	
 n9/wins	1.00	2.90s	seed 1	Hejmar neh bi ser dikeve! hejmar neh!	
@@ -815,6 +847,8 @@ words/at.trabzon	1.00	3.31s	seed 1	Ji Trabzonê, ji zozanên kesk, silav ji we r
 words/at.van	1.00	2.77s	seed 1	Ji Wanê, ji qeraxa golê, silav ji we re!	
 words/at.veliefendi	1.00	3.29s	seed 1	Ji Stenbolê, ji Veliefendiyê, silav ji we re!	
 words/at.yesiloba	1.00	2.31s	seed 1	Ji Edeneyê, silav ji we re!	
+words/away.0	1.00	2.94s	seed 1	Yê li pêş reviya! Gelo dê bigihîjin wî?	
+words/away.1	1.00	4.49s	seed 1	Bi tenê diçe! An pir wêrek e, an jî yên din ji bîr kirin.	
 words/balanced.0	1.00	2.48s	seed 1	Ne li pêş e, ne li paş e. Wek dîplomatekî.	
 words/balanced.1	1.00	3.05s	seed 1	Bi her kesî re dost e. Heta rêya dawî.	
 words/balanced.2	0.90	2.14s	seed 1	Di navê de disekine û hesab dike.	
@@ -825,6 +859,8 @@ words/bunched.1	1.00	2.48s	seed 1	Kom pir teng e, bêhna hev dibihîzin.
 words/closer.0	1.00	3.22s	seed 1	Ji paş ve tê. Li her derê dereng dimîne, lê tê.	
 words/closer.1	1.00	4.25s	seed 2	Nîvê yekem temaşe dike, nîvê duyem dixwaze bi ser bikeve.	
 words/closer.2	1.00	3.41s	seed 1	Ji dawiya fîlmê hez dike. Di destpêkê de radizê.	
+words/crawling.0	1.00	3.81s	seed 1	Lez pir kêm e. Her tişt dê di dawiyê de diyar bibe.	
+words/crawling.1	1.00	2.18s	seed 1	Kes naxwaze derkeve pêş.	
 words/crowd.0	1.00	2.64s	seed 1	Temaşevan li ser piyan in! Erd dihejê!	
 words/crowd.1	1.00	3.73s	seed 1	Hûn vî dengî dibihîzin? Her kes li ser piyan e!	
 words/d_calm.0	1.00	4.52s	seed 1	Pir aram e. An planek wî heye, an haya wî ji tiştekî tune ye.	
@@ -862,6 +898,8 @@ words/d_trip.1	1.00	3.98s	seed 1	Ev mesafe wek kincê li gor wî hatiye dirûtin
 words/duel.0	1.00	2.58s	seed 2	Serî bi serî! Serî bi serî diçin!	
 words/duel.1	1.00	1.85s	seed 1	Mil bi mil! Kes bernade!	
 words/duel.2	1.00	1.95s	seed 1	Çi şer e! Poz bi poz!	
+words/fast.0	1.00	3.24s	seed 1	Lez pir zêde ye! Hesabê wê di dawiyê de tê.	
+words/fast.1	1.00	2.37s	seed 1	Yên li pêş pir bi lez dest pê kirin.	
 words/front_runner.0	1.00	3.03s	seed 1	Ji pêşiyê hez dike. Ji qerebalixê nefret dike.	
 words/front_runner.1	1.00	3.08s	seed 1	Derî vedibe, ew li pêş e. Li bendê namîne.	
 words/front_runner.2	1.00	3.86s	seed 1	Li dûvê kesî nanêre. Dixwaze pêşiya wî vekirî be.	
@@ -970,6 +1008,8 @@ words/r_strong.2	1.00	2.19s	seed 1	Hêz heye, bêhn heye, bawerî jî pir e.
 words/r_weak.0	1.00	2.33s	seed 1	Puana wî kêm e, baweriya wî pir e.	
 words/r_weak.1	1.00	1.69s	seed 1	Dibe ku îro ji bo gerê hatibe.	
 words/r_weak.2	1.00	3.72s	seed 2	Kes şansê nade wî. Fîlm ji yên wisa hez dikin.	
+words/rough.0	1.00	2.75s	seed 1	Di destpêkê de tevlihevî çêbû!	
+words/rough.1	1.00	1.75s	seed 1	Li ber derî hev du didin alî.	
 words/shrinking.0	1.00	2.59s	seed 1	Ferq dihele! Bi her gavê ferq dihele!	
 words/shrinking.1	1.00	2.90s	seed 1	Ferq kêm dibe, ev kar hê neqediyaye!	
 words/sky_cloud.0	1.00	2.48s	seed 2	Ezman bi ewr e, temaşevan pir in.	

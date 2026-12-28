@@ -19,6 +19,7 @@ h--15f-ahbatur/place3	0.88	1.73s	seed 1	Üçüncü Şahbatur.	Üçüncü Şahbat
 h--15f-ahbatur/place4	0.79	1.28s	seed 3	Dördüncü Şahbatur.	4. Şahbatur
 h--15f-ahbatur/second	0.90	1.72s	seed 1	Hemen arkasında Şahbatur.	Hemen arkasında Şahbatur
 h--15f-ahbatur/storms	0.83	1.61s	seed 1	Şahbatur öne fırladı!	Şahbatürüne fulladı
+h--15f-ahbatur/stumbles	1.00	1.52s	seed 1	Şahbatur çıkışta tökezledi!	Şahbatur çıkışta tökezledi
 h--15f-ahbatur/takes	1.00	1.57s	seed 3	Şahbatur öne geçti!	Şahbatur öne geçti.
 h--15f-ahbatur/third	1.00	1.51s	seed 2	Üçüncü sırada Şahbatur.	Üçüncü sırada Şahbatur
 h--15f-ahbatur/wins	0.85	2.01s	seed 1	Şahbatur kazanıyor! Şahbatur!	Şahbatur kazanıyor! Şahbatur!
@@ -44,6 +45,7 @@ h-ayabakan/place3	0.84	1.72s	seed 1	Üçüncü Ayabakan.	Uçuncu Ayabakan
 h-ayabakan/place4	0.79	1.31s	seed 3	Dördüncü Ayabakan.	4. Ayabakan
 h-ayabakan/second	0.92	1.57s	seed 1	Hemen arkasında Ayabakan.	Hemen arkasında Ayabakan
 h-ayabakan/storms	1.00	1.79s	seed 1	Ayabakan öne fırladı!	Ayabakan öne fırladı.
+h-ayabakan/stumbles	0.88	1.80s	seed 1	Ayabakan çıkışta tökezledi!	Ayabakan Çıkışta Tökezdedi
 h-ayabakan/takes	0.83	1.88s	seed 2	Ayabakan öne geçti!	Ayabakan öne geçti
 h-ayabakan/third	1.00	2.54s	seed 1	Üçüncü sırada Ayabakan.	Üçüncü sırada Ayabakan
 h-ayabakan/wins	1.00	2.20s	seed 3	Ayabakan kazanıyor! Ayabakan!	Ayabakan kazanıyor, Ayabakan
@@ -69,6 +71,7 @@ h-bold_pilot/place3	0.97	2.07s	seed 1	Üçüncü Bold Pilot.	Üçüncü Bold Pil
 h-bold_pilot/place4	0.98	1.58s	seed 1	Dördüncü Bold Pilot.	Dördüncü Bold Pilot
 h-bold_pilot/second	0.93	2.22s	seed 3	Hemen arkasında Bold Pilot.	Hemen arkasında Bold Pilot
 h-bold_pilot/storms	0.89	1.60s	seed 1	Bold Pilot öne fırladı!	Bold Pilot ile fırladı
+h-bold_pilot/stumbles	0.90	1.78s	seed 1	Bold Pilot çıkışta tökezledi!	Bold Pilot çıkışta tök ezledi
 h-bold_pilot/takes	1.00	1.98s	seed 3	Bold Pilot öne geçti!	Bold Pilot öne geçti
 h-bold_pilot/third	1.00	2.37s	seed 1	Üçüncü sırada Bold Pilot.	Üçüncü sırada Bold Pilot
 h-bold_pilot/wins	1.00	2.34s	seed 1	Bold Pilot kazanıyor! Bold Pilot!	Bold Pilot Kazanıyor! Bold Pilot!
@@ -94,6 +97,7 @@ h-bosphorus_star/place3	0.88	1.47s	seed 2	Üçüncü Bosphorus Star.	3. Bosphoru
 h-bosphorus_star/place4	0.95	1.75s	seed 1	Dördüncü Bosphorus Star.	Dördüncü Bosphorus Star
 h-bosphorus_star/second	1.00	2.29s	seed 3	Hemen arkasında Bosphorus Star.	Hemen arkasında Bosphorus Star
 h-bosphorus_star/storms	0.88	2.02s	seed 1	Bosphorus Star öne fırladı!	Bosphorus Star öyle fırladı
+h-bosphorus_star/stumbles	1.00	2.32s	seed 1	Bosphorus Star çıkışta tökezledi!	Bosphorus Star çıkışta tökezledi
 h-bosphorus_star/takes	1.00	1.85s	seed 3	Bosphorus Star öne geçti!	Bosphorus Star öne geçti
 h-bosphorus_star/third	1.00	2.21s	seed 2	Üçüncü sırada Bosphorus Star.	Üçüncü sırada Bosphorus Star
 h-bosphorus_star/wins	0.83	3.31s	seed 1	Bosphorus Star kazanıyor! Bosphorus Star!	Bosphorus Star Kazanıyor! Bosphorus Star!
@@ -119,6 +123,7 @@ h-h-131-zl-131-batur/place3	0.83	1.76s	seed 1	Üçüncü Hızlıbatur.	Üçünc�
 h-h-131-zl-131-batur/place4	0.81	1.53s	seed 3	Dördüncü Hızlıbatur.	4. Hızlıbatur
 h-h-131-zl-131-batur/second	0.94	1.70s	seed 1	Hemen arkasında Hızlıbatur.	Hemen arkasında Hızlıbatur
 h-h-131-zl-131-batur/storms	0.95	2.22s	seed 1	Hızlıbatur öne fırladı!	Hızlıbatur öne fırladı
+h-h-131-zl-131-batur/stumbles	0.96	1.90s	seed 2	Hızlıbatur çıkışta tökezledi!	Hızlıbatur çıkışta tökez dedi.
 h-h-131-zl-131-batur/takes	1.00	1.25s	seed 2	Hızlıbatur öne geçti!	Hızlıbatur öne geçti
 h-h-131-zl-131-batur/third	1.00	2.14s	seed 1	Üçüncü sırada Hızlıbatur.	Üçüncü sırada Hızlıbatur
 h-h-131-zl-131-batur/wins	1.00	2.77s	seed 1	Hızlıbatur kazanıyor! Hızlıbatur!	Hızlıbatur kazanıyor! Hızlıbatur!
@@ -144,6 +149,7 @@ h-kafkasl-131-/place3	0.99	1.26s	seed 2	Üçüncü Kafkaslı.	Üçüncü Kafkasl
 h-kafkasl-131-/place4	0.79	1.26s	seed 3	Dördüncü Kafkaslı.	4. Kafkaslı
 h-kafkasl-131-/second	1.00	1.69s	seed 1	Hemen arkasında Kafkaslı.	Hemen arkasında, Kafkaslı
 h-kafkasl-131-/storms	1.00	1.68s	seed 1	Kafkaslı öne fırladı!	Kafkaslı öne fırladı.
+h-kafkasl-131-/stumbles	1.00	1.80s	seed 2	Kafkaslı çıkışta tökezledi!	Kafkaslı çıkışta tök ezledi!
 h-kafkasl-131-/takes	1.00	1.32s	seed 2	Kafkaslı öne geçti!	Kafkaslı öne geçti
 h-kafkasl-131-/third	0.89	1.39s	seed 2	Üçüncü sırada Kafkaslı.	3. sırada Kafkaslı
 h-kafkasl-131-/wins	1.00	2.76s	seed 1	Kafkaslı kazanıyor! Kafkaslı!	Kafkaslı kazanıyor! Kafkaslı!
@@ -169,6 +175,7 @@ h-karayel/place3	0.82	1.02s	seed 2	Üçüncü Karayel.	3. Karayel
 h-karayel/place4	0.77	1.29s	seed 1	Dördüncü Karayel.	4. Karayel
 h-karayel/second	0.92	1.51s	seed 1	Hemen arkasında Karayel.	Hemen arkasında Karayel
 h-karayel/storms	1.00	1.25s	seed 2	Karayel öne fırladı!	Karayel öne fırladı
+h-karayel/stumbles	1.00	2.10s	seed 1	Karayel çıkışta tökezledi!	Karayel çıkışta, tök ezledi.
 h-karayel/takes	0.82	1.18s	seed 1	Karayel öne geçti!	Karayel öne geçti
 h-karayel/third	1.00	1.32s	seed 2	Üçüncü sırada Karayel.	Üçüncü sırada Karayel
 h-karayel/wins	1.00	2.00s	seed 3	Karayel kazanıyor! Karayel!	Karayel kazanıyor Karayel
@@ -194,6 +201,7 @@ h-long_runner/place3	0.86	1.37s	seed 2	Üçüncü Long Runner.	3. Long Runner
 h-long_runner/place4	0.91	1.30s	seed 1	Dördüncü Long Runner.	Dördüncü Long Runner
 h-long_runner/second	0.99	2.38s	seed 3	Hemen arkasında Long Runner.	Hemen arkasında Long Runner
 h-long_runner/storms	1.00	1.51s	seed 1	Long Runner öne fırladı!	Long Runner öne fırladı
+h-long_runner/stumbles	0.92	1.91s	seed 1	Long Runner çıkışta tökezledi!	Long Runner çıkışta tök ezledi
 h-long_runner/takes	1.00	1.65s	seed 1	Long Runner öne geçti!	Long Runner öne geçti
 h-long_runner/third	1.00	2.10s	seed 1	Üçüncü sırada Long Runner.	Üçüncü sırada Long Runner
 h-long_runner/wins	1.00	2.22s	seed 1	Long Runner kazanıyor! Long Runner!	Long Runner kazanıyor! Long Runner!
@@ -219,6 +227,7 @@ h-piano_sonata/place3	1.00	1.56s	seed 1	Üçüncü Piano Sonata.	Üçüncü Pian
 h-piano_sonata/place4	0.82	1.82s	seed 1	Dördüncü Piano Sonata.	4. Piano Sonata
 h-piano_sonata/second	0.86	1.81s	seed 1	Hemen arkasında Piano Sonata.	Hemen arkasında Piano Sonata
 h-piano_sonata/storms	1.00	1.83s	seed 1	Piano Sonata öne fırladı!	Piano Sonata öne fırladı.
+h-piano_sonata/stumbles	0.96	2.69s	seed 1	Piano Sonata çıkışta tökezledi!	Piano Sonata Çıkışta Tökez dedi
 h-piano_sonata/takes	1.00	1.94s	seed 1	Piano Sonata öne geçti!	Piano Sonata öne geçti.
 h-piano_sonata/third	1.00	1.62s	seed 2	Üçüncü sırada Piano Sonata.	Üçüncü sırada Piano Sonata
 h-piano_sonata/wins	1.00	2.85s	seed 1	Piano Sonata kazanıyor! Piano Sonata!	Piano Sonata kazanıyor! Piano Sonata!
@@ -244,6 +253,7 @@ h-ribella/place3	0.97	1.11s	seed 2	Üçüncü Ribella.	Üçüncü Ribella
 h-ribella/place4	0.87	1.06s	seed 1	Dördüncü Ribella.	Dördüncü Ribella
 h-ribella/second	0.85	1.34s	seed 1	Hemen arkasında Ribella.	Hemen arkasında Ribella
 h-ribella/storms	1.00	1.58s	seed 1	Ribella öne fırladı!	Ribella öne fırladı
+h-ribella/stumbles	1.00	1.91s	seed 2	Ribella çıkışta tökezledi!	Ribella çıkışta tök ezledi.
 h-ribella/takes	1.00	1.42s	seed 3	Ribella öne geçti!	Ribella öne geçti.
 h-ribella/third	1.00	1.58s	seed 2	Üçüncü sırada Ribella.	Üçüncü sırada Ribella
 h-ribella/wins	1.00	2.77s	seed 1	Ribella kazanıyor! Ribella!	Ribella kazanıyor. Ribella
@@ -269,6 +279,7 @@ h-turbo/place3	0.93	1.60s	seed 1	Üçüncü Turbo.	Üçüncü Turbo
 h-turbo/place4	0.73	0.99s	seed 3	Dördüncü Turbo.	4. Turbo
 h-turbo/second	1.00	1.79s	seed 3	Hemen arkasında Turbo.	Hemen arkasında Turbo!
 h-turbo/storms	1.00	1.55s	seed 5	Turbo öne fırladı!	Turbo öne fırladı
+h-turbo/stumbles	1.00	1.66s	seed 3	Turbo çıkışta tökezledi!	Turbo çıkışta tök ezledi.
 h-turbo/takes	1.00	1.52s	seed 3	Turbo öne geçti!	Turbo öne geçti
 h-turbo/third	1.00	1.49s	seed 2	Üçüncü sırada Turbo.	Üçüncü sırada Turbo
 h-turbo/wins	1.00	2.47s	seed 1	Turbo kazanıyor! Turbo!	Turbo Kazanıyor Turbo
@@ -294,6 +305,7 @@ h-yavuzstar/place3	0.84	1.71s	seed 1	Üçüncü Yavuzstar.	Üçüncü Yavuzstar
 h-yavuzstar/place4	0.80	1.49s	seed 3	Dördüncü Yavuzstar.	4. Yavuzstar
 h-yavuzstar/second	0.95	1.49s	seed 1	Hemen arkasında Yavuzstar.	Hemen arkasında Yavuzstar
 h-yavuzstar/storms	1.00	2.11s	seed 1	Yavuzstar öne fırladı!	Yavuzstar öne fırladı
+h-yavuzstar/stumbles	1.00	1.91s	seed 3	Yavuzstar çıkışta tökezledi!	Yavuzstar çıkışta tök ezledi!
 h-yavuzstar/takes	1.00	1.62s	seed 3	Yavuzstar öne geçti!	Yavuzstar öne geçti
 h-yavuzstar/third	1.00	3.35s	seed 1	Üçüncü sırada Yavuzstar.	Üçüncü sırada Yavuzstar
 h-yavuzstar/wins	1.00	2.29s	seed 2	Yavuzstar kazanıyor! Yavuzstar!	Yavuzstar kazanıyor! Yavuzstar!
@@ -319,6 +331,7 @@ n1/place4	0.80	1.17s	seed 4	Dördüncü bir numara.	4. bir numara
 n1/second	1.00	1.55s	seed 4	Hemen arkasında bir numara.	Hemen arkasında bir numara.
 n1/stall	1.00	1.07s	seed 3	Bir numarada,	Bir numarada
 n1/storms	1.00	1.41s	seed 1	Bir numara öne fırladı!	Bir numara öne fırladı.
+n1/stumbles	0.99	1.76s	seed 1	Bir numara çıkışta tökezledi!	Bir numara çıkışta tök ezledi.
 n1/takes	1.00	1.24s	seed 1	Bir numara öne geçti!	Bir numara öne geçti.
 n1/third	1.00	1.35s	seed 4	Üçüncü sırada bir numara.	Üçüncü sırada bir numara.
 n1/wins	1.00	2.04s	seed 1	Bir numara kazanıyor! bir numara!	Bir numara kazanıyor! Bir numara!
@@ -344,6 +357,7 @@ n10/place4	0.94	1.20s	seed 3	Dördüncü on numara.	4'üncü 10 numara
 n10/second	1.00	1.84s	seed 3	Hemen arkasında on numara.	Hemen arkasında on numara.
 n10/stall	1.00	1.30s	seed 5	On numarada,	On numarada.
 n10/storms	0.97	1.82s	seed 4	On numara öne fırladı!	O numara öne fırladı.
+n10/stumbles	1.00	1.92s	seed 1	On numara çıkışta tökezledi!	10 numara çıkışta tökezledi.
 n10/takes	1.00	1.49s	seed 4	On numara öne geçti!	10 numara öne geçti
 n10/third	0.89	1.35s	seed 2	Üçüncü sırada on numara.	3. sırada 10 numara
 n10/wins	1.00	1.90s	seed 1	On numara kazanıyor! on numara!	10 numara kazanıyor 10 numara
@@ -369,6 +383,7 @@ n11/place4	0.82	1.38s	seed 3	Dördüncü on bir numara.	4.11 numara
 n11/second	1.00	1.82s	seed 4	Hemen arkasında on bir numara.	Hemen arkasında 11 numara.
 n11/stall	1.00	1.22s	seed 1	On bir numarada,	11 numarada
 n11/storms	1.00	2.16s	seed 1	On bir numara öne fırladı!	11 numara öne fırladı
+n11/stumbles	1.00	2.51s	seed 1	On bir numara çıkışta tökezledi!	11 numara çıkışta tök ezledi.
 n11/takes	1.00	1.76s	seed 3	On bir numara öne geçti!	11 numara öne geçti.
 n11/third	1.00	2.39s	seed 1	Üçüncü sırada on bir numara.	Üçüncü sırada on bir numara.
 n11/wins	1.00	2.97s	seed 1	On bir numara kazanıyor! on bir numara!	11 numara kazanıyor!  11 numara!
@@ -394,6 +409,7 @@ n12/place4	0.82	1.89s	seed 3	Dördüncü on iki numara.	4. 10. 2 numara
 n12/second	0.84	1.71s	seed 1	Hemen arkasında on iki numara.	Hemen arkasında 12 numara
 n12/stall	1.00	1.50s	seed 1	On iki numarada,	12 numarada
 n12/storms	1.00	1.86s	seed 1	On iki numara öne fırladı!	12 numara öne fırladı.
+n12/stumbles	1.00	2.27s	seed 1	On iki numara çıkışta tökezledi!	12 numara çıkışta tökezledi.
 n12/takes	1.00	1.90s	seed 1	On iki numara öne geçti!	12 numara öne geçti.
 n12/third	1.00	2.20s	seed 1	Üçüncü sırada on iki numara.	Üçüncü sırada on iki numara.
 n12/wins	1.00	3.04s	seed 1	On iki numara kazanıyor! on iki numara!	10-2 numara kazanıyor. 10-2 numara.
@@ -419,6 +435,7 @@ n13/place4	1.00	2.88s	seed 2	Dördüncü on üç numara.	Dördüncü on üç num
 n13/second	1.00	2.42s	seed 3	Hemen arkasında on üç numara.	Hemen arkasında 13 numara.
 n13/stall	1.00	1.51s	seed 1	On üç numarada,	13 numarada
 n13/storms	1.00	2.37s	seed 1	On üç numara öne fırladı!	13 numara öne fırladı.
+n13/stumbles	1.00	2.17s	seed 4	On üç numara çıkışta tökezledi!	13 numara çıkışta tök ezledi.
 n13/takes	1.00	1.40s	seed 4	On üç numara öne geçti!	13 numara öne geçti.
 n13/third	1.00	2.64s	seed 1	Üçüncü sırada on üç numara.	Üçüncü sırada 13 numara
 n13/wins	1.00	3.35s	seed 1	On üç numara kazanıyor! on üç numara!	13 numara kazanıyor.  13 numara.
@@ -444,6 +461,7 @@ n14/place4	0.83	1.47s	seed 3	Dördüncü on dört numara.	4.14 numara
 n14/second	0.90	1.86s	seed 1	Hemen arkasında on dört numara.	Hemen arkasında 14 numara.
 n14/stall	0.93	1.28s	seed 3	On dört numarada,	On Dirt Numarada
 n14/storms	1.00	1.80s	seed 1	On dört numara öne fırladı!	14 numara öne fırladı.
+n14/stumbles	1.00	2.32s	seed 1	On dört numara çıkışta tökezledi!	14 numara çıkışta tökezledi!
 n14/takes	1.00	2.02s	seed 3	On dört numara öne geçti!	14 numara öne geçti.
 n14/third	0.91	2.43s	seed 1	Üçüncü sırada on dört numara.	3. sırada 14 numara
 n14/wins	1.00	3.01s	seed 1	On dört numara kazanıyor! on dört numara!	14 numara kazanıyor!  14 numara!
@@ -469,6 +487,7 @@ n15/place4	0.82	1.47s	seed 3	Dördüncü on beş numara.	4. 15 numara
 n15/second	1.00	1.79s	seed 2	Hemen arkasında on beş numara.	Hemen arkasında 15 numara.
 n15/stall	1.00	1.22s	seed 1	On beş numarada,	15 numarada
 n15/storms	1.00	1.90s	seed 1	On beş numara öne fırladı!	15 numara öne fırladı.
+n15/stumbles	0.97	2.91s	seed 2	On beş numara çıkışta tökezledi!	15 numara çıkışta tök ezledi.
 n15/takes	1.00	1.77s	seed 3	On beş numara öne geçti!	15 numara öne geçti.
 n15/third	0.90	1.73s	seed 2	Üçüncü sırada on beş numara.	3. sırada 15 numara
 n15/wins	1.00	2.57s	seed 1	On beş numara kazanıyor! on beş numara!	15 numara kazanıyor, 15 numara!
@@ -494,6 +513,7 @@ n16/place4	0.83	1.53s	seed 3	Dördüncü on altı numara.	4.16 numara
 n16/second	1.00	1.94s	seed 4	Hemen arkasında on altı numara.	Hemen arkasında 16 numara.
 n16/stall	1.00	1.20s	seed 2	On altı numarada,	16 numarada
 n16/storms	1.00	1.81s	seed 1	On altı numara öne fırladı!	16 numara öne fırladı.
+n16/stumbles	1.00	2.17s	seed 3	On altı numara çıkışta tökezledi!	16 numara çıkışta tökezledi.
 n16/takes	1.00	1.79s	seed 1	On altı numara öne geçti!	16 numara öne geçti.
 n16/third	0.91	1.81s	seed 2	Üçüncü sırada on altı numara.	3. sırada 16 numara
 n16/wins	1.00	2.15s	seed 1	On altı numara kazanıyor! on altı numara!	16 numara kazanıyor, 16 numara.
@@ -519,6 +539,7 @@ n17/place4	0.83	2.86s	seed 2	Dördüncü on yedi numara.	4.17 numara
 n17/second	1.00	1.93s	seed 4	Hemen arkasında on yedi numara.	Hemen arkasında on yedi numara.
 n17/stall	1.00	1.40s	seed 3	On yedi numarada,	ON YEDİ NUMARADA
 n17/storms	0.98	2.01s	seed 1	On yedi numara öne fırladı!	On yedin numara öne fırladı.
+n17/stumbles	1.00	2.89s	seed 3	On yedi numara çıkışta tökezledi!	17 numara çıkışta tök ezledi.
 n17/takes	1.00	2.23s	seed 3	On yedi numara öne geçti!	17 numara öne geçti.
 n17/third	1.00	2.19s	seed 2	Üçüncü sırada on yedi numara.	Üçüncü sırada on yedi numara.
 n17/wins	1.00	2.66s	seed 1	On yedi numara kazanıyor! on yedi numara!	On yedi numara kazanıyor. On yedi numara.
@@ -544,6 +565,7 @@ n18/place4	0.84	1.54s	seed 3	Dördüncü on sekiz numara.	4. 18 numara
 n18/second	0.96	2.25s	seed 3	Hemen arkasında on sekiz numara.	Hem arkasında 18 numara.
 n18/stall	1.00	1.21s	seed 2	On sekiz numarada,	18 numarada
 n18/storms	1.00	2.13s	seed 1	On sekiz numara öne fırladı!	18 numara öne fırladı.
+n18/stumbles	1.00	2.56s	seed 1	On sekiz numara çıkışta tökezledi!	18 numara çıkışta tök ezledi
 n18/takes	1.00	1.97s	seed 1	On sekiz numara öne geçti!	18 numara öne geçti.
 n18/third	1.00	2.16s	seed 2	Üçüncü sırada on sekiz numara.	Üçüncü sırada on sekiz numara.
 n18/wins	1.00	3.07s	seed 1	On sekiz numara kazanıyor! on sekiz numara!	18 numara kazanıyor.  18 numara.
@@ -569,6 +591,7 @@ n19/place4	0.84	1.71s	seed 3	Dördüncü on dokuz numara.	4. 19 numara
 n19/second	1.00	2.32s	seed 3	Hemen arkasında on dokuz numara.	Hemen arkasında 19 numara.
 n19/stall	1.00	1.49s	seed 3	On dokuz numarada,	19 numarada
 n19/storms	1.00	2.71s	seed 1	On dokuz numara öne fırladı!	19 numara öne fırladı.
+n19/stumbles	1.00	2.57s	seed 1	On dokuz numara çıkışta tökezledi!	19 numara Çıkışta Tökezledi
 n19/takes	1.00	1.80s	seed 1	On dokuz numara öne geçti!	19 numara öne geçti.
 n19/third	1.00	2.60s	seed 1	Üçüncü sırada on dokuz numara.	Üçüncü sırada on dokuz numara.
 n19/wins	1.00	3.08s	seed 1	On dokuz numara kazanıyor! on dokuz numara!	19 numara kazanıyor! 19 numara!
@@ -594,6 +617,7 @@ n2/place4	0.80	1.21s	seed 3	Dördüncü iki numara.	4. 2 numara
 n2/second	1.00	1.74s	seed 3	Hemen arkasında iki numara.	Hemen arkasında iki numara.
 n2/stall	0.96	0.95s	seed 2	İki numarada,	2 numarada
 n2/storms	1.00	1.55s	seed 2	İki numara öne fırladı!	İki numara öne fırladı.
+n2/stumbles	1.00	2.02s	seed 2	İki numara çıkışta tökezledi!	2 numara çıkışta tök ezledi.
 n2/takes	0.97	2.76s	seed 1	İki numara öne geçti!	İkin numara öne geçti.
 n2/third	1.00	1.50s	seed 4	Üçüncü sırada iki numara.	Üçüncü sırada iki numara.
 n2/wins	0.93	3.09s	seed 1	İki numara kazanıyor! iki numara!	İki nomara kazanıyor. İki nomara.
@@ -619,6 +643,7 @@ n20/place4	0.82	1.53s	seed 1	Dördüncü yirmi numara.	4. 20 numara
 n20/second	0.90	1.48s	seed 1	Hemen arkasında yirmi numara.	Hemen arkasında 20 numara.
 n20/stall	1.00	1.40s	seed 7	Yirmi numarada,	20 numarada
 n20/storms	1.00	2.16s	seed 1	Yirmi numara öne fırladı!	Yirmi numara öne fırladı.
+n20/stumbles	0.64	2.43s	seed 4	Yirmi numara çıkışta tökezledi!	Yürümün numara çıkışta tökezledi.
 n20/takes	0.91	1.73s	seed 3	Yirmi numara öne geçti!	20 numara öne geçti.
 n20/third	0.90	1.38s	seed 2	Üçüncü sırada yirmi numara.	3. sırada 20 numara
 n20/wins	1.00	2.16s	seed 1	Yirmi numara kazanıyor! yirmi numara!	Yirmi numara kazanıyor! Yirmi numara!
@@ -644,6 +669,7 @@ n3/place4	0.79	1.53s	seed 1	Dördüncü üç numara.	4.3 numara
 n3/second	1.00	1.92s	seed 3	Hemen arkasında üç numara.	Hemen arkasında 3 numara.
 n3/stall	1.00	1.43s	seed 1	Üç numarada,	Üç numarada!
 n3/storms	1.00	2.62s	seed 1	Üç numara öne fırladı!	3 numara öne fırladı.
+n3/stumbles	1.00	2.75s	seed 1	Üç numara çıkışta tökezledi!	3 numara çıkışta tök ezledi
 n3/takes	1.00	1.22s	seed 2	Üç numara öne geçti!	3 numara öne geçti
 n3/third	1.00	1.65s	seed 4	Üçüncü sırada üç numara.	Üçüncü sırada üç numara.
 n3/wins	1.00	3.60s	seed 1	Üç numara kazanıyor! üç numara!	Üç numara kazanıyor. Üç numara!
@@ -669,6 +695,7 @@ n4/place4	0.81	1.20s	seed 3	Dördüncü dört numara.	4.4 numara
 n4/second	1.00	1.67s	seed 4	Hemen arkasında dört numara.	Hemen arkasında dört numara.
 n4/stall	1.00	1.22s	seed 1	Dört numarada,	Dört numarada
 n4/storms	1.00	2.13s	seed 1	Dört numara öne fırladı!	4 numara öne fırladı
+n4/stumbles	0.96	1.86s	seed 1	Dört numara çıkışta tökezledi!	4 numara çıkışta tökez dedi
 n4/takes	1.00	1.57s	seed 1	Dört numara öne geçti!	4 numara öne geçti
 n4/third	1.00	2.05s	seed 1	Üçüncü sırada dört numara.	Üçüncü sırada dört numara
 n4/wins	1.00	2.71s	seed 1	Dört numara kazanıyor! dört numara!	Dört numara kazanıyor! Dört numara!
@@ -694,6 +721,7 @@ n5/place4	0.80	1.20s	seed 3	Dördüncü beş numara.	4.5 numara
 n5/second	1.00	1.66s	seed 4	Hemen arkasında beş numara.	Hemen arkasında 5 numara.
 n5/stall	1.00	1.12s	seed 3	Beş numarada,	5 numarada
 n5/storms	0.95	1.84s	seed 3	Beş numara öne fırladı!	5 numara öne fılladı
+n5/stumbles	1.00	2.13s	seed 3	Beş numara çıkışta tökezledi!	5 numara çıkışta tök ezledi.
 n5/takes	1.00	2.44s	seed 4	Beş numara öne geçti!	5 numara öne geçti.
 n5/third	1.00	1.72s	seed 4	Üçüncü sırada beş numara.	Üçüncü sırada beş numara.
 n5/wins	1.00	2.43s	seed 2	Beş numara kazanıyor! beş numara!	5 numara kazanıyor, 5 numara!
@@ -719,6 +747,7 @@ n6/place4	0.81	1.38s	seed 4	Dördüncü altı numara.	4. altı numara
 n6/second	1.00	1.79s	seed 3	Hemen arkasında altı numara.	Hemen arkasında altı numara.
 n6/stall	1.00	0.98s	seed 1	Altı numarada,	6 numarada
 n6/storms	1.00	1.65s	seed 2	Altı numara öne fırladı!	6 numara öne fırladı.
+n6/stumbles	1.00	2.11s	seed 2	Altı numara çıkışta tökezledi!	6 numara çıkışta tök ezledi
 n6/takes	1.00	2.01s	seed 3	Altı numara öne geçti!	6 numara öne geçti
 n6/third	0.90	1.54s	seed 3	Üçüncü sırada altı numara.	3. sırada 6 numara
 n6/wins	1.00	2.58s	seed 3	Altı numara kazanıyor! altı numara!	6 numara kazanıyor, 6 numara!
@@ -744,6 +773,7 @@ n7/place4	0.81	1.19s	seed 3	Dördüncü yedi numara.	4. 7 numara
 n7/second	0.93	1.79s	seed 4	Hemen arkasında yedi numara.	Hemen arkasında yedi numara.
 n7/stall	1.00	1.07s	seed 3	Yedi numarada,	Yedi numarada
 n7/storms	1.00	2.14s	seed 1	Yedi numara öne fırladı!	7 numara öne fırladı.
+n7/stumbles	1.00	2.25s	seed 3	Yedi numara çıkışta tökezledi!	7 numara çıkışta tökezledi
 n7/takes	1.00	1.60s	seed 3	Yedi numara öne geçti!	7 numara öne geçti.
 n7/third	0.90	1.38s	seed 2	Üçüncü sırada yedi numara.	3. sırada 7 numara
 n7/wins	1.00	2.02s	seed 2	Yedi numara kazanıyor! yedi numara!	Yedi numara kazanıyor, yedi numara!
@@ -769,6 +799,7 @@ n8/place4	0.82	1.48s	seed 4	Dördüncü sekiz numara.	4. 8 numara
 n8/second	1.00	2.18s	seed 3	Hemen arkasında sekiz numara.	Hemen arkasında 8 numara
 n8/stall	1.00	1.24s	seed 2	Sekiz numarada,	Sekiz numarada
 n8/storms	1.00	2.08s	seed 1	Sekiz numara öne fırladı!	Sekiz numara öne fırladı
+n8/stumbles	0.99	2.21s	seed 2	Sekiz numara çıkışta tökezledi!	Sekiz numara çıkışta tök ezledi.
 n8/takes	1.00	1.57s	seed 3	Sekiz numara öne geçti!	8 numara öne geçti.
 n8/third	1.00	1.55s	seed 2	Üçüncü sırada sekiz numara.	Üçüncü sırada sekiz numara.
 n8/wins	1.00	2.52s	seed 3	Sekiz numara kazanıyor! sekiz numara!	8 numara kazanıyor! 8 numara!
@@ -794,6 +825,7 @@ n9/place4	0.82	1.41s	seed 3	Dördüncü dokuz numara.	4.9 numara
 n9/second	1.00	2.19s	seed 3	Hemen arkasında dokuz numara.	Hemen arkasında dokuz numara.
 n9/stall	1.00	1.26s	seed 1	Dokuz numarada,	Dokuz numarada!
 n9/storms	0.95	2.15s	seed 1	Dokuz numara öne fırladı!	Dokuz numara üne fırladı.
+n9/stumbles	1.00	2.10s	seed 3	Dokuz numara çıkışta tökezledi!	9 numara çıkışta tök ezledi.
 n9/takes	0.95	1.60s	seed 3	Dokuz numara öne geçti!	9 numara öve geçti.
 n9/third	0.90	1.75s	seed 2	Üçüncü sırada dokuz numara.	3. sırada 9 numara
 n9/wins	1.00	2.91s	seed 1	Dokuz numara kazanıyor! dokuz numara!	Dokuz numara kazanıyor! Dokuz numara!
@@ -815,6 +847,8 @@ words/at.trabzon	1.00	2.93s	seed 3	Trabzon’dan, yemyeşil yaylalardan herkese 
 words/at.van	1.00	2.32s	seed 1	Van’dan, göl kıyısından herkese merhaba!	Vandan göl kıyısından herkese merhaba.
 words/at.veliefendi	0.97	2.32s	seed 1	İstanbul Veliefendi’den herkese merhaba!	İstanbul Veliye Efendi'den herkese merhaba.
 words/at.yesiloba	0.97	2.00s	seed 2	Adana Yeşiloba’dan herkese merhaba!	Adana Yeşilova'dan, herkese merhaba.
+words/away.0	1.00	3.35s	seed 1	Öndeki kaçtı gitti! Yakalayabilecekler mi?	Öndeki kaçtı gitti. Yakalayabilecekler mi?
+words/away.1	1.00	3.61s	seed 1	Tek başına gidiyor! Ya çok cesur ya da dönmeyi unuttu.	Tek başına gidiyor. Ya çok cesur ya da dönmeyi unuttu.
 words/balanced.0	0.94	3.61s	seed 1	Ne önde ne arkada, tam ortada. Diplomat gibi at.	Ne önde ne arkada tam ortada diplomat gibi at
 words/balanced.1	0.96	2.85s	seed 3	Herkesle arası iyi. Ta ki son düzlüğe kadar.	Herkesle arasıyı ta ki son düzlüğe kadar.
 words/balanced.2	1.00	3.61s	seed 1	Ortada bekler, hesap yapar. Muhasebeci gibi, ama hızlı.	Orta da bekler, hesap yapar. Muhasebeci gibi ama hızlı.
@@ -825,6 +859,8 @@ words/bunched.1	1.00	3.27s	seed 3	Grup çok sıkışık, herkes birbirinin nefes
 words/closer.0	0.98	3.32s	seed 1	En arkadan gelir. Randevulara da geç kalır, ama gelir.	En arkadan gelir. Rendevulara da geç kalır ama gelir.
 words/closer.1	1.00	3.53s	seed 3	Yarışın ilk yarısını izler, ikinci yarısını kazanmaya çalışır.	Yarışın ilk yarısını izler, ikinci yarısını kazanmaya çalışır.
 words/closer.2	0.98	2.56s	seed 2	Filmin sonunu sever. Başında uyur.	filmin sonunu sever başında uyu
+words/crawling.0	1.00	3.80s	seed 1	Tempo çok düşük. Böyle giderse her şey son düzlükte belli olur.	Tempo çok düşük, böyle giderse her şey son düzlükte belli olur.
+words/crawling.1	1.00	4.51s	seed 1	Kimse öne geçmek istemiyor. Hesabı ödeyecek kişiyi bekler gibiler.	Kimse öne geçmek istemiyor. Hesabı ödeyecek kişiyi bekler gibiler.
 words/crowd.0	0.95	2.31s	seed 1	Tribünler ayakta! Yer yerinden oynuyor!	Tribünler ayakta, yer yerinden oynuyor!
 words/crowd.1	1.00	2.45s	seed 1	Duyuyor musunuz bu sesi? Herkes ayakta!	Duyuyor musunuz bu sesi herkes ayakta.
 words/d_calm.0	1.00	4.77s	seed 1	Çok sakin. Ya her şeyi planladı ya da hiçbir şeyden haberi yok.	Çok sakin, ya her şeyi planladı ya da hiçbir şeyden haberi yok.
@@ -862,6 +898,8 @@ words/d_trip.1	1.00	2.66s	seed 1	Bu mesafe ona terzi elinden çıkmış gibi.	Bu
 words/duel.0	1.00	2.06s	seed 1	Kafa kafaya! Kafa kafaya gidiyorlar!	Kafa kafaya! Kafa kafaya gidiyorlar!
 words/duel.1	1.00	2.43s	seed 1	Omuz omuza! Hiçbiri bırakmıyor!	Omuz omuza! Hiçbiri bırakmıyor!
 words/duel.2	1.00	2.68s	seed 1	İnanılmaz bir mücadele! Burun buruna!	İnanılmaz bir mücadele, burun buruna.
+words/fast.0	1.00	3.32s	seed 1	Tempo çok yüksek! Bunun faturası son düzlükte gelir.	Tempo çok yüksek, bunun faturası son düzlükte gelir.
+words/fast.1	1.00	4.30s	seed 1	Öndekiler çok hızlı başladı. Sanki yarış iki yüz metre.	Öndekiler çok hızlı başladı, sanki yarış 200 metre.
 words/front_runner.0	0.99	5.08s	seed 1	Önde koşmayı sever. Trafikten nefret eder, kim etmez ki.	Önde koşmayı sever, trafikten nefret eder. Kim etmez ki?
 words/front_runner.1	1.00	3.57s	seed 3	Kapı açılınca öne fırlar. Sıra beklemek ona göre değil.	Kapı açılınca öne fırlar, sıra beklemek ona göre değil.
 words/front_runner.2	1.00	4.59s	seed 1	Kimsenin kuyruğuna bakmaz. Manzarası hep açık olsun ister.	Kimsenin kuyruğuna bakmaz. Manzarası hep açık olsun ister.
@@ -970,6 +1008,8 @@ words/r_strong.2	1.00	3.90s	seed 3	Kas var, nefes var, bir de fena halde özgüv
 words/r_weak.0	1.00	3.20s	seed 2	Puanı düşük, özgüveni tavan.	Puan'ı düşük, özgüveni tavan.
 words/r_weak.1	0.92	3.16s	seed 1	Bugün buraya biraz da gezmeye gelmiş olabilir.	Bugün buraya biraz da gezmeye gelmiş olabilir.
 words/r_weak.2	0.96	2.93s	seed 2	Kimse şans vermiyor. Tam da filmlerin sevdiği cinsten.	Kimse şans vermiyor tam da filmlerin sevdiği cinsten.
+words/rough.0	1.00	1.56s	seed 1	Çıkışta ortalık karıştı!	Çıkışta ortalık karıştı.
+words/rough.1	1.00	2.43s	seed 3	Kapıda biraz itiş kakış var. Metrobüs gibi.	Kapıda biraz itişkakış var, metrobüs gibi.
 words/shrinking.0	1.00	2.71s	seed 1	Fark eriyor! Fark her adımda eriyor!	Fark eriyor. Fark her adımda eriyor.
 words/shrinking.1	0.94	2.87s	seed 1	Aradaki fark kapanıyor, bu iş daha bitmedi!	Aradayı fark kapanıyor, bu iş daha bitmedi.
 words/sky_cloud.0	1.00	3.22s	seed 1	Gökyüzü bulutlu, tribünler kalabalık.	Gökyüzü bulutlu, tribünler kalabalık.
