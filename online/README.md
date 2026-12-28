@@ -13,7 +13,11 @@ Oyunu yerel sunucuya bağlamak için: `VITE_ONLINE_SERVER=ws://localhost:8788 np
 
 Deneme: sunucu açıkken depo kökünde `npx tsx tools/qa/online.ts`. Dört oyuncu, gecikmeli bağlantı, geç yüklenen, donan, kopan ve ayrılan telefonlarla bir yarışı baştan sona koşar. `ONLINE_SERVER=wss://...` ile yayındaki sunucu denenir.
 
-`protocol.ts` içindeki bir mesajın biçimi değişirse `PROTOCOL` artırılır, sunucu yeniden kurulur. Eski sürümü açık olanlara güncelleme mesajı çıkar.
+`protocol.ts` içindeki bir mesajın biçimi değişirse `PROTOCOL` artırılır ve önce sunucu yenilenir, sonra yeni uygulama dağıtılır. `OLDEST_PROTOCOL` altındaki sürümlere güncelleme mesajı çıkar.
+
+Boş oda hemen kapanmaz: arkadaş odası 15, açık oda 3 dakika bekler. Yarışta 20 saniye ses vermeyen telefonun atını bilgisayar sürer, dönen oyuncu atını geri alır.
+
+Oyuncular kendi yetiştirdikleri atla da gelebilir. Telefonun gönderdiği ad, görünüş ve antrenman düzeyi `../src/data/ownHorse.ts` içindeki `readDress` ile sunucuda denetlenir.
 
 ## Lig
 
