@@ -16,6 +16,7 @@ import { HIPPODROMES, HORSES, JOCKEYS } from '../../src/data/roster';
 import { createDefaultSettings } from '../../src/engine/SaveGameManager';
 import { clipCaption } from '../../src/engine/raceNewspaper';
 import { RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
+import { CameraDirector } from '../../src/engine/CameraDirector';
 import { PostRaceModal } from '../../src/components/PostRaceModal';
 import { PhotoFinishEntry, RaceResultSummary } from '../../src/types/game';
 
@@ -74,6 +75,12 @@ RaceSimulationEngine.prototype.step = function (dt, input) {
   w.sim = this;
   w.stage?.(this);
   stepRace.call(this, dt, input);
+};
+
+const aim = CameraDirector.prototype.update;
+CameraDirector.prototype.update = function (p) {
+  w.director = this;
+  aim.call(this, p);
 };
 
 let drove = false;

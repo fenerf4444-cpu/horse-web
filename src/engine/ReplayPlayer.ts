@@ -11,7 +11,7 @@ export interface ReplayCut {
 const CLIP_METERS = 400;
 const LINE_METERS = 100;
 /** A horse is measured at the withers; its nose is there this much earlier. */
-const NOSE_METERS = 1.95;
+const NOSE_METERS = 2.12;
 
 /** Recorded frames per second; the view fills in the rest. */
 export const REPLAY_HZ = 30;
