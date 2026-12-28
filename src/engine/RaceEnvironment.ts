@@ -45,6 +45,8 @@ export interface RaceEnvironment {
   setTitle: (title: string) => void;
   /** Puts a fresh picture of the leader on the big screen. */
   broadcast: (leader: HorseSimState, viewer: THREE.PerspectiveCamera) => void;
+  /** Through whose eyes the picture is taken, if anybody's. */
+  seenBy: (riderId: string | null) => void;
   updateWeatherAndEffects: (
     dt: number,
     horses: HorseSimState[],
@@ -344,6 +346,9 @@ export function buildRaceEnvironment(params: {
       life.group.visible = true;
     },
     updateWeatherAndEffects,
+    seenBy: (id) => {
+      effects.riderId = id;
+    },
     dispose: () => {
       disposed = true;
       scene.traverse((o) => {

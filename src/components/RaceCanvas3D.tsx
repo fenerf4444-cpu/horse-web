@@ -11,6 +11,7 @@ import { CameraDirector } from '../engine/CameraDirector';
 import { WindStreaks } from '../engine/environment/windStreaks';
 import { RideEvent } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
+import { Kickback, sprayOn } from '../engine/Kickback';
 import { CLIP_HEIGHT, CLIP_WIDTH, ClipCaption, FinishClip } from '../engine/FinishClip';
 import { RacePicture } from '../engine/RacePicture';
 import { planFor, rememberPlan } from '../engine/racePlans';
@@ -400,7 +401,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const isWet = isRaining(savedReplay.weather);
       const stage = new ReplayStage({
         frames: savedReplay.frames, horses, view: new RaceView(horses), rigs, scene: sceneBundle, director: camDirector, camera, track,
-        distanceMeters: savedReplay.distanceMeters, wetness: isWet ? 0.85 : 0,
+        distanceMeters: savedReplay.distanceMeters, wetness: isWet ? 0.85 : 0, surface: savedReplay.surface,
       });
       stage.start('full');
       replayRef.current = stage;
@@ -652,7 +653,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     const ensureStage = () =>
       (stage ??= new ReplayStage({
         frames: sim.replayFrames, horses: sim.horses, view, rigs, scene: sceneBundle, director: camDirector, camera, track: sim.track,
-        distanceMeters: raceConfig.distanceMeters, wetness: sim.dynamicWeather.trackWetness,
+        distanceMeters: raceConfig.distanceMeters, wetness: sim.dynamicWeather.trackWetness, surface: raceConfig.surface,
         onFrame: (field) => raceController.updateReplayGallop(field, camera),
       }));
     const stopReplay = () => {
@@ -845,6 +846,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let accumulator = 0;
     /** Water on the rider's goggles, building up and drying off slowly. */
     let lensRain = 0;
+    const goggles = new Kickback(raceConfig.surface);
+    const gritColor = new THREE.Color();
+    let nextGritBuzz = 0;
     /** The big screen shows the race itself where the graphics card has room for a second picture. */
     const liveScreen = !isSoftwareGl && !isCompactGpu && !isConstrainedCaps && (effectiveQuality === 'high' || effectiveQuality === 'ultra');
     let screenTick = 0;
@@ -1365,13 +1369,32 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             camera.updateProjectionMatrix();
           }
           rigs.pose(field, {
-            camera: camera.position, clock, remaining: raceConfig.distanceMeters - leader.distance, wetness: sim.dynamicWeather.trackWetness,
+            camera: camera.position, clock, remaining: raceConfig.distanceMeters - leader.distance, wetness: sim.dynamicWeather.trackWetness, surface: raceConfig.surface,
             everyDetail: sim.phase === 'cooldown' || sim.phase === 'countdown', eyesOf: isJockeyPov ? player.id : null,
             sink: sim.phase === 'countdown' ? 0 : sceneBundle.hoofSink, talk: (h) => banter.poseFor(h),
           });
 
           if (introRef.current && introShot === 1) _focusVec.copy(sceneBundle.finishLinePos);
           else _focusVec.set(player.worldX, player.worldY, player.worldZ);
+
+          sceneBundle.seenBy(isJockeyPov ? player.id : null);
+          // Sand and mud on the goggles of whoever rides behind others
+          const spray = sim.phase === 'racing' ? sprayOn(player, field, raceConfig.surface, sim.dynamicWeather.trackWetness) : 0;
+          if (isJockeyPov && picture) {
+            goggles.update(dt * timeScale, spray, sim.dynamicWeather.trackWetness, sceneBundle.rainfall());
+            for (const hit of goggles.hits) audio.playGrit(hit.size, hit.mud);
+            const worst = goggles.hits.reduce((m, x) => Math.max(m, x.size), 0);
+            if (worst > 0.55 && elapsedTotal > nextGritBuzz) {
+              nextGritBuzz = elapsedTotal + 0.7;
+              buzz('grit');
+              camDirector.triggerShake(0.05 + worst * 0.05, 0.16);
+            }
+            if (goggles.changed) audio.playGoggles();
+          } else {
+            goggles.clear();
+            if (spray > 0.3 && Math.random() < dt * 5 * spray) audio.playGrit(spray * 0.3, false);
+          }
+          audio.setRain(sceneBundle.rainfall());
 
           sceneBundle.updateWeatherAndEffects(
             dt * timeScale,
@@ -1622,6 +1645,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         drops: settingsRef.current.reducedCameraMotion ? 0 : lensRain,
         rush: settingsRef.current.reducedCameraMotion || replayRef.current || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.thrill,
         time: elapsedTotal,
+        grit: seenByRider && !settingsRef.current.reducedCameraMotion ? { texture: goggles.texture, haze: goggles.haze, color: goggles.air(gritColor, sceneBundle.mood, sim.dynamicWeather.trackWetness) } : null,
       });
       markOwnHorse();
       // Copied in the same turn as it was drawn: a moment later the picture is gone from the canvas
@@ -1844,6 +1868,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       rigs.dispose();
       replayRef.current = null;
       streaks.dispose();
+      goggles.dispose();
       picture?.dispose();
       sceneBundle.dispose();
       renderer.dispose();

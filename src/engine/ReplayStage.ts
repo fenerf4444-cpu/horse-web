@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CameraMode, HorseSimState, ReplayFrame } from '../types/game';
+import { CameraMode, HorseSimState, ReplayFrame, SurfaceType } from '../types/game';
 import { CameraDirector } from './CameraDirector';
 import { FieldRigs } from './FieldRigs';
 import { RaceView } from './RaceView';
@@ -64,6 +64,7 @@ interface StageParams {
   camera: THREE.PerspectiveCamera;
   track: TrackGeometryEngine;
   distanceMeters: number;
+  surface: SurfaceType;
   wetness: number;
   onFrame?: (horses: readonly HorseSimState[]) => void;
 }
@@ -161,8 +162,9 @@ export class ReplayStage {
 
     rigs.pose(horses, {
       camera: camera.position, clock: this.clock, remaining, wetness: this.p.wetness, everyDetail: true,
-      eyesOf: director.mode === 'jockey' ? subject.id : null, sink: scene.hoofSink,
+      eyesOf: director.mode === 'jockey' ? subject.id : null, sink: scene.hoofSink, surface: this.p.surface,
     });
+    scene.seenBy(director.mode === 'jockey' ? subject.id : null);
     _focus.set(subject.worldX, subject.worldY, subject.worldZ);
     if (director.mode === 'photofinish') _focus.copy(scene.finishLinePos);
     scene.updateWeatherAndEffects(step, horses, _focus, true, undefined, true);

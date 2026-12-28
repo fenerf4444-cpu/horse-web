@@ -1,6 +1,8 @@
 import { spentness } from './RaceSimulationEngine';
 import * as THREE from 'three';
-import { EquippedHorseGear, HorseSimState, RunningStyle } from '../types/game';
+import { EquippedHorseGear, HorseSimState, RunningStyle, SurfaceType } from '../types/game';
+import { sprayOn } from './Kickback';
+import { Manners, mannersOf } from './afterRace';
 import { BanterPose } from './BanterDirector';
 import { buildHorseRig, HorseRig, updateHorseRigAnimation } from './HorseMeshBuilder';
 
@@ -20,6 +22,7 @@ interface FieldPose {
   /** Rider whose own eyes the camera is looking through. */
   eyesOf?: string | null;
   sink: number;
+  surface: SurfaceType;
   talk?: (h: HorseSimState) => BanterPose;
 }
 
@@ -27,6 +30,7 @@ interface FieldPose {
 export class FieldRigs {
   readonly byId = new Map<string, HorseRig>();
   private readonly shadows = new Map<string, { meshes: THREE.Mesh[]; on: boolean }>();
+  private readonly manners = new Map<string, Manners>();
   private frame = 0;
 
   constructor(
@@ -80,6 +84,11 @@ export class FieldRigs {
       }
       if (!p.everyDetail && !h.isPlayer && away > HALF_RATE_METERS && (this.frame + h.gateNumber) % 2 !== 0) continue;
 
+      let manners: Manners | undefined;
+      if (h.finished) {
+        manners = this.manners.get(h.id) ?? mannersOf(h);
+        this.manners.set(h.id, manners);
+      }
       const talk = p.talk?.(h);
       updateHorseRigAnimation(rig, {
         animState: h.animState,
@@ -116,6 +125,10 @@ export class FieldRigs {
         urging: h.finished ? 0 : Math.min(1, Math.max(0, (h.pace.effort - 58) / 34)),
         ownEyes: h.id === p.eyesOf,
         jockeyGreet: h.jockeyGreet,
+        stumble: h.stumble,
+        sprayed: sprayOn(h, horses, p.surface, p.wetness),
+        horseManner: manners?.horse,
+        riderManner: manners?.rider,
       });
     }
   }

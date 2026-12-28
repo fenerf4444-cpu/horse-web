@@ -52,6 +52,11 @@ export class RaceLink {
     return -this.clock();
   }
 
+  /** Somebody sat on this horse when the gates opened, still there or not: the same answer on every phone. */
+  isRidden(index: number) {
+    return this.card.field[index]?.seat != null;
+  }
+
   isRider(index: number) {
     const seat = this.card.field[index]?.seat ?? null;
     return seat !== null && !this.gone.includes(seat);

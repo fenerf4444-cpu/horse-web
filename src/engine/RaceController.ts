@@ -22,12 +22,13 @@ export class RaceController {
   private readonly voice: Voice;
 
   private gateBellPlayed = false;
+  /** Horses whose first strides have been heard. */
+  private readonly broke = new Set<string>();
   private lastRhythmSeq = 0;
   private lastSprintSeq = 0;
   private lastReinSeq = 0;
   private lastContactSeq = 0;
   private resultsSilenced = false;
-  private playerBreathCounter = 0;
   private prevPlayerLean = 0.58;
   private readonly listenerPos = { x: 0, y: 2, z: 0 };
   private readonly listenerForward = { x: 0, y: 0, z: -1 };
@@ -68,6 +69,26 @@ export class RaceController {
     if (this.sim.events.gateOpened && !this.gateBellPlayed) {
       this.gateBellPlayed = true;
       this.audio.playGateBell();
+    }
+
+    // 1b. The scramble out of the stalls: grunts, creaking leather and shouts from both sides
+    if (this.sim.phase === 'racing' && this.sim.raceTimeSec < 2.6) {
+      const me = this.sim.getPlayerHorse();
+      for (const h of this.sim.horses) {
+        if (h.isPlayer || this.broke.has(h.id)) continue;
+        const moment = this.sim.story.gate.get(h.id);
+        const across = h.lane - me.lane;
+        if (this.sim.raceTimeSec < (moment ? 0.35 : 0.2 + (h.index % 5) * 0.34)) continue;
+        this.broke.add(h.id);
+        if (Math.abs(across) > 4 || Math.abs(h.distance - me.distance) > 9) continue;
+        const pan = Math.max(-0.9, Math.min(0.9, across / 3)) * (this.sim.config.hippodrome.clockwise ? -1 : 1);
+        if (moment?.kind === 'stumble') this.audio.playHorseCall('neigh', 1.1, pan);
+        else this.audio.playHorseSnort(moment ? 0.9 : 0.45, pan);
+        if (moment && Math.abs(across) < 2.2) {
+          this.audio.playSaddleCreak(0.9);
+          camDirector.triggerShake(0.12, 0.3);
+        }
+      }
     }
 
     // 2. Rhythm cues
@@ -141,17 +162,16 @@ export class RaceController {
         }
       }
 
-      // 6. Stride-synced breathing (the hooves themselves are scheduled per frame)
+      // 6. Breath goes with the stride, one to one, as it does in a real gallop: the player's horse and those close by
+      const own = this.sim.getPlayerHorse();
       for (const hf of this.sim.events.hoofEvents) {
-        if ((hf.beatIdx ?? 0) === 3 && hf.gain >= 0.85 && Math.abs(hf.pan) < 0.16) {
-          this.playerBreathCounter = (this.playerBreathCounter + 1) % 2;
-          // A gallop breathes with the stride. A fresh horse is heard every other one, a spent one on every one and hard
-          const spent = Math.max(0, Math.min(1, (55 - this.sim.getPlayerHorse().stamina) / 50));
-          if ((this.playerBreathCounter === 0 || spent > 0.45) && (hf.isSprinting || hf.speedKmh >= 52 || hf.inFinalStretch)) {
-            const effort = Math.min(1, (hf.isSprinting ? 0.5 : hf.inFinalStretch ? 0.36 : 0.22) + spent * 0.6);
-            this.audio.playHorseBreath(effort, hf.pan);
-          }
-        }
+        if (hf.beatIdx !== 3 || hf.speedKmh < 34) continue;
+        const h = this.sim.horses.find((o) => o.id === hf.horseId)!;
+        const spent = Math.max(0, Math.min(1, (58 - h.stamina) / 52));
+        const metres = h === own ? 0 : Math.hypot(h.worldX - own.worldX, h.worldZ - own.worldZ);
+        if (metres > 6.5) continue;
+        const effort = Math.min(1, 0.22 + Math.max(0, hf.speedKmh - 50) * 0.018 + (hf.isSprinting ? 0.28 : 0) + (hf.inFinalStretch ? 0.12 : 0) + spent * 0.35);
+        this.audio.breathe({ effort, spent, pan: hf.pan, strideSec: h.ride.beatSec / 2, metres });
       }
     }
   }
@@ -225,6 +245,8 @@ export class RaceController {
       phase: this.sim.phase,
       raceTimeSec: this.sim.raceTimeSec,
       wet: this.sim.dynamicWeather.trackWetness > 0.4 && this.sim.config.surface !== 'synthetic',
+      shape: this.sim.story.shape,
+      rough: [...this.sim.story.gate.values()].filter((g) => g.kind !== 'flyer').length > 1,
     });
   }
 

@@ -39,7 +39,7 @@ import {
   RideEvent, WHIP_LIMIT, againstNature, breathBack, createRide, driveStroke, foulsOf, judgeBeat, liftKmh, prizeShare, rideDrag, slipstream, strike, strikePower, updateRide,
 } from './riding';
 import type { RaceLink } from '../online/RaceLink';
-import { dayKmh, drawDay, jumpOf, SURPRISE_KMH, SURPRISE_METERS } from './raceDay';
+import { dayKmh, drawDay, drawStory, jumpOf, RaceStory, shapeEffort, shapeSpread, SURPRISE_KMH, SURPRISE_METERS } from './raceDay';
 import { guide, placesOf, plansFor } from './tactics';
 import { TjkComputedRunner, TjkRaceEntry, TjkSaveState } from '../types/tjk';
 
@@ -264,6 +264,11 @@ export class RaceSimulationEngine {
   private playerSameSideWarnTimer = 0;
   /** Relative push out of the stalls (1 = average jump). */
   private launchKick = new Map<string, number>();
+  /** How this race unfolds and who gets into trouble at the gates. */
+  public readonly story: RaceStory;
+  /** The lane the player's horse keeps to while nobody asks it to move, and the push on the rein that led there. */
+  private line: number | null = null;
+  private pressed = { seconds: 0, side: 0, from: 0 };
   /** Radians the horse is turned towards the lane it is drifting to. */
   private yawOffset = new Map<string, number>();
 
@@ -402,7 +407,10 @@ export class RaceSimulationEngine {
     this.dynamicWeather = this.createInitialWeatherState(config.weather);
     this.initWeatherSchedule(config.weather);
     this.initRunners();
-    const days = drawDay({ seed: this.seed, distanceMeters: config.distanceMeters, surface: config.surface }, this.horses.map((h) => h.profile));
+    const terms = { seed: this.seed, distanceMeters: config.distanceMeters, surface: config.surface };
+    const days = drawDay(terms, this.horses.map((h) => h.profile));
+    // What another person's horse does is only seen on their phone: online the race gives parts to the others alone
+    this.story = drawStory(terms, this.horses.filter((h) => !config.online?.isRidden(h.index)).map((h) => h.profile), days);
     for (const h of this.horses) h.day = days.get(h.id);
   }
 
@@ -1073,6 +1081,7 @@ export class RaceSimulationEngine {
         continue;
       }
 
+      this.steadyAfterStumble(h);
       if (this.isAway(h)) continue;
       if (h.isPlayer && !link?.autopilot) {
         this.processPlayerInput(h, playerInput, dt);
@@ -1265,7 +1274,11 @@ export class RaceSimulationEngine {
       }
       // Horses jump from a standstill; a sharp break shows up as harder acceleration, not as instant speed.
       breakSpeed *= h.day && !h.isPlayer ? jumpOf(h.day.mood) : 1;
-      this.launchKick.set(h.id, Math.max(0.7, Math.min(1.45, breakSpeed / 28)));
+      // The rider with a hand on the reins sees his own horse through it; the others get what the day has in store
+      const moment = h.isPlayer ? undefined : this.story.gate.get(h.id);
+      const jump = moment ? { stumble: 0.62, swerve: 0.94, slow: 0.72, flyer: 1.22 }[moment.kind] : 1;
+      this.launchKick.set(h.id, Math.max(0.7, Math.min(1.45, breakSpeed / 28)) * jump);
+      if (moment?.kind === 'stumble') h.stumble = 1;
       placeZone(h, legTypeOf(h), 0, 1, 0);
       h.pace.effort = h.pace.center;
       h.ride.beat = h.stridePhase / 2;
@@ -1284,9 +1297,9 @@ export class RaceSimulationEngine {
     // A galloping thoroughbred drifts across the track, it does not hop between lanes (~4 m/s sideways at most).
     const maxLatRate =
       1.6 * (0.88 + steerSensitivity * 0.24) * pocketAssist * Math.min(1, h.speedMs / 9); // lanes per second
-    const desiredLatVel = curvedSteer * maxLatRate;
+    const desiredLatVel = this.rideLine(h, input.steer, curvedSteer * maxLatRate, maxLatRate, dt);
     this.leaning.set(h.id, steerMag > 0.3 ? curvedSteer : 0);
-    const latSnap = h.blockedAhead && steerMag > 0.14 ? 7.5 : 5.6;
+    const latSnap = (h.blockedAhead && steerMag > 0.14) || desiredLatVel * h.lateralVelocity < 0 ? 7.5 : 5.6;
     h.lateralVelocity += (desiredLatVel - h.lateralVelocity) * Math.min(1, dt * latSnap);
 
     // Subtle tired horse drift below 16% stamina; counterable via steering or opposite-side whip
@@ -1308,11 +1321,13 @@ export class RaceSimulationEngine {
     if (h.curvature > 0 && h.speedMs > 10) {
       const load = (h.speedMs * h.speedMs * h.curvature) / 1.5;
       const grip = 1.3 - Math.min(1.1, steerSensitivity);
-      driftPush += load * grip * (0.16 + this.overpace(h) * 0.4) * (1 - h.ride.rein * 0.7);
+      // At a sensible pace the hands hold the line; too fast and no hands will
+      driftPush += load * grip * ((this.line === null ? 0.16 : 0.02) + this.overpace(h) * 0.4) * (1 - h.ride.rein * 0.7);
     }
     // A sulking horse hangs away from the whip hand.
     if (h.ride.balk > 0) driftPush += (h.lastWhipSide === 'left' ? 0.5 : -0.5) * Math.min(1, h.ride.balk);
 
+    if (this.line !== null) this.line += driftPush * dt;
     h.lane = Math.max(0, Math.min(this.track.config.laneCount - 1, h.lane + (h.lateralVelocity + driftPush) * dt));
 
     h.jockeyLookYaw += (input.lookYaw - h.jockeyLookYaw) * Math.min(1, dt * 10);
@@ -1748,9 +1763,10 @@ export class RaceSimulationEngine {
     // Eager jockeys go too soon and fade, sleepy ones leave it late.
     const patience = 1 + (h.aiPlan.aggression < 0.65 ? 0.12 : -0.55) * Math.min(1, Math.max(0.15, 1.15 - skill) * 1.6);
     const driving = pace.stretch && driveReserve(h.stamina, remaining) > patience;
+    const trail = legTypeOf(h).trail * shapeSpread(this.story.shape);
     const want = pace.stretch
       ? driving ? 94 : 66
-      : pace.center + Math.max(-9, Math.min(9, (this.currentLeaderDist - h.distance - legTypeOf(h).trail) * 0.7)) + sway * (9 + Math.max(0, 1.1 - skill) * 32);
+      : pace.center + Math.max(-9, Math.min(9, (this.currentLeaderDist - h.distance - trail) * 0.7)) + shapeEffort(this.story, h.id, trail, progressFrac) + sway * (9 + Math.max(0, 1.1 - skill) * 32);
     pace.effort += Math.max(-24 * dt, Math.min(18 * dt, want - pace.effort));
 
     // 2. Strategic Lane & Traffic Avoidance
@@ -1774,6 +1790,9 @@ export class RaceSimulationEngine {
           // Boxed in with the race getting serious: a bold rider makes a gap where there is none
           desiredLane = h.lane + (h.lane < this.track.config.laneCount - 2 ? 1 : -1);
         }
+      } else if (this.raceTimeSec < 7 && h.lane > 2.4 && legTypeOf(h).trail < 10 && this.isLaneOpen(h, h.lane - 0.9)) {
+        // Everybody who wants a good place goes for the same ground in the first furlong
+        desiredLane = h.lane - 0.9;
       } else if (sample.curvature > 0 && skill > 0.6) {
         // Smart AI gravitates closer to inner rail on turns if unobstructed
         if (h.lane > 1.2 && this.isLaneOpen(h, h.lane - 1.0)) {
@@ -1801,13 +1820,63 @@ export class RaceSimulationEngine {
     }
 
     // Smooth lateral steering toward targetLane
-    const lean = this.leansOnPlayer(h);
+    const lean = this.gateTrouble(h, dt) || this.leansOnPlayer(h);
     const laneDiff = lean ? lean * 1.2 : h.targetLane - h.lane;
     this.leaning.set(h.id, (lean || h.blockedAhead) && Math.abs(laneDiff) > 0.4 ? Math.sign(laneDiff) * Math.min(0.9, h.aiPlan.aggression) : 0);
     const maxLatRate = 1.35 * (0.85 + (h.effectiveStats.cornering / 100) * 0.25) * Math.min(1, h.speedMs / 9);
     const desiredVel = Math.max(-maxLatRate, Math.min(maxLatRate, laneDiff * 1.7));
     h.lateralVelocity += (desiredVel - h.lateralVelocity) * Math.min(1, dt * 4);
     h.lane = Math.max(0, Math.min(this.track.config.laneCount - 1, h.lane + h.lateralVelocity * dt));
+  }
+
+  /** A horse that has pecked at the gates picks itself up, whichever phone it runs on. */
+  private steadyAfterStumble(h: HorseSimState) {
+    const moment = h.stumble ? this.story.gate.get(h.id) : undefined;
+    if (moment) h.stumble = Math.max(0, Math.min(1, (1 - this.raceTimeSec / moment.seconds) * 1.15));
+  }
+
+  /** The first strides: one that ducks out takes its neighbour with it. */
+  private gateTrouble(h: HorseSimState, dt: number): number {
+    const moment = this.story.gate.get(h.id);
+    if (!moment || this.raceTimeSec > moment.seconds + 1) return 0;
+    const left = 1 - this.raceTimeSec / moment.seconds;
+    if (moment.kind !== 'swerve' || this.raceTimeSec < 0.25 || left <= 0) return 0;
+    h.lateralVelocity += (moment.side * 1.5 - h.lateralVelocity) * Math.min(1, dt * 7);
+    return moment.side;
+  }
+
+  /**
+   * What an experienced rider does with the hands without being asked. A held rein moves the horse across; let go, and it settles
+   * on the line it is on; a short tug takes it exactly one path over. Returns the lanes per second to go for.
+   */
+  private rideLine(h: HorseSimState, steer: number, asked: number, maxRate: number, dt: number): number {
+    const maxLane = this.track.config.laneCount - 1;
+    const p = this.pressed;
+    if (Math.abs(steer) > 0.06) {
+      const side = Math.sign(steer);
+      if (p.side !== side) Object.assign(p, { seconds: 0, side, from: this.line ?? h.lane });
+      p.seconds += dt;
+      this.line = null;
+      // Close up beside another horse there is a hand's breadth between them, unless the rider means it
+      let room = side > 0 ? maxLane - h.lane : h.lane;
+      if (p.seconds < 0.5 || Math.abs(steer) < 0.75) {
+        for (const o of this.horses) {
+          const beside = (o.lane - h.lane) * side;
+          if (o !== h && !o.finished && beside > 0 && Math.abs(o.distance - h.distance) < 2.9) room = Math.min(room, beside - 0.9);
+        }
+      }
+      return side * Math.min(Math.abs(asked), Math.max(0, room) * 4.5);
+    }
+    if (p.side) {
+      const tug = p.seconds < 0.24;
+      this.line = tug ? Math.round((p.from + p.side) * 2) / 2 : h.lane + h.lateralVelocity * 0.2;
+      if (tug && !this.isLaneOpen(h, this.line)) this.line = h.lane;
+      p.side = 0;
+    }
+    this.line = Math.max(0, Math.min(maxLane, this.line ?? h.lane));
+    // Pushed off its line the horse finds a new one where it is
+    if (Math.abs(this.line - h.lane) > 1.4 || h.contactPenaltyTimer > 0.4) this.line = h.lane;
+    return Math.max(-maxRate, Math.min(maxRate, (this.line - h.lane) * 2.6));
   }
 
   /** Eyeball to eyeball with a rival. */
@@ -1978,6 +2047,7 @@ export class RaceSimulationEngine {
     const soloLeadDrag =
       h.distance >= this.currentLeaderDist - 0.05 &&
       leadGap > 1.8 &&
+      h.id !== this.story.runaway &&
       !h.draftingActive &&
       progressFrac > 0.10 &&
       progressFrac < 0.78

@@ -684,6 +684,8 @@ export interface HorseSimState {
   jockeyCelebrate: number;
   /** After the post: hand held out to the rider alongside, sign = side (+ right). */
   jockeyGreet?: number;
+  /** 0..1 a foot put wrong coming out of the gates. */
+  stumble?: number;
   isCheckingRein: boolean; // holding reins / easing pace
   lastFootStepQuarter: number;
   whipSide?: 'left' | 'right';

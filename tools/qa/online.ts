@@ -4,6 +4,7 @@
  * `npx tsx tools/qa/online.ts` exits non-zero when the riders disagree about the race.
  */
 import { FIXED_DT, RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
+import type { Dress } from '../../src/data/ownHorse';
 import { LeagueTable, pointsFor } from '../../src/online/league';
 import { newCode, RoomClient } from '../../src/online/RoomClient';
 import { onlineRaceConfig } from '../../src/online/raceConfig';
@@ -230,19 +231,24 @@ async function main() {
   await until('the next table', () => next.client.view.status === 'lobby', 8000);
   check('whoever comes after the start gets a room of their own', next.client.view.room!.players.length === 1);
 }
+const bred = (name: string, coat: string, trained: number[], more: object = {}) => ({
+  look: { mane: 'crown', forelock: 'plait', tie: 'red' }, gear: { charm: 'gear_charm_nazar' }, ...more,
+  own: { name, coat, blaze: true, socks: [true, false, false, true], style: 'stalker', trip: 'middle', ground: 'turf', trained },
+}) as unknown as Dress;
+
 /** Everything that goes wrong on real phones, in a second room at the same time. */
 async function rough() {
   const code = newCode();
   const socketOf = (r: Rider) => (r.client as unknown as { ws: PhoneSocket }).ws;
   const host = new Rider('Hasan', 0);
-  host.client.join({ kind: 'friends', code, create: true }, 'Hasan', 'turbo');
+  host.client.join({ kind: 'friends', code, create: true }, 'Hasan', 'own_horse', bred('Yıldırım', 'kir', [10, 10, 10, 10, 10, 10]));
   await until('the room of the host', () => host.client.view.status === 'lobby', 5000);
   // The host sends the code around in another app and loses the connection meanwhile
   socketOf(host).close();
   (host.client as unknown as { drop(): void }).drop();
   await sleep(1000);
   const guest = new Rider('Gül', 0);
-  guest.client.join({ kind: 'friends', code, create: false }, 'Gül', 'ribella');
+  guest.client.join({ kind: 'friends', code, create: false }, 'Gül', 'own_horse', bred('Zümrüt', 'al', [999, -4, 'x' as never], { gear: { charm: '<b>', saddle: 'gear_x' }, look: { mane: 'none' } }));
   await until('the guest', () => guest.client.view.status === 'lobby', 5000);
   check('a room waits for its friends while the host is in another app', guest.client.view.room!.players.length === 1);
   host.client.wake();
@@ -252,12 +258,29 @@ async function rough() {
 
   const mute = new Rider('Mert', 0);
   mute.client.join({ kind: 'friends', code, create: false }, 'Mert', 'kafkasli');
+  // A phone that still has the version before this one
+  const old = new PhoneSocket(`${SERVER}/friends/${code}`);
+  let greeted = '';
+  old.onmessage = (e) => { greeted ||= String(e.data); };
+  old.onopen = () => old.send(JSON.stringify({ t: 'hello', v: 2, key: crypto.randomUUID(), name: 'Eski', horse: 'karayel' }));
+  await until('the older phone', () => greeted !== '', 5000);
+  check('a phone on the version before may still come in', greeted.includes('"t":"room"'), greeted.slice(0, 60));
+  old.close();
   await until('the third rider', () => host.client.view.room!.players.length === 3, 5000);
   host.client.start();
   await until('the second race', () => [host, guest, mute].every((r) => r.client.view.race), 5000);
   const card = host.client.view.race!.card;
   const indexOf = (r: Rider) => card.field.findIndex((f) => f.seat === r.client.view.race!.seat);
+  const [mount, other] = [host, guest].map((r) => card.field[indexOf(r)]);
+  check('two riders bring their own horses into one race', mount.horse === 'own_horse' && other.horse === 'own_horse' && mount.dress?.own?.name === 'Yıldırım' && other.dress?.own?.name === 'Zümrüt');
+  check('what a phone says about its horse is put right', other.dress?.own?.trained.join() === '10,0,0,0,0,0' && !other.dress.gear.charm, JSON.stringify(other.dress));
   await until('the gates of the second race', () => host.sim?.phase === 'racing' && guest.sim?.phase === 'racing', 20_000);
+
+  const own = [host, guest].map((r) => r.sim!.horses[indexOf(host)]);
+  check('everybody sees the same own horse', own[0].id === own[1].id && own[0].profile.visuals.coatHex === own[1].profile.visuals.coatHex && JSON.stringify(own[0].effectiveStats) === JSON.stringify(own[1].effectiveStats) && own[0].profile.look?.mane === own[1].profile.look?.mane, `${own[0].id} ${own[0].profile.look?.mane}`);
+  const parts = [host, guest].map((r) => JSON.stringify([r.sim!.story.shape, r.sim!.story.runaway, [...r.sim!.story.gate]]));
+  const ridden = card.field.flatMap((f, i) => (f.seat === null ? [] : [host.sim!.horses[i].id]));
+  check('the story of the race is the same everywhere and leaves the riders alone', parts[0] === parts[1] && !ridden.some((id) => host.sim!.story.gate.has(id) || host.sim!.story.runaway === id), parts[0]);
 
   const late = new Rider('Lale', 0);
   late.client.join({ kind: 'friends', code, create: false }, 'Lale', 'turbo');
