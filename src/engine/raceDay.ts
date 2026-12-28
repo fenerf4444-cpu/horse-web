@@ -1,4 +1,4 @@
-import { HorseBaseStats, HorseProfile, SurfaceType } from '../types/game';
+import { HorseBaseStats, HorseProfile, RunningStyle, SurfaceType } from '../types/game';
 
 /**
  * What a horse is like on the day of a race. Everything is drawn from the seed of the race, the horse, the distance and the
@@ -106,3 +106,61 @@ export function drawDay(race: RaceTerms, field: readonly Bred[]): Map<string, Da
     .forEach(({ h }) => { days.get(h.id)!.surprise = true; });
   return days;
 }
+
+/** How the race unfolds before the straight. Two starts of the same field are not the same race. */
+export type RaceShape = 'even' | 'hot' | 'crawl' | 'breakaway' | 'bunched' | 'strung';
+/** What happens to a horse as the gates fly open. */
+export interface GateMoment {
+  kind: 'stumble' | 'swerve' | 'slow' | 'flyer';
+  /** Seconds it lasts. */
+  seconds: number;
+  /** Which way it goes: -1 to the inside. */
+  side: number;
+}
+export interface RaceStory {
+  shape: RaceShape;
+  /** The horse that goes off on its own in a breakaway. */
+  runaway: string | null;
+  gate: Map<string, GateMoment>;
+}
+
+const SHAPES: [RaceShape, number][] = [['even', 0.2], ['hot', 0.18], ['crawl', 0.16], ['breakaway', 0.16], ['bunched', 0.16], ['strung', 0.14]];
+/** How often a moment at the gates happens to a horse that is neither eager nor half asleep. */
+const GATE_MOMENTS: [GateMoment['kind'], number][] = [['stumble', 0.05], ['swerve', 0.1], ['slow', 0.07], ['flyer', 0.1]];
+
+export function drawStory(race: RaceTerms, field: readonly (Bred & { style: RunningStyle })[], days: ReadonlyMap<string, DayForm>): RaceStory {
+  let left = draw(race.seed, race.distanceMeters, field.length, 'shape');
+  let shape = (SHAPES.find(([, share]) => (left -= share) < 0) ?? SHAPES[0])[0];
+  // Somebody has to be willing to go on alone
+  const bold = field
+    .filter((h) => h.style === 'front_runner' || h.style === 'stalker')
+    .sort((a, b) => Number(b.style === 'front_runner') - Number(a.style === 'front_runner') || draw(race.seed, a.id, 'bold') - draw(race.seed, b.id, 'bold'));
+  if (shape === 'breakaway' && !bold.length) shape = 'hot';
+  const gate = new Map<string, GateMoment>();
+  for (const h of field) {
+    const mood = days.get(h.id)?.mood;
+    let at = draw(race.seed, h.id, 'gate');
+    for (const [kind, share] of GATE_MOMENTS) {
+      const suits = (mood === 'nervous' && kind !== 'flyer') || (mood === 'sleepy' && kind === 'slow') || (mood === 'fiery' && kind === 'flyer');
+      if ((at -= share * (suits ? 2 : 1)) >= 0) continue;
+      const long = draw(race.seed, h.id, 'gate', kind);
+      gate.set(h.id, { kind, seconds: kind === 'swerve' ? 0.8 + long * 0.9 : 0.8 + long * 0.35, side: draw(race.seed, h.id, 'side') < 0.5 ? -1 : 1 });
+      break;
+    }
+  }
+  return { shape, runaway: shape === 'breakaway' ? bold[0].id : null, gate };
+}
+
+/** Points of effort the shape of the race adds, `done` 0..1 of the way run. Whatever is spent early is missing later. */
+export function shapeEffort(story: RaceStory, id: string, trail: number, done: number): number {
+  const early = done < 0.42 ? 1 : done < 0.52 ? (0.52 - done) * 10 : 0;
+  const late = 1 - early;
+  switch (story.shape) {
+    case 'hot': return (early * 17 - late * 10) * (trail < 6 ? 1 : 0.35);
+    case 'crawl': return early * -17 + late * 10;
+    case 'breakaway': return story.runaway === id ? early * 26 - late * 8 : early * -3 + late * 3;
+    default: return 0;
+  }
+}
+/** How far apart the field likes to run in this race: a factor on the distance each horse keeps to the lead. */
+export const shapeSpread = (shape: RaceShape): number => (shape === 'bunched' || shape === 'crawl' ? 0.5 : shape === 'strung' || shape === 'hot' ? 1.55 : 1);

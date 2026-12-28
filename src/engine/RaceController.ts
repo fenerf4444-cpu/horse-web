@@ -22,6 +22,8 @@ export class RaceController {
   private readonly voice: Voice;
 
   private gateBellPlayed = false;
+  /** Horses whose first strides have been heard. */
+  private readonly broke = new Set<string>();
   private lastRhythmSeq = 0;
   private lastSprintSeq = 0;
   private lastReinSeq = 0;
@@ -67,6 +69,26 @@ export class RaceController {
     if (this.sim.events.gateOpened && !this.gateBellPlayed) {
       this.gateBellPlayed = true;
       this.audio.playGateBell();
+    }
+
+    // 1b. The scramble out of the stalls: grunts, creaking leather and shouts from both sides
+    if (this.sim.phase === 'racing' && this.sim.raceTimeSec < 2.6) {
+      const me = this.sim.getPlayerHorse();
+      for (const h of this.sim.horses) {
+        if (h.isPlayer || this.broke.has(h.id)) continue;
+        const moment = this.sim.story.gate.get(h.id);
+        const across = h.lane - me.lane;
+        if (this.sim.raceTimeSec < (moment ? 0.35 : 0.2 + (h.index % 5) * 0.34)) continue;
+        this.broke.add(h.id);
+        if (Math.abs(across) > 4 || Math.abs(h.distance - me.distance) > 9) continue;
+        const pan = Math.max(-0.9, Math.min(0.9, across / 3)) * (this.sim.config.hippodrome.clockwise ? -1 : 1);
+        if (moment?.kind === 'stumble') this.audio.playHorseCall('neigh', 1.1, pan);
+        else this.audio.playHorseSnort(moment ? 0.9 : 0.45, pan);
+        if (moment && Math.abs(across) < 2.2) {
+          this.audio.playSaddleCreak(0.9);
+          camDirector.triggerShake(0.12, 0.3);
+        }
+      }
     }
 
     // 2. Rhythm cues
@@ -223,6 +245,8 @@ export class RaceController {
       phase: this.sim.phase,
       raceTimeSec: this.sim.raceTimeSec,
       wet: this.sim.dynamicWeather.trackWetness > 0.4 && this.sim.config.surface !== 'synthetic',
+      shape: this.sim.story.shape,
+      rough: [...this.sim.story.gate.values()].filter((g) => g.kind !== 'flyer').length > 1,
     });
   }
 

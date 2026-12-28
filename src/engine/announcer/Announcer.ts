@@ -1,3 +1,4 @@
+import type { RaceShape } from '../raceDay';
 import { HorseSimState, SurfaceType } from '../../types/game';
 import { raceRating } from '../raceRating';
 import { AnnouncerLanguage, CallId, Clip, clipOfDistance, clipOfPhrase, clipOfVenue, packOfHorse, packOfNumber, PhraseId, PHRASES, STALL } from './phrases';
@@ -9,6 +10,9 @@ export interface RaceMoment {
   phase: 'countdown' | 'racing' | 'cooldown' | 'finished';
   raceTimeSec: number;
   wet: boolean;
+  /** How the race is being run, and whether there was trouble at the gates. */
+  shape: RaceShape;
+  rough: boolean;
 }
 
 /** One sentence, chosen at the very moment it is spoken, so it is never a second old. */
@@ -65,6 +69,7 @@ export class Announcer {
   private ranksAt400: Map<string, number> | null = null;
   private bending = false;
   private begun = false;
+  private outOfGates = false;
   private home = false;
   private placed = false;
   /** He has already called the winner home, just before the line. */
@@ -215,6 +220,13 @@ export class Announcer {
     }
     if (now.phase === 'cooldown' || leader.finished) return this.watchFinish(now, field);
 
+    if (!this.outOfGates && now.raceTimeSec > 1) {
+      this.outOfGates = true;
+      const down = now.horses.find((h) => (h.stumble ?? 0) > 0);
+      if (down) this.pending = { rank: EVENT, says: [this.the(down, 'stumbles')], holds: (n) => n.raceTimeSec < 7 };
+      else if (now.rough) this.pending = { rank: EVENT, says: [this.say('rough')], holds: (n) => n.raceTimeSec < 7 };
+    }
+
     if (now.raceTimeSec > 3 && this.leaderId === '') this.leaderId = leader.id;
     if (!this.crowned && this.leaderId && second && leader.id !== this.leaderId && leader.distance - second.distance > 0.5) {
       this.challengerFor += dt;
@@ -317,7 +329,9 @@ export class Announcer {
     this.round = (part + 1) % 4;
     if (part === COLOUR && remaining > 650) {
       const spread = a.distance - field[field.length - 1].distance;
-      const id: PhraseId = spread < 11 ? 'bunched' : spread > 26 ? 'strung' : 'steady';
+      const { shape } = now;
+      const id: PhraseId =
+        shape === 'breakaway' && gap > 4 ? 'away' : shape === 'hot' ? 'fast' : shape === 'crawl' ? 'crawling' : spread < 11 ? 'bunched' : spread > 26 ? 'strung' : 'steady';
       if (this.fresh(now, id, 40)) return { rank: ROUTINE, says: [this.say(id)] };
       if (remaining > 800 && this.fresh(now, 'joke', 999)) return { rank: ROUTINE, says: [this.say('joke')] };
     }

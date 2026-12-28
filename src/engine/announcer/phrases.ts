@@ -52,6 +52,10 @@ export const PHRASES = {
 
   // The race
   start: { tone: 'warm', tr: ['Kapılar açıldı, yarış başladı!', 'Ve çıktılar! Yarış başladı!'], en: ['The gates open, and they are off!', 'And away they go!'], ku: ['Derî vebûn, pêşbazî dest pê kir!', 'Û derketin! Pêşbazî dest pê kir!'] },
+  rough: { tone: 'warm', tr: ['Çıkışta ortalık karıştı!', 'Kapıda biraz itiş kakış var. Metrobüs gibi.'], en: ['A messy start out there!', 'Plenty of pushing at the gates. Like the morning bus.'], ku: ['Di destpêkê de tevlihevî çêbû!', 'Li ber derî hev du didin alî.'] },
+  fast: { tone: 'warm', tr: ['Tempo çok yüksek! Bunun faturası son düzlükte gelir.', 'Öndekiler çok hızlı başladı. Sanki yarış iki yüz metre.'], en: ['They are going very fast! The bill comes in the straight.', 'The front ones went off like it was a two hundred metre race.'], ku: ['Lez pir zêde ye! Hesabê wê di dawiyê de tê.', 'Yên li pêş pir bi lez dest pê kirin.'] },
+  crawling: { tone: 'calm', tr: ['Tempo çok düşük. Böyle giderse her şey son düzlükte belli olur.', 'Kimse öne geçmek istemiyor. Hesabı ödeyecek kişiyi bekler gibiler.'], en: ['A very slow pace. It will all come down to the straight.', 'Nobody wants the lead. As if the leader had to pay the bill.'], ku: ['Lez pir kêm e. Her tişt dê di dawiyê de diyar bibe.', 'Kes naxwaze derkeve pêş.'] },
+  away: { tone: 'warm', tr: ['Öndeki kaçtı gitti! Yakalayabilecekler mi?', 'Tek başına gidiyor! Ya çok cesur ya da dönmeyi unuttu.'], en: ['The leader has run off! Can they catch it?', 'All alone out there! Very brave, or it forgot to wait.'], ku: ['Yê li pêş reviya! Gelo dê bigihîjin wî?', 'Bi tenê diçe! An pir wêrek e, an jî yên din ji bîr kirin.'] },
   bunched: { tone: 'warm', tr: ['Hepsi bir arada, aralarında kart geçmez.', 'Grup çok sıkışık, herkes birbirinin nefesini duyuyor.'], en: ['All in a bunch, you could not slip a card between them.', 'So tightly packed, they can hear each other breathe.'], ku: ['Hemû bi hev re ne, di navbera wan de cih tune.', 'Kom pir teng e, bêhna hev dibihîzin.'] },
   strung: { tone: 'calm', tr: ['Grup iyice açıldı, arkadakilerin işi zor.', 'Uzun bir kuyruk oluştu. Bilet kuyruğu gibi.'], en: ['The field is strung out. Hard work for those at the back.', 'One long queue out there. Like the ticket office.'], ku: ['Kom ji hev vebû, karê yên li paş zehmet e.', 'Rêzeke dirêj çêbû.'] },
   steady: { tone: 'calm', tr: ['Tempo sakin. Herkes gücünü sona saklıyor.', 'Kimse acele etmiyor. Ama bu sakinlik uzun sürmez.', 'Şimdilik herkes çok kibar. Birazdan görürüz.'], en: ['A steady pace. Everyone is saving something for later.', 'Nobody is in a hurry. That will not last.', 'All very polite so far. We shall see.'], ku: ['Lez aram e. Her kes hêza xwe ji dawiyê re diparêze.', 'Kes lez nake. Lê ev aramî dirêj nake.', 'Niha her kes pir nazik e. Em ê bibînin.'] },
@@ -135,6 +139,7 @@ export const CALLS = {
   second: { tone: 'calm', tr: 'Hemen arkasında {N}.', en: '{N} sits in second.', ku: 'Li pey wî {N}.' },
   third: { tone: 'calm', tr: 'Üçüncü sırada {N}.', en: '{N} is third.', ku: 'Di rêza sêyem de {N}.' },
   fourth: { tone: 'calm', tr: 'Onları {N} izliyor.', en: '{N} follows them.', ku: '{N} li dû wan e.' },
+  stumbles: { tone: 'warm', tr: '{N} çıkışta tökezledi!', en: '{N} stumbled at the start!', ku: '{N} di destpêkê de terpilî!' },
   back: { tone: 'calm', tr: '{N} arkalarda, acele etmiyor.', en: '{N} is further back, in no hurry.', ku: '{N} li paş e, lez nake.' },
   boxed: { tone: 'warm', tr: '{N} sıkıştı, kendine yer arıyor.', en: '{N} is boxed in, looking for room.', ku: '{N} asê ma, li rêyekê digere.' },
   takes: { tone: 'warm', tr: '{N} öne geçti!', en: '{N} takes the lead!', ku: '{N} ket pêş!' },

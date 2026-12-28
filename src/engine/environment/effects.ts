@@ -225,10 +225,10 @@ export class TrackEffects {
                 float at = uTime * 3.2 + iRnd.y * 7.0; float turn = floor(at), t = fract(at);
                 vec2 spot = fract(sin(vec2(dot(iRnd.xy + turn, vec2(12.99, 78.23)), dot(iRnd.zy + turn, vec2(39.35, 11.14)))) * 43758.5);
                 vec3 g = vec3(mod(spot * 18.0 - cameraPosition.xz, 18.0) - 9.0 + cameraPosition.xz, 0.0).xzy;
-                float rise = 0.09 * sin(min(1.0, t * 2.5) * 3.14159);
+                float rise = 0.07 * sin(min(1.0, t * 2.5) * 3.14159);
                 vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
-                vA = step(iRnd.z, uAmount) * step(t, 0.4) * position.y * 1.5 * smoothstep(0.9, 2.4, distance(g, cameraPosition));
-                gl_Position = projectionMatrix * viewMatrix * vec4(g + right * position.x * (0.03 + 0.09 * t) + vec3(0.0, rise * position.y + 0.01, 0.0), 1.0);
+                vA = step(iRnd.z, uAmount) * step(t, 0.4) * position.y * smoothstep(2.0, 6.0, distance(g, cameraPosition));
+                gl_Position = projectionMatrix * viewMatrix * vec4(g + right * position.x * (0.018 + 0.05 * t) + vec3(0.0, rise * position.y + 0.01, 0.0), 1.0);
                 return;
               }
               vec3 p = mod(iRnd * box + v * uTime - cameraPosition, box) - box * 0.5 + cameraPosition;

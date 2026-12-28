@@ -1,2 +1,2 @@
-# Languages to record, in this order. Changing this file starts .github/workflows/voices.yml
+# Languages to record, in this order. A change to this file starts .github/workflows/voices.yml
 tr en ku
