@@ -87,6 +87,8 @@ export interface MyRoom {
   members: number;
   /** The last race or visit. */
   at: number;
+  /** How many are in it now. */
+  here?: number;
 }
 
 export const xpOf = (c: Pick<Career, 'races' | 'wins' | 'podiums'>) => c.races * 5 + c.podiums * 10 + c.wins * 15;

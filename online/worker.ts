@@ -7,16 +7,20 @@ import { DurableObject } from 'cloudflare:workers';
 import { Dress, OWN_ID, readDress } from '../src/data/ownHorse';
 import { KEY_LENGTH, LEAGUE_RIDERS, pointsFor } from '../src/online/league';
 import {
-  COURSES, ClientMessage, FIELD_SIZE, HORSE_IDS, HorseReport, LAST_CALL_SECONDS, LOADING_SECONDS, Member, News, OLDEST_PROTOCOL, PROTOCOL, Placing, RaceCard, ServerMessage, SLOT_SECONDS,
+  CODE_LETTERS, COURSES, ClientMessage, FIELD_SIZE, HORSE_IDS, HorseReport, LOADING_SECONDS, Line, LineRefusal, Member, News, OLDEST_PROTOCOL, PROTOCOL, Placing, ROOM_CODE_LENGTH, RaceCard, ServerMessage,
   cleanCode, cleanName, cleanTitle, isCode,
 } from '../src/online/protocol';
+import { formatRaceTime } from '../src/utils/timeFormat';
+import { cleanLine } from '../src/online/social';
 import { Google, googleReady, googleReturn, googleStart } from './google';
+import { Hall, HallEnv, tooFast } from './hall';
 import { hash, League, Score } from './league';
 
-export { League };
+export { Hall, League };
 
-interface Env extends Google {
+interface Env extends Google, HallEnv {
   ROOMS: DurableObjectNamespace<Room>;
+  HALL: DurableObjectNamespace<Hall>;
   LEAGUE: DurableObjectNamespace<League>;
 }
 
@@ -33,17 +37,19 @@ export default {
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('horsetjk online', { status: url.pathname === '/' ? 200 : 426 });
     if (!known) return new Response('Origin not allowed', { status: 403 });
 
+    if (url.pathname === '/hall') return env.HALL.getByName('hall').fetch(request);
     const params = new URLSearchParams();
     let name: string;
     if (url.pathname === '/open') {
-      const next = Math.ceil((Date.now() / 1000 + LAST_CALL_SECONDS) / SLOT_SECONDS);
-      // A rider whose connection broke asks for the same race again
-      const back = /^(\d{1,12})-(\d{1,2})$/.exec(url.searchParams.get('room') ?? '');
-      const slot = back && Number(back[1]) <= next && Number(back[1]) >= next - 3 ? Number(back[1]) : next;
-      const table = Math.max(0, Math.min(20, Math.floor(Number(back ? back[2] : url.searchParams.get('table')) || 0)));
-      name = `open-${slot}-${table}`;
-      params.set('open', `${slot}-${table}`);
-      params.set('leaves', String(slot * SLOT_SECONDS * 1000));
+      // A rider whose connection broke asks for the same race again; anybody else gets the one that is filling up
+      const back = /^\d{1,12}-\d{1,2}$/.exec(url.searchParams.get('room') ?? '')?.[0];
+      const seat = back ? { id: back } : await env.HALL.getByName('hall').seat(Number(url.searchParams.get('table')) > 0);
+      name = `open-${seat.id}`;
+      params.set('open', seat.id);
+      if ('leavesAt' in seat) {
+        params.set('leaves', String(seat.leavesAt));
+        params.set('course', String(seat.course));
+      }
     } else {
       const code = cleanCode(url.pathname.replace(/^\/friends\//, ''));
       if (!url.pathname.startsWith('/friends/') || !isCode(code)) return new Response('No such room', { status: 404 });
@@ -74,7 +80,11 @@ async function league(request: Request, env: Env, what: string, origin: string):
   if (what === 'career') return answer(await book.career(key, ask.name));
   if (what === 'course') return COURSES[Number(ask.course)] ? answer(await book.course(key, Number(ask.course))) : answer({ why: 'course' }, 400);
   if (what === 'records') return answer(await book.records(key));
-  if (what === 'rooms') return answer(await book.rooms(key));
+  if (what === 'rooms') {
+    const rooms = await book.rooms(key);
+    const here = await env.HALL.getByName('hall').hereIn(rooms.map((r) => r.code)).catch(() => ({}) as Record<string, number>);
+    return answer(rooms.map((r) => ({ ...r, here: here[r.code] ?? 0 })));
+  }
   if (what === 'hide') {
     await book.hideRoom(key, cleanCode(String(ask.code ?? '')));
     return answer({});
@@ -83,7 +93,7 @@ async function league(request: Request, env: Env, what: string, origin: string):
   if (what === 'google') return answer(await book.google(key, String(ask.ticket ?? ''), String(ask.secret ?? '')));
   if (what === 'leave') {
     const { id, rooms } = await book.leave(key);
-    await Promise.all(rooms.map((code) => env.ROOMS.getByName(`friends-${code}`).forget(id)));
+    await Promise.all([env.HALL.getByName('hall').forget(id), ...rooms.map((code) => env.ROOMS.getByName(`friends-${code}`).forget(id))]);
     return answer({});
   }
   return answer({ why: 'path' }, 404);
@@ -144,6 +154,14 @@ interface RoomState {
   owed: { id: string; scores: Score[] }[];
   payAt: number;
   payTries: number;
+  /** Where the riders of an open race meet again, once somebody has asked for it. */
+  again?: { code: string; by: string };
+}
+
+/** The chat of a friends' room. The author's id stays here; the phones only get the name. */
+interface Talk {
+  next: number;
+  lines: (Line & { rider: string })[];
 }
 
 /** What a friends' room remembers while nobody is in it. Only riders with a username are written down. */
@@ -165,6 +183,9 @@ const KEEP_OPEN_MS = 3 * 60_000;
 /** A friends' room with members lasts this long after the last visit. */
 const KEEP_MEMBERS_MS = 365 * 86_400_000;
 const MEMBERS = 60;
+const LINES_KEPT = 100;
+/** The members of a room are called once in this time at most. */
+const CALL_MS = 90_000;
 const PAY_TRIES = 12;
 /** The fastest anyone can average, metres per second; a quicker time is not believed. */
 const FASTEST = 19.5;
@@ -175,6 +196,11 @@ const TOP_SPEED = 25;
 export class Room extends DurableObject<Env> {
   private room: RoomState | null = null;
   private book: Book = { title: '', members: {} };
+  private talk: Talk = { next: 1, lines: [] };
+  private readonly talkers = new Map<string, { at: number[]; last: string }>();
+  private calledAt = 0;
+  /** What the hall was last told about how many are here. */
+  private counted = -2;
   /** Only needed while horses are running, and then the room is awake. */
   private readonly last = new Map<number, { at: number; report: HorseReport }>();
   /** When each rider's phone last said something about the race. */
@@ -188,6 +214,7 @@ export class Room extends DurableObject<Env> {
     void ctx.blockConcurrencyWhile(async () => {
       const room = await ctx.storage.get<RoomState>('room');
       this.book = (await ctx.storage.get<Book>('book')) ?? this.book;
+      this.talk = (await ctx.storage.get<Talk>('talk')) ?? this.talk;
       // A room from before the last update of the server lacks what has been added since
       this.room = room ? { ...room, founder: room.founder ?? '', emptyAt: room.emptyAt ?? null, owed: room.owed ?? [], payAt: room.payAt ?? 0, payTries: room.payTries ?? 0 } : null;
       if (this.room?.race) this.room.race = { ...this.room.race, left: this.room.race.left ?? [], waitUntil: this.room.race.waitUntil ?? null, settleAt: this.room.race.settleAt ?? null, result: this.room.race.result ?? null };
@@ -201,14 +228,14 @@ export class Room extends DurableObject<Env> {
     const open = q.get('open');
     const code = open ?? q.get('code') ?? '';
     if (!this.room) {
-      if (open ? Number(q.get('leaves')) < Date.now() : !q.has('new') && !q.has('back')) {
+      if (open ? !(Number(q.get('leaves')) > Date.now()) : !q.has('new') && !q.has('back')) {
         this.refuse(server, 'unknown');
         return new Response(null, { status: 101, webSocket: client });
       }
       const leavesAt = q.has('leaves') ? Number(q.get('leaves')) : null;
       this.room = {
         open: !!open, code, owner: 0, founder: '', leavesAt, races: 0, race: null, emptyAt: Date.now(), owed: [], payAt: 0, payTries: 0,
-        course: leavesAt ? Math.round(leavesAt / 1000 / SLOT_SECONDS) % COURSES.length : 0,
+        course: Number(q.get('course')) || 0,
       };
       this.save();
       this.plan();
@@ -278,6 +305,25 @@ export class Room extends DurableObject<Env> {
         this.book.title = cleanTitle(m.title);
         this.saveBook();
         this.ctx.waitUntil(this.env.LEAGUE.getByName('league').room(room.code, this.book.title, null).catch(() => {}));
+        break;
+      case 'say':
+        if (!room.open) await this.say(ws, me, m.text);
+        break;
+      case 'report':
+        await this.report(ws, me, Number(m.id));
+        break;
+      case 'call':
+        await this.call(ws, me);
+        break;
+      case 'again':
+        if (!room.open || !room.race?.ended) break;
+        if (!room.again) {
+          const code = await this.freeCode();
+          // Several may have pressed the button meanwhile
+          room.again ??= { code, by: me.name };
+        }
+        this.save();
+        this.broadcast({ t: 'again', ...room.again });
         break;
       case 'start':
         if (!race && !room.open && me.seat === room.owner) this.go();
@@ -428,7 +474,73 @@ export class Room extends DurableObject<Env> {
     this.save();
     this.plan();
     this.tell();
-    if (!room.open) this.enrol(me);
+    if (room.open) {
+      if (room.again) this.broadcast({ t: 'again', ...room.again });
+      if (!room.race && this.seats().length === FIELD_SIZE) this.go();
+      return;
+    }
+    this.enrol(me);
+    for (const ws of this.sockets()) if (seatOf(ws)?.seat === seat) this.send(ws, { t: 'chat', lines: this.talk.lines.map(({ id, at, name, text }) => ({ id, at, name, text })) });
+  }
+
+  private async say(ws: WebSocket, me: Seat, raw: string) {
+    const no = (why: LineRefusal) => this.send(ws, { t: 'unsaid', why });
+    if (!me.league) return no('guest');
+    const line = cleanLine(raw);
+    if ('why' in line) return no(line.why);
+    if (await this.hall().silencedUntil(me.id!).catch(() => 0)) return no('silenced');
+    if (tooFast(this.talkers, me.id!, line.text)) return no('fast');
+    this.write(me.id!, me.name, line.text);
+  }
+
+  private write(rider: string, name: string, text: string) {
+    const line = { id: this.talk.next++, at: Date.now(), name, text };
+    this.talk.lines = [...this.talk.lines, { ...line, rider }].slice(-LINES_KEPT);
+    void this.ctx.storage.put('talk', this.talk);
+    this.broadcast({ t: 'said', line });
+  }
+
+  private async report(ws: WebSocket, me: Seat, id: number) {
+    const line = this.talk.lines.find((l) => l.id === id);
+    if (!line?.name) return;
+    const enough = await this.hall().report(`${this.room!.code}:${id}`, { id: line.rider, name: line.name }, line.text, { id: me.id!, name: me.league ? me.name : null });
+    if (enough) this.unsay((l) => l.id === id);
+    this.send(ws, { t: 'reported' });
+  }
+
+  private unsay(which: (l: Talk['lines'][number]) => boolean) {
+    const out = this.talk.lines.filter(which);
+    if (out.length === 0) return;
+    this.talk.lines = this.talk.lines.filter((l) => !which(l));
+    void this.ctx.storage.put('talk', this.talk);
+    for (const { id } of out) this.broadcast({ t: 'gone', id });
+  }
+
+  private async call(ws: WebSocket, me: Seat) {
+    const room = this.room!;
+    if (room.open || !me.league) return;
+    const now = Date.now();
+    if (now - this.calledAt < CALL_MS) return this.send(ws, { t: 'told', members: null });
+    this.calledAt = now;
+    this.write('', '', `${me.name} herkesi yarışa çağırdı.`);
+    const members = await this.hall().call({ code: room.code, title: this.book.title, by: me.name }, me.id!, this.seats().map((s) => s.id!)).catch(() => 0);
+    this.send(ws, { t: 'told', members });
+  }
+
+  private hall() {
+    return this.env.HALL.getByName('hall');
+  }
+
+  /** A code nobody has a room under. */
+  private async freeCode(): Promise<string> {
+    for (;;) {
+      const code = Array.from(crypto.getRandomValues(new Uint32Array(ROOM_CODE_LENGTH)), (n) => CODE_LETTERS[n % CODE_LETTERS.length]).join('');
+      if (await this.env.ROOMS.getByName(`friends-${code}`).isFree()) return code;
+    }
+  }
+
+  async isFree(): Promise<boolean> {
+    return this.room === null;
   }
 
   /** Writes a rider into the book of a friends' room, where they stay after they have gone. */
@@ -469,6 +581,7 @@ export class Room extends DurableObject<Env> {
 
   /** A rider has deleted their name: this room must not show it any longer either. */
   async forget(id: string) {
+    this.unsay((l) => l.rider === id);
     if (!this.book.members[id]) return;
     delete this.book.members[id];
     this.saveBook();
@@ -485,6 +598,7 @@ export class Room extends DurableObject<Env> {
     this.heard.clear();
     room.races += 1;
     room.leavesAt = null;
+    this.count();
     const startAt = Date.now() + LOADING_SECONDS * 1000;
     const league = seats.filter((s) => s.league).map((s) => s.seat);
     room.race = {
@@ -614,6 +728,7 @@ export class Room extends DurableObject<Env> {
     }
     race.result = { t: 'end', r: race.no, order, points: this.score(race, order) };
     this.broadcast(race.result);
+    if (!room.open) this.write('', '', this.howItWent(race, order));
     for (const ws of this.sockets()) {
       const s = seatOf(ws);
       if (s) ws.serializeAttachment({ ...s, ready: false });
@@ -624,6 +739,15 @@ export class Room extends DurableObject<Env> {
     this.save();
     this.plan();
     this.tell();
+  }
+
+  /** What the chat of the room says about a race: how the riders came in. */
+  private howItWent(race: Race, order: Placing[]) {
+    const came = order.flatMap(({ index, time }, i) => {
+      const { name, seat } = race.field[index];
+      return name === null || seat === null ? [] : [race.gone.includes(seat) || time === null ? `${name} bitirmedi` : `${i + 1}. ${name} ${clockOf(time)}`];
+    });
+    return `${COURSES[race.course].name}: ${came.join(', ')}`;
   }
 
   /** Points go to whoever rode the race to the end; who left gets a race without points. Careers and records count every race. */
@@ -714,6 +838,7 @@ export class Room extends DurableObject<Env> {
     if (!this.room!.open) await this.env.LEAGUE.getByName('league').roomGone(this.room!.code).catch(() => {});
     this.room = null;
     this.book = { title: '', members: {} };
+    this.talk = { next: 1, lines: [] };
     for (const ws of this.sockets()) ws.close(1000, 'empty');
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
@@ -733,10 +858,20 @@ export class Room extends DurableObject<Env> {
     this.tell();
   }
 
+  /** The hall shows how an open race fills up and which rooms have somebody in them. */
+  private count() {
+    const room = this.room!;
+    const n = room.open && room.race ? -1 : this.seats().length;
+    if (n === this.counted) return;
+    this.counted = n;
+    this.ctx.waitUntil((room.open ? this.hall().filled(room.code, n) : this.hall().roomHas(room.code, n)).catch(() => {}));
+  }
+
   /** Everybody gets the room as it is now. */
   private tell() {
     const room = this.room;
     if (!room) return;
+    this.count();
     const players = this.seats().sort((a, b) => a.seat - b.seat).map(({ seat, name, horse, dress, ready }) => ({ seat, name, horse, dress, ready }));
     for (const ws of this.sockets()) {
       const me = seatOf(ws);
@@ -780,6 +915,7 @@ export class Room extends DurableObject<Env> {
   }
 }
 
+const clockOf = (seconds: number) => formatRaceTime(seconds).replace(' dk', '');
 const seatOf = (ws: WebSocket) => (ws.deserializeAttachment() as Seat | null) ?? null;
 /** Any horse of the stable, or a home-bred one that came along with its papers. */
 const canRide = (id: unknown, dress: Dress | undefined): id is string => (HORSE_IDS as readonly string[]).includes(id as string) || (id === OWN_ID && !!dress?.own);

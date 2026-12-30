@@ -8,3 +8,6 @@ coverage/
 !.env.example
 __pycache__/
 .wrangler/
+
+# Secrets of the local room server
+online/.dev.vars

@@ -91,6 +91,11 @@ export class League extends DurableObject {
     return { id, name, taken };
   }
 
+  /** A registered rider by the name others see. */
+  async find(name: string): Promise<{ id: string; name: string } | null> {
+    return this.sql.exec<{ id: string; name: string }>('SELECT id, name FROM riders WHERE same = ?', sameName(name)).toArray()[0] ?? null;
+  }
+
   /** Counts a race once, even when the room is not sure its first message arrived and says it again. */
   async award(race: string, scores: Score[]): Promise<News[]> {
     const now = Date.now();
@@ -194,6 +199,11 @@ export class League extends DurableObject {
   async roomGone(code: string) {
     this.sql.exec('DELETE FROM rooms WHERE code = ?', code);
     this.sql.exec('DELETE FROM members WHERE code = ?', code);
+  }
+
+  /** Who wants to hear of a room: its members who still have it on their list. */
+  async membersOf(code: string): Promise<string[]> {
+    return this.sql.exec<{ rider: string }>('SELECT rider FROM members WHERE code = ? AND shown = 1', code).toArray().map((m) => m.rider);
   }
 
   async rooms(key: string): Promise<MyRoom[]> {
