@@ -911,10 +911,14 @@ export class CameraDirector {
       }
 
       const partner = player.id !== leader.id ? leader : (runnerUp ?? leader);
-      const midX = (player.worldX + partner.worldX) * 0.5;
-      const midY = (player.worldY + partner.worldY) * 0.5;
-      const midZ = (player.worldZ + partner.worldZ) * 0.5;
-      const sep = Math.hypot(partner.worldX - player.worldX, partner.worldZ - player.worldZ);
+      // Both horses while they fit in the picture; when they do not, the rider's own horse stays in it
+      const apart = Math.hypot(partner.worldX - player.worldX, partner.worldZ - player.worldZ);
+      const room = (camera.aspect || 1.6) < 0.85 ? 3 : 9;
+      const share = Math.min(0.5, room / Math.max(0.01, apart));
+      const midX = THREE.MathUtils.lerp(player.worldX, partner.worldX, share);
+      const midY = THREE.MathUtils.lerp(player.worldY, partner.worldY, share);
+      const midZ = THREE.MathUtils.lerp(player.worldZ, partner.worldZ, share);
+      const sep = Math.min(apart, room * 2);
 
       // Average forward heading without ±PI wrap discontinuity
       let avgFwdX = Math.cos(player.headingRad) + Math.cos(partner.headingRad);
