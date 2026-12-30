@@ -1,4 +1,4 @@
-.tj { width: 100%; height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); color: #14213d; font-family: var(--font-sans); user-select: none; -webkit-user-select: none; --soft: #4b5b7a; }
+.tj { width: 100%; height: 100dvh; overflow: hidden; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); color: #14213d; font-family: var(--font-sans); user-select: none; -webkit-user-select: none; --soft: #4b5b7a; }
 .tj button { font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .tj button:focus-visible, .tj input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .tj strong, .tj h1, .tj h2, .tj b, .tj em { font-family: var(--font-display); font-weight: 900; font-style: italic; }
@@ -6,8 +6,8 @@
 
 .tj-top { display: flex; align-items: center; gap: 10px; padding: max(8px, env(safe-area-inset-top)) 12px 8px; }
 .tj-top > button { width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
-.tj-top h1 { flex: 1; min-width: 0; margin: 0; font-size: 24px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tj-top p { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.tj-title { flex: 1; min-width: 0; } .tj-top h1 { margin: 0; font-size: 24px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tj-top p { margin: 2px 0 0; font-size: 14px; line-height: 1.25; font-weight: 700; color: var(--soft); }
 .tj-day { display: flex; align-items: center; border-radius: 14px; }
 .tj-day button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; }
 .tj-day label { position: relative; min-width: 58px; text-align: center; font-size: 15px; font-weight: 800; line-height: 44px; }
@@ -26,20 +26,21 @@
 .tj-wait { margin: 24px; font-size: 17px; font-weight: 700; text-align: center; }
 .tj-note { margin: 4px 6px; font-size: 13.5px; line-height: 1.4; color: var(--soft); }
 
-.tj-mount { min-height: 0; overflow-y: auto; padding: 0 0 max(16px, env(safe-area-inset-bottom)); }
+.tj-mount { min-width: 0; min-height: 0; overflow: hidden auto; padding: 0 0 max(16px, env(safe-area-inset-bottom)); }
 .tj-stage { position: relative; height: 47dvh; min-height: 260px; overflow: hidden; }
 .tj-stage > button { position: absolute; top: 42%; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; }
 .tj-stage > .prev { left: 10px; } .tj-stage > .next { right: 10px; }
 .tj-plate { position: absolute; inset: auto 0 0; padding: 44px 12px 12px 16px; display: flex; align-items: flex-end; gap: 12px; color: #fff; background: linear-gradient(transparent, rgba(9, 20, 40, 0.88) 55%); pointer-events: none; }
 .tj-plate div { flex: 1; min-width: 0; }
 .tj-plate h2 { margin: 0; font-size: 30px; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tj-plate p { margin: 4px 0 0; font-size: 14px; line-height: 1.3; font-weight: 600; }
+.tj-plate p { margin: 4px 0 0; font-size: 14px; line-height: 1.3; font-weight: 600; } .tj-plate .tj-points b { font-size: 24px; color: #ffc52e; }
 .tj-plate button { pointer-events: auto; min-height: 54px; padding: 0 24px; font: italic 900 24px/1 var(--font-display); color: #3a1d00; }
 
 .tj-races { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px 2px; scrollbar-width: none; } .tj-races::-webkit-scrollbar { display: none; }
 .tj-races button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.7); font-size: 15px; font-weight: 700; }
 .tj-races button[aria-pressed='true'] { background: #14213d; color: #fff; }
 .tj-hint { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; font-size: 16px; font-weight: 800; }
+.tj-hint > span { min-width: 0; line-height: 1.25; } .tj-hint small { display: block; margin-top: 3px; font: 600 13px/1.35 var(--font-sans); color: var(--soft); }
 .tj-hint button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 800; white-space: nowrap; }
 
 .tj-runners { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0 12px; }
@@ -50,7 +51,7 @@
 .tj-runner small { display: block; font: 600 13.5px/1.3 var(--font-sans); color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tj-runner i { display: block; height: 6px; margin-top: 5px; border-radius: 4px; overflow: hidden; background: #dce7f6; }
 .tj-runner i::after { content: ''; display: block; height: 100%; border-radius: 4px; background: #1d9a58; transform: scaleX(var(--v)); transform-origin: left; }
-.tj-runner > b { font-size: 25px; line-height: 1; text-align: right; min-width: 46px; font-variant-numeric: tabular-nums; }
+.tj-runner > b { font-size: 25px; line-height: 1; text-align: right; flex: none; min-width: 62px; font-size: 32px; font-variant-numeric: tabular-nums; } .tj-runner > b.fav { color: #b45309; } .tj-runner > b small { margin-top: 3px; font-weight: 700; }
 .tj-silk { position: relative; width: 54px; height: 54px; flex: none; } .tj-silk svg, .tj-silk img { width: 100%; height: 100%; object-fit: contain; }
 .tj-silk i { position: absolute; left: 50%; top: 58%; width: 12px; height: 12px; margin: -6px; box-sizing: border-box; border-radius: 50%; background: #d0101c; border: 1.5px solid #fff; } .tj-silk img { border-radius: 10px; background: #fff; } .tj-silk b { position: absolute; right: -5px; bottom: -3px; min-width: 24px; padding: 3px 5px; border-radius: 99px; background: #14213d; color: #fff; font: 800 13px/1.1 var(--font-sans); text-align: center; border: 2px solid #fff; }
 

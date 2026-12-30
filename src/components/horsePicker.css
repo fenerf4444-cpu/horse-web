@@ -92,3 +92,6 @@
   .hp-cta button { min-height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .hp * { transition: none !important; } }
+
+.hp-points { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
+.hp-points > b { font: italic 900 32px/0.95 var(--font-display); font-variant-numeric: tabular-nums; } .hp-points small { font-size: 16px; color: var(--ink-soft); }

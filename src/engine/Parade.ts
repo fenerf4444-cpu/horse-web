@@ -1,7 +1,7 @@
 import { HorseSimState } from '../types/game';
 import { PhraseId, PHRASES } from './announcer/phrases';
 import { MOOD_WORDS } from './raceDay';
-import { raceRating } from './raceRating';
+import { outOf100, shownRating } from './raceRating';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 
 /** The card shown beside the horse that is being presented. */
@@ -53,7 +53,7 @@ export class Parade {
 
   private constructor(private readonly id: string, field: readonly HorseSimState[], private readonly track: TrackGeometryEngine, private readonly distanceMeters: number) {
     this.order = [...field].sort((a, b) => numberOf(a) - numberOf(b));
-    this.top = Math.max(...field.map(raceRating));
+    this.top = Math.max(...field.map(shownRating));
   }
 
   get horse(): HorseSimState | undefined {
@@ -75,7 +75,7 @@ export class Parade {
     const topics: PhraseId[] = mood ? [mood, strengthOf(h, this.top), mood, h.profile.style, mood, 'jockey'] : [strengthOf(h, this.top), h.profile.style, 'jockey'];
     const turn = this.at % topics.length;
     const wishes: PhraseId[] = [...topics.slice(turn), ...topics.slice(0, turn)];
-    if (raceRating(h) === this.top) wishes.unshift('r_best');
+    if (shownRating(h) === this.top) wishes.unshift('r_best');
     const fact = factOf(h, this.distanceMeters);
     if (fact) wishes.unshift(fact);
     // The rider's own horse: what to know about it today, or simply whose it is
@@ -125,7 +125,7 @@ export class Parade {
     const h = this.horse;
     if (!h) return null;
     const s = h.effectiveStats;
-    const rating = raceRating(h);
+    const rating = shownRating(h);
     return {
       place: this.at + 1,
       total: this.order.length,
@@ -142,7 +142,7 @@ export class Parade {
         { label: 'Dayanıklılık', value: s.stamina },
         { label: 'Çıkış', value: s.acceleration },
         { label: 'Son düzlük', value: (s.sprint + h.profile.traits.finalStretch) / 2 },
-      ].map((k) => ({ label: k.label, value: Math.round(Math.min(100, k.value)) })),
+      ].map((k) => ({ label: k.label, value: outOf100(k.value) })),
     };
   }
 }
@@ -167,6 +167,6 @@ function strengthOf(h: HorseSimState, top: number): PhraseId {
   if (best >= 80 && best === s.acceleration) return 'r_quick';
   if (best >= 80 && best === s.stamina) return 'r_deep';
   if (best >= 80 && best === s.sprint) return 'r_finish';
-  const behind = top - raceRating(h);
-  return behind < 8 ? 'r_strong' : behind < 20 ? 'r_fair' : 'r_weak';
+  const behind = top - shownRating(h);
+  return behind < 14 ? 'r_strong' : behind < 32 ? 'r_fair' : 'r_weak';
 }

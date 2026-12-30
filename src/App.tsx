@@ -48,7 +48,7 @@ import { LiveRaceHud } from './components/LiveRaceHud';
 import { FilmMaker, ShareClip } from './components/ShareClip';
 import { clipCaption } from './engine/raceNewspaper';
 import { ReplayHud } from './components/ReplayHud';
-import { ControlsPanel } from './components/ControlsPanel';
+import { ControlsPanel, RaceViewPanel } from './components/ControlsPanel';
 import { SoundPanel } from './components/SoundPanel';
 import { ReplayHud as ReplayState } from './engine/ReplayStage';
 import { PostRaceModal } from './components/PostRaceModal';
@@ -58,7 +58,6 @@ import {
   FreeRaceScreen,
   HistoryAndRecordsScreen,
   PhotoFinishArchiveScreen,
-  SettingsAndQAScreen,
   TrophiesAndScenariosScreen,
 } from './components/SubScreens';
 import {
@@ -73,12 +72,16 @@ import {
   TrophyGalleryScreen,
 } from './components/GalleryAndShopScreens';
 import { TjkLaunchPayload, TjkLiveModeScreen } from './components/TjkLiveModeScreen';
+import { GuideHost, showGuide } from './components/RideGuide';
+import { Card, Choice } from './components/settingsBits';
+import { SettingsScreen } from './components/SettingsScreen';
 import { HorsePicker } from './components/HorsePicker';
 import { CareerScreen } from './components/CareerScreen';
 import { chapterNo, chapterOf, prepRace, recordStoryRace, rivalOf, rivalStrength, stageOf, StoryOutcome, twistOf } from './engine/careerStory';
 import { CascadeRaceFlow, SelectedRaceSelection } from './components/CascadeRaceFlow';
 import { menuMusicEngine, playUiSound, unlockSharedAudioContext } from './engine/AudioEngine';
-import { RaceConfig } from './engine/RaceSimulationEngine';
+import { applyUpgradesToStats, RaceConfig } from './engine/RaceSimulationEngine';
+import { horsePoints } from './engine/raceRating';
 import { prizeShare } from './engine/riding';
 import {
   attachReplayToHistoryEntry,
@@ -210,6 +213,10 @@ const SURFACE_LABEL: Record<SurfaceType, string> = {
 };
 
 export default function App() {
+  return <><Game /><GuideHost /></>;
+}
+
+function Game() {
   const [save, setSave] = useState<CareerSaveData>(() => loadCareerSave() ?? createInitialCareerSave());
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [myHorseBack, setMyHorseBack] = useState<ScreenId>('hub');
@@ -397,8 +404,19 @@ export default function App() {
 
   useEffect(() => setHaptics(settings.vibrationEnabled), [settings.vibrationEnabled]);
 
+  /** The pictures that explain the riding, once per visit on the way into a race, or from the settings. */
+  const guided = useRef(false);
+  const guide = (cta: string, go?: () => void) =>
+    showGuide({ settings, cta, go, cancelled: go && (() => { guided.current = false; }), onNever: settings.rideGuide === false ? undefined : () => updateSettings({ ...settings, rideGuide: false }) });
+
   const launchRace = useCallback(
     (cfg: RaceConfig, opts?: { scenarioId?: string; tutorial?: boolean }) => {
+      if (!guided.current && settings.rideGuide !== false && !cfg.online) {
+        guided.current = true;
+        guide('Yarışa gir', () => launchRef.current(cfg, opts));
+        return;
+      }
+      showGuide(null);
       unlockSharedAudioContext();
       try {
         if (window.matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen && !document.fullscreenElement) {
@@ -424,8 +442,16 @@ export default function App() {
       setRaceRunKey((k) => k + 1);
       setScreen('racing');
     },
-    [save.jockeyRating]
+    [save.jockeyRating, settings]
   );
+  const launchRef = useRef(launchRace);
+  launchRef.current = launchRace;
+  useEffect(() => {
+    // An online race waits for nobody, so its riders see the pictures in the lobby
+    if (screen !== 'online' || guided.current || settings.rideGuide === false) return;
+    guided.current = true;
+    guide('Anladım');
+  }, [screen]);
 
   useEffect(() => {
     // Friends may start the next race while we still look at the last result
@@ -828,14 +854,14 @@ export default function App() {
             ? '2/4 Çubuk: Basılı tut, dolum altın pencereye girince bırak. Pencere aşağıdaysa atı dinlendirir, yukarıdaysa hızlandırır. Üst üste üç isabet derin nefes aldırır. (Klavye: Boşluk)'
             : settings.tempoControl === 'buttons'
             ? '2/4 Nefes: Rahat git. Seçili tuşun halkası kapandığı anda aynı tuşa dokun. Üst üste üç doğru dokunuş halkayı doldurur, at derin nefes alıp hızlanır. Beyaz çizginin gerisine düşersen Topla’ya bas. (Klavye: B nefes, Boşluk artırır, S azaltır)'
-            : '2/4 Ritim: Halka düğmeye kapandığı anda Sür’e dokun, at hızlanır. Nefes azalırsa Dizgini çek, geri dolar. (Klavye: Boşluk ve S)'
+            : '2/4 Ritim: Halka düğmeye kapandığı anda Sür’e dokun. Üst üste üç doğru dokunuş atı derin nefes aldırıp hızlandırır. Nefes azalırsa Dizgini çek. (Klavye: Boşluk ve S)'
         );
       } else {
         setTutorialHint(settings.tempoControl === 'gauge'
-          ? '4/4 Son düzlük: Pencere yukarı çıkınca nefesin bitişe yetiyor demektir, tam isabetle atağa kalk. Kamçı parlayınca vur. (Klavye: Shift)'
+          ? '4/4 Son düzlük: Nefes çubuğundaki metre kalan metreye yetişince çubuğu ağzına kadar doldur, tek atak hakkın var. Kamçı parlayınca vur. (Klavye: Shift)'
           : settings.tempoControl === 'buttons'
           ? '4/4 Son düzlük: Önce İt. Nefes çubuğundaki metre kalan metreye yetişince Bastır, tek atak hakkın var. Kamçı parlayınca vur. (Klavye: Shift)'
-          : '4/4 Son düzlük: Ritimle sür, Kamçı parlayınca halkada vur. Üst üste vurursan at küser! (Klavye: Shift)');
+          : '4/4 Son düzlük: Nefesin kalan metreye yetince Sür’ü basılı tut, tek atak hakkın var. Kamçı parlayınca halkada vur. (Klavye: Shift)');
       }
     },
     [isTutorialRace, settings.steerControl, settings.tempoControl]
@@ -1086,22 +1112,11 @@ export default function App() {
             <OnBack run={() => setQuickSettings(false)} />
             <div className="anim-modal-enter w-full max-w-sm max-h-full overflow-y-auto clay-card p-5 flex flex-col gap-2.5" onClick={(e) => e.stopPropagation()}>
               <h2 className="font-display-turf text-3xl font-black italic text-slate-900 text-center">Ayarlar</h2>
+              <ControlsPanel settings={settings} onChange={updateSettings} onGuide={() => guide('Anladım')} />
               <SoundPanel settings={settings} onChange={updateSettings} />
-            <ControlsPanel settings={settings} onChange={updateSettings} />
-              <div role="radiogroup" aria-label="Görüntü kalitesi" className="clay-card-soft p-1.5 pl-3 rounded-2xl flex items-center justify-between gap-1 text-sm font-bold text-slate-800">
-                <span>Görüntü</span>
-                <span className="flex">
-                  {([['ultra', 'En iyi'], ['high', 'Yüksek'], ['medium', 'Orta'], ['low', 'Hafif']] as const).map(([id, label]) => (
-                    <button
-                      key={id} type="button" role="radio" aria-checked={settings.graphicsQuality === id}
-                      onClick={() => updateSettings({ ...settings, graphicsQuality: id })}
-                      className={`min-h-[44px] px-2 rounded-xl ${settings.graphicsQuality === id ? 'bg-amber-400 text-slate-900' : 'text-slate-700'}`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </span>
-              </div>
+              <Card title="Görüntü">
+                <Choice label="Kalite" value={settings.graphicsQuality} options={[['low', 'Hafif'], ['medium', 'Orta'], ['high', 'Yüksek'], ['ultra', 'En iyi']]} onPick={(graphicsQuality) => updateSettings({ ...settings, graphicsQuality })} />
+              </Card>
               <button type="button" onClick={() => setQuickSettings(false)} className="min-h-[50px] clay-cushion-amber font-extrabold text-base">Tamam</button>
             </div>
           </div>
@@ -1929,10 +1944,8 @@ export default function App() {
                               {currentHorse.name}
                             </div>
                             <div className="mt-1 flex items-center gap-2 text-[10px] font-mono font-bold text-slate-600 tabular-nums">
-                              <span>H:{Math.round(currentHorse.stats.speed + horseUpgrades.speed)}</span>
-                              <span>D:{Math.round(currentHorse.stats.stamina + horseUpgrades.stamina)}</span>
-                              <span>S:{Math.round(currentHorse.stats.sprint + horseUpgrades.sprint)}</span>
-                            </div>
+                              <span>{horsePoints(currentHorse, applyUpgradesToStats(currentHorse.stats, horseUpgrades))} / 100 puan</span>
+                                                                                        </div>
                           </div>
                           <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
                         </button>
@@ -2364,9 +2377,10 @@ export default function App() {
   if (screen === 'settings') {
     return (
       <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-contain">
-        <SettingsAndQAScreen
+        <SettingsScreen
           settings={settings}
-          onUpdateSettings={updateSettings}
+          onChange={updateSettings}
+          onGuide={() => guide('Anladım')}
           onBack={() => navigateScreen('hub', 'back')}
         />
       </div>
@@ -2518,8 +2532,9 @@ export default function App() {
               <span className="flex items-center gap-2"><Clapperboard className="w-4 h-4" /> Sinematik geçişler</span>
               <span>{settings.cinematicOvertakes ? 'Açık' : 'Gizli'}</span>
             </button>
+            <ControlsPanel settings={settings} onChange={updateSettings} onGuide={activeRaceConfig?.online ? undefined : () => guide('Yarışa dön')} />
             <SoundPanel settings={settings} onChange={updateSettings} />
-            <ControlsPanel settings={settings} onChange={updateSettings} />
+            <RaceViewPanel settings={settings} onChange={updateSettings} />
             <button
               onClick={leaveRace}
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"

@@ -10,6 +10,7 @@ import {
 } from '../types/tjk';
 import { HorseProfile, JockeyProfile, SurfaceType } from '../types/game';
 import { JOCKEYS } from '../data/roster';
+import { programmePoints } from './raceRating';
 
 export const JOCKEY_LICENSES: JockeyLicenseTier[] = [
   {
@@ -525,12 +526,14 @@ export function computeTjkRaceField(
     const dataProvenanceLabel: TjkComputedRunner['dataProvenanceLabel'] =
       r.horse.dataProvenance === 'fallback_sim' ? 'Model Tahmini' : 'Resmî Bülten';
 
-    const gameHorse = buildGameHorseProfile(r.horse, raceSurface, raceDistance, power, style);
+    const points = programmePoints(pFinal, rawList.length, rawList.map((x) => (x.horse.missingFactors?.includes('HP') ? 0 : x.horse.handicap)));
+    const gameHorse = { ...buildGameHorseProfile(r.horse, raceSurface, raceDistance, power, style), points };
     const gameJockey = buildGameJockeyProfile(r.horse, r.jock);
 
     return {
       horse: r.horse,
       power,
+      points,
       pModel: pModels[i],
       pMarket: pMarkets[i],
       pFinal,

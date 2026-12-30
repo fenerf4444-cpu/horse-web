@@ -215,8 +215,13 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
       {step !== 'hippos' && <OnBack run={back} />}
       <header className="tj-top">
         <button type="button" className="clay-btn-cream clay-press" onClick={back} aria-label="Geri"><ArrowLeft size={22} /></button>
-        <h1>{title}</h1>
-        {step === 'hippos' ? (
+        <div className="tj-title">
+          <h1>{title}</h1>
+          {step === 'mount' && race ? (
+            <p>{race.distanceMeters} m {SURFACES[race.surface].toLocaleLowerCase('tr')}, {(race.reported?.weather || WEATHER_NAMES[race.weather]).toLocaleLowerCase('tr')}{Number.isFinite(race.reported?.tempC) ? ` ${race.reported!.tempC}°` : ''}{race.reported?.going ? `, pist ${race.reported.going.toLocaleLowerCase('tr')}` : ''}</p>
+          ) : step !== 'hippos' && <p>{dayName(dateStr)}</p>}
+        </div>
+        {step === 'hippos' && (
           <div className="tj-day clay-inset">
             <button type="button" onClick={() => void openDay(shiftIsoDate(dateStr, -1))} aria-label="Önceki gün"><ChevronLeft size={20} /></button>
             <label>
@@ -225,10 +230,6 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
             </label>
             <button type="button" onClick={() => void openDay(shiftIsoDate(dateStr, 1))} aria-label="Sonraki gün"><ChevronRight size={20} /></button>
           </div>
-        ) : step === 'mount' && race ? (
-          <p>{race.distanceMeters} m {SURFACES[race.surface].toLocaleLowerCase('tr')}, {(race.reported?.weather || WEATHER_NAMES[race.weather]).toLocaleLowerCase('tr')}{Number.isFinite(race.reported?.tempC) ? ` ${race.reported!.tempC}°` : ''}{race.reported?.going ? `, pist ${race.reported.going.toLocaleLowerCase('tr')}` : ''}</p>
-        ) : (
-          <p>{dayName(dateStr)}</p>
         )}
       </header>
 
@@ -272,6 +273,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
               <div>
                 <h2>{shown.horse.no}. {shown.horse.name}</h2>
                 <p>{shown.horse.age} yaşında {COATS[shown.horse.coat]}, {STYLES[shown.style].toLocaleLowerCase('tr')}. Jokey {shown.horse.jockeyName}</p>
+                <p className="tj-points"><b>{shown.points}</b>/100 puan</p>
               </div>
               <button type="button" className="clay-btn-amber clay-press" onClick={() => ride(shown)}>Yarış</button>
             </div>
@@ -284,7 +286,7 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
           </nav>
 
           <div className="tj-hint">
-            <span>Atına dokun, yarış başlasın. {byAgf ? 'Yüzdeler resmî AGF oranları.' : 'AGF henüz açıklanmadı, yüzdeler son koşulara göre.'}</span>
+            <span>Atına dokun, yarış başlasın. <small>Büyük sayı atın 100 üzerinden puanı: koşunun handikap seviyesi ve {byAgf ? 'AGF’deki yeri' : 'son koşuları'}.</small></span>
             <button type="button" className="clay-btn-cream clay-press" onClick={() => ride(race.runners[Math.floor(Math.random() * race.runners.length)], true)}>
               <Dice5 size={20} /> Rastgele
             </button>
@@ -297,9 +299,9 @@ export const TjkLiveModeScreen: React.FC<TjkLiveModeScreenProps> = ({ initialCon
                 <span>
                   <strong>{r.horse.name}</strong>
                   <small>{r.horse.jockeyName}, {r.horse.weightKg.toFixed(0)} kg, {STYLES[r.style].toLocaleLowerCase('tr')}</small>
-                  <i style={{ '--v': r.power / 100 } as React.CSSProperties} />
+                  <i style={{ '--v': r.points / 100 } as React.CSSProperties} />
                 </span>
-                <b>%{(r.pFinal * 100).toFixed(0)}<small>{r === favourite ? 'favori' : byAgf ? 'AGF' : 'şans'}</small></b>
+                <b className={r === favourite ? 'fav' : ''}>{r.points}<small>{byAgf ? 'AGF' : 'Şans'} %{(r.pFinal * 100).toFixed(0)}</small></b>
               </button>
             ))}
           </div>

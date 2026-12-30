@@ -60,12 +60,39 @@ const riders: Record<string, Rider[]> = {
 /** Goes with the horse's breath through the ring, a little unevenly. */
 const breathe = (share: number): Rider => (i, p, _rem, t) => { i.breathJustPressed = p.ride.beat < 0.02 && ((Math.floor(t / 51) * 37) % 100) / 100 < share; };
 /** Lets go in the middle of the gold, `slip` seconds off on average, and rests a moment between strokes. */
-const bar = (slip: number): Rider => (i, p) => {
+const bar = (slip: number): Rider => (i, p, rem) => {
   const g = p.ride.gauge;
   if (!g) return void (i.gaugeHeld = false);
   const luck = (k: number) => (((g.strokes * 0.7548 + k) * 97.13) % 1 + ((g.strokes * 0.5698 + k) * 57.7) % 1 - 1) * 2;
-  if (g.held) i.gaugeHeld = g.fill < g.middle + 2.6 + luck(0.31) * slip * 87;
+  if (g.held) i.gaugeHeld = (p.pace.stretch && !p.ride.launch && driveReserve(p.stamina, rem) > 1) || g.fill < g.middle + 2 + luck(0.31) * slip * 66.7;
   else i.gaugeHeld = !g.spilled && g.since > 0.28;
+};
+/** The same person on each of the three controls: the same thumb, `slip` seconds off, and the same decisions. */
+const hands = (way: 'ring' | 'beat' | 'bar', slip: number): Rider => {
+  let due = -1, n = 0, held = 0;
+  const luck = () => { n++; return (((n * 0.7548 * 97.13) % 1) + ((n * 0.5698 * 57.7) % 1) - 1) * 1.7 * slip; };
+  return (i, p, rem, t, sim) => {
+    if (t === 0) { due = -1; n = 0; held = 0; }
+    const g = p.ride.gauge;
+    const attack = p.pace.stretch && !p.ride.launch && driveReserve(p.stamina, rem) > 1;
+    if (way === 'bar') {
+      if (!g) return void (i.gaugeHeld = false);
+      if (g.held && held === 0) held = luck() + 0.03;
+      if (!g.held) held = 0;
+      i.gaugeHeld = g.held ? attack || g.fill < g.middle + (held * 100) / 1.5 : !g.spilled && g.since > 0.2;
+      return;
+    }
+    // Aims every touch at the coming beat
+    const now = sim.raceTimeSec;
+    if (due < 0 && p.ride.beat > 0.45 && p.ride.beat < 0.6) due = now + (1 - p.ride.beat) * p.ride.beatSec + 0.03 + luck();
+    const touch = due >= 0 && now >= due;
+    if (touch) due = -1;
+    const step = attack || (p.ride.launch && p.ride.advice.step === 'all') ? 'all' : p.ride.advice.step === 'all' ? 'push' : p.ride.advice.step;
+    if (way === 'ring') { i.tempo = step; i.breathJustPressed = touch; return; }
+    i.rhythmJustPressed = touch && step !== 'hold';
+    i.easePaceHeld = step === 'hold' && p.pace.effort > p.pace.center - p.pace.half - 12;
+    i.pushHeld = attack || (!p.pace.stretch && step === 'push' && p.pace.effort < (p.pace.stretch ? 76 : p.pace.center + p.pace.half + 7));
+  };
 };
 Object.assign(riders, {
   buttons: [step((p, rem) => (!p.pace.stretch ? 'cruise' : driveReserve(p.stamina, rem) > 1 ? 'all' : 'push')), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem))],
@@ -80,6 +107,7 @@ Object.assign(riders, {
   gaugeLoose: [bar(0.16), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem))],
   gaugeMash: [(i, _p, _rem, t) => { i.gaugeHeld = t % 16 < 8; }, steer, whip((p) => p.pace.stretch)],
   gaugeIdle: [(i) => { i.gaugeHeld = false; }, steer],
+  ...Object.fromEntries([0.03, 0.08, 0.14, 0.22].flatMap((slip) => (['ring', 'beat', 'bar'] as const).map((way) => [`${way}${Math.round(slip * 100)}`, [hands(way, slip), steer, whip((p, rem) => p.pace.stretch && p.ride.launch !== null && whipWorthIt(p.stamina, rem))]]))),
   buttonsPull: [step((p, rem) => (p.distance > 600 && p.distance < 700 ? 'hold' : !p.pace.stretch ? 'cruise' : driveReserve(p.stamina, rem) > 1 ? 'all' : 'push')), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem) && p.ride.beat < 0.05)],
   buttonsLazy: [step((p) => (p.pace.stretch ? 'all' : 'cruise')), steer, whip((p) => p.pace.stretch)],
   buttonsPush: [step((p) => (p.pace.stretch ? 'all' : 'push')), steer, whip((p) => p.pace.stretch)],

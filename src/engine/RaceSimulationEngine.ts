@@ -1374,10 +1374,10 @@ export class RaceSimulationEngine {
     if (bar && !input.easePaceHeld) followGauge(h, dt);
     else if (input.tempo && h.ride.rein < 0.25) {
       rideStep(h.pace, dt, input.tempo);
-      // Practised hands: every stride is driven, but none as well as by a thumb that hits the beat
-      const driving = input.tempo === 'push' || input.tempo === 'all';
-      if (driving && h.ride.beat < 0.12) h.ride.lift = Math.max(h.ride.lift, 0.6);
     } else rideEffort(h.pace, dt, input.pushHeld ?? false, h.ride.rein);
+    // Asked for more, every stride is driven, whichever way the rider asks for it
+    const driven = input.tempo ? (input.tempo === 'push' || input.tempo === 'all') && h.ride.rein < 0.25 : h.pace.effort > (h.pace.stretch ? 62 : h.pace.center + h.pace.half);
+    if (driven && h.ride.beat < 0.12) h.ride.lift = Math.max(h.ride.lift, 0.6);
     const asked = h.ride.advice.step;
     const following = bar ? bar.since < 2 && (bar.last === 'perfect' || bar.last === 'good') : input.tempo ? input.tempo === asked : asked === 'hold' ? h.ride.rein > 0.3 : h.pace.stretch ? h.pace.effort > 62 : Math.abs(h.pace.effort - effortOf(asked, h.pace)) <= h.pace.half;
     if (this.phase === 'racing') guide(h, dt, this.horses, this.track.config.laneCount, this.config.distanceMeters, this.stretchMeters, following);
@@ -1388,7 +1388,7 @@ export class RaceSimulationEngine {
       if (q === 'perfect') this.playerPerfectStrokes += 1;
       if (this.phase === 'racing') {
         const full = h.ride.deepBreaths;
-        this.countBreath(breatheWith(h, q, 0.6));
+        this.countBreath(breatheWith(h, q));
         if (h.ride.deepBreaths > full) this.events.rideEvents.push('deep_breath');
       }
       this.events.rideEvents.push(q);
@@ -1405,10 +1405,12 @@ export class RaceSimulationEngine {
       this.events.rideEvents.push(`gauge_${stroke}`);
       if (h.ride.deepBreaths > full) this.events.rideEvents.push('deep_breath');
     }
-    this.driving = bar ? bar.aim > h.pace.center + h.pace.half : input.tempo ? input.tempo === 'push' || input.tempo === 'all' : (input.pushHeld ?? false) || h.ride.lift > 0;
-    const attack = bar ? asked === 'all' && (stroke === 'perfect' || stroke === 'good') : input.tempo ? input.tempo === 'all' : input.sprintJustPressed && h.sprint.charges >= 1;
+    this.driving = driven;
+    // The one attack is the rider's own decision: the top button, the bar filled to the brim, or Sür held down
+    this.pushSec = input.pushHeld ? this.pushSec + dt : 0;
+    const attack = bar ? bar.spilled : input.tempo ? input.tempo === 'all' : this.pushSec > 0.45;
     if (!h.ride.launch) watchMoment(h, this.config.distanceMeters - h.distance, dt);
-    if (attack && !h.ride.launch && h.pace.stretch && this.phase === 'racing') this.events.rideEvents.push(launch(h, this.config.distanceMeters - h.distance, !bar || stroke === 'perfect'));
+    if (attack && !h.ride.launch && h.pace.stretch && this.phase === 'racing') this.events.rideEvents.push(launch(h, this.config.distanceMeters - h.distance));
 
     // Sprint trigger (edge-triggered, auto-alternating single-button whip)
     if (input.sprintJustPressed) {
@@ -1443,6 +1445,7 @@ export class RaceSimulationEngine {
 
   /** The player is asking for more right now. */
   private driving = false;
+  private pushSec = 0;
   private breathTouches = 0;
   private breathTimed = 0;
   private settledSec = 0;
@@ -1493,7 +1496,7 @@ export class RaceSimulationEngine {
       const q = judgeBeat(h.ride);
       strike(h.ride, q, h.sprint.activeBoostRemaining > 0.25, !h.pace.stretch);
       this.playerStrikePower = strikePower(q);
-      if (q === 'perfect') h.ride.combo += 1;
+      if (q === 'perfect') h.ride.whipRun += 1;
       const strikes = this.playerStrikes;
       this.events.rideEvents.push(foulsOf(strikes) > foulsOf(strikes - 1) ? 'foul' : q === 'miss' ? 'whip_off' : 'whip_perfect');
 

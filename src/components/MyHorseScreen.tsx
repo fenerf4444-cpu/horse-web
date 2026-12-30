@@ -6,6 +6,7 @@ import { isOwn, OWN_COATS, OWN_GROUNDS, OWN_ID, OWN_STYLES, OWN_TRIPS, OwnHorse,
 import { COATS, ownProfile, TRAINING_POINTS } from '../data/stable';
 import { playUiSound } from '../engine/AudioEngine';
 import { LEG_TYPES } from '../engine/pacing';
+import { outOf100 } from '../engine/raceRating';
 import { applyUpgradesToStats } from '../engine/RaceSimulationEngine';
 import { equipCosmeticGear, getHorseUpgrades, getUpgradeCost, purchaseCosmeticGear } from '../engine/SaveGameManager';
 import type { CareerSaveData, CosmeticGearItem, CosmeticGearSlot, HorseProfile, HorseUpgradeState, JockeyProfile } from '../types/game';
@@ -220,9 +221,9 @@ export const MyHorseScreen: React.FC<MyHorseScreenProps> = ({ save, horse, jocke
                     <li key={key}>
                       <div>
                         <span><b>{label}</b><small>{how}</small></span>
-                        <i style={{ '--v': Math.max(0.04, Math.min(1, (stats[key] - 70) / 32)) } as React.CSSProperties} />
+                        <i style={{ '--v': Math.max(0.04, outOf100(stats[key]) / 100) } as React.CSSProperties} />
                       </div>
-                      <strong>{stats[key]}</strong>
+                      <strong>{outOf100(stats[key])}</strong>
                       <button type="button" className={full ? '' : 'clay-btn-amber clay-press'} disabled={full || save.skillPoints < cost} aria-label={`${label} için ${cost} GP harca`} onClick={() => { tap('confirm'); onTrain(shown.id, key); }}>
                         {full ? 'Tam' : `${cost} GP`}
                       </button>

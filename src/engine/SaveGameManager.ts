@@ -274,6 +274,8 @@ export function loadSettings(): GameSettings {
     return {
       ...defaults,
       ...parsed,
+      // Every visit starts on the four buttons; the other two are there for whoever wants them that day
+      tempoControl: defaults.tempoControl,
       // Settings from before the sounds had levels of their own never chose this
       graphicsQuality: parsed.raceVolume === undefined && parsed.graphicsQuality === 'high' ? defaults.graphicsQuality : (parsed.graphicsQuality ?? defaults.graphicsQuality),
       keyBindings: {
