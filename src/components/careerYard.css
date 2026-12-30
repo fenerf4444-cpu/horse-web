@@ -36,3 +36,5 @@
   .cy .cs-horses { min-height: 70px; }
   .cy-main { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cy-tabs, .cy-said, .cy .cs-horses { grid-column: 1 / -1; }
 }
+/* With the bill open the page may be taller than the phone */
+.cs-first.cs-prize { overflow-y: auto; justify-content: safe center; } .cs-prize > * { flex-shrink: 0; } .cs-prize:has(details[open]) > img { display: none; }
