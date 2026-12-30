@@ -41,8 +41,8 @@ function careerCard(c: Career): CardContent {
   const horse = mostRidden(c);
   const held = recordsHeld(c);
   return {
-    who: c.name, under: horse ? `En çok bindiği at: ${horseName(horse)}` : 'horsefun jokeyi', ribbon: rankOf(xpOf(c)).title, big: `${c.wins} zafer`,
-    place: `${c.races} online yarış, ${c.podiums} kez ilk üç`,
+    who: c.name, under: horse ? `En çok bindiği at: ${horseName(horse)}` : 'horsefun jokeyi', ribbon: rankOf(xpOf(c)).title, big: c.wins > 0 ? `${c.wins} zafer` : `${c.races} yarış`,
+    place: `Online kariyer: ${c.races} yarış, ${c.podiums} kez ilk üç`,
     facts: [['Pist rekoru', String(held)], ['En uzun ilk üç serisi', String(c.longest)], ['Lig puanı', String(c.points)]],
     course: { hippodrome: COURSES[c.runs[0]?.course ?? 0].hippodrome, surface: COURSES[c.runs[0]?.course ?? 0].surface },
     portrait: horse && portraitOf(horse), dare: 'Yarışalım mı?',
