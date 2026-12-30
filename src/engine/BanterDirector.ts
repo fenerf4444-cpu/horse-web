@@ -1,6 +1,6 @@
-import { Exchange, fill, HORSE_GATE, HORSE_PAIR, JOCKEY_AHEAD, LOSER, Mood, Remark, SOLO, Talk, WINNER } from '../data/banter';
+import { canName, Exchange, fill, HORSE_GATE, HORSE_PAIR, JOCKEY_AHEAD, LOSER, Mood, Remark, RIDER, RIVAL, RivalMood, SOLO, Talk, WINNER } from '../data/banter';
 import { isDark, isRaining } from '../data/weather';
-import { HorseSimState, WeatherType } from '../types/game';
+import { HorseSimState, SurfaceType, WeatherType } from '../types/game';
 import { raceRating } from './raceRating';
 
 export type BanterVoice = 'jockey' | 'horse';
@@ -33,19 +33,41 @@ export interface OvertakeMoment {
   byPlayer: boolean;
 }
 
-/** Lines already used, across races, so nothing comes back before everything else has been heard. */
-const heard = new Map<unknown, number>();
+const HEARD_KEY = 'horsetjk.heard';
+/** Lines already used, across races and visits, so nothing comes back before everything else has been heard. */
+const heard = new Map<string, number>();
 let tick = 0;
+/** A few letters stand for a line in the store. */
+const sign = (text: string) => {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = (h * 33 + text.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+};
+try {
+  // The oldest comes first in the store
+  (JSON.parse(localStorage.getItem(HEARD_KEY) ?? '[]') as string[]).forEach((s) => heard.set(s, ++tick));
+} catch {
+  // A private window has no memory; the lines still take turns within the visit
+}
+function remember() {
+  try {
+    localStorage.setItem(HEARD_KEY, JSON.stringify([...heard].sort((a, b) => a[1] - b[1]).map(([s]) => s)));
+  } catch {
+    // Nothing is lost but the order of the jokes
+  }
+}
 
-/** Of all that is true at this moment, prefers what is about this moment, then what has been longest unheard. */
+/** Of all that is true at this moment, takes what has been longest unheard, and rather what is about this very moment. */
 function pick<T extends readonly unknown[]>(items: readonly T[], when: (item: T) => ((t: Talk) => boolean) | undefined, t: Talk): T {
-  const fits = items.filter((i) => when(i)?.(t) ?? true);
-  const pointed = fits.filter((i) => when(i));
-  const pool = pointed.length > 0 && Math.random() < 0.7 ? pointed : fits;
-  const oldest = Math.min(...pool.map((i) => heard.get(i) ?? 0));
-  const fresh = pool.filter((i) => (heard.get(i) ?? 0) === oldest);
-  const item = fresh[Math.floor(Math.random() * fresh.length)];
-  heard.set(item, ++tick);
+  const fits = items.filter((i) => canName(`${i[0]}${typeof i[1] === 'string' ? i[1] : ''}`, t) && (when(i)?.(t) ?? true));
+  const pool = fits.length ? fits : items.slice(0, 1);
+  const age = (i: T) => heard.get(sign(String(i[0]))) ?? 0;
+  const unheard = pool.filter((i) => !age(i));
+  const fresh = unheard.length ? unheard : [...pool].sort((a, b) => age(a) - age(b)).slice(0, Math.max(1, Math.ceil(pool.length / 4)));
+  const pointed = fresh.filter((i) => when(i));
+  const from = pointed.length && Math.random() < 0.7 ? pointed : fresh;
+  const item = from[Math.floor(Math.random() * from.length)];
+  heard.set(sign(String(item[0])), ++tick);
   return item;
 }
 const exchange = (items: Exchange[], t: Talk) => pick(items, (i) => i[2], t);
@@ -97,9 +119,19 @@ export class BanterDirector {
   private gateChatDone = false;
   private finishDone = false;
 
+  /** Things that have just happened and are worth a word, with the moment they grow stale. */
+  private readonly news = new Map<Mood, number>();
+  private readonly usedMood = new Map<Mood, number>();
+  private readonly before = { rank: 0, shelter: false, ready: false, bend: false, stretch: false, half: false, front: 0, hold: 0 };
+  /** Metres to the horse in front and behind, and how fast the first is coming back. */
+  private ahead = Infinity;
+  private behind = Infinity;
+  private closing = 0;
+  private lastRivalAt = 0;
+
   private readonly placeBefore = new Map<string, number>();
 
-  constructor(private readonly weather: WeatherType, private readonly field: readonly HorseSimState[], private readonly distanceMeters: number) {}
+  constructor(private readonly weather: WeatherType, private readonly field: readonly HorseSimState[], private readonly distanceMeters: number, private readonly surface: SurfaceType) {}
 
   private talk(me: HorseSimState, other: HorseSimState | null = null): Talk {
     return {
@@ -110,7 +142,19 @@ export class BanterDirector {
       outside: !!other && me.lane > other.lane,
       gained: (this.placeBefore.get(me.id) ?? me.rank) - me.rank,
       better: other ? raceRating(me) - raceRating(other) : 0,
+      front: this.at(me.rank - 1),
+      chaser: this.at(me.rank + 1),
+      leader: me.rank > 1 ? this.at(1) : null,
     };
+  }
+
+  private at(rank: number): HorseSimState | null {
+    return this.field.find((h) => h.rank === rank) ?? null;
+  }
+
+  /** Something happened to the player's horse that it will want to talk about within the next moments. */
+  tell(what: Mood, seconds = 3) {
+    this.news.set(what, this.clock + seconds);
   }
 
   private get busy(): boolean {
@@ -175,8 +219,8 @@ export class BanterDirector {
     const cheeky = playerAhead ? player : rival;
     const from = horses ? this.clock + start : this.clock + turn - 0.4;
     this.stickOut(cheeky, from, horses && cheeky === first ? turn - start + 0.6 : 2.4);
-    this.nextDuelAt = this.clock + total + 17;
-    this.nextSoloAt = this.clock + total + 6;
+    this.nextDuelAt = this.clock + total + 14;
+    this.nextSoloAt = this.clock + total + 4;
     return total;
   }
 
@@ -227,6 +271,7 @@ export class BanterDirector {
     if (this.finishDone) return;
     this.finishDone = true;
     this.queue.length = 0;
+    remember();
     if (player.rank <= 3) this.stickOut(player, this.clock + 3.4, 4);
     this.say(1.1, 'jockey', player, null, this.verdict(player));
   }
@@ -250,12 +295,28 @@ export class BanterDirector {
     if (params.racing && this.placeBefore.size === 0) for (const h of this.field) this.placeBefore.set(h.id, h.rank);
     for (let i = this.active.length - 1; i >= 0; i--) if (this.active[i].until < this.clock) this.active.splice(i, 1);
 
-    if (params.racing && !this.busy && this.clock > this.nextSoloAt && params.remaining > 60) {
-      const mood = this.mood(params.player, params.remaining, params.fieldSize);
-      const line = remark(SOLO[mood], this.talk(params.player));
-      this.say(0, 'horse', params.player, null, line);
-      if (mood === 'lead' || mood === 'spent' || /\b[dD]il/.test(line)) this.stickOut(params.player, this.clock + 0.8, 2.6);
-      this.nextSoloAt = this.clock + 13 + Math.random() * 5;
+    if (params.racing) this.follow(params.player, params.remaining, dt);
+
+    // Fresh news is told soon, everything else when there has been a pause
+    const eager = this.freshest();
+    if (params.racing && !this.busy && params.remaining > 60 && this.clock > this.nextSoloAt - (eager ? 5.5 : 0)) {
+      const rival = !eager && this.clock > this.lastRivalAt + 16 && Math.random() < 0.4 ? this.within(params.player) : null;
+      if (rival) {
+        this.lastRivalAt = this.clock;
+        this.say(0, Math.random() < 0.6 ? 'horse' : 'jockey', rival, null, remark(RIVAL[this.rivalMood(rival, params.remaining)], this.talk(rival)));
+      } else {
+        const mood = eager ?? this.mood(params.player, params.remaining, params.fieldSize);
+        this.news.delete(mood);
+        this.usedMood.set(mood, this.clock);
+        const rider = RIDER[mood];
+        const said: Remark[] = SOLO[mood];
+        // The rider has fewer lines, so he speaks less
+        const voice: BanterVoice = rider && Math.random() * (rider.length + said.length) < rider.length ? 'jockey' : 'horse';
+        const line = remark(voice === 'jockey' ? rider! : said, this.talk(params.player));
+        this.say(0, voice, params.player, null, line);
+        if (voice === 'horse' && (mood === 'lead' || mood === 'spent' || mood === 'passed' || /\b[dD]il/.test(line))) this.stickOut(params.player, this.clock + 0.8, 2.6);
+      }
+      this.nextSoloAt = this.clock + 9 + Math.random() * 4;
     }
 
     for (let i = 0; i < this.queue.length; i++) {
@@ -277,19 +338,116 @@ export class BanterDirector {
     }
   }
 
+  /** Keeps an eye on what changes around the player, frame by frame. */
+  private follow(h: HorseSimState, remaining: number, dt: number) {
+    const b = this.before;
+    this.ahead = this.behind = Infinity;
+    for (const o of this.field) {
+      if (o.id === h.id || o.finished) continue;
+      const d = o.distance - h.distance;
+      if (d >= 0) this.ahead = Math.min(this.ahead, d);
+      else this.behind = Math.min(this.behind, -d);
+    }
+    const rank = h.rank;
+    if (b.rank === 0) Object.assign(b, { rank, front: this.ahead });
+    if (rank !== b.rank) {
+      // Swapping noses is no news until it has held for a second
+      b.hold += dt;
+      if (b.hold > 1.1) {
+        this.news.delete(rank < b.rank ? 'lost' : 'passed');
+        this.tell(rank < b.rank ? 'passed' : 'lost', 3.5);
+        b.rank = rank;
+        b.hold = 0;
+        this.closing = 0;
+      }
+    } else {
+      b.hold = 0;
+      if (dt > 0 && Number.isFinite(this.ahead) && Number.isFinite(b.front)) this.closing += ((b.front - this.ahead) / dt - this.closing) * Math.min(1, dt * 0.8);
+    }
+    b.front = this.ahead;
+    const sheltered = h.ride.cover > 0.35;
+    if (sheltered && !b.shelter && remaining > 350) this.tell('siper', 4);
+    b.shelter = sheltered || h.ride.cover > 0.15 && b.shelter;
+    const bend = Math.abs(h.curvature) > 0.003;
+    if (bend && !b.bend) this.tell('bend', 4);
+    b.bend = bend;
+    if (h.pace.stretch && !b.stretch) this.tell('home', 5);
+    b.stretch = h.pace.stretch;
+    if (!b.half && remaining < this.distanceMeters / 2) {
+      b.half = true;
+      this.tell('half', 5);
+    }
+  }
+
+  /** The latest piece of news that has not been talked about in a while. */
+  private freshest(): Mood | null {
+    let best: Mood | null = null;
+    let until = 0;
+    for (const [mood, end] of this.news) {
+      if (end < this.clock) this.news.delete(mood);
+      else if (end > until && this.clock - (this.usedMood.get(mood) ?? -99) > (mood === 'deep' ? 42 : 18)) {
+        best = mood;
+        until = end;
+      }
+    }
+    return best;
+  }
+
+  /** A rival a little way in front, where its bubble can be seen. */
+  private within(player: HorseSimState): HorseSimState | null {
+    const near = this.field.filter((h) => !h.isPlayer && !h.finished && h.distance - player.distance > 1.5 && h.distance - player.distance < 13 && Math.abs(h.lane - player.lane) < 4);
+    return near[Math.floor(Math.random() * near.length)] ?? null;
+  }
+
+  private rivalMood(h: HorseSimState, remaining: number): RivalMood {
+    if (h.stamina < 26 || h.ride.burnout) return 'fading';
+    const gap = h.distance - (this.at(h.rank + 1)?.distance ?? h.distance);
+    if (h.rank === 1 && gap > 5) return 'bolting';
+    if (remaining < 650 && (this.placeBefore.get(h.id) ?? h.rank) - h.rank >= 3) return 'sweeping';
+    if (h.rank === 2 && (this.at(1)?.distance ?? 0) - h.distance < 4) return 'shadowing';
+    return this.surface === 'dirt' && Math.random() < 0.35 ? 'mudslinging' : 'even';
+  }
+
+  /** Everything that is true right now, the most telling first; what has been talked about lately waits its turn. */
   private mood(h: HorseSimState, remaining: number, fieldSize: number): Mood {
     if (h.ride.burnout) return 'spent';
-    if (h.blockedAhead) return 'boxed';
-    if (h.stamina < 22) return 'tired';
-    if (h.pace.stretch || remaining < 420) return 'final';
-    if (h.pace.effort > h.pace.center + h.pace.half + 8) return 'fast';
-    const roll = Math.random();
-    if (roll < 0.3 && isRaining(this.weather)) return 'rain';
-    if (roll < 0.3 && isDark(this.weather)) return 'night';
-    if (h.rank === 1 && roll < 0.8) return 'lead';
-    if (h.pace.revolution && roll < 0.75) return 'flow';
-    if (h.rank > fieldSize * 0.6 && roll < 0.8) return 'back';
-    return 'calm';
+    const wet = isRaining(this.weather);
+    const behindOthers = h.rank > 1 && this.ahead < 7;
+    const lead = (this.at(1)?.distance ?? h.distance) - h.distance;
+    const strong: (Mood | false)[] = [
+      h.blockedAhead && 'boxed',
+      remaining < 420 && Math.min(this.ahead, this.behind) < 0.9 && 'nose',
+      h.stamina < 22 && 'tired',
+      h.ride.shelter > 3 && 'siperReady',
+      (h.pace.stretch || remaining < 420) && 'final',
+      h.pace.effort > h.pace.center + h.pace.half + 8 && 'fast',
+      h.rank > 1 && this.closing > 0.7 && this.ahead > 2 && this.ahead < 16 && 'reeling',
+      this.behind < 3 && h.ride.cover < 0.2 && 'pressed',
+      h.ride.cover > 0.35 && remaining > 350 && 'siper',
+      lead > 14 && 'chase',
+      h.rank === 1 && this.behind > 9 && 'away',
+    ];
+    const mild: (Mood | false)[] = [
+      h.rank === 1 && 'lead',
+      h.pace.revolution && 'flow',
+      h.rank > fieldSize * 0.6 && 'back',
+      behindOthers && this.weather !== 'snow' && (wet ? 'mud' : this.surface === 'dirt' && 'sand'),
+      wet && 'rain',
+      this.weather === 'snow' && 'snow',
+      this.weather === 'windy' && 'wind',
+      this.weather === 'sunny' && 'sunny',
+      isDark(this.weather) && 'night',
+      Math.abs(h.curvature) > 0.003 && 'bend',
+      h.lane < 0.8 && 'rail',
+      h.lane > 4 && 'wide',
+      'calm',
+    ];
+    const rested = (m: Mood | false): m is Mood => !!m && this.clock - (this.usedMood.get(m) ?? -99) > 26;
+    const now = strong.filter(rested);
+    if (now.length && Math.random() < 0.75) return now[0];
+    const open = [...now, ...mild.filter(rested)];
+    if (open.length) return open[Math.floor(Math.random() * open.length)];
+    return [...strong, ...mild].filter((m): m is Mood => !!m).sort((a, b) => (this.usedMood.get(a) ?? 0) - (this.usedMood.get(b) ?? 0))[0];
   }
 
   /** Who is talking right now, so the camera can lean towards them. */

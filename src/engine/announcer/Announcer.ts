@@ -95,6 +95,13 @@ export class Announcer {
     this.left = 0;
   }
 
+  /** Comes to a race that is already under way, such as a film of its last furlongs. */
+  joinLate() {
+    this.begun = true;
+    this.outOfGates = true;
+    this.rest = 0.3;
+  }
+
   /** On the air: where we are, what will be run and what the day is like. */
   welcome(hippo: { id: string }, distanceMeters: number, surface: SurfaceType, about: PhraseId[]) {
     if (!this.enabled) return;

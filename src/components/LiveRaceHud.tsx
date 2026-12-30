@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
+import { noteFor, noteText, RIDE_TEXT, wording } from '../data/hints';
 import { ChevronLeft, ChevronRight, Clapperboard, Drone, Eye, LucideIcon, Pause, Rotate3d, Tv, Video, Volume2 } from 'lucide-react';
 import { GameSettings, TempoStep } from '../types/game';
 import { formatRaceTime } from '../utils/timeFormat';
@@ -43,12 +44,16 @@ const TEMPO_STEPS: { id: TempoStep; label: string }[] = [
   { id: 'hold', label: 'Topla' },
 ];
 
-/** What an old hand says to the rider: one tempo, and why. Doing as he says is never the harder way to win. */
+/** The attack is the rider's own to time: until the moment is nearly gone the old hand holds his tongue. */
+const ownMoment = (hud: HudSnapshot) => !hud.ride?.launch && hud.plan?.advice.why === 'home' && !hud.ride?.momentGone;
+
+/** What an old hand says to the rider: one tempo, and why. */
 function adviceText(hud: HudSnapshot): { text: string; tone: string } {
   const { step, why } = hud.plan!.advice;
   const heard = hud.tempo === step;
   const tone = heard ? 'go' : why === 'breath' || why === 'spent' ? 'warn' : 'low';
   const reach = Math.round((hud.allOutFrom ?? 0) / 10) * 10;
+  if (ownMoment(hud) || (why === 'save' && !hud.ride?.launch)) return { text: 'İt ve kolla: nefesin kalan metreye yetince Bastır', tone: 'low' };
   switch (why) {
     case 'spent': return { text: 'Nefesi bitti: Topla', tone };
     case 'breath': return { text: heard ? 'Nefes topluyorsun' : 'Biraz nefes aldır: Topla', tone };
@@ -67,16 +72,6 @@ const GATE_TEXT: Record<string, { text: string; tone: string }> = {
   missed: { text: 'Geç kaldın', tone: 'bad' },
 };
 
-/** Headline for what the horse just did. */
-const RIDE_TEXT: Partial<Record<RideEvent, { text: string; tone: string }>> = {
-  balk: { text: 'At huysuzlandı!', tone: 'bad' },
-  burnout: { text: 'Nefesi bitti! Dizgini çek', tone: 'bad' },
-  recovered: { text: 'Nefesi açıldı, devam!', tone: 'good' },
-  foul: { text: 'Kamçı sınırı aşıldı! Ödülden kesinti', tone: 'bad' },
-  barged: { text: 'Yer açtın! Biraz hız gitti', tone: 'good' },
-  crowded: { text: 'Seni itiyorlar, diren!', tone: 'bad' },
-  threaded: { text: 'Aradan süzüldün!', tone: 'good' },
-};
 /** Small verdict over the buttons for each stroke. */
 const STROKE_TEXT: Partial<Record<RideEvent, { text: string; tone: string }>> = {
   perfect: { text: 'Tam ritim', tone: 'good' },
@@ -87,20 +82,15 @@ const STROKE_TEXT: Partial<Record<RideEvent, { text: string; tone: string }>> = 
   whip_empty: { text: 'Boşuna vurma!', tone: 'bad' },
 };
 
-/** The one thing the rider should know about position and mood, most urgent first. */
-function rideNote(hud: HudSnapshot): { text: string; tone: '' | 'bad' | 'ask' } | null {
-  const r = hud.ride;
-  if (r?.burnout) return { text: 'Nefes nefese: dizgini çek', tone: 'bad' };
-  if (r?.balking) return { text: 'Küstü: biraz bekle', tone: 'bad' };
-  if (r?.swinging) return { text: 'Savruluyorsun: yavaşla, içe kır', tone: 'bad' };
-  if (hud.blockedAhead) return { text: 'Önün kapalı', tone: 'bad' };
-  if (r && r.tactic > 0.35) return { text: 'Plandan geridesin, öne yaklaş', tone: 'ask' };
-  if (r && r.tactic < -0.35) return { text: 'Plandan öndesin, arkaya otur', tone: 'ask' };
-  if (r?.fighting) return { text: 'Kapışma! Ritimle sür, geç onu', tone: 'ask' };
-  if (r && r.cover > 0.3) return { text: 'Rüzgâr siperi: nefes tasarrufu', tone: '' };
-  if (hud.onRail) return { text: 'İç kulvar: nefes tasarrufu', tone: '' };
-  return null;
-}
+/** Fills by a third with every touch in time; full, it turns gold and drains while the horse runs on the deep breath. */
+const BreathRing: React.FC<{ ring: number; deep: number; round?: boolean }> = ({ ring, deep, round }) => (
+  <svg className={`lrh-fill ${deep > 0 ? 'deep' : ''} n${ring}`} aria-hidden="true">
+    {(['bed', 'run'] as const).map((part) => (
+      <rect key={part} className={part} x="4" y="4" rx={round ? '46%' : 16} ry={round ? '46%' : 16} pathLength={300}
+        style={part === 'run' ? { strokeDashoffset: 300 - (deep > 0 ? deep * 300 : ring * 100) } : undefined} />
+    ))}
+  </svg>
+);
 
 /** Some phone browsers draw their bars over the page without telling it. */
 function underSystemBars(): boolean {
@@ -152,9 +142,15 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   useEffect(() => {
     if (!ev) return;
     const big = RIDE_TEXT[ev.kind];
-    if (big) flash(big.text, big.tone);
+    if (big) flash(wording(ev.kind, big.text), big.tone);
     const small = STROKE_TEXT[ev.kind];
     if (small) setStroke({ seq: ev.seq, tone: small.tone, text: ev.kind === 'perfect' && (hud.ride?.combo ?? 0) > 1 ? `${small.text} x${hud.ride!.combo}` : small.text });
+  }, [ev?.seq]);
+
+  const [touch, setTouch] = useState<{ seq: number; kind: string } | null>(null);
+  useEffect(() => {
+    if (ev?.kind === 'deep_breath') setTouch({ seq: ev.seq, kind: 'deep' });
+    else if (ev?.kind.startsWith('breath_')) setTouch({ seq: ev.seq, kind: ev.kind.slice(7) });
   }, [ev?.seq]);
 
   const rushCall = hud.rushCall;
@@ -205,6 +201,12 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
     const t = window.setTimeout(() => setPop(null), 900);
     return () => window.clearTimeout(t);
   }, [pop]);
+
+  const slot = Math.floor(hud.raceTimeSec / 7);
+  const note = riding ? ((slot % 2 ? noteFor(hud, false) : null) ?? noteFor(hud)) : null;
+  // A hint that stays on finds other words after a while; a warning stands still
+  const spell = note && note.tone !== 'bad' ? slot : 0;
+  const noteWords = useMemo(() => (note ? noteText(note.key, hud) : ''), [note?.key, spell]);
 
   if (hud.intro) {
     return (
@@ -301,7 +303,6 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   const steerBy = (side: number) => press(() => ctl()?.setJoystickSteer(side));
   const buttons = settings.tempoControl === 'buttons';
   const tempo = !pace || !racing ? null : buttons && hud.plan ? adviceText(hud) : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false, hud.breathShort ?? 0);
-  const note = racing ? rideNote(hud) : null;
   const ride = hud.ride;
   // Which way the breath is going, and how fast.
   const flowing = pulling ? 'fill' : pace && racing && (pace.stretch || pace.effort > pace.high || hud.isSprinting) ? 'burn' : 'hold';
@@ -373,7 +374,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
       {!done && (
         <footer className="lrh-bottom">
           <div className="lrh-gauge">
-            {note && <div className={`lrh-lap ${note.tone}`}>{note.text}</div>}
+            {note && <div className={`lrh-lap ${note.tone}`}>{noteWords}</div>}
             {hud.plan && !pace?.stretch && !done && (
               <button type="button" className="lrh-plan" style={{ '--trust': hud.plan.trust } as React.CSSProperties} aria-label={`Taktik: ${PLANS[hud.plan.id].label}. Değiştirmek için dokun`} onPointerDown={press(() => ctl()?.nextPlan())}>
                 <b>{PLANS[hud.plan.id].label}</b>
@@ -424,8 +425,10 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
               <div className={`lrh-ladder ${countdown ? 'gate' : ''}`} role="radiogroup" aria-label="Tempo" onPointerMove={slideTempo}>
                 {TEMPO_STEPS.map((s) => (
                   <button key={s.id} type="button" role="radio" data-step={s.id} aria-checked={racing && hud.tempo === s.id} disabled={countdown && s.id !== 'all'}
-                    className={`${racing && hud.tempo === s.id ? 'on' : ''} ${racing && hud.plan?.advice.step === s.id && hud.tempo !== s.id ? 'ask' : ''}`}
+                    className={`${racing && hud.tempo === s.id ? 'on' : ''} ${racing && hud.plan?.advice.step === s.id && hud.tempo !== s.id && !ownMoment(hud) ? 'ask' : ''}`}
                     onPointerDown={press(() => askTempo(s.id))} onContextMenu={(e) => e.preventDefault()}>
+                    {racing && hud.tempo === s.id && <><i className="lrh-halo" /><BreathRing ring={ride?.ring ?? 0} deep={ride?.deep ?? 0} /></>}
+                    {racing && hud.tempo === s.id && touch && <i key={touch.seq} className={`lrh-touch ${touch.kind}`} />}
                     {countdown && s.id === 'all' ? 'Çık!' : s.label}
                   </button>
                 ))}
@@ -438,7 +441,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
               onPointerLeave={press(() => ctl()?.setPush(false))}
               onContextMenu={(e) => e.preventDefault()}
             >
-              {racing && <i className="lrh-ring" />}
+              {racing && <><i className="lrh-ring" /><BreathRing ring={ride?.ring ?? 0} deep={ride?.deep ?? 0} round /></>}
               {countdown ? 'Çık!' : 'Sür'}
               <small>{countdown ? 'yeşilde bas' : 'halkada dokun'}</small>
             </button>}
@@ -447,7 +450,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
             <div className={`lrh-tempo ${tempo?.tone ?? ''} ${buttons ? 'plain' : ''}`}>
               <div className={`lrh-breath ${flowing} ${tired ? 'low' : ''}`} role="meter" aria-label="Atın nefesi" aria-valuenow={hud.stamina} aria-valuemin={0} aria-valuemax={100}>
                 <i style={{ width: `${hud.stamina}%` }} />
-                <span>{ride?.burnout ? 'Nefes bitti' : 'Nefes'}</span>
+                <span>{ride?.burnout ? 'Nefes bitti' : 'Nefes'}{(ride?.windWon ?? 0) >= 0.1 && <u className={ride!.wind > 2 ? 'on' : ''}>+{ride!.windWon.toFixed(1).replace('.', ',')}</u>}</span>
                 <b>{buttons && racing ? `Bastır: son ${Math.round((hud.allOutFrom ?? 0) / 10) * 10} m` : hud.stamina}</b>
               </div>
               {buttons && racing && hud.breathDue !== undefined && (

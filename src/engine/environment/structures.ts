@@ -289,45 +289,80 @@ export function createGrandstand(params: {
   return { group, seats, lamps, from: cx - len / 2 + track.straightLength / 2 - 10, to: cx + len / 2 + track.straightLength / 2 + 10 };
 }
 
-export function createFlags(track: TrackGeometryEngine, uniforms: { uTime: { value: number }; uWind: { value: number } }) {
-  const tex = canvasTexture(192, 128, (c) => {
+type Wind = { uTime: { value: number }; uWind: { value: number } };
+
+/** The Turkish flag, drawn to the proportions the flag law gives: the crescent, its cut and the star. */
+function turkishFlag() {
+  return canvasTexture(384, 256, (c) => {
+    const g = 256;
+    const disc = (x: number, r: number, fill: string) => {
+      c.fillStyle = fill;
+      c.beginPath();
+      c.arc(x, g / 2, r, 0, 7);
+      c.fill();
+    };
     c.fillStyle = '#e30a17';
-    c.fillRect(0, 0, 192, 128);
+    c.fillRect(0, 0, 384, 256);
+    disc(g * 0.5, g * 0.25, '#ffffff');
+    disc(g * 0.5625, g * 0.2, '#e30a17');
     c.fillStyle = '#ffffff';
     c.beginPath();
-    c.arc(64, 64, 32, 0, 7);
-    c.fill();
-    c.fillStyle = '#e30a17';
-    c.beginPath();
-    c.arc(72, 64, 25.6, 0, 7);
-    c.fill();
-    c.fillStyle = '#ffffff';
-    c.beginPath();
+    const at = g * (0.5625 - 0.2 + 1 / 3 + 0.125);
     for (let i = 0; i < 10; i++) {
       const a = Math.PI + (i * Math.PI) / 5;
-      const r = i % 2 ? 6.1 : 16;
-      c.lineTo(107 + Math.cos(a) * r, 64 + Math.sin(a) * r);
+      const r = g * (i % 2 ? 0.0478 : 0.125);
+      c.lineTo(at + Math.cos(a) * r, g / 2 + Math.sin(a) * r);
     }
     c.fill();
   });
-  const { len, cx } = standSpan(track);
-  const front = track.turnRadius + track.config.trackWidth / 2 + 15;
-  const roofTop = 1.9 + 13 * 0.4 + 4.4 + 14 * 0.56 + 5.2 + 7.4;
-  const geo = new THREE.PlaneGeometry(2.7, 1.8, 10, 3).translate(1.35, -0.9, 0);
-  const mat = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.8 });
+}
+
+/**
+ * Cloth on a pole at x = 0. Waves run from the pole to the free end and grow on the way, a slack belly hangs below, and the
+ * light follows the folds. `long` is the length of the geometry, `slow` stretches the time of a big flag.
+ */
+function cloth(map: THREE.Texture, uniforms: Wind, long: number, slow = 1) {
+  const mat = new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide, roughness: 0.78 });
   mat.onBeforeCompile = (s) => {
     s.uniforms.uTime = uniforms.uTime;
     s.uniforms.uWind = uniforms.uWind;
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime, uWind;')
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        float k = position.x / 2.7; float ph = instanceMatrix[3][0];
-        transformed.z += sin(position.x * 3.2 - uTime * (5.0 + uWind * 2.0) + ph) * 0.24 * k;
-        transformed.y -= k * k * 0.5 / uWind;`
-      );
+      .replace('#include <common>', `#include <common>
+        uniform float uTime, uWind; varying float vFold;
+        float fold(vec2 p, float ph) {
+          float k = clamp(p.x / ${long.toFixed(2)}, 0.0, 1.0), t = uTime * ${(1 / slow).toFixed(3)};
+          float w = sin(k * 7.2 + p.y / ${long.toFixed(2)} * 1.9 - t * (4.6 + uWind * 1.8) + ph) * 0.105
+            + sin(k * 14.5 - p.y / ${long.toFixed(2)} * 4.2 - t * (7.4 + uWind * 2.2) + ph * 1.7) * 0.034;
+          return w * ${long.toFixed(2)} * smoothstep(0.0, 0.45, k) * (0.65 + 0.35 * sin(t * 0.9 + ph));
+        }`)
+      .replace('#include <beginnormal_vertex>', `
+        float ph = instanceMatrix[3][0] * 0.37 + instanceMatrix[3][2] * 0.11;
+        float e = ${(long * 0.02).toFixed(4)};
+        float f0 = fold(position.xy, ph);
+        vec3 objectNormal = normalize(vec3(-(fold(position.xy + vec2(e, 0.0), ph) - f0) / e, -(fold(position.xy + vec2(0.0, e), ph) - f0) / e, 1.0));
+        vFold = objectNormal.x;`)
+      .replace('#include <begin_vertex>', `vec3 transformed = position;
+        transformed.z += f0;
+        float k = position.x / ${long.toFixed(2)};
+        transformed.x -= abs(f0) * 0.22 * k;
+        transformed.y -= k * k * ${(long * 0.16).toFixed(3)} / uWind;`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vFold;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 0.86 + 0.42 * clamp(0.5 + vFold * 0.9, 0.0, 1.0);')
+      // Sun shines through thin cloth
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.10;');
   };
+  mat.customProgramCacheKey = () => `cloth-${long}-${slow}`;
+  return mat;
+}
+
+export function createFlags(track: TrackGeometryEngine, uniforms: Wind) {
+  const tex = turkishFlag();
+  const { len, cx } = standSpan(track);
+  const front = track.turnRadius + track.config.trackWidth / 2 + 15;
+  const roofTop = 1.9 + 13 * 0.4 + 4.4 + 14 * 0.56 + 5.2 + 7.4;
+  const geo = new THREE.PlaneGeometry(2.7, 1.8, 16, 4).translate(1.35, -0.9, 0);
+  const mat = cloth(tex, uniforms, 2.7);
   const mesh = new THREE.InstancedMesh(geo, mat, 7);
   const m = new THREE.Matrix4();
   for (let i = 0; i < 7; i++) {
@@ -481,7 +516,7 @@ export function createPosts(track: TrackGeometryEngine, material: THREE.Material
 }
 
 /** Course flags on tall poles along the home stretch, in the colours of the day. */
-export function createCourseFlags(track: TrackGeometryEngine, material: THREE.Material, uniforms: { uTime: { value: number }; uWind: { value: number } }) {
+export function createCourseFlags(track: TrackGeometryEngine, material: THREE.Material, uniforms: Wind) {
   const tex = canvasTexture(192, 128, (c) => {
     c.fillStyle = '#ffffff';
     c.fillRect(0, 0, 192, 128);
@@ -495,43 +530,73 @@ export function createCourseFlags(track: TrackGeometryEngine, material: THREE.Ma
     c.fill();
     c.stroke();
   });
+  const national = turkishFlag();
   const L = track.straightLength;
   const halfW = track.config.trackWidth / 2;
   const spots: [number, number][] = [];
   for (let s = L * 0.12; s < L - 10; s += 46) spots.push([s, halfW + 2.6]);
   for (let s = L * 0.2; s < L - 10; s += 74) spots.push([s, -halfW - 4.4]);
   const b = new MeshBuilder();
-  const geo = new THREE.PlaneGeometry(2.3, 1.5, 10, 3).translate(1.15, -0.75, 0);
-  const mat = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.8 });
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = uniforms.uTime;
-    shader.uniforms.uWind = uniforms.uWind;
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime, uWind;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-        float k = position.x / 2.3; float ph = instanceMatrix[3][0] * 0.37;
-        transformed.z += sin(position.x * 3.6 - uTime * (5.0 + uWind * 2.4) + ph) * 0.26 * k;
-        transformed.y -= k * k * 0.42 / uWind;`);
-  };
-  const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
   const m = new THREE.Matrix4();
-  const tint = new THREE.Color();
-  const colours = ['#c5161d', '#d9a92f', '#0f6b46', '#f1efe6'];
+  const q = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
+  const place = (s: number, lat: number) => {
+    const p = track.sampleCenterline(((s % track.lapLength) + track.lapLength) % track.lapLength);
+    return [p.x + p.normalX * lat, p.z + p.normalZ * lat] as const;
+  };
+  const group = new THREE.Group();
+  const fly = (geo: THREE.BufferGeometry, mat: THREE.Material, list: { x: number; y: number; z: number; turn: number; size: number; tint?: string }[]) => {
+    const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+    const tint = new THREE.Color();
+    list.forEach((f, i) => {
+      mesh.setMatrixAt(i, m.compose(new THREE.Vector3(f.x, f.y, f.z), q.setFromAxisAngle(up, f.turn), new THREE.Vector3(f.size, f.size, f.size)));
+      if (f.tint) mesh.setColorAt(i, tint.set(f.tint));
+    });
+    mesh.frustumCulled = false;
+    group.add(mesh);
+  };
+  const colours = ['#d9a92f', '#0f6b46', '#f1efe6'];
+  const day: Parameters<typeof fly>[2] = [];
+  const red: Parameters<typeof fly>[2] = [];
   spots.forEach(([s, lat], i) => {
-    const p = track.sampleCenterline(s);
-    const [x, z] = [p.x + p.normalX * lat, p.z + p.normalZ * lat];
-    b.tube([x, 0, z], [x, 7.6, z], 0.07, 0.045, WHITE, 7);
+    const [x, z] = place(s, lat);
     // The wind blows home, so the cloth streams towards the post
-    mesh.setMatrixAt(i, m.makeRotationY(0.7 + 0.25 * Math.sin(i * 2.3)).setPosition(x, 7.5, z));
-    mesh.setColorAt(i, tint.set(colours[i % colours.length]));
+    const turn = 0.7 + 0.25 * Math.sin(i * 2.3);
+    const ours = i % 2 === 0;
+    const tall = ours ? 9 : 7.6;
+    b.tube([x, 0, z], [x, tall, z], 0.07, 0.045, WHITE, 7);
+    if (ours) red.push({ x, y: tall - 0.08, z, turn, size: 1.35 });
+    else day.push({ x, y: tall - 0.1, z, turn, size: 1, tint: colours[(i >> 1) % colours.length] });
   });
-  mesh.frustumCulled = false;
-  return { group: new THREE.Group().add(new THREE.Mesh(b.build(), material), mesh), texture: tex };
+  const small = new THREE.PlaneGeometry(2.3, 1.5, 14, 4).translate(1.15, -0.75, 0);
+  fly(small, cloth(tex, uniforms, 2.3), day);
+  // Round the bends and down the back a flag at every furlong or so
+  for (let s = L + 40; s < track.lapLength - 40; s += 95) {
+    const [x, z] = place(s, halfW + 3.4);
+    b.tube([x, 0, z], [x, 9, z], 0.07, 0.045, WHITE, 7);
+    red.push({ x, y: 8.92, z, turn: 0.7 + 0.2 * Math.sin(s), size: 1.35 });
+  }
+  fly(small, cloth(national, uniforms, 2.3), red);
+  // The great flags on their masts: over the infield by the post, at the top of the straight and across the course from the stands
+  const great: Parameters<typeof fly>[2] = [];
+  const masts: [number, number, number][] = [[L * 0.86, -halfW - 34, 34], [L * 0.1, halfW + 13, 26], [L + (track.lapLength - 2 * L) * 0.25, halfW + 12, 26], [L + (track.lapLength - 2 * L) * 0.5 + L * 0.5, halfW + 12, 30]];
+  for (const [s, lat, tall] of masts) {
+    const [x, z] = place(s, lat);
+    b.tube([x, 0, z], [x, 1.1, z], 0.75, 0.6, '#b9b4a8', 14, true);
+    b.tube([x, 0.9, z], [x, tall, z], 0.26, 0.12, WHITE, 12);
+    b.tube([x, tall, z], [x, tall + 0.4, z], 0.22, 0.22, '#d9b13b', 10, true);
+    great.push({ x, y: tall - 0.3, z, turn: 0.62, size: tall / 34 });
+  }
+  fly(new THREE.PlaneGeometry(13.5, 9, 40, 10).translate(6.75, -4.5, 0), cloth(national, uniforms, 13.5, 2.4), great);
+  group.add(new THREE.Mesh(b.build(), material));
+  return { group, texture: tex, textures: [national] };
 }
 
 export interface StartGate {
   group: THREE.Group;
   doors: THREE.Group[];
+  /** Swings the tail doors of a stall, 0 shut to 1 wide open. */
+  openTail: (stall: number, open: number) => void;
   home: THREE.Vector3;
   away: THREE.Vector3;
   textures: THREE.Texture[];
@@ -542,6 +607,8 @@ const PAD_SEAM = '#133f30';
 const CREAM = '#d8d0b8';
 
 /** One leaf of a stall door, hinged at z = 0 and reaching `width` towards `dir`: padded below, wire mesh above. */
+const TAIL_OPEN_ANGLE = Math.PI * 0.56;
+
 function stallDoor(b: MeshBuilder, x: number, z0: number, dir: number, width: number, low: number, inner: number, outer: number) {
   const at = (t: number) => z0 + dir * width * t;
   const top = (t: number) => outer + (inner - outer) * t;
@@ -594,13 +661,6 @@ export function createStartGate(track: TrackGeometryEngine, material: THREE.Mate
     b.tube([back, roof, z], [nose, roof, z], 0.045, 0.045, WHITE, 7);
     b.tube([nose, 2.02, z], [nose - 0.72, roof, z], 0.025, 0.025, WHITE, 6);
     b.tube([back, 2.02, z], [back + 0.72, roof, z], 0.025, 0.025, WHITE, 6);
-    if (l < hippo.laneCount) {
-      // Tail gates are shut behind the horses
-      const near = z + (track.laneToLateralOffset(l + 0.5) - z) * 0.03;
-      const far = track.laneToLateralOffset(l + 0.5) - (near - z);
-      stallDoor(b, back, near, Math.sign(far - near), Math.abs(far - near) * 0.49, 0.42, 1.62, 1.86);
-      stallDoor(b, back, far, Math.sign(near - far), Math.abs(far - near) * 0.49, 0.42, 1.62, 1.86);
-    }
   }
   // Header beams, with a lattice girder along the front that carries the whole gate
   for (const x of [back, nose]) b.box(x, 2.97, 0, 0.3, 0.4, total + 0.3, x > 0 ? accent : WHITE);
@@ -656,6 +716,28 @@ export function createStartGate(track: TrackGeometryEngine, material: THREE.Mate
   });
   const nb = new MeshBuilder();
   const doors: THREE.Group[] = [];
+  // Tail gates, shut behind the horses once they are in
+  const tails = [1, -1].map((dir) => {
+    const d = new MeshBuilder();
+    stallDoor(d, 0, 0, dir, width * 0.46, 0.42, 1.62, 1.86);
+    const mesh = new THREE.InstancedMesh(d.build(), material, hippo.laneCount);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    return mesh;
+  });
+  const swing = new THREE.Matrix4();
+  const openTail = (stall: number, open: number) => {
+    const z = track.laneToLateralOffset(stall);
+    tails.forEach((mesh, i) => {
+      const side = i ? 1 : -1;
+      swing.makeRotationY(side * open * TAIL_OPEN_ANGLE).setPosition(back, 0, z + side * width * 0.47);
+      mesh.setMatrixAt(stall, swing);
+      mesh.instanceMatrix.needsUpdate = true;
+    });
+  };
+  for (let l = 0; l < hippo.laneCount; l++) openTail(l, 0);
   const [leftLeaf, rightLeaf] = [1, -1].map((dir) => {
     const d = new MeshBuilder();
     stallDoor(d, 0, 0, dir, width * 0.445, 0.4, 1.66, 2.02);
@@ -686,7 +768,7 @@ export function createStartGate(track: TrackGeometryEngine, material: THREE.Mate
   const home = group.position.clone();
   const slide = hippo.trackWidth + 22;
   const away = home.clone().add(new THREE.Vector3(start.normalX * slide, 0, start.normalZ * slide));
-  return { group, doors, home, away, textures: [numbers] };
+  return { group, doors, openTail, home, away, textures: [numbers] };
 }
 
 export interface VideoBoard {
@@ -890,21 +972,47 @@ export function createFloodlights(track: TrackGeometryEngine, material: THREE.Ma
 /** Colour of the hills around the places that have their own. */
 const LAND: Record<string, string> = { balloons: '#b08a5e', tea: '#3c7a3a', snowpeaks: '#5f6b62', lake: '#7a7458', sunflowers: '#7c8a3c', bay: '#6d7a4c' };
 
-export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfig, night: boolean) {
+/** Woods, clearings and gullies on the far hills, so that no slope is one flat colour; under snow they are white between the trees. */
+function hillside(snow: boolean) {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  mat.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHill;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHill = position;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vHill;
+        float hHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        float hNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hHash(i), hHash(i + vec2(1, 0)), f.x), mix(hHash(i + vec2(0, 1)), hHash(i + 1.0), f.x), f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 at = vec2(atan(vHill.z, vHill.x) * 700.0, vHill.y * 1.7);
+        float gully = hNoise(vec2(at.x * 0.012 + at.y * 0.006, at.y * 0.004)) * 0.6 + hNoise(vec2(at.x * 0.045 + at.y * 0.012, at.y * 0.013)) * 0.4;
+        float crowns = hNoise(at * 0.30) * 0.55 + hNoise(at * 0.71) * 0.45;
+        float wood = smoothstep(0.40, 0.56, gully * 0.55 + hNoise(at * 0.021) * 0.45);
+        vec3 open = diffuseColor.rgb * vec3(1.42, 1.28, 0.98) * (0.86 + 0.28 * hNoise(at * 0.09));
+        vec3 trees = diffuseColor.rgb * vec3(0.62, 0.78, 0.62) * (0.55 + 0.85 * crowns);
+        diffuseColor.rgb = mix(open, trees, wood) * (0.72 + 0.56 * gully);
+        ${snow ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.84, 0.90), mix(0.92, 0.28 + 0.4 * smoothstep(0.55, 0.8, crowns), wood));' : ''}`);
+  };
+  mat.customProgramCacheKey = () => `hillside-${snow}`;
+  return mat;
+}
+
+export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfig, night: boolean, snow = false) {
   const rnd = seededRandom(hashString(hippo.id) ^ 77);
   const group = new THREE.Group();
   const theme = hippo.environmentTheme;
   const high = theme === 'highland' ? 1.9 : theme === 'steppe' ? 1.1 : theme === 'coastal' ? 1.2 : theme === 'mediterranean' ? 1.4 : 0.7;
   const base = LAND[hippo.landmark ?? ''] ?? (theme === 'steppe' ? '#6f6c46' : theme === 'mediterranean' ? '#4f6140' : '#3f5a3c');
+  const hills = hillside(snow);
   // Places with a landscape of their own only need the farthest line of hills
   for (let layer = hippo.landmark ? 2 : 0; layer < 3; layer++) {
     const b = new MeshBuilder();
     const r = 620 + layer * 170;
-    const n = 96;
+    const n = 240;
     const p = [rnd() * 6, rnd() * 6, rnd() * 6];
     const h = (i: number) => {
       const a = (i / n) * Math.PI * 2;
-      const v = Math.sin(a * 3 + p[0]) * 0.5 + Math.sin(a * 7 + p[1]) * 0.3 + Math.sin(a * 17 + p[2]) * 0.14;
+      const v = Math.sin(a * 3 + p[0]) * 0.5 + Math.sin(a * 7 + p[1]) * 0.3 + Math.sin(a * 17 + p[2]) * 0.14 + Math.sin(a * 37 + p[0] * 3) * 0.06 + Math.sin(a * 71 + p[1] * 5) * 0.03;
       return Math.max(6, (24 + layer * 34 + v * (22 + layer * 18)) * high);
     };
     for (let i = 0; i < n; i++) {
@@ -914,7 +1022,7 @@ export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfi
       const c1: [number, number] = [Math.cos(a1) * r, Math.sin(a1) * r];
       b.quad([c0[0], -2, c0[1]], [c1[0], -2, c1[1]], [c1[0] * 1.12, h(i + 1), c1[1] * 1.12], [c0[0] * 1.12, h(i), c0[1] * 1.12], base, [0.9, 0.9, 1.1, 1.1]);
     }
-    const m = new THREE.Mesh(b.build(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(b.build(), hills);
     group.add(m);
   }
   if (hippo.landmark) group.add(createLandmark(hippo.landmark, track, rnd, night));

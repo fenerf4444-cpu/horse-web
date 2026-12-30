@@ -257,6 +257,7 @@ export default function App() {
   const [inReplay, setInReplay] = useState(false);
   /** The last 400 metres are being filmed for sharing, so no menu music over them. */
   const [filming, setFilming] = useState(false);
+  const films = useRef(0);
   const [replayState, setReplayState] = useState<ReplayState | null>(null);
   const [quickSettings, setQuickSettings] = useState(false);
   const [transitionBanner, setTransitionBanner] = useState<string | null>(null);
@@ -822,12 +823,12 @@ export default function App() {
           snap.blockedAhead
             ? '3/4 Geçiş: Önün kapalı! Boş tarafa dön ve rakibini geç.'
             : settings.tempoControl === 'buttons'
-            ? '2/4 Nefes: Rahat git. Nefesin beyaz çizginin gerisine düşerse Topla’ya bas, yetişsin. (Klavye: Boşluk artırır, S azaltır)'
+            ? '2/4 Nefes: Rahat git. Seçili tuşun halkası kapandığı anda aynı tuşa dokun. Üst üste üç doğru dokunuş halkayı doldurur, at derin nefes alıp hızlanır. Beyaz çizginin gerisine düşersen Topla’ya bas. (Klavye: B nefes, Boşluk artırır, S azaltır)'
             : '2/4 Ritim: Halka düğmeye kapandığı anda Sür’e dokun, at hızlanır. Nefes azalırsa Dizgini çek, geri dolar. (Klavye: Boşluk ve S)'
         );
       } else {
         setTutorialHint(settings.tempoControl === 'buttons'
-          ? '4/4 Son düzlük: Önce İt. Nefesin bitişe yetince Bastır, Kamçı parlayınca vur. Üst üste vurursan at küser! (Klavye: Shift)'
+          ? '4/4 Son düzlük: Önce İt. Nefes çubuğundaki metre kalan metreye yetişince Bastır, tek atak hakkın var. Kamçı parlayınca vur. (Klavye: Shift)'
           : '4/4 Son düzlük: Ritimle sür, Kamçı parlayınca halkada vur. Üst üste vurursan at küser! (Klavye: Shift)');
       }
     },
@@ -965,12 +966,13 @@ export default function App() {
 
   const film = useMemo<FilmMaker>(
     () => ({
-      make: async (canvas, caption, onProgress, cut) => {
+      make: async (canvas, caption, onProgress, cut, voice) => {
+        const run = ++films.current;
         setFilming(true);
         try {
-          return (await controllerRef.current?.filmRace(canvas, caption, onProgress, cut)) ?? null;
+          return (await controllerRef.current?.filmRace(canvas, caption, onProgress, cut, voice)) ?? null;
         } finally {
-          setFilming(false);
+          if (run === films.current) setFilming(false);
         }
       },
       cancel: () => controllerRef.current?.cancelFilm(),

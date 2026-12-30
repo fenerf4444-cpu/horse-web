@@ -39,6 +39,8 @@ Ayrıca oyun içinde **Ayarlar & Simülasyon Doğrulama** ekranından aynı 11 f
   - 10 kulvarlı oval hipodrom kinematiği, kulvar yarıçapı avantajı, viraj merkezkaç yatışı ve fiziksel olarak ayrı kalma (katı çarpışma ayrımı).
   - Rüzgâr kesme (drafting), pist yüzeyi ve hava durumu katsayıları, ritim senkronu, dizgin çekme (tempo kontrolü), 5 haklı sprint ve 5 sn şarj yenilenmesi.
   - Binicilik (`riding.ts`): adım ritminde sürme, dizginle nefes toplama, tükenme, huysuzlanma, kamçı sınırı, rüzgâr siperi ve at karakterine ters tempo. Kamçı sınırı bu oyunun kuralıdır, gerçek bir yarış otoritesinden alınmamıştır.
+  - Beceri: seçili tempo tuşunun halkası kapanırken dokunmak nefesi azar azar artırır; üst üste üç doğru dokunuş tuşun çevresindeki halkayı doldurur, at derin nefes alır ve 5 saniye hızlanır (sahanın zayıf atında daha çok); son atağın anı (nefes kalan metreye yettiğinde) ve siperden çıkış zamanı hız kazandırır. Yarış sonunda yer, tempo, hamle ve nefes puanlanır (`drivingReport.skills`). Dengesi `npx tsx tools/qa/ride.ts` ile ölçülür.
+  - İsim etiketleri (`NameTags.ts`): online yarışta gerçek oyuncuların, diğer yarışlarda yakındaki jokeylerin adı.
   - 4 farklı yapay zekâ yarış arketipi (`front_runner`, `stalker`, `late_closer`, `explosive_sprinter`) ve tohumlu PRNG determinizmi.
   - Duygusal spiker yorumlama katmanı (yakın finiș, farkla liderlik, engellenme, yeni pist rekoru).
 - **3D Sahne & Anatomik Modeller (`src/engine/HorseMeshBuilder.ts`, `src/engine/HippodromeMenuIcon.ts`, `src/components/RaceCanvas3D.tsx`)**:
