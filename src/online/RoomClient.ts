@@ -1,4 +1,4 @@
-import { ClientMessage, CODE_LETTERS, Placing, PROTOCOL, RaceCard, ROOM_CODE_LENGTH, ServerMessage } from './protocol';
+import { ClientMessage, CODE_LETTERS, Line, LineRefusal, Member, News, Placing, PROTOCOL, RaceCard, ROOM_CODE_LENGTH, ServerMessage } from './protocol';
 import type { Dress } from '../data/ownHorse';
 import { riderKey, SERVER } from './identity';
 import { RaceLink } from './RaceLink';
@@ -29,14 +29,27 @@ export interface RoomView {
   /** Counts up each time somebody else was quicker with the horse asked for. */
   taken: number;
   /** The race being run or the last one, with the official order once it is known. */
-  race: { card: RaceCard; seat: number; home: Map<number, number>; order: Placing[] | null; /** League points by index, once known; undefined when the race does not count. */ points?: Map<number, number> } | null;
+  race: { card: RaceCard; seat: number; home: Map<number, number>; order: Placing[] | null; /** League points by index, once known; undefined when the race does not count. */ points?: Map<number, number>; /** Best times set in it. */ news?: News[] } | null;
+  /** What a friends' room remembers: its name and everybody who belongs to it. */
+  book: { title: string; yours: boolean; members: Member[] } | null;
+  /** The chat of a friends' room. */
+  lines: Line[];
+  /** The last line that has been looked at, or was there before we came. */
+  seen: number;
+  /** Why the last line did not go out; counts up so that the same reason twice is news. */
+  unsaid: { why: LineRefusal; n: number } | null;
+  /** What came of the last call to the members, or of a report. */
+  told: { members: number | null; n: number } | null;
+  reported: number;
+  /** Somebody wants to ride against the same people again, in this room. */
+  again: { code: string; by: string } | null;
 }
 
-const EMPTY: RoomView = { status: 'idle', lost: false, room: null, trouble: null, taken: 0, race: null };
+const EMPTY: RoomView = { status: 'idle', lost: false, room: null, trouble: null, taken: 0, race: null, book: null, lines: [], seen: 0, unsaid: null, told: null, reported: 0, again: null };
 
 export const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(ROOM_CODE_LENGTH)), (n) => CODE_LETTERS[n % CODE_LETTERS.length]).join('');
 
-type Door = { kind: 'open'; /** The very race to come back to. */ room?: string } | { kind: 'friends'; code: string; create: boolean };
+type Door = { kind: 'open'; /** The very race to come back to. */ room?: string } | { kind: 'friends'; code: string; create: boolean; /** Go in, and make the room if nobody has yet. */ meet?: boolean };
 
 /** The room this phone was in when the app was closed or the connection lost, if it can still be gone back to. */
 export function lastRoom(): Door | null {
@@ -144,6 +157,27 @@ export class RoomClient {
   start() {
     this.send({ t: 'start' });
   }
+  title(title: string) {
+    this.send({ t: 'title', title });
+  }
+  say(text: string) {
+    this.send({ t: 'say', text });
+  }
+  read() {
+    const last = this.view.lines[this.view.lines.length - 1]?.id ?? 0;
+    if (last > this.view.seen) this.set({ seen: last });
+  }
+  report(id: number) {
+    this.send({ t: 'report', id });
+  }
+  /** Calls the members of the room who are not in it. */
+  call() {
+    this.send({ t: 'call' });
+  }
+  /** Asks the riders of the open race just run for another one. */
+  again() {
+    this.send({ t: 'again' });
+  }
   /** Out of the race; the seat in the room stays. */
   leaveRace() {
     this.link = null;
@@ -196,7 +230,7 @@ export class RoomClient {
     const back = view.room;
     const path = door.kind === 'open'
       ? back || door.room ? `/open?room=${back?.code ?? door.room}` : `/open?table=${this.table}`
-      : `/friends/${door.code}${back ? '?back=1' : door.create ? '?new=1' : ''}`;
+      : `/friends/${door.code}${back || door.meet ? '?back=1' : door.create ? '?new=1' : ''}`;
     const ws = new WebSocket(this.server + path);
     this.ws = ws;
     // A phone that changes from Wi-Fi to mobile data can leave a connection hanging without an error
@@ -293,6 +327,33 @@ export class RoomClient {
         break;
       case 'end':
         if (race?.card.no === m.r) this.set({ race: { ...race, order: m.order, points: m.points && new Map(m.points) } });
+        break;
+      case 'book':
+        this.set({ book: { title: m.title, yours: m.yours, members: m.members } });
+        break;
+      case 'news':
+        if (race?.card.no === m.r) this.set({ race: { ...race, news: [...(race.news ?? []), ...m.news] } });
+        break;
+      case 'chat':
+        this.set({ lines: m.lines, seen: this.view.seen || (m.lines[m.lines.length - 1]?.id ?? 0) });
+        break;
+      case 'said':
+        this.set({ lines: [...this.view.lines, m.line].slice(-100) });
+        break;
+      case 'gone':
+        this.set({ lines: this.view.lines.filter((l) => l.id !== m.id) });
+        break;
+      case 'unsaid':
+        this.set({ unsaid: { why: m.why, n: (this.view.unsaid?.n ?? 0) + 1 } });
+        break;
+      case 'told':
+        this.set({ told: { members: m.members, n: (this.view.told?.n ?? 0) + 1 } });
+        break;
+      case 'reported':
+        this.set({ reported: this.view.reported + 1 });
+        break;
+      case 'again':
+        this.set({ again: { code: m.code, by: m.by } });
         break;
       case 'taken':
         this.set({ taken: this.view.taken + 1 });

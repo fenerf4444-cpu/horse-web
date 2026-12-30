@@ -7,6 +7,8 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     base: './',
+    // Notifications need the key file of a Firebase project; the app must not register the phone without it
+    define: { __HAS_PUSH__: JSON.stringify(fs.existsSync(path.resolve(__dirname, 'android/app/google-services.json'))) },
     plugins: [
       react(),
       tailwindcss(),

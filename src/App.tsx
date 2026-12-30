@@ -1,6 +1,6 @@
 import { setHaptics } from './utils/haptics';
 import { breakBetweenRaces, countRace, startAds, useAds, watchForReward } from './utils/ads';
-import { connectPhone, IS_APP, leaveApp } from './utils/platform';
+import { connectPhone, IS_APP, leaveApp, onSignedIn } from './utils/platform';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { inOwnColours } from './engine/silkImage';
 import { OnBack, useRootBack } from './utils/backStack';
@@ -45,7 +45,7 @@ import {
   RaceControllerHandle,
 } from './components/RaceCanvas3D';
 import { LiveRaceHud } from './components/LiveRaceHud';
-import { FilmMaker } from './components/ShareClip';
+import { FilmMaker, ShareClip } from './components/ShareClip';
 import { clipCaption } from './engine/raceNewspaper';
 import { ReplayHud } from './components/ReplayHud';
 import { ControlsPanel } from './components/ControlsPanel';
@@ -119,7 +119,9 @@ import {
 import { OWN_ID, isOwn } from './data/ownHorse';
 import { dressFor, findHorse, openStable, trainingFor } from './data/stable';
 import { MyHorseScreen } from './components/MyHorseScreen';
-import { invitedTo, OnlineResult, OnlineScreen } from './online/OnlineScreen';
+import { hall } from './online/HallClient';
+import { onCalledByPhone } from './online/phone';
+import { googleTicket, invitedTo, OnlineResult, OnlineScreen } from './online/OnlineScreen';
 import { onlineRaceConfig } from './online/raceConfig';
 import { online } from './online/RoomClient';
 import { deleteRaceReplay10s, loadRaceReplay10s, saveRaceReplay10s } from './utils/replayStorage';
@@ -212,10 +214,14 @@ export default function App() {
   const [myHorseBack, setMyHorseBack] = useState<ScreenId>('hub');
   /** The room a friend's link leads to. */
   const [invitation] = useState(invitedTo);
-  const [screen, setScreen] = useState<ScreenId>(() => (invitation ? 'online' : 'title'));
+  const [ticket, setTicket] = useState(googleTicket);
+  /** The room a tapped notification leads to. */
+  const [calledTo, setCalledTo] = useState<string | null>(null);
+  const [filmingOnline, setFilmingOnline] = useState(false);
+  const [screen, setScreen] = useState<ScreenId>(() => (invitation || ticket ? 'online' : 'title'));
   const [pickingHorse, setPickingHorse] = useState(false);
   const ads = useAds();
-  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes || invitation !== null);
+  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes || invitation !== null || ticket !== null);
   const [lastExitHint, setLastExitHint] = useState(false);
   const [titleRevealKey, setTitleRevealKey] = useState(1);
   const [musicRunning, setMusicRunning] = useState(() => menuMusicEngine.isRunning());
@@ -426,6 +432,24 @@ export default function App() {
   useEffect(() => {
     if (screen !== 'online' && screen !== 'racing') online.quit();
   }, [screen]);
+  const ridingOnline = screen === 'racing' && !!activeRaceConfig?.online;
+  useEffect(() => {
+    if (screen === 'online' || ridingOnline) hall.enter(save.selectedHorseId);
+    // The way to one's own horse and back is no reason to leave
+    else if (screen !== 'my_horse') hall.leave();
+  }, [screen, ridingOnline]);
+  useEffect(() => onSignedIn((t) => {
+    setTicket(t);
+    setIntroDone(true);
+    setScreen('online');
+  }), []);
+  useEffect(() => onCalledByPhone((code) => {
+    controllerRef.current?.silenceCommentaryAndSfx();
+    setPaused(false);
+    setCalledTo(code);
+    setIntroDone(true);
+    setScreen('online');
+  }), []);
   const backToRoom = useCallback(() => {
     controllerRef.current?.silenceCommentaryAndSfx();
     setRaceResult(null);
@@ -2320,6 +2344,10 @@ export default function App() {
         dress={(id) => dressFor(save, id)}
         masterVolume={settings.masterVolume}
         invitation={invitation}
+        called={calledTo}
+        onCalledIn={() => setCalledTo(null)}
+        ticket={ticket}
+        onTicketUsed={() => setTicket(null)}
         onMyHorse={() => { setMyHorseBack('online'); navigateScreen('my_horse', 'nav'); }}
         onHorse={(id) => updateSave({ ...save, selectedHorseId: id })}
         onBack={() => navigateScreen('title', 'back')}
@@ -2502,6 +2530,8 @@ export default function App() {
       )}
       {activeRaceConfig?.online && resultsModalOpen && !inReplay && (
         <OnlineResult
+          photo={raceResult?.photoEntry.snapshotDataUrl}
+          onVideo={raceResult ? () => setFilmingOnline(true) : undefined}
           onReplay={() => {
             setInReplay(true);
             controllerRef.current?.startReplay();
@@ -2511,12 +2541,18 @@ export default function App() {
             backToRoom();
             if (again) online.join({ kind: 'open' }, online.nickname, save.selectedHorseId, dressFor(save, save.selectedHorseId));
           }}
+          onMeet={(code) => {
+            backToRoom();
+            online.join({ kind: 'friends', code, create: false, meet: true }, online.nickname, save.selectedHorseId, dressFor(save, save.selectedHorseId));
+          }}
           onMenu={() => {
             backToRoom();
             setScreen('title');
           }}
         />
       )}
+
+      {filmingOnline && raceResult && <ShareClip film={film} caption={clipCaption(raceResult.summary, raceResult.photoEntry)} onClose={() => setFilmingOnline(false)} />}
 
       {raceResult && resultsModalOpen && !inReplay && !activeRaceConfig?.online && (
         <PostRaceModal

@@ -38,6 +38,12 @@ jobs:
       - uses: actions/cache@v4
         with: { path: ~/.android/debug.keystore, key: debug-keystore }
       - run: bun install --frozen-lockfile
+      # Notifications work only in a build with this file; without it the app never asks for them
+      - name: Unpack the Firebase file
+        env:
+          FILE: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        if: ${{ env.FILE != '' }}
+        run: printf '%s' "$FILE" > android/app/google-services.json
       - run: bun run build
       - run: node_modules/.bin/cap sync android
       - name: Unpack the upload key
