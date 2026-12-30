@@ -1,8 +1,10 @@
+import { lazyPart, warmUp } from './utils/lazyPart';
+import { AD_TOKENS } from './data/adTokens';
 import { setHaptics } from './utils/haptics';
 import { breakBetweenRaces, countRace, startAds, useAds, watchForReward } from './utils/ads';
 import { connectPhone, IS_APP, leaveApp, onSignedIn } from './utils/platform';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { inOwnColours } from './engine/silkImage';
+import { inOwnColours } from './engine/silkNames';
 import { OnBack, useRootBack } from './utils/backStack';
 import {
   Award,
@@ -39,47 +41,20 @@ import {
 import { CinematicIntroOverlay } from './components/CinematicIntroOverlay';
 import { CAREER_STAGES, HIPPODROMES, HORSES, JOCKEYS, getRegionalRaces } from './data/roster';
 import { formatRaceTime } from './utils/timeFormat';
-import {
-  HudSnapshot,
-  RaceCanvas3D,
-  RaceControllerHandle,
-} from './components/RaceCanvas3D';
-import { LiveRaceHud } from './components/LiveRaceHud';
-import { FilmMaker, ShareClip } from './components/ShareClip';
+import type { HudSnapshot, RaceControllerHandle } from './components/RaceCanvas3D';
+import type { FilmMaker } from './components/ShareClip';
 import { clipCaption } from './engine/raceNewspaper';
-import { ReplayHud } from './components/ReplayHud';
 import { ControlsPanel, RaceViewPanel } from './components/ControlsPanel';
 import { SoundPanel } from './components/SoundPanel';
 import { ReplayHud as ReplayState } from './engine/ReplayStage';
-import { PostRaceModal } from './components/PostRaceModal';
-import { SelectionStudioScreen } from './components/SelectionStudioScreen';
-import { Showcase3DCanvas } from './components/Showcase3DCanvas';
-import {
-  FreeRaceScreen,
-  HistoryAndRecordsScreen,
-  PhotoFinishArchiveScreen,
-  TrophiesAndScenariosScreen,
-} from './components/SubScreens';
-import {
-  CityCustomRaceConfig,
-  TurkeyCareerMapScreen,
-  computePreferenceRewardMultiplier,
-} from './components/TurkeyCareerMapScreen';
-import {
-  AD_TOKENS,
-  CosmeticShopScreen,
-  DailyBonusModal,
-  TrophyGalleryScreen,
-} from './components/GalleryAndShopScreens';
-import { TjkLaunchPayload, TjkLiveModeScreen } from './components/TjkLiveModeScreen';
+import type { CityCustomRaceConfig } from './components/TurkeyCareerMapScreen';
+import { computePreferenceRewardMultiplier } from './data/rewardMultiplier';
+import type { TjkLaunchPayload } from './components/TjkLiveModeScreen';
 import { GuideHost, showGuide } from './components/RideGuide';
 import { Card, Choice } from './components/settingsBits';
-import { SettingsScreen } from './components/SettingsScreen';
-import { HorsePicker } from './components/HorsePicker';
-import { CareerScreen } from './components/CareerScreen';
 import { careerHorseId, careOf, leaveCareerRace, raceShape } from './engine/careerStable';
 import { chapterNo, chapterOf, prepRace, recordStoryRace, rivalOf, rivalStrength, stageOf, StoryOutcome, twistOf } from './engine/careerStory';
-import { CascadeRaceFlow, SelectedRaceSelection } from './components/CascadeRaceFlow';
+import type { SelectedRaceSelection } from './components/CascadeRaceFlow';
 import { menuMusicEngine, playUiSound, unlockSharedAudioContext } from './engine/AudioEngine';
 import { applyUpgradesToStats, RaceConfig } from './engine/RaceSimulationEngine';
 import { horsePoints } from './engine/raceRating';
@@ -122,14 +97,38 @@ import {
 } from './types/game';
 import { OWN_ID, isOwn } from './data/ownHorse';
 import { dressFor, findHorse, openStable, trainingFor } from './data/stable';
-import { MyHorseScreen } from './components/MyHorseScreen';
 import { followPhone } from './utils/orientation';
 import { hall } from './online/HallClient';
 import { onCalledByPhone } from './online/phone';
-import { googleTicket, invitedTo, OnlineResult, OnlineScreen } from './online/OnlineScreen';
+import { googleTicket, invitedTo } from './online/address';
 import { onlineRaceConfig } from './online/raceConfig';
 import { online } from './online/RoomClient';
 import { deleteRaceReplay10s, loadRaceReplay10s, saveRaceReplay10s } from './utils/replayStorage';
+
+// Everything the title screen does not show is fetched when first needed, or quietly once the menu is up
+const RaceCanvas3D = lazyPart(() => import('./components/RaceCanvas3D').then((m) => m.RaceCanvas3D));
+const LiveRaceHud = lazyPart(() => import('./components/LiveRaceHud').then((m) => m.LiveRaceHud), null);
+const ShareClip = lazyPart(() => import('./components/ShareClip').then((m) => m.ShareClip), null);
+const ReplayHud = lazyPart(() => import('./components/ReplayHud').then((m) => m.ReplayHud), null);
+const PostRaceModal = lazyPart(() => import('./components/PostRaceModal').then((m) => m.PostRaceModal), null);
+const SelectionStudioScreen = lazyPart(() => import('./components/SelectionStudioScreen').then((m) => m.SelectionStudioScreen));
+const Showcase3DCanvas = lazyPart(() => import('./components/Showcase3DCanvas').then((m) => m.Showcase3DCanvas), null);
+const FreeRaceScreen = lazyPart(() => import('./components/SubScreens').then((m) => m.FreeRaceScreen));
+const HistoryAndRecordsScreen = lazyPart(() => import('./components/SubScreens').then((m) => m.HistoryAndRecordsScreen));
+const PhotoFinishArchiveScreen = lazyPart(() => import('./components/SubScreens').then((m) => m.PhotoFinishArchiveScreen));
+const TrophiesAndScenariosScreen = lazyPart(() => import('./components/SubScreens').then((m) => m.TrophiesAndScenariosScreen));
+const TurkeyCareerMapScreen = lazyPart(() => import('./components/TurkeyCareerMapScreen').then((m) => m.TurkeyCareerMapScreen));
+const CosmeticShopScreen = lazyPart(() => import('./components/GalleryAndShopScreens').then((m) => m.CosmeticShopScreen));
+const DailyBonusModal = lazyPart(() => import('./components/GalleryAndShopScreens').then((m) => m.DailyBonusModal), null);
+const TrophyGalleryScreen = lazyPart(() => import('./components/GalleryAndShopScreens').then((m) => m.TrophyGalleryScreen));
+const TjkLiveModeScreen = lazyPart(() => import('./components/TjkLiveModeScreen').then((m) => m.TjkLiveModeScreen));
+const SettingsScreen = lazyPart(() => import('./components/SettingsScreen').then((m) => m.SettingsScreen));
+const HorsePicker = lazyPart(() => import('./components/HorsePicker').then((m) => m.HorsePicker), null);
+const CareerScreen = lazyPart(() => import('./components/CareerScreen').then((m) => m.CareerScreen));
+const CascadeRaceFlow = lazyPart(() => import('./components/CascadeRaceFlow').then((m) => m.CascadeRaceFlow));
+const MyHorseScreen = lazyPart(() => import('./components/MyHorseScreen').then((m) => m.MyHorseScreen));
+const OnlineScreen = lazyPart(() => import('./online/OnlineScreen').then((m) => m.OnlineScreen));
+const OnlineResult = lazyPart(() => import('./online/OnlineScreen').then((m) => m.OnlineResult), null);
 
 type ScreenId =
   | 'title'
