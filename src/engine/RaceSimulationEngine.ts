@@ -70,7 +70,7 @@ export interface RaceConfig {
   /** Rivals that must be in the field. */
   invitedHorseIds?: string[];
   /** Set when the race belongs to the career story. */
-  story?: { chapter: number; kind: 'main' | 'prep'; /** Strength of the rivals on the 1 to 12 scale of the career stages. */ rivals: number; twist?: RaceTwist };
+  story?: { chapter: number; kind: 'main' | 'prep'; /** Strength of the rivals on the 1 to 12 scale of the career stages. */ rivals: number; twist?: RaceTwist; /** Breath in the tank at the gates, 0 to 100, and km/h of form from the stable. */ breath?: number; form?: number };
   existingRecordSec?: number | null;
   alreadyWonTrophy?: boolean;
   waitForVisualCooldown?: boolean;
@@ -442,7 +442,7 @@ export class RaceSimulationEngine {
     // Online nobody wins on a horse that got out of bed on the right side
     if (!h.day || this.config.online) return 0;
     const late = h.day.surprise && this.config.distanceMeters - h.distance < SURPRISE_METERS && h.stamina > 4 ? SURPRISE_KMH : 0;
-    return (dayKmh(h.day) + late) * (h.isPlayer ? OWN_DAY : 1);
+    return h.isPlayer ? (dayKmh(h.day) + late) * OWN_DAY + (this.config.story?.form ?? 0) : dayKmh(h.day) + late;
   }
 
   /** What the part drawn for a horse adds; the rider's own horse and those of other people have none. */
@@ -841,7 +841,7 @@ export class RaceSimulationEngine {
         targetSpeedKmh: 0,
         accelerationMs2: 0,
         maxSpeedReachedKmh: 0,
-        stamina: r.isPlayer && this.config.story?.twist === 'tired' ? 88 : 100,
+        stamina: r.isPlayer ? ((this.config.story?.breath ?? 100) * (this.config.story?.twist === 'tired' ? 88 : 100)) / 100 : 100,
         harmony: r.isPlayer && this.config.story?.twist === 'fresh' ? 78 :
           r.isPlayer ? 60 : 55,
         harmonySum: 55,

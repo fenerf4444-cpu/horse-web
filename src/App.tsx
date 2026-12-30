@@ -77,6 +77,7 @@ import { Card, Choice } from './components/settingsBits';
 import { SettingsScreen } from './components/SettingsScreen';
 import { HorsePicker } from './components/HorsePicker';
 import { CareerScreen } from './components/CareerScreen';
+import { careerHorseId, careOf, leaveCareerRace, raceShape } from './engine/careerStable';
 import { chapterNo, chapterOf, prepRace, recordStoryRace, rivalOf, rivalStrength, stageOf, StoryOutcome, twistOf } from './engine/careerStory';
 import { CascadeRaceFlow, SelectedRaceSelection } from './components/CascadeRaceFlow';
 import { menuMusicEngine, playUiSound, unlockSharedAudioContext } from './engine/AudioEngine';
@@ -555,7 +556,10 @@ function Game() {
     (kind: 'main' | 'prep', story: StorySave) => {
       const stage = stageOf(story);
       const hippo = HIPPODROMES.find((h) => h.id === stage.hippodromeId) ?? HIPPODROMES[0];
-      const prep = prepRace(story, currentHorse);
+      // Only a horse of this stable runs in the career, whatever is chosen for the other races
+      const horse = findHorse(careerHorseId(story, save.selectedHorseId, Boolean(findHorse(OWN_ID)))) ?? currentHorse;
+      if (careOf(story, horse.id).injury) return setScreen('career');
+      const prep = prepRace(story, horse);
       const main = kind === 'main';
       launchRace({
         mode: main ? 'career' : 'free',
@@ -564,9 +568,9 @@ function Game() {
         distanceMeters: main ? stage.distanceMeters : prep.distanceMeters,
         surface: stage.surface,
         weather: main ? stage.weather : 'partly_cloudy',
-        playerHorse: currentHorse,
+        playerHorse: horse,
         playerJockey: currentJockey,
-        playerUpgrades: getHorseUpgrades(save, currentHorse.id),
+        playerUpgrades: getHorseUpgrades(save, horse.id),
         playerEquippedGear: save.equippedGear,
         opponentCount: 9,
         aiDifficulty: stage.aiDifficulty,
@@ -576,7 +580,7 @@ function Game() {
         alreadyWonTrophy: Boolean(save.clearedStages[stage.level]?.trophyWon),
         preferredGateZone: 'auto',
         invitedHorseIds: main ? [chapterOf(story).rival, rivalOf(story).id] : undefined,
-        story: { chapter: chapterNo(story), kind, rivals: rivalStrength(story, kind), twist: main ? twistOf(story) : undefined },
+        story: { chapter: chapterNo(story), kind, rivals: rivalStrength(story, kind), twist: main ? twistOf(story) : undefined, ...raceShape(story, horse.id) },
       });
     },
     [save, currentHorse, currentJockey, launchRace]
@@ -894,7 +898,7 @@ function Game() {
         scenarioId: activeScenarioId,
       });
       if (cfg.story && updated.story) {
-        const told = recordStoryRace(updated.story, cfg.story, summary.playerRank, prizeShare(summary.drivingReport?.whipFouls ?? 0), summary);
+        const told = recordStoryRace(updated.story, cfg.story, isOwn(cfg.playerHorse.id) ? OWN_ID : cfg.playerHorse.id, summary.playerRank, prizeShare(summary.drivingReport?.whipFouls ?? 0), summary);
         updated.story = told.story;
         if (told.outcome.skillPoint) updated.skillPoints += 1;
         saveCareerData(updated);
@@ -981,13 +985,18 @@ function Game() {
 
   const leaveRace = useCallback(() => {
     if (activeRaceConfig?.online) return backToRoom();
+    // A career race that is given up once the gates are open has to be paid for like any other
+    if (activeRaceConfig?.story && save.story && !raceResult && hud.phase === 'racing') {
+      const { playerHorse, story } = activeRaceConfig;
+      updateSave({ ...save, story: leaveCareerRace(save.story, isOwn(playerHorse.id) ? OWN_ID : playerHorse.id, story.kind) });
+    }
     controllerRef.current?.silenceCommentaryAndSfx();
     setRaceResult(null);
     setResultsModalOpen(false);
     setInReplay(false);
     setPaused(false);
     setScreen(activeRaceConfig?.mode === 'tjk_live' ? 'tjk_live' : activeRaceConfig?.story ? 'career' : 'hub');
-  }, [activeRaceConfig, backToRoom]);
+  }, [activeRaceConfig, backToRoom, save, raceResult, hud.phase, updateSave]);
 
   const leaveReplay = useCallback(() => {
     controllerRef.current?.stopReplay();
@@ -2511,7 +2520,7 @@ function Game() {
             >
               <Play className="w-4 h-4 fill-current" /> Yarışa Devam Et
             </button>
-            {!activeRaceConfig?.online && (
+            {!activeRaceConfig?.online && !(activeRaceConfig?.story && hud.phase === 'racing') && (
               <button
                 onClick={() =>
                   activeRaceConfig &&
@@ -2542,7 +2551,7 @@ function Game() {
               className="min-h-[46px] w-full py-2.5 clay-btn-coral clay-press font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <Home className="w-4 h-4" />{' '}
-              {activeRaceConfig?.online ? 'Yarışı Bırak' : activeRaceConfig?.mode === 'tjk_live' ? 'Programa Dön' : 'Yarıştan Çık (Ana Menü)'}
+              {activeRaceConfig?.story && hud.phase === 'racing' ? 'Yarışı bırak (giderler ödenir)' : activeRaceConfig?.online ? 'Yarışı Bırak' : activeRaceConfig?.mode === 'tjk_live' ? 'Programa Dön' : 'Yarıştan Çık (Ana Menü)'}
             </button>
           </div>
         </div>
@@ -2603,6 +2612,8 @@ function Game() {
             }, 900);
           }}
           onRetry={() =>
+            // The horse goes back to the gates as the last race left it
+            activeRaceConfig?.story && save.story ? startStoryRace(activeRaceConfig.story.kind, save.story) :
             activeRaceConfig &&
             launchRace(activeRaceConfig, {
               scenarioId: activeScenarioId,
@@ -2627,7 +2638,7 @@ function Game() {
                 }
               : undefined
           }
-          canRetry={!(activeRaceConfig?.story && storyOutcome?.advanced)}
+          canRetry={!(activeRaceConfig?.story && (storyOutcome?.advanced || storyOutcome?.hurt))}
           onBackToStory={
             activeRaceConfig?.story
               ? async () => {

@@ -1,16 +1,20 @@
 import React, { useState } from 'react';
 import { OnBack } from '../utils/backStack';
-import { ArrowLeft, Check, Dumbbell, Lock, Plus } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, Dumbbell, HeartPulse, Lock, Plus } from 'lucide-react';
 import { HIPPODROMES, HORSES, JOCKEYS } from '../data/roster';
+import { OWN_ID } from '../data/ownHorse';
 import { findHorse } from '../data/stable';
 import { CHAPTERS, NEW_HORSE, PROLOGUE, StoryLine, StoryOption, TWIST_TEXT } from '../data/story';
+import { INJURIES } from '../data/yard';
 import { playUiSound } from '../engine/AudioEngine';
+import { careerHorseId, careerHorses, careOf, debtOf, total, tradeHorse, tradePrice } from '../engine/careerStable';
 import {
   buyHorse, chapterNo, chapterOf, choose, endingOf, honourWord, lira, nextSeason, prepRace, priceOf, rightsLeft, rivalOf, seasonDone, stageOf, startStory, StoryOutcome, twistOf,
   WINS_PER_RIGHT, winsToNextRight,
 } from '../engine/careerStory';
 import { LEG_TYPES } from '../engine/pacing';
 import { CareerSaveData, StorySave, SurfaceType } from '../types/game';
+import { Bill, CareerYard, shapeWord, tiredWord, YardTab } from './CareerYard';
 import { distanceNote, HorsePicker } from './HorsePicker';
 import { portraitOf } from './horsePortraits';
 import { Showcase3DCanvas } from './Showcase3DCanvas';
@@ -35,9 +39,13 @@ type Scene = { title: string; lines: StoryLine[]; then: () => void; back?: () =>
 
 export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, outcome, onOutcomeSeen, onSave, onRace, onStable, onBack }) => {
   const story = save.story;
-  const horse = findHorse(save.selectedHorseId) ?? HORSES[0];
+  const ownsOne = Boolean(findHorse(OWN_ID));
+  const horse = findHorse(story ? careerHorseId(story, save.selectedHorseId, ownsOne) : save.selectedHorseId) ?? HORSES[0];
   const jockey = JOCKEYS.find((j) => j.id === save.selectedJockeyId) ?? JOCKEYS[0];
   const [market, setMarket] = useState(false);
+  const [yard, setYard] = useState<YardTab | null>(null);
+  /** The horse given in part exchange while the market is open. */
+  const [trading, setTrading] = useState<string | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const [told, setTold] = useState<Scene | null>(null);
   const [met, setMet] = useState(false);
@@ -64,7 +72,7 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
     );
   }
 
-  const put = (next: StorySave, horseId = save.selectedHorseId) => onSave({ ...save, story: next, selectedHorseId: horseId });
+  const put = (next: StorySave, horseId = horse.id) => onSave({ ...save, story: next, selectedHorseId: horseId });
   const no = chapterNo(story);
   const chapter = chapterOf(story);
   const stage = stageOf(story);
@@ -77,9 +85,15 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
   const rights = rightsLeft(story);
   // What the villains are up to is only known once the scene has been heard
   const twist = !done && story.heard >= no ? twistOf(story) : undefined;
+  const stable = careerHorses(story, ownsOne);
+  const care = careOf(story, horse.id);
+  const debt = debtOf(story);
+  const winsOf = (id: string) => save.horseRecords[id]?.wins ?? 0;
+  const closeMarket = () => { playUiSound('back', masterVolume, false); setMarket(false); setAsking(null); setTrading(null); };
   const collected = HORSES.every((h) => story.horses.includes(h.id));
 
   const race = () => {
+    if (care.injury) return;
     playUiSound('confirm', masterVolume, false);
     if (story.heard >= no) return onRace('main', story);
     const go = (next: StorySave) => { put(next); onRace('main', next); };
@@ -97,11 +111,13 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
     });
   };
   const buy = (id: string) => {
-    const next = buyHorse(story, id);
+    const next = trading ? tradeHorse(story, trading, id, winsOf(trading)) : buyHorse(story, id);
     if (!next) return;
     playUiSound('confirm', masterVolume, false);
     setAsking(null);
     setMarket(false);
+    setTrading(null);
+    setYard(null);
     put(next, id);
     setTold({ title: 'Yeni at', lines: NEW_HORSE, then: () => setTold(null) });
   };
@@ -117,23 +133,29 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
       return <SceneOver horse={horse} rival={met2} volume={masterVolume} scene={{ title: ran.title, lines, then: () => setHeardOutcome(true) }} />;
     }
     const over = crowned;
+    const net = outcome.prize + (outcome.bonus?.won ? outcome.bonus.money : 0) - total(outcome.bill);
+    const seen = () => { setHeardOutcome(false); onOutcomeSeen(); };
     return (
       <div className="cs-first cs-prize clay-screen-bg">
-        <OnBack run={() => { setHeardOutcome(false); onOutcomeSeen(); }} />
+        <OnBack run={seen} />
         <img src={portraitOf(horse.id)} alt="" />
         <h1>{over ? 'Şampiyon' : outcome.rank === 1 ? 'Kazandın' : `${outcome.rank}. oldun`}</h1>
         <p className="money">{outcome.prize ? `+${lira(outcome.prize)}` : 'Tabela dışı, ödül yok'}</p>
         <ul>
           {outcome.bonus && <li className={outcome.bonus.won ? 'good' : ''}>{outcome.bonus.text}: {outcome.bonus.won ? `+${lira(outcome.bonus.money)}` : 'olmadı'}</li>}
-          <li>Kasada {lira(story.money)} var</li>
+          {outcome.cup && <li className="good">{outcome.cup} dolabına girdi</li>}
+          {outcome.hurt && <li className="bad">{horse.name} sakatlandı: {INJURIES[outcome.hurt].name}</li>}
+          <li className={net < 0 ? 'bad' : 'good'}>Giderler {lira(total(outcome.bill))}, haftayı {lira(Math.abs(net))} {net < 0 ? 'zararla' : 'kârla'} kapattın</li>
+          <li>Kasada {lira(story.money)} var{debt > 0 ? `, borcun ${lira(debt)}` : ''}</li>
           {outcome.advanced && !over && <li className="good">{outcome.chapter}. bölüm bitti, sıradaki bölüm açıldı</li>}
           {over && <li className="good">Şampiyonluk Turu senin, çatı Nevzat Bey’den</li>}
           {outcome.kind === 'main' && !outcome.advanced && outcome.rank > ran.goal && <li>Bu bölüm için {ran.goal === 1 ? 'birinci olmalısın' : `ilk ${ran.goal} gerekiyor`}</li>}
           {outcome.skillPoint && <li className="good">1 gelişim puanı kazandın, ahırda kullan</li>}
           {outcome.rightEarned && <li className="right">Yeni at alma hakkı kazandın</li>}
         </ul>
-        <button type="button" className="clay-btn-amber clay-press" onClick={() => { setHeardOutcome(false); onOutcomeSeen(); if (outcome.rightEarned) setMarket(true); }}>
-          {outcome.rightEarned ? 'Atlara bak' : 'Devam'}
+        <details><summary>Para nereye gitti?</summary><Bill items={outcome.bill} /></details>
+        <button type="button" className="clay-btn-amber clay-press" onClick={() => { seen(); if (outcome.hurt) setYard('care'); else if (outcome.rightEarned) setMarket(true); }}>
+          {outcome.hurt ? 'Veterinere götür' : outcome.rightEarned ? 'Atlara bak' : 'Devam'}
         </button>
       </div>
     );
@@ -143,35 +165,37 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
     const forSale = HORSES.filter((h) => !story.horses.includes(h.id)).sort((a, b) => priceOf(a.id) - priceOf(b.id));
     return (
       <div className="cs clay-screen-bg">
-        <OnBack run={() => { playUiSound('back', masterVolume, false); setMarket(false); setAsking(null); }} />
+        <OnBack run={closeMarket} />
         {asking && <OnBack run={() => setAsking(null)} />}
         <header className="cs-top">
-          <button type="button" className="clay-btn-cream clay-press" onClick={() => { playUiSound('back', masterVolume, false); setMarket(false); }} aria-label="Geri"><ArrowLeft size={22} /></button>
-          <h1>Satılık atlar</h1>
+          <button type="button" className="clay-btn-cream clay-press" onClick={closeMarket} aria-label="Geri"><ArrowLeft size={22} /></button>
+          <h1>{trading ? 'Takas' : 'Satılık atlar'}</h1>
           <b>{lira(story.money)}</b>
         </header>
         <main className="cs-market">
           <p>
-            {rights > 0
+            {trading
+              ? `${findHorse(trading)?.name} gidecek, yerine seçtiğin at gelecek. Yazan tutar, teklif düşüldükten sonraki farktır.`
+              : rights > 0
               ? `${rights} at alma hakkın var. Parası yeten atı ahırına katabilirsin.`
               : `Her ${WINS_PER_RIGHT} galibiyet bir at alma hakkı verir. ${winsToNextRight(story)} galibiyet kaldı.`}
           </p>
           {forSale.map((h) => {
-            const price = priceOf(h.id);
-            const ok = rights > 0 && story.money >= price;
+            const price = trading ? tradePrice(story, trading, h.id, winsOf(trading)) : priceOf(h.id);
+            const ok = (trading !== null || rights > 0) && story.money >= price;
             return (
               <article key={h.id}>
                 <img src={portraitOf(h.id)} alt="" />
                 <div>
                   <h2>{h.name}</h2>
                   <p>{LEG_TYPES[h.style].label}, {h.preferredDistances.join(' - ')} m, {h.preferredSurfaces.map((x) => SURFACES[x]).join(' ve ')}</p>
-                  <strong>{lira(price)}</strong>
+                  <strong>{price < 0 ? `Üstüne ${lira(-price)} alırsın` : lira(price)}</strong>
                 </div>
                 {asking === h.id ? (
-                  <button type="button" className="clay-btn-emerald clay-press" onClick={() => buy(h.id)}>Evet, al</button>
+                  <button type="button" className="clay-btn-emerald clay-press" onClick={() => buy(h.id)}>{trading ? 'Evet, takas' : 'Evet, al'}</button>
                 ) : (
                   <button type="button" className={ok ? 'clay-btn-amber clay-press' : 'off'} disabled={!ok} onClick={() => { playUiSound('tab', masterVolume, false); setAsking(h.id); }}>
-                    {ok ? 'Satın al' : rights < 1 ? 'Hak yok' : 'Para az'}
+                    {ok ? (trading ? 'Takas et' : 'Satın al') : !trading && rights < 1 ? 'Hak yok' : 'Para az'}
                   </button>
                 )}
               </article>
@@ -182,12 +206,21 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
     );
   }
 
+  if (yard) {
+    return (
+      <CareerYard
+        save={save} story={story} horseId={horse.id} horses={stable} masterVolume={masterVolume} tab={yard} onTab={setYard}
+        onHorse={(id) => put(story, id)} onStory={put} onTrade={(id) => { setTrading(id); setMarket(true); }} onBack={() => setYard(null)}
+      />
+    );
+  }
+
   return (
     <div className="cs clay-screen-bg">
       <header className="cs-top">
         <button type="button" className="clay-btn-cream clay-press" onClick={onBack} aria-label="Geri"><ArrowLeft size={22} /></button>
         <h1>Kariyer</h1>
-        <b>{lira(story.money)}</b>
+        <b>{lira(story.money)}{debt > 0 && <small>{lira(debt)} borç</small>}</b>
       </header>
 
       <main className="cs-main">
@@ -205,7 +238,7 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
         </section>
 
         <nav className="cs-horses" aria-label="Atların">
-          {story.horses.map((id) => {
+          {stable.map((id) => {
             const h = findHorse(id)!;
             return (
               <button key={id} type="button" aria-pressed={id === horse.id} onClick={() => { playUiSound('tab', masterVolume, false); put(story, id); }}>
@@ -222,6 +255,15 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
         </nav>
 
         <section className="cs-chapter">
+          <button type="button" className={`cs-yard clay-press ${care.injury ? 'hurt' : ''}`} onClick={() => { playUiSound('tab', masterVolume, false); setYard('care'); }}>
+            <HeartPulse size={26} aria-hidden="true" />
+            <span>
+              <b>Ahır işleri</b>
+              {care.injury ? `${INJURIES[care.injury.kind].name}, ${care.injury.weeks} hafta koşamaz` : `${story.week}. hafta. Kondisyon ${shapeWord(care.fit)}, ${horse.name} ${tiredWord(care.tired)}`}
+            </span>
+            <ChevronRight size={22} aria-hidden="true" />
+          </button>
+          {story.news && <p className="cs-news">{story.news.replaceAll('{at}', horse.name)}</p>}
           <div className="cs-title">
             <small>{story.season > 1 ? `${story.season}. sezon, ` : ''}{no}. bölüm</small>
             <h2>{done ? 'Tur senin' : chapter.title}</h2>
@@ -244,14 +286,18 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
           </ul>
           <p className={`cs-fit ${note.ok ? 'ok' : 'warn'}`}>{horse.name}: {note.text}</p>
           <div className="cs-go">
-            {done ? (
+            {care.injury && !done ? (
+              <button type="button" className="clay-btn-coral clay-press wide" onClick={() => { playUiSound('confirm', masterVolume, false); setYard('care'); }}>Veterinere götür</button>
+            ) : done ? (
               <button type="button" className="clay-btn-amber clay-press" onClick={() => { playUiSound('confirm', masterVolume, false); put(nextSeason(story)); }}>Yeni sezona başla</button>
             ) : (
               <button type="button" className="clay-btn-amber clay-press" onClick={race}>Koşuya çık</button>
             )}
-            <button type="button" className="clay-btn-sky clay-press" onClick={() => { playUiSound('confirm', masterVolume, false); onRace('prep', story); }}>
-              Hazırlık koşusu<small>{prep.distanceMeters} m, {lira(prep.purse)}</small>
-            </button>
+            {!care.injury && (
+              <button type="button" className="clay-btn-sky clay-press" onClick={() => { playUiSound('confirm', masterVolume, false); onRace('prep', story); }}>
+                Hazırlık koşusu<small>{prep.distanceMeters} m, {lira(prep.purse)}</small>
+              </button>
+            )}
           </div>
         </section>
 

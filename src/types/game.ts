@@ -1,6 +1,7 @@
 import type { GaugeState } from '../engine/gauge';
 import type { HorseLook } from '../data/look';
 import type { OwnHorse } from '../data/ownHorse';
+import type { InjuryKind, PlanId } from '../data/yard';
 import type { DayForm } from '../engine/raceDay';
 import type { AnnouncerLanguage } from '../engine/announcer/phrases';
 export type SurfaceType = 'turf' | 'dirt' | 'synthetic';
@@ -416,6 +417,20 @@ export interface StartGateState {
   feedbackTimer: number; // seconds shown after gate break before disappearing
 }
 
+/** How a horse of the career stable is doing. */
+export interface HorseCare {
+  /** 0 to 100, 50 being average shape. */
+  fit: number;
+  /** 0 to 100. */
+  tired: number;
+  injury?: { kind: InjuryKind; weeks: number; treated: boolean };
+  /** Week of the last training and of the last look by the vet. */
+  drilled?: number;
+  checked?: number;
+}
+export interface StableCup { id: string; name: string; value: number }
+export interface StableLedgerEntry { week: number; text: string; amount: number }
+
 /** The career story; absent until its first horse is chosen. */
 export interface StorySave {
   season: number;
@@ -438,6 +453,21 @@ export interface StorySave {
   choices: Record<number, number>;
   /** Races finished ahead of and behind the chapter's rival. */
   duels: [number, number];
+  /** Weeks since the career began: a race or a rest takes one. */
+  week: number;
+  /** Owed to the bank and to Rıza, in lira, and for how many weeks Rıza has been waiting. */
+  bank: number;
+  shark: number;
+  sharkWeeks: number;
+  /** Shape of each horse; one that is missing is rested. */
+  care: Record<string, HorseCare>;
+  /** Cups in the cabinet; a sold one is gone. */
+  cups: StableCup[];
+  plan: PlanId;
+  /** Latest first. */
+  ledger: StableLedgerEntry[];
+  /** What happened last week; `{at}` is the horse. */
+  news: string;
 }
 
 export interface CareerSaveData {
