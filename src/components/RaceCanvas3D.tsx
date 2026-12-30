@@ -25,6 +25,8 @@ import { buildRaceEnvironment } from '../engine/RaceEnvironment';
 import { HorseRig, preloadHorseGlbModel } from '../engine/HorseMeshBuilder';
 import { RaceView } from '../engine/RaceView';
 import { LINE_HOLD, ReplayControls, ReplayHud, ReplayStage } from '../engine/ReplayStage';
+import type { Announcer } from '../engine/announcer/Announcer';
+import { ENTRY_SECONDS, GateEntry } from '../engine/GateEntry';
 import { Parade, ParadeCard } from '../engine/Parade';
 import { ReplayCut, ReplayScope } from '../engine/ReplayPlayer';
 import { savedField } from '../engine/savedField';
@@ -158,6 +160,8 @@ export interface HudSnapshot {
   /** Metres before the post from which this breath lasts flat out. */
   allOutFrom?: number;
   onRail?: boolean;
+  /** Metres to the horses in front and behind and their names, whether the one in front runs in the same lane, and how fast it comes back, m/s. */
+  near?: { ahead: number; behind: number; front: string | null; chaser: string | null; aligned: boolean; closing: number; bend: boolean };
   /** What the horse makes of its rider. */
   ride?: {
     rein: number; cover: number; tactic: number; temper: number; combo: number;
@@ -204,7 +208,7 @@ export interface RaceControllerHandle {
   startReplay: (scope?: ReplayScope) => void;
   stopReplay: () => void;
   /** Films the last 400 metres, or the given stretch, into `canvas`; null when it was called off. */
-  filmRace: (canvas: HTMLCanvasElement, caption: ClipCaption, onProgress: (done: number) => void, cut?: ReplayCut) => Promise<Blob | null>;
+  filmRace: (canvas: HTMLCanvasElement, caption: ClipCaption, onProgress: (done: number) => void, cut?: ReplayCut, voice?: boolean) => Promise<Blob | null>;
   cancelFilm: () => void;
   replay: ReplayControls | null;
   toggleMute: () => boolean;
@@ -235,7 +239,10 @@ interface RaceCanvas3DProps {
 }
 
 const CAMERA_CYCLE: CameraMode[] = ['director', 'follow', 'drone', 'jockey', 'tv', 'orbit360'];
-const INTRO_SECONDS = 5.2;
+/** Two and a half seconds of the stands, the horses going in, and as long again before the closed gates. */
+const STANDS_SECONDS = 2.5;
+const GATES_SECONDS = 2.5;
+const INTRO_SECONDS = STANDS_SECONDS + ENTRY_SECONDS + GATES_SECONDS;
 const CAMERA_KEY = 'horsetjk_camera';
 const PHOTO_SECONDS = 6;
 const WINNER_SECONDS = 3.6;
@@ -653,8 +660,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     window.addEventListener('click', unlockAudio, { capture: true, passive: true });
 
     /** The film being made of the finish, fed with every picture drawn. */
-    let filmCalledOff = false;
-    let film: { clip: FinishClip; onProgress: (done: number) => void } | null = null;
+    let filmRun = 0;
+    /** Settles when the film before has packed up; asked for again, the next one waits for that. */
+    let studio: Promise<unknown> = Promise.resolve();
+    let film: { clip: FinishClip; onProgress: (done: number) => void; caller: Announcer | null } | null = null;
     const startReplay = (scope: ReplayScope = 'finish') => {
       if (sim.replayFrames.length < 2) return;
       ensureStage().start(scope);
@@ -777,14 +786,23 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       },
       startReplay,
       stopReplay,
-      filmRace: async (canvas, caption, onProgress, cut) => {
-        if (film || sim.replayFrames.length < 2) return null;
-        filmCalledOff = false;
-        const sound = audio.openTap();
+      filmRace: async (canvas, caption, onProgress, cut, voice = true) => {
+        const run = ++filmRun;
+        const before = studio;
+        let packedUp = () => {};
+        studio = new Promise<void>((resolve) => (packedUp = resolve));
+        await before;
+        if (disposed || run !== filmRun || sim.replayFrames.length < 2) {
+          packedUp();
+          return null;
+        }
+        const sound = audio.openTap(voice);
+        let caller: Announcer | null = null;
         const density = renderer.getPixelRatio();
         try {
+          if (voice) caller = await raceController.callFilm(settingsRef.current);
           const clip = await FinishClip.create(canvas, caption, sound?.stream ?? null);
-          if (disposed || filmCalledOff) {
+          if (disposed || run !== filmRun) {
             clip.cancel();
             return null;
           }
@@ -795,9 +813,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           camera.updateProjectionMatrix();
           if (cut && replayRef.current) replayRef.current.startCut(cut);
           else startReplay('clip');
-          film = { clip, onProgress };
+          film = { clip, onProgress, caller };
           return await clip.done;
         } finally {
+          caller?.reset();
           sound?.close();
           if (film) {
             film = null;
@@ -809,10 +828,11 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               fitScreen();
             }
           }
+          packedUp();
         }
       },
       cancelFilm: () => {
-        filmCalledOff = true;
+        filmRun += 1;
         film?.clip.cancel();
       },
       get replay() {
@@ -833,6 +853,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         if (introRemaining <= 0) return;
         introRemaining = 0;
         parade = null;
+        gatesShut();
         raceController.announcer.reset();
         camDirector.endShot();
       },
@@ -922,12 +943,32 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let introRemaining = raceConfig.online || settingsRef.current.reducedCameraMotion || !settingsRef.current.cinematicOvertakes ? 0 : INTRO_SECONDS;
     let introShot = 0;
     let parade = introRemaining > 0 && !callbacksRef.current.tutorialHook ? Parade.of(view.horses, raceConfig.raceName, sim.track, raceConfig.distanceMeters) : null;
+    let entry: GateEntry | null = null;
+    const gatesShut = () => {
+      if (!entry) return;
+      entry = null;
+      view.horses.forEach((h) => sceneBundle.openTail(h.gateNumber, 0));
+    };
     const presentHorse = () => {
       const h = parade?.horse;
       if (!parade || !h) return;
       parade.pose();
       camDirector.playShot({ kind: 'parade', subject: h }, 12);
       raceController.announcer.introduce(h, parade.remark());
+    };
+    const neighbours = (player: HorseSimState, field: readonly HorseSimState[]): HudSnapshot['near'] => {
+      let front: HorseSimState | null = null;
+      let chaser: HorseSimState | null = null;
+      for (const h of field) {
+        if (h.id === player.id || h.finished) continue;
+        if (h.distance >= player.distance) front = !front || h.distance < front.distance ? h : front;
+        else chaser = !chaser || h.distance > chaser.distance ? h : chaser;
+      }
+      return {
+        ahead: front ? front.distance - player.distance : 999, behind: chaser ? player.distance - chaser.distance : 999,
+        front: front?.profile.name ?? null, chaser: chaser?.profile.name ?? null,
+        aligned: !!front && Math.abs(front.lane - player.lane) < 1.6, closing: front ? player.speedMs - front.speedMs : 0, bend: Math.abs(player.curvature) > 0.003,
+      };
     };
     let rideEvent: HudSnapshot['rideEvent'] = null;
     let rushUntil = 0;
@@ -961,7 +1002,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         },
       };
     };
-    const banter = new BanterDirector(raceConfig.weather, sim.horses, raceConfig.distanceMeters);
+    const banter = new BanterDirector(raceConfig.weather, sim.horses, raceConfig.distanceMeters, raceConfig.surface);
     const bubbles = bubbleLayerRef.current ? new BanterBubbles(bubbleLayerRef.current) : null;
     banter.onLine = (line) => {
       const speaker = view.horses.find((h) => h.id === line.speakerId);
@@ -1289,16 +1330,16 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         } else {
           // Live Race Fixed-Timestep Simulation
           introRef.current = introRemaining > 0;
-          if (parade && introShot === 1 && introRemaining - dt <= INTRO_SECONDS * 0.52) {
+          if (parade && introShot === 1 && introRemaining - dt <= INTRO_SECONDS - STANDS_SECONDS) {
             // Between the stands and the gates every horse has its moment
             if (parade.advance(dt, raceController.announcer.speaking)) view.borrow(presentHorse);
             if (parade.done) parade = null;
           } else if (introRemaining > 0) {
             introRemaining -= dt;
-            const wantShot = introRemaining > INTRO_SECONDS * 0.52 ? 1 : 2;
+            const wantShot = introRemaining > INTRO_SECONDS - STANDS_SECONDS ? 1 : introRemaining > GATES_SECONDS ? 2 : 3;
             if (wantShot !== introShot && introRemaining > 0) {
               introShot = wantShot;
-              if (wantShot === 2) audio.playHorseCall('whinny', 0.8);
+              if (wantShot === 3) audio.playHorseCall('whinny', 0.8);
               if (wantShot === 1) {
                 camDirector.playShot(
                   { kind: 'grandstand', focus: sceneBundle.finishLinePos, headingRad: sceneBundle.finishLineHeading },
@@ -1308,7 +1349,16 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
                   skyLine(raceConfig.weather),
                   goingLine(raceConfig.trackCondition ?? usualGoing(raceConfig.weather)),
                 ]);
+              } else if (wantShot === 2) {
+                entry = new GateEntry(view.horses, sim.track);
+                const own = sim.track.sampleHorsePosition(0, sim.getPlayerHorse().lane);
+                camDirector.playShot(
+                  { kind: 'loading', focus: new THREE.Vector3(own.x, own.y, own.z), headingRad: own.headingRad, side: sim.getPlayerHorse().gateNumber < sim.track.config.laneCount / 2 ? 1 : -1 },
+                  INTRO_SECONDS
+                );
+                raceController.announcer.atTheGates();
               } else {
+                gatesShut();
                 camDirector.playShot(
                   {
                     kind: 'gates',
@@ -1318,9 +1368,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
                   },
                   INTRO_SECONDS
                 );
-                raceController.announcer.atTheGates();
                 if (banterOn()) banter.gateChat(view.of(sim.getPlayerHorse()));
               }
+            }
+            if (entry) {
+              for (const h of entry.advance(dt)) audio.playLatch(h.isPlayer ? 1 : 0.35);
+              for (const h of view.horses) sceneBundle.openTail(h.gateNumber, entry.doorOf(h.gateNumber));
             }
             if (introRemaining <= 0) camDirector.endShot();
           } else {
@@ -1384,6 +1437,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               else if (kind === 'whip_off') camDirector.kick(0.55);
               else if (kind === 'perfect' || kind === 'threaded') camDirector.kick(0.35);
               if (banterOn() && (kind === 'balk' || kind === 'burnout')) banter.protest(view.of(sim.getPlayerHorse()), kind === 'balk' ? 'sulk' : 'spent');
+              if (kind === 'sling' || kind === 'launch_perfect') banter.tell(kind === 'sling' ? 'sling' : 'launch', 4);
+              if (kind === 'deep_breath') banter.tell('deep', 4);
             }
             for (const ev of sim.events.signatureEvents) announceSignature(view.of(ev.horse), view.of(sim.getPlayerHorse()));
 
@@ -1398,6 +1453,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
 
           view.live(accumulator / FIXED_DT);
           if (parade?.horse) view.borrow(() => parade?.pose());
+          else if (entry) view.borrow(() => entry?.pose());
           clock += dt * timeScale;
           frameTick++;
           const field = view.horses;
@@ -1412,7 +1468,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           rigs.pose(field, {
             camera: camera.position, clock, remaining: raceConfig.distanceMeters - leader.distance, wetness: sim.dynamicWeather.trackWetness, surface: raceConfig.surface,
             everyDetail: sim.phase === 'cooldown' || sim.phase === 'countdown', eyesOf: isJockeyPov ? player.id : null,
-            sink: sim.phase === 'countdown' ? 0 : sceneBundle.hoofSink, talk: (h) => banter.poseFor(h),
+            sink: sim.phase === 'countdown' ? 0 : sceneBundle.hoofSink, muzzles: sceneBundle.muzzles, talk: (h) => banter.poseFor(h),
           });
 
           if (introRef.current && introShot === 1) _focusVec.copy(sceneBundle.finishLinePos);
@@ -1699,7 +1755,11 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       markOwnHorse();
       nameRiders();
       // Copied in the same turn as it was drawn: a moment later the picture is gone from the canvas
-      if (film && replayRef.current) film.onProgress(film.clip.frame(renderer.domElement, mirrored, replayRef.current.hud(), dt));
+      if (film && replayRef.current) {
+        const tape = replayRef.current.hud();
+        if (film.caller) raceController.callTape(film.caller, dt, view.horses, tape.raceTimeSec, tape.progress >= 1);
+        film.onProgress(film.clip.frame(renderer.domElement, mirrored, tape, dt, film.caller?.speaking ?? false));
+      }
 
       // Emit HUD snapshot at ~22 Hz
       if (now - lastHudEmit > 45) {
@@ -1827,6 +1887,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           breathDue: breathDue(Math.max(0, raceConfig.distanceMeters - player.distance), raceConfig.distanceMeters, sim.stretchMeters),
           allOutFrom: allOutFrom(player.stamina),
           onRail: player.onRail,
+          near: neighbours(player, view.horses),
           ride: {
             rein: player.ride.rein, cover: player.ride.cover, tactic: player.ride.tactic, temper: player.ride.temper, combo: player.ride.combo,
             balking: player.ride.balk > 0, burnout: player.ride.burnout, fighting: sim.isFighting(player),

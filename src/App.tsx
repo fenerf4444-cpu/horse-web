@@ -251,6 +251,7 @@ export default function App() {
   const [inReplay, setInReplay] = useState(false);
   /** The last 400 metres are being filmed for sharing, so no menu music over them. */
   const [filming, setFilming] = useState(false);
+  const films = useRef(0);
   const [replayState, setReplayState] = useState<ReplayState | null>(null);
   const [quickSettings, setQuickSettings] = useState(false);
   const [transitionBanner, setTransitionBanner] = useState<string | null>(null);
@@ -941,12 +942,13 @@ export default function App() {
 
   const film = useMemo<FilmMaker>(
     () => ({
-      make: async (canvas, caption, onProgress, cut) => {
+      make: async (canvas, caption, onProgress, cut, voice) => {
+        const run = ++films.current;
         setFilming(true);
         try {
-          return (await controllerRef.current?.filmRace(canvas, caption, onProgress, cut)) ?? null;
+          return (await controllerRef.current?.filmRace(canvas, caption, onProgress, cut, voice)) ?? null;
         } finally {
-          setFilming(false);
+          if (run === films.current) setFilming(false);
         }
       },
       cancel: () => controllerRef.current?.cancelFilm(),

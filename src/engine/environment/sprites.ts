@@ -23,23 +23,28 @@ const BILLBOARD = /* glsl */ `
   vec3 side = normalize(vec3(toCam.z, 0.0, -toCam.x) + 1e-5);
 `;
 
-const TREE_CELLS: Record<string, { cell: number; height: number; aspect: number }> = {
-  cypress: { cell: 0, height: 13, aspect: 1 },
-  poplar: { cell: 1, height: 18, aspect: 1 },
-  pine: { cell: 2, height: 12, aspect: 1 },
-  palm: { cell: 3, height: 11, aspect: 1 },
-  broad: { cell: 4, height: 13, aspect: 1 },
-  olive: { cell: 5, height: 8, aspect: 1 },
-  young: { cell: 6, height: 8, aspect: 1 },
-  bush: { cell: 7, height: 3.2, aspect: 1 },
+/** Cells of the 4 by 4 picture: rendered from scanned trees, with their own shade baked in. The last row stands bare for the winter. */
+const TREE_CELLS: Record<string, { cell: number; height: number; bare?: number }> = {
+  cypress: { cell: 0, height: 14 },
+  poplar: { cell: 1, height: 19 },
+  pine: { cell: 2, height: 17 },
+  palm: { cell: 3, height: 11 },
+  broad: { cell: 4, height: 16, bare: 12 },
+  olive: { cell: 5, height: 9, bare: 14 },
+  young: { cell: 6, height: 12, bare: 13 },
+  bush: { cell: 7, height: 4.6, bare: 15 },
+  spread: { cell: 8, height: 11, bare: 14 },
+  tall: { cell: 9, height: 17, bare: 12 },
+  hedge: { cell: 10, height: 6.2 },
+  wild: { cell: 11, height: 10, bare: 13 },
 };
 
 const FOLIAGE: Record<HippodromeConfig['foliageType'], string[]> = {
-  cypress: ['cypress', 'broad', 'cypress', 'olive', 'pine'],
-  pine: ['pine', 'pine', 'cypress', 'broad'],
-  palm: ['palm', 'palm', 'olive', 'broad', 'cypress'],
-  poplar: ['poplar', 'poplar', 'broad', 'young'],
-  mixed: ['broad', 'poplar', 'young', 'pine', 'olive'],
+  cypress: ['cypress', 'broad', 'cypress', 'olive', 'pine', 'tall'],
+  pine: ['pine', 'pine', 'cypress', 'broad', 'spread'],
+  palm: ['palm', 'pine', 'olive', 'spread', 'cypress'],
+  poplar: ['poplar', 'poplar', 'tall', 'young'],
+  mixed: ['broad', 'poplar', 'young', 'pine', 'tall', 'wild'],
 };
 
 export function createTrees(params: {
@@ -59,7 +64,11 @@ export function createTrees(params: {
   const add = (x: number, z: number, kind: string, k = 1) => {
     const t = TREE_CELLS[kind];
     pos.push(x, 0, z);
-    dat.push(t.height * k * (0.8 + rnd() * 0.45), t.cell, rnd(), rnd() < 0.5 ? -1 : 1);
+    // In the snow most leaf trees stand bare, and only the evergreens carry their load
+    const cell = atmosphere.snow && t.bare !== undefined && rnd() < 0.8 ? t.bare : t.cell;
+    // Trees of one row are not of one age
+    const grown = kind === 'hedge' ? 0.92 + rnd() * 0.16 : 0.68 + rnd() * rnd() * 0.35 + rnd() * 0.42;
+    dat.push(t.height * k * grown, cell, rnd(), rnd() < 0.5 ? -1 : 1);
   };
   const onInfield = (x: number, z: number, kind: string, k: number) => {
     if (track.lateralAt(x, z) < -halfW - 26) add(x, z, kind, k);
@@ -76,7 +85,7 @@ export function createTrees(params: {
   }
   // Woods all round: a dense edge a few rows deep, so the course runs through a clearing
   const open = hippo.landmark !== undefined;
-  const wood = open ? kinds : ['broad', 'pine', 'broad', 'young', kinds[0], 'broad'];
+  const wood = open ? kinds : ['broad', 'pine', 'tall', 'young', kinds[0], 'wild', 'broad', 'spread', 'tall'];
   // Where the country itself is the sight, the trees stand apart and leave the view free
   const rows = open ? 1 : density > 0.9 ? 4 : density > 0.6 ? 3 : 2;
   for (let row = 0; row < rows; row++) {
@@ -108,7 +117,7 @@ export function createTrees(params: {
   for (let s = 0; s < track.lapLength; s += 3.1 / Math.max(0.6, density)) {
     const p = track.sampleCenterline(s);
     const lat = -halfW - 20.5;
-    add(p.x + p.normalX * lat, p.z + p.normalZ * lat, 'bush', 0.62);
+    add(p.x + p.normalX * lat, p.z + p.normalZ * lat, 'hedge', 0.62);
     if (!p.isHomeStraight && rnd() < 0.55) {
       const o = halfW + 7 + rnd() * 5;
       add(p.x + p.normalX * o, p.z + p.normalZ * o, 'bush', 0.7);
@@ -123,7 +132,7 @@ export function createTrees(params: {
     fog: true,
     uniforms: THREE.UniformsUtils.merge([
       THREE.UniformsLib.fog,
-      { tMap: { value: null }, uLight: { value: new THREE.Color(atmosphere.spriteLight) } },
+      { tMap: { value: null }, uLight: { value: new THREE.Color(atmosphere.spriteLight) }, uSnow: { value: atmosphere.snow ? 1 : 0 } },
     ]),
     vertexShader: /* glsl */ `
       #include <common>
@@ -134,8 +143,8 @@ export function createTrees(params: {
         float h = iDat.x;
         float sway = sin(uTime * (0.9 + iDat.z * 0.5) + iPos.x * 0.3 + iPos.z * 0.2) * 0.016 * uWind * uv.y * uv.y * h;
         vec3 w = iPos + side * (position.x * h * 1.02 + sway) + vec3(0.0, position.y * h - 0.05, 0.0);
-        vec2 cell = vec2(mod(iDat.y, 4.0), 1.0 - floor(iDat.y / 4.0));
-        vUv = (cell + vec2(iDat.w > 0.0 ? uv.x : 1.0 - uv.x, uv.y * 0.99 + 0.005)) * vec2(0.25, 0.5);
+        vec2 cell = vec2(mod(iDat.y, 4.0), 3.0 - floor(iDat.y / 4.0));
+        vUv = (cell + vec2(iDat.w > 0.0 ? uv.x : 1.0 - uv.x, uv.y * 0.99 + 0.005)) * 0.25;
         vTint = vec2(iDat.z, fract(iDat.z * 7.3)); vY = uv.y;
         vec4 mvPosition = viewMatrix * vec4(w, 1.0);
         gl_Position = projectionMatrix * mvPosition;
@@ -144,13 +153,24 @@ export function createTrees(params: {
     fragmentShader: /* glsl */ `
       #include <common>
       #include <fog_pars_fragment>
-      uniform sampler2D tMap; uniform vec3 uLight; varying vec2 vUv; varying vec2 vTint; varying float vY;
+      uniform sampler2D tMap; uniform vec3 uLight; uniform float uSnow; varying vec2 vUv; varying vec2 vTint; varying float vY;
       void main() {
         vec4 t = texture2D(tMap, vUv);
-        float a = (t.a - 0.42) / max(fwidth(t.a), 0.0001) + 0.5;
+        // Far away the leaves average out: hold on to the crown instead of letting it thin to nothing
+        vec2 px = max(fwidth(vUv) * 2048.0, vec2(1.0));
+        float lod = log2(max(px.x, px.y));
+        float cover = t.a * (1.0 + lod * 0.28);
+        float a = (cover - 0.42) / max(fwidth(cover), 0.0001) + 0.5;
         if (a < 0.5) discard;
-        vec3 c = t.rgb * uLight * mix(vec3(0.80, 0.88, 0.84), vec3(1.28, 1.14, 0.86), vTint.x) * (0.85 + 0.3 * vTint.y);
-        c *= 0.62 + 0.55 * smoothstep(0.0, 0.8, vY);
+        vec3 c = t.rgb * uLight * mix(vec3(0.84, 0.92, 0.86), vec3(1.18, 1.08, 0.88), vTint.x) * (0.84 + 0.3 * vTint.y);
+        c *= 0.72 + 0.42 * smoothstep(0.0, 0.8, vY);
+        if (uSnow > 0.5) {
+          // Snow lies on whatever looks up: the lit side of every branch, and the rim of the crown against the sky
+          float open = 1.0 - texture2D(tMap, vUv + vec2(0.0, 0.0035)).a;
+          float lit = dot(t.rgb, vec3(0.35, 0.5, 0.15));
+          float load = clamp(smoothstep(0.20, 0.42, lit) * 0.85 + open * 0.8, 0.0, 1.0) * (0.45 + 0.55 * smoothstep(0.02, 0.35, vY));
+          c = mix(c * vec3(0.72, 0.78, 0.86), uLight * vec3(0.60, 0.64, 0.70), load);
+        }
         gl_FragColor = vec4(c * 1.35, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -372,6 +392,7 @@ export function createGrass(params: {
       {
         tMap: { value: null },
         uLight: { value: new THREE.Color(atmosphere.spriteLight) },
+        uSnow: { value: atmosphere.snow ? 1 : 0 },
         tLateral: { value: null },
         uReach: { value: lateral.reach },
         uHalfW: { value: halfW },
@@ -395,11 +416,13 @@ export function createGrass(params: {
         keep *= (1.0 - apron) * (1.0 - max(race, inner));
         float d = distance(p, cameraPosition.xz);
         keep *= 1.0 - smoothstep(R * 1.2, R * 1.75, d);
-        float h = 0.24 * (0.6 + 0.7 * iRnd.z) * step(0.05, keep) * keep;
+        float edge = exp(-pow((abs(lat) - uHalfW - 0.9) / 1.1, 2.0));
+        float clump = 0.55 + 0.75 * fract(sin(dot(floor(p * 0.6), vec2(12.9898, 78.233))) * 43758.5453);
+        float h = (0.13 + 0.17 * edge) * clump * (0.6 + 0.7 * iRnd.z) * step(0.05, keep) * keep;
         float a = iRnd.w * 3.14159;
         vec3 side = vec3(cos(a), 0.0, sin(a));
         float bend = sin(uTime * 2.4 + p.x * 0.7 + p.y * 0.9) * 0.05 * uWind * uv.y;
-        vec3 w = vec3(p.x, 0.0, p.y) + side * (position.x * 0.52 + bend) + vec3(0.0, position.y * h, 0.0);
+        vec3 w = vec3(p.x, 0.0, p.y) + side * (position.x * (0.34 + 0.3 * iRnd.z) + bend) + vec3(0.0, position.y * h, 0.0);
         vUv = uv; vV = iRnd.z;
         vec4 mvPosition = viewMatrix * vec4(w, 1.0);
         gl_Position = projectionMatrix * mvPosition;
@@ -408,11 +431,13 @@ export function createGrass(params: {
     fragmentShader: /* glsl */ `
       #include <common>
       #include <fog_pars_fragment>
-      uniform sampler2D tMap; uniform vec3 uLight; varying vec2 vUv; varying float vV;
+      uniform sampler2D tMap; uniform vec3 uLight; uniform float uSnow; varying vec2 vUv; varying float vV;
       void main() {
         vec4 t = texture2D(tMap, vUv);
         if (t.a < 0.4) discard;
-        vec3 c = mix(vec3(0.055, 0.15, 0.03), vec3(0.11, 0.20, 0.05), vV) * (0.45 + 1.05 * vUv.y) * (0.6 + t.r * 0.6);
+        vec3 c = mix(vec3(0.075, 0.165, 0.03), vec3(0.17, 0.235, 0.06), vV) * (0.5 + 0.95 * vUv.y) * (0.6 + t.r * 0.6);
+        if (vV > 0.93) c = vec3(0.34, 0.30, 0.15) * (0.5 + 0.6 * vUv.y);
+        c = mix(c, vec3(0.62, 0.67, 0.74), uSnow * smoothstep(0.25, 0.8, vUv.y) * 0.85);
         gl_FragColor = vec4(c * uLight * 1.45, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

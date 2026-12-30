@@ -106,8 +106,10 @@ function crestLine(body: THREE.BufferGeometry): (x: number) => number {
 }
 
 /** Hairs drawn for every lock that is simulated, and the steps along each of them. */
-const HAIRS = 7;
-const STEPS = 12;
+const HAIRS = 18;
+const STEPS = 10;
+/** So many neighbouring locks make one wisp: they fall the same way and run together towards the tip. */
+const WISP = 6;
 
 /**
  * The locks move as chains of a few points; the graphics card lays a sheaf of single, tapering hairs along each chain.
@@ -121,7 +123,7 @@ function hairMaterial(color: THREE.Color, chains: THREE.DataTexture): THREE.Mesh
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', /* glsl */ `#include <common>
         // aHair: edge, way along, lock, chance. aSheaf: place across, place in depth, length, half width of the lock.
-        attribute vec4 aHair, aSheaf; varying vec3 vLock; uniform sampler2D tChain; vec3 hairAt;
+        attribute vec4 aHair, aSheaf; varying vec3 vLock; varying float vShade; uniform sampler2D tChain; vec3 hairAt;
         vec3 link(int j) { return texelFetch(tChain, ivec2(clamp(j, 0, ${POINTS - 1}), int(aHair.z)), 0).xyz; }
         vec3 chain(float t) {
           float f = t * ${(POINTS - 1).toFixed(1)}; int j = int(min(floor(f), ${(POINTS - 2).toFixed(1)})); float k = f - float(j);
@@ -133,28 +135,33 @@ function hairMaterial(color: THREE.Color, chains: THREE.DataTexture): THREE.Mesh
         hairAt = chain(run); vec3 thread = normalize(chain(min(run + .04, 1.)) - chain(max(run - .04, 0.)) + vec3(0., 1e-6, 0.));
         vec3 toEye = normalize(vec3(${EYE.x}, ${EYE.y}, ${EYE.z}) - hairAt), across = normalize(cross(toEye, thread)), out_ = cross(thread, across);
         // Bound at the root, open in the middle, drawn together again towards the tip; no hair runs quite like the next
-        float open = aSheaf.w * (.45 + 2.1 * t * (1.25 - t));
-        float wave = sin(t * (7. + 5. * aHair.w) + aHair.w * 40.) * t;
-        hairAt += across * (aSheaf.x * open + wave * .0032) + out_ * (aSheaf.y * open * .8 + cos(t * 9. + aHair.w * 60.) * t * .002);
-        float thick = (.00058 + .00062 * fract(aHair.w * 7.3)) * (1. - .85 * t * t);
+        float open = aSheaf.w * (.6 + 1.7 * t - 1.35 * t * t);
+        float wisp = floor(aHair.z / float(${WISP}));
+        float wave = sin(t * 6.5 + wisp * 2.1) * t * .7 + sin(t * (7. + 5. * aHair.w) + aHair.w * 40.) * t * .4;
+        hairAt += across * (aSheaf.x * open + wave * .0032) + out_ * (aSheaf.y * open * .8 * smoothstep(0., .22, t) + cos(t * 9. + aHair.w * 60.) * t * .0012);
+        float thick = (.00032 + .00034 * fract(aHair.w * 7.3)) * (1. - .8 * t * t);
+        // Hairs at the bottom of the sheaf lie in the shade of those above
+        vShade = mix(.6, 1., smoothstep(-.8, .5, aSheaf.y)) * (.92 + .16 * fract(sin(wisp * 12.99) * 43.7));
         hairAt += across * aHair.x * thick;
         vLock = vec3(aHair.x * .5, run, aHair.w);
+        // Thin where it leaves the skin, so the parting is a soft line
+        hairAt -= across * aHair.x * thick * .7 * (1. - smoothstep(0., .1, t));
         vec3 objectNormal = normalize(out_ + across * (aSheaf.x * .75 + aHair.x * .3));`)
       .replace('#include <begin_vertex>', 'vec3 transformed = hairAt;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${HAIR_SHINE}`)
       .replace('#include <opaque_fragment>', 'outgoingLight += hairShine(normal, vLock.xy, uHair, hStrand) * smoothstep(.0, .3, vLock.y);\n#include <opaque_fragment>')
-      .replace('#include <common>', '#include <common>\n varying vec3 vLock; uniform vec3 uHair; float hStrand;')
+      .replace('#include <common>', '#include <common>\n varying vec3 vLock; varying float vShade; uniform vec3 uHair; float hStrand;')
       .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
         float run = vLock.y; hStrand = fract(vLock.z * 11.7);
         // Deep shade between the roots; now and then a hair that the sun has bleached
-        diffuseColor.rgb = uHair * (.35 + .95 * hStrand * hStrand) * (.22 + .85 * run);
-        diffuseColor.rgb += (uHair * .8 + vec3(.012, .007, .0035)) * run * step(.86, fract(vLock.z * 17.));`)
+        diffuseColor.rgb = uHair * (.62 + .5 * hStrand) * (.5 + .55 * run) * vShade;
+        diffuseColor.rgb += (uHair * .28 + vec3(.006, .004, .002)) * run * step(.88, fract(vLock.z * 17.));`)
       // Hair shades as one mass that faces the sky, with only a little of the single lock in it
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        normal = normalize(mix(normalize(mat3(viewMatrix) * vec3(0., 1., 0.)), normal, .5));`);
+        normal = normalize(mix(normalize(mat3(viewMatrix) * vec3(0., 1., 0.)), normal, .3));`);
   };
-  mat.customProgramCacheKey = () => 'hrs-saddle-hair-5';
+  mat.customProgramCacheKey = () => 'hrs-saddle-hair-8';
   return mat;
 }
 
@@ -184,8 +191,11 @@ export function createSaddleView(body: THREE.BufferGeometry, hair: THREE.Color, 
   const link = new Float32Array(LOCKS);
   const width = new Float32Array(LOCKS);
   const swing = new Float32Array(LOCKS);
+  // What the locks of one wisp have in common
+  let fallBack = 0, fallUp = 0, fallOver = 1, length = 0;
   for (let i = 0; i < LOCKS; i++) {
     const tuft = i >= MANE;
+    if (i % WISP === 0) [fallBack, fallUp, fallOver, length] = [rnd(), rnd(), rnd() < 0.96 ? 1 : -1, rnd()];
     if (tuft) {
       roots.push(new THREE.Vector3(1.165 + rnd() * 0.03, crest(1.165) - 0.002, (rnd() - 0.5) * 0.07));
       rest.push(new THREE.Vector3(-0.1 + rnd() * 0.75, 0.75, (rnd() - 0.5) * 1.1).normalize());
@@ -193,21 +203,20 @@ export function createSaddleView(body: THREE.BufferGeometry, hair: THREE.Color, 
       width[i] = 0.004 + rnd() * 0.004;
     } else {
       const x = 0.5 + ((i + rnd() * 0.8) / MANE) * 0.66;
-      roots.push(new THREE.Vector3(x, crest(x) - 0.001, (rnd() - 0.35) * 0.03));
+      roots.push(new THREE.Vector3(x, crest(x) - 0.004, (rnd() - 0.4) * 0.03));
       // Nearly all of it falls to the right, as a mane is trained
-      const over = rnd() < 0.93 ? 1 : -1;
-      rest.push(new THREE.Vector3(-0.45 - rnd() * 0.3, 0.28 + rnd() * 0.3, over * (0.75 + rnd() * 0.3)).normalize());
-      // One in nine is a flyaway: a few long hairs that will not lie with the rest
-      const stray = i % 9 === 0;
-      link[i] = (0.14 + rnd() * 0.12 + (stray ? 0.04 : 0)) / (POINTS - 1);
-      width[i] = stray ? 0.012 : 0.0045 + rnd() * 0.006;
-      if (stray) rest[i].y += 0.35;
+      rest.push(new THREE.Vector3(-0.32 - fallBack * 0.3 - rnd() * 0.08, 0.2 + fallUp * 0.16 + rnd() * 0.08, fallOver * (0.9 + rnd() * 0.12)).normalize());
+      // Here and there a few hairs will not lie with the rest
+      const stray = i % 25 === 0;
+      link[i] = (0.16 + length * 0.05 + rnd() * 0.09) / (POINTS - 1);
+      width[i] = stray ? 0.009 : 0.005 + rnd() * 0.005;
+      if (stray) rest[i].y += 0.22;
     }
     skins.push(skinAt(roots[i]));
     // A trimmed mane keeps its body and loses its length
     link[i] *= cut;
     // Neighbouring hairs belong to one lock and move together
-    swing[i] = Math.floor(i / 6) * 2.4 + rnd() * 0.7;
+    swing[i] = Math.floor(i / WISP) * 2.4 + rnd() * 0.25;
   }
   const now = new Float32Array(LOCKS * POINTS * 3);
   const old = new Float32Array(LOCKS * POINTS * 3);
@@ -221,7 +230,7 @@ export function createSaddleView(body: THREE.BufferGeometry, hair: THREE.Color, 
       const chance = rnd();
       const across = (n + 0.5 + (rnd() - 0.5) * 0.9) / HAIRS * 2 - 1;
       const deep = (rnd() - 0.5) * 1.6;
-      const long = 0.68 + 0.32 * rnd();
+      const long = 0.6 + 0.4 * rnd();
       for (let j = 0; j < STEPS; j++) {
         for (const e of [-1, 1]) {
           aHair.set([e, j / (STEPS - 1), i, chance], v * 4);
@@ -292,7 +301,7 @@ export function createSaddleView(body: THREE.BufferGeometry, hair: THREE.Color, 
     const go = smooth(f.speedMs, 1, 14);
     const beat = Math.sin(f.phase * Math.PI * 2 + 0.6);
     // Carried up as the forehand rises, thrown back down as it lands
-    const lift = go * (beat * 17 + 3) * (1 - 0.35 * f.wet);
+    const lift = go * (beat * 9 + 0.5) * (1 - 0.35 * f.wet);
     const keep = Math.exp(-(4.5 + 3 * f.wet) * h);
     for (let i = 0; i < LOCKS; i++) {
       const o = i * POINTS * 3;
@@ -303,14 +312,14 @@ export function createSaddleView(body: THREE.BufferGeometry, hair: THREE.Color, 
       now[o + 2] = _a.z;
       // The first link stands the way the hair grows
       _dir.copy(rest[i]);
-      const gust = Math.sin(t * (11 + (Math.floor(i / 6) % 7)) + swing[i]);
+      const gust = Math.sin(t * (11 + (Math.floor(i / WISP) % 7)) + swing[i]);
       const flick = Math.sin(t * 5.3 + swing[i] * 0.5);
       for (let j = 1; j < POINTS; j++) {
         const p = o + j * 3;
         const k = j / (POINTS - 1);
-        const ax = -wind * (0.55 + 0.45 * k) * (1 + 0.35 * gust);
-        const ay = -9.8 + lift * (0.4 + 0.6 * k) + go * 5 * gust;
-        const az = (tuft ? 0 : 5 * Math.sign(rest[i].z)) + go * (9 * flick + 6 * gust) - f.lateral * 4;
+        const ax = -wind * (0.55 + 0.45 * k) * (0.62 + 0.2 * gust);
+        const ay = -9.8 + lift * (0.4 + 0.6 * k) + go * 2.5 * gust;
+        const az = (tuft ? 0 : 10 * Math.sign(rest[i].z)) + go * (3.5 * flick + 2 * gust) - f.lateral * 4;
         const vx = (now[p] - old[p]) * keep;
         const vy = (now[p + 1] - old[p + 1]) * keep;
         const vz = (now[p + 2] - old[p + 2]) * keep;
@@ -330,6 +339,15 @@ export function createSaddleView(body: THREE.BufferGeometry, hair: THREE.Color, 
         if (deep > -0.004 && !tuft) {
           const half = Math.min(0.105, 0.016 + deep * 0.62);
           if (Math.abs(now[p + 2]) < half) now[p + 2] = (now[p + 2] < 0 ? -1 : 1) * half;
+        }
+      }
+      // The hairs of a wisp cling to its middle one, the more so the nearer to the tip
+      const lead = (Math.floor(i / WISP) * WISP + (WISP >> 1)) * POINTS * 3;
+      if (lead !== o && lead < now.length) {
+        for (let j = 2; j < POINTS; j++) {
+          const k = j / (POINTS - 1);
+          const apart = 1 - 0.35 * k;
+          for (let a = 0; a < 3; a++) now[o + j * 3 + a] += (now[lead + j * 3 + a] + (now[o + a] - now[lead + a]) * apart - now[o + j * 3 + a]) * 0.1 * k;
         }
       }
       for (let it = 0; it < 2; it++) {

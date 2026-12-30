@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CameraMode, HorseSimState, ReplayFrame, SurfaceType } from '../types/game';
-import { CameraDirector } from './CameraDirector';
+import { CameraDirector, DirectorAngle } from './CameraDirector';
 import { FieldRigs } from './FieldRigs';
 import { RaceView } from './RaceView';
 import { RaceEnvironment } from './RaceEnvironment';
@@ -20,6 +20,10 @@ export interface ReplayHud {
   autoCamera: boolean;
   raceTimeSec: number;
   remaining: number;
+  /** Counts the shots of a film. */
+  shot: number;
+  /** The film has reached the camera on the line. */
+  mirror: boolean;
   /** Placing at this moment of the tape. */
   order: { id: string; name: string; silk: string; isPlayer: boolean }[];
 }
@@ -46,8 +50,17 @@ const PROGRAMME: [number, CameraMode][] = [
   [760, 'heli'], [620, 'rail'], [500, 'crane'], [390, 'front'], [280, 'low'], [170, 'rail'], [55, 'front'],
 ];
 
-/** The same for the film of the last 400 metres, which is upright and wants the field in it. */
-const CLIP_PROGRAMME: [number, CameraMode][] = [[330, 'crane'], [250, 'front'], [180, 'low'], [110, 'rail'], [13, 'front']];
+/** A shot of the film: until how many metres from the post, from where, of whom, and how much slower than life. */
+type Take = [until: number, angle: DirectorAngle, of?: 'leader', ramp?: number];
+/** Cuts of the last 400 metres. Every film draws one, so two races never look the same; all of them end in the mirror on the line. */
+const FILMS: Take[][] = [
+  [[366, 'drone'], [334, 'chase'], [306, 'hooves', undefined, 0.6], [270, 'front', 'leader'], [234, 'jockey'], [200, 'arc'], [164, 'heli', 'leader'], [134, 'hero', undefined, 0.6], [100, 'flyby'], [70, 'rail'], [34, 'low'], [5.5, 'front', 'leader']],
+  [[362, 'heli', 'leader'], [328, 'jockey'], [292, 'rail'], [264, 'hero', undefined, 0.6], [226, 'flyby', 'leader'], [190, 'crane'], [162, 'hooves', undefined, 0.6], [128, 'front', 'leader'], [94, 'arc'], [66, 'chase'], [34, 'jockey'], [5.5, 'low', 'leader']],
+  [[364, 'crane'], [326, 'flyby', 'leader'], [298, 'hero', undefined, 0.6], [262, 'low'], [226, 'drone'], [192, 'front', 'leader'], [160, 'jockey'], [132, 'hooves', undefined, 0.6], [98, 'heli', 'leader'], [68, 'arc'], [34, 'chase'], [5.5, 'rail', 'leader']],
+];
+/** Before the last 400 metres a longer cut goes round these, one after the other. */
+const EARLIER: DirectorAngle[] = ['chase', 'heli', 'hooves', 'rail', 'jockey', 'front', 'arc', 'low', 'flyby', 'drone', 'hero', 'crane'];
+const EARLIER_METERS = 46;
 
 /** The television replay: down in the grass, head on, and then the wide lens on the post as they come into it. */
 const LINE_PROGRAMME: [number, CameraMode][] = [[66, 'low'], [40, 'rail'], [12, 'front']];
@@ -69,6 +82,10 @@ interface StageParams {
   onFrame?: (horses: readonly HorseSimState[]) => void;
 }
 
+/** Where the line stands in the film's last picture, from 0 at the left to 1, and how much of the lens it uses. */
+export const MIRROR_LINE = 0.66;
+const MIRROR_ZOOM = 0.55;
+
 const _focus = new THREE.Vector3();
 
 /** Shows recorded frames on the race's own stage. Used right after the race and for saved replays alike. */
@@ -77,6 +94,10 @@ export class ReplayStage {
   private autoCamera = true;
   private clock = 0;
   private covered = false;
+  private takes: Take[] = FILMS[0];
+  private take = '';
+  private shots = 0;
+  private takeOf: 'player' | 'leader' = 'player';
   /** Seconds the finished tape has been standing on its last picture. */
   held = 0;
 
@@ -87,11 +108,15 @@ export class ReplayStage {
   /** Films the picked stretch with the camera, the speed and the horse the viewer had chosen. */
   startCut(cut: ReplayCut) {
     this.tape.start('cut', cut);
+    this.takes = FILMS[Math.floor(Math.random() * FILMS.length)];
+    this.take = '';
     this.p.director.endShot();
   }
 
   start(scope: ReplayScope, focus: 'player' | 'leader' = 'player') {
     this.tape.start(scope);
+    this.takes = FILMS[Math.floor(Math.random() * FILMS.length)];
+    this.take = '';
     this.held = 0;
     this.tape.autoSpeed = true;
     this.tape.speed = 1;
@@ -132,6 +157,8 @@ export class ReplayStage {
   };
 
   leave() {
+    this.p.director.uncue();
+    this.tape.ramp = 1;
     this.p.scene.photoInnerPostGroup.visible = true;
     this.p.camera.clearViewOffset();
   }
@@ -150,21 +177,23 @@ export class ReplayStage {
     const order = this.order();
     const leader = order[0];
     const player = horses.find((h) => h.isPlayer) ?? leader;
-    const subject = this.tape.focus === 'leader' ? leader : player;
     const remaining = this.tape.frame.leaderRemainingMeters;
-    const programme = this.tape.scope === 'line' ? LINE_PROGRAMME : this.filming && remaining < 400 ? CLIP_PROGRAMME : PROGRAMME;
-    if (this.autoCamera) director.mode = programme.find(([m]) => remaining > m)?.[1] ?? 'photofinish';
+    const programme = this.tape.scope === 'line' ? LINE_PROGRAMME : PROGRAMME;
+    const directed = this.filming && this.autoCamera && this.shoot(remaining, player, leader, horses);
+    const subject = (directed ? this.takeOf : this.tape.focus) === 'leader' ? leader : player;
+    if (this.autoCamera && !directed) director.mode = programme.find(([m]) => remaining > m)?.[1] ?? 'photofinish';
 
     // The finish-line lens stands behind the inner post, as the real one does; take the post out of its way.
-    director.wideLine = this.tape.scope === 'line';
+    director.wideLine = this.tape.scope === 'line' || this.tape.scope === 'clip';
+    const inSaddle = directed ? director.cuedAngle === 'jockey' : director.mode === 'jockey';
     scene.photoInnerPostGroup.visible = director.mode !== 'photofinish';
-    camera.near = director.mode === 'photofinish' ? 1.6 : director.mode === 'jockey' ? 0.08 : 0.14;
+    camera.near = director.mode === 'photofinish' ? 1.6 : inSaddle ? 0.08 : 0.14;
 
     rigs.pose(horses, {
       camera: camera.position, clock: this.clock, remaining, wetness: this.p.wetness, everyDetail: true,
-      eyesOf: director.mode === 'jockey' ? subject.id : null, sink: scene.hoofSink, surface: this.p.surface,
+      eyesOf: inSaddle ? subject.id : null, sink: scene.hoofSink, muzzles: scene.muzzles, surface: this.p.surface,
     });
-    scene.seenBy(director.mode === 'jockey' ? subject.id : null);
+    scene.seenBy(inSaddle ? subject.id : null);
     _focus.set(subject.worldX, subject.worldY, subject.worldZ);
     if (director.mode === 'photofinish') _focus.copy(scene.finishLinePos);
     scene.updateWeatherAndEffects(step, horses, _focus, true, undefined, true);
@@ -174,10 +203,42 @@ export class ReplayStage {
     });
     // While the controls cover the lower part of an upright phone the picture is centred above them.
     // The film has no controls over it and goes in closer.
-    if (this.filming) camera.setViewOffset(camera.aspect, 1, camera.aspect * 0.12, 0.1, camera.aspect * 0.76, 0.76);
+    if (this.tape.scope === 'clip' && director.mode === 'photofinish') {
+      // The line stands right of the middle, so that those who are beaten by a nose are in the picture too
+      const z = MIRROR_ZOOM;
+      camera.setViewOffset(camera.aspect, 1, camera.aspect * (0.5 - MIRROR_LINE * z), 0.53 - 0.5 * z, camera.aspect * z, z);
+    } else if (this.filming && !inSaddle && director.mode !== 'photofinish') camera.setViewOffset(camera.aspect, 1, camera.aspect * 0.12, 0.1, camera.aspect * 0.76, 0.76);
     else if (this.covered && camera.aspect < 0.85) camera.setViewOffset(camera.aspect, 1, 0, director.mode === 'jockey' ? 0.18 : 0.11, camera.aspect, 1);
     else camera.clearViewOffset();
     this.p.onFrame?.(horses);
+  }
+
+  /** Gives the film its next shot when the race reaches it; false in the mirror on the line, which is a camera of its own. */
+  private shoot(remaining: number, player: HorseSimState, leader: HorseSimState, field: readonly HorseSimState[]): boolean {
+    const { director, track } = this.p;
+    const early = Math.floor((remaining - 400) / EARLIER_METERS);
+    const i = this.takes.findIndex(([until]) => remaining > until);
+    if (remaining <= 400 && i < 0) {
+      if (this.take) {
+        director.uncue();
+        this.shots += 1;
+      }
+      this.take = '';
+      this.tape.ramp = 1;
+      return false;
+    }
+    const [until, angle, of, ramp]: Take = remaining > 400 ? [400 + early * EARLIER_METERS, EARLIER[early % EARLIER.length]] : this.takes[i];
+    const id = `${until}`;
+    if (id !== this.take) {
+      this.take = id;
+      this.shots += 1;
+      // Far behind the others the rider would be alone in every picture: then some of them belong to the winner
+      this.takeOf = of ?? (leader.distance - player.distance > 30 && i % 2 ? 'leader' : 'player');
+      this.tape.ramp = ramp ?? 1;
+      const who = this.takeOf === 'leader' ? leader : player;
+      director.cue(angle, Math.max(1.2, (remaining - until) / Math.max(8, leader.speedMs) / this.tape.ramp), who, field, track);
+    }
+    return true;
   }
 
   private get filming(): boolean {
@@ -194,6 +255,7 @@ export class ReplayStage {
       progress: t.progress, seconds: t.seconds, paused: t.paused, speed: t.speed, autoSpeed: t.autoSpeed, scope: t.scope, focus: t.focus,
       camera: this.p.director.mode, autoCamera: this.autoCamera,
       raceTimeSec: t.frame.raceTimeSec, remaining: Math.round(t.frame.leaderRemainingMeters),
+      shot: this.shots, mirror: this.filming && this.p.director.mode === 'photofinish',
       order: this.order().map((h) => ({ id: h.id, name: h.profile.name, silk: h.jockey.silkPrimary, isPlayer: h.isPlayer })),
     };
   }

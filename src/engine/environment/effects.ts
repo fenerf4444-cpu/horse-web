@@ -45,7 +45,12 @@ export class TrackEffects {
   private clodCursor = 0;
   private printCursor = 0;
   private printCount: number;
-  private readonly cold: boolean;
+  /** 0 on a warm day, 1 in the snow: how much of a horse's breath is seen. */
+  private readonly chill: number;
+  /** Where every horse's nostrils are, kept up to date by whoever poses the horses. */
+  public readonly muzzles = new Map<string, THREE.Vector3>();
+  private readonly nextSteam = new Map<string, number>();
+  private readonly homeAt = new Map<string, number>();
   private readonly nextBreath = new Map<string, number>();
   private readonly m = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
@@ -60,8 +65,8 @@ export class TrackEffects {
     light: { value: THREE.Color }
   ) {
     // Overcast, wet and floodlit air is cold enough to see a horse breathe
-    this.cold = atmosphere.night || atmosphere.rain > 0;
-    const puffCount = Math.round(300 * detail);
+    this.chill = atmosphere.snow ? 1 : atmosphere.night || atmosphere.rain > 0 ? 0.45 : 0;
+    const puffCount = Math.round((atmosphere.snow ? 460 : 300) * detail);
     this.puffs = Array.from({ length: puffCount }, blank);
     const quad = new THREE.InstancedBufferGeometry();
     quad.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
@@ -100,7 +105,7 @@ export class TrackEffects {
           vec4 mvPosition = viewMatrix * vec4(iPos.xyz, 1.0);
           mvPosition.xy += mat2(c, s, -s, c) * position.xy * iPos.w;
           // fade when the lens is inside the cloud
-          vA *= smoothstep(0.8, 3.2, -mvPosition.z);
+          vA *= vBreath > 0.5 ? smoothstep(0.3, 1.2, -mvPosition.z) : smoothstep(0.8, 3.2, -mvPosition.z);
           gl_Position = projectionMatrix * mvPosition;
           #include <fog_vertex>
         }`,
@@ -114,7 +119,7 @@ export class TrackEffects {
         void main() {
           float r = length(vP);
           float cloud = n(vP * 2.1 + vSeed * 7.0) * 0.6 + n(vP * 4.7 - vSeed * 3.0) * 0.4;
-          float a = smoothstep(1.0, 0.15, r + (0.5 - cloud) * 0.75) * vA * mix(uStrength, 0.55, vBreath);
+          float a = smoothstep(1.0, 0.15, r + (0.5 - cloud) * 0.75) * vA * mix(uStrength, 0.95, vBreath);
           if (a < 0.004) discard;
           gl_FragColor = vec4(mix(uColor, uBreath, vBreath) * uLight * (0.86 + 0.32 * cloud + 0.12 * vP.y), a);
           #include <tonemapping_fragment>
@@ -127,7 +132,7 @@ export class TrackEffects {
     this.puffMesh.frustumCulled = false;
     this.puffMesh.renderOrder = 20;
 
-    const clodCount = Math.round(420 * detail);
+    const clodCount = Math.round(760 * detail);
     this.clods = Array.from({ length: clodCount }, blank);
     const clodGeo = new THREE.IcosahedronGeometry(1, detail > 0.5 ? 2 : 1);
     const cp = clodGeo.getAttribute('position');
@@ -359,14 +364,7 @@ export class TrackEffects {
     if (dt > 0.001 && jump < 9) this.travel.lerp(this.p.subVectors(focus, this.lastFocus).divideScalar(dt), Math.min(1, dt * 6));
     this.lastFocus.copy(focus);
     for (const h of horses) {
-      if ((this.cold || h.finished) && time > (this.nextBreath.get(h.id) ?? 0) && Math.hypot(h.worldX - focus.x, h.worldZ - focus.z) < 30) {
-        this.nextBreath.set(h.id, time + (h.speedKmh > 30 ? 0.42 : 1.15) * (0.9 + Math.random() * 0.2));
-        const fx = Math.cos(h.headingRad), fz = Math.sin(h.headingRad);
-        const go = h.speedMs * 0.86 + 0.7;
-        this.spawn(this.puffs, this.puffCursor, h.worldX + fx * 1.78, h.worldY + 1.42, h.worldZ + fz * 1.78, fx * go, -0.25, fz * go, 0.6, 0.06);
-        this.puffs[this.puffCursor].heavy = -1;
-        this.puffCursor = (this.puffCursor + 1) % this.puffs.length;
-      }
+      if (this.chill > 0) this.breathe(h, time, Math.hypot(h.worldX - focus.x, h.worldZ - focus.z));
       if (h.speedKmh < 10) continue;
       let beat = 0;
       for (let k = 0; k < 4; k++) if (h.stridePhase >= FOOT_PHASES[k]) beat = k;
@@ -385,7 +383,7 @@ export class TrackEffects {
 
       const effort = Math.min(1, h.speedKmh / 62) * (h.sprint.activeBoostRemaining > 0 ? 1.35 : 1);
       const hind = beat < 2;
-      const throwN = this.surface === 'synthetic' ? 1 : Math.round((hind ? 4 : 2) * (1 + 1.3 * wetness));
+      const throwN = this.surface === 'synthetic' ? 2 : Math.round((hind ? 8 : 4) * (1 + wetness));
       for (let c = 0; c < throwN; c++) {
         const k = 2.2 + Math.random() * 4.2 * effort;
         this.spawn(
@@ -393,7 +391,7 @@ export class TrackEffects {
           -fx * k + (Math.random() - 0.5) * 1.5 + fx * h.speedMs * 0.16,
           1.6 + Math.random() * 3.2 * effort,
           -fz * k + (Math.random() - 0.5) * 1.5 + fz * h.speedMs * 0.16,
-          1.0, 0.018 + Math.random() * Math.random() * (0.05 + 0.02 * wetness)
+          1.0, 0.007 + Math.random() ** 4 * (0.055 + 0.02 * wetness)
         );
         this.paintClod(wetness);
         this.clodCursor = (this.clodCursor + 1) % this.clods.length;
@@ -419,12 +417,13 @@ export class TrackEffects {
         continue;
       }
       p.life -= dt;
-      const drag = Math.exp(-dt * 1.9);
+      const breath = p.heavy < 0;
+      const drag = Math.exp(-dt * (breath ? 4.4 : 1.9));
       p.vx *= drag; p.vy *= drag; p.vz *= drag;
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
       const t = 1 - Math.max(0, p.life) / p.max;
-      this.puffPos.setXYZW(i, p.x, p.y + t * 0.3, p.z, p.size * (1 + t * 3.6));
-      this.puffDat.setXY(i, Math.min(1, t * 7) * (1 - t) * (1 - t) * p.heavy, p.spin + t * 0.5);
+      this.puffPos.setXYZW(i, p.x, p.y + t * 0.3, p.z, p.size * (breath ? 1 + 9.5 * Math.sqrt(t) : 1 + t * 3.6));
+      this.puffDat.setXY(i, Math.min(1, t * (breath ? 22 : 7)) * (1 - t) * (1 - t) * p.heavy, p.spin + t * 0.5);
     }
     this.puffPos.needsUpdate = true;
     this.puffDat.needsUpdate = true;
@@ -455,6 +454,49 @@ export class TrackEffects {
     }
   }
 
+  /**
+   * Two jets of steam, one from each nostril. At a gallop a horse breathes once a stride, out as the forehand lands; pulled up
+   * it blows fast and slows down. The jet is thin and quick at the nostril, then the air takes hold of it and it hangs behind.
+   */
+  private breathe(h: HorseSimState, time: number, away: number) {
+    if (away > 60) return;
+    const fx = Math.cos(h.headingRad), fz = Math.sin(h.headingRad);
+    const galloping = h.speedKmh > 24;
+    const since = h.finished ? time - (this.homeAt.get(h.id) ?? this.homeAt.set(h.id, time).get(h.id)!) : 0;
+    const blow = h.finished ? 0.62 + Math.min(0.75, since * 0.03) : 1.7;
+    const phase = galloping ? h.stridePhase : ((time + h.gateNumber * 0.37) / blow) % 1;
+    const out = phase > 0.06 && phase < (galloping ? 0.5 : 0.52);
+    const steam = this.chill * (h.finished ? 1.15 : 1);
+    if (out && time > (this.nextBreath.get(h.id) ?? 0)) {
+      const close = away < 22;
+      this.nextBreath.set(h.id, time + (close ? 0.045 : 0.13));
+      const nose = this.muzzles.get(h.id);
+      const nx = nose?.x ?? h.worldX + fx * 1.78, ny = nose?.y ?? h.worldY + 1.42, nz = nose?.z ?? h.worldZ + fz * 1.78;
+      const jet = (galloping ? 2.6 : 1.9) * (1 - (phase - 0.06) * 0.9);
+      for (const side of close ? [-1, 1] : [0]) {
+        const aside = side * (0.5 + Math.random() * 0.25);
+        this.spawn(
+          this.puffs, this.puffCursor, nx - fz * side * 0.05, ny - 0.03, nz + fx * side * 0.05,
+          fx * (h.speedMs + jet) - fz * aside, -0.55 * jet + (Math.random() - 0.5) * 0.3, fz * (h.speedMs + jet) + fx * aside,
+          (galloping ? 0.62 : 1.25) * (0.8 + Math.random() * 0.4), (close ? 0.032 : 0.06) * (0.85 + Math.random() * 0.4)
+        );
+        this.puffs[this.puffCursor].heavy = -steam;
+        this.puffCursor = (this.puffCursor + 1) % this.puffs.length;
+      }
+    }
+    // Pulled up in the cold, a wet coat smokes along the neck and the loins
+    if (h.finished && away < 24 && time > (this.nextSteam.get(h.id) ?? 0)) {
+      this.nextSteam.set(h.id, time + 0.1);
+      const along = -0.95 + Math.random() * 1.9;
+      this.spawn(
+        this.puffs, this.puffCursor, h.worldX + fx * along - fz * (Math.random() - 0.5) * 0.4, h.worldY + 1.55, h.worldZ + fz * along + fx * (Math.random() - 0.5) * 0.4,
+        fx * h.speedMs, 0.5 + Math.random() * 0.3, fz * h.speedMs, 1.5 + Math.random() * 0.7, 0.055
+      );
+      this.puffs[this.puffCursor].heavy = -0.3 * this.chill;
+      this.puffCursor = (this.puffCursor + 1) % this.puffs.length;
+    }
+  }
+
   /** What the hooves in front send into the rider's face. */
   private pelt(rider: HorseSimState, h: HorseSimState, x: number, z: number, wetness: number) {
     const fx = Math.cos(rider.headingRad);
@@ -463,7 +505,7 @@ export class TrackEffects {
     const aside = Math.abs((h.worldZ - rider.worldZ) * fx - (h.worldX - rider.worldX) * fz);
     if (ahead < 2 || ahead > 13 || aside > 1.8) return;
     const share = this.surface === 'dirt' ? 1 : this.surface === 'turf' ? 0.35 + 0.5 * wetness : 0.3;
-    const n = Math.round((3 + Math.random() * 4) * share * (1.15 - ahead / 16));
+    const n = Math.round((8 + Math.random() * 8) * share * (1.15 - ahead / 16));
     for (let i = 0; i < n; i++) {
       const t = 0.3 + Math.random() * 0.34 + ahead * 0.012;
       const lat = (Math.random() - 0.5) * 2.6;
@@ -474,7 +516,7 @@ export class TrackEffects {
       this.spawn(
         this.clods, this.clodCursor, x, h.worldY + 0.06, z,
         (tx - x) / t, (ty - h.worldY) / t + 4.9 * t, (tz - z) / t,
-        t + 0.25, 0.007 + Math.random() ** 3 * (0.026 + 0.016 * wetness)
+        t + 0.25, 0.003 + Math.random() ** 4 * (0.022 + 0.016 * wetness)
       );
       this.paintClod(wetness);
       this.clodCursor = (this.clodCursor + 1) % this.clods.length;

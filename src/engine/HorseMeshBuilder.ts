@@ -928,15 +928,17 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   const reachDown = manner === 'stretch' ? own * smooth(0.15, 0.4, (time * 0.11 + s.seed) % 1) * (1 - smooth(0.8, 0.95, (time * 0.11 + s.seed) % 1)) : 0;
   const gaze = manner === 'gaze' ? own : 0;
   const hang = manner === 'hang' ? own * 0.6 : 0;
-  pitch[ix.neck1] += proud * 0.12 - worn * 0.3 + heave;
-  pitch[ix.neck2] += proud * 0.1 - worn * 0.26 + heave * 0.6;
-  pitch[ix.neck3] += proud * (0.05 + 0.13 * Math.max(0, Math.sin(time * 2.3 + s.seed * 4)) ** 3) - worn * 0.12;
-  pitch[ix.head] += worn * 0.3 - heave * 0.8;
-  pitch[ix.neck1] += toss * 0.16 + prance * 0.16 + gaze * 0.14 - reachDown * 0.34 - hang * 0.26;
-  pitch[ix.neck2] += toss * 0.24 + prance * 0.15 + gaze * 0.12 - reachDown * 0.42 - hang * 0.3 - shiver * 0.12;
-  pitch[ix.neck3] += toss * 0.3 + prance * 0.02 - reachDown * 0.4 - hang * 0.24 - shiver * 0.12;
+  // A blown horse lets the neck sink from the withers and hangs its face from the poll: the nose drops, it is never poked out in front
+  const nod = s.stand * (0.35 + 0.65 * worn) * 0.05 * Math.sin(time * 1.25 + s.seed * 2);
+  pitch[ix.neck1] += proud * 0.12 - worn * 0.2 + heave;
+  pitch[ix.neck2] += proud * 0.1 - worn * 0.29 + heave * 0.6 + nod;
+  pitch[ix.neck3] += proud * (0.05 + 0.13 * Math.max(0, Math.sin(time * 2.3 + s.seed * 4)) ** 3) - worn * 0.4 + nod;
+  pitch[ix.head] += -worn * 0.34 - heave * 0.9 + nod * 1.4;
+  pitch[ix.neck1] += toss * 0.16 + prance * 0.16 + gaze * 0.14 - reachDown * 0.2 - hang * 0.12;
+  pitch[ix.neck2] += toss * 0.24 + prance * 0.15 + gaze * 0.12 - reachDown * 0.26 - hang * 0.12 - shiver * 0.12;
+  pitch[ix.neck3] += toss * 0.3 + prance * 0.02 - reachDown * 0.34 - hang * 0.18 - shiver * 0.12;
   // A prancing horse arches its neck and tucks its chin; one that asks for rein pokes its nose out
-  pitch[ix.head] += toss * 0.55 - prance * 0.22 + reachDown * 0.22 + hang * 0.12;
+  pitch[ix.head] += toss * 0.55 - prance * 0.22 - reachDown * 0.26 - hang * 0.16;
   // Catching itself: the head goes down with the forehand and is thrown up again
   s.stumble = k(s.stumble, clamp(p.stumble ?? 0, 0, 1), 9);
   const slip = Math.sin(clamp(s.stumble, 0, 1) * Math.PI);

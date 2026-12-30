@@ -142,12 +142,12 @@ export class RacePicture {
         if (k.z > uFlakes * 0.55) return vec4(0.0);
         vec2 go = away(id, n); float melt = smoothstep(0.34, 0.66, t), run = smoothstep(0.7, 1.0, t);
         vec2 at = (k.xy - 0.5) * 0.5 + go * run * run * 0.34; vec2 d = f - at;
-        float r = (0.10 + 0.17 * k.x * k.x) * smoothstep(0.0, 0.015, t);
+        float r = (0.07 + 0.20 * k.x * k.x * k.x) * smoothstep(0.0, 0.015, t);
         float spin = k.y * 6.28; float a = atan(d.y, d.x) + spin, rr = length(d);
         // A clump of crystals: ragged arms and gaps while frozen, drawn together into a bead as it melts
-        float arms = 0.72 + 0.18 * cos(a * 6.0) + 0.42 * (soft(vec2(a * 4.0 + 20.0, rr * 30.0 / n + seed)) - 0.5) + 0.5 * (soft(d * 34.0 + k.xy * 50.0) - 0.5);
+        float arms = 0.70 + 0.06 * cos(a * 6.0) + 0.62 * (soft(vec2(a * 1.6 + 20.0, k.x * 30.0 + seed)) - 0.5) + 0.62 * (soft(d * 34.0 + k.xy * 50.0) - 0.5);
         float edge = mix(r * arms, r * 0.42, melt);
-        float z = 1.0 - smoothstep(edge * mix(0.62, 0.88, melt), edge, rr);
+        float z = 1.0 - smoothstep(edge * mix(0.30, 0.86, melt), edge, rr);
         float holes = mix(0.62 + 0.38 * smoothstep(0.25, 0.6, soft(d * 70.0 + k.yx * 40.0)), 1.0, melt);
         return vec4(d / max(edge, 0.001), z * holes * (1.0 - smoothstep(0.86, 1.0, t)), 1.0 - melt);
       }
@@ -156,11 +156,14 @@ export class RacePicture {
         float cell = floor(a * lanes); float lane = rnd3(vec3(cell, seed, 3.0)).x;
         float way = lane * 9.0 - uTime * tempo * (0.7 + 0.8 * lane); float fly = 1.0 - fract(way); float at = 0.05 + fly * fly * 1.05;
         vec3 k = rnd3(vec3(cell, floor(way) + 40.0, seed));
-        if (k.y > uHaze * 0.5) return vec2(0.0);
-        float size = (0.0011 + 0.0040 * k.z * k.z) * (0.4 + 2.0 * at);
+        if (k.y > uHaze * 0.72) return vec2(0.0);
+        // Mostly dust-fine, now and then a real grain
+        float size = (0.0007 + 0.0030 * k.z * k.z * k.z * k.z) * (0.4 + 2.0 * at);
         float across = (fract(a * lanes) - 0.5 - (k.x - 0.5) * 0.5) / lanes * rr;
-        float z = 1.0 - smoothstep(0.55, 1.0, length(vec2((rr - at) / (size * (1.4 + 3.5 * at)), across / size)));
-        return vec2(z * smoothstep(0.07, 0.2, at), 0.55 + 0.75 * k.x);
+        // A crumb with corners, smeared along its flight; what is close to the glass is out of focus
+        float corner = 1.0 + 0.35 * sin(k.x * 40.0 + 5.0 * atan(across, rr - at));
+        float z = 1.0 - smoothstep(0.25, 1.0, length(vec2((rr - at) / (size * (1.6 + 5.0 * at)), across / size)) * corner);
+        return vec2(z * smoothstep(0.07, 0.2, at) * (0.55 + 0.45 * k.z), 0.42 + 0.68 * k.x * k.x + 0.1 * k.y);
       }
       void main() {
         vec2 uv = vUv; vec2 c = uv - vec2(0.5, 0.56);
@@ -204,7 +207,7 @@ export class RacePicture {
           // Ice scatters the light: bright on the side of the sky, blue-grey below, sparkling where a crystal catches it
           float grainy = soft(q * 190.0) * 0.6 + soft(q * 420.0) * 0.4;
           vec3 white = vec3(0.86, 0.90, 0.96) * (0.52 + 0.30 * smoothstep(-0.8, 0.9, ice.y) + 0.34 * grainy) * (0.35 + 0.72 * uLit);
-          col = mix(col, white + 0.25 * uLit * smoothstep(0.82, 0.95, grainy), ice.z * ice.w * 0.94);
+          col = mix(col, white + 0.12 * uLit * smoothstep(0.82, 0.95, grainy), ice.z * ice.w * 0.86);
         }
         if (uHaze > 0.01) {
           // Sand in the air: a veil that thickens low in the picture and grains that shoot outwards past the eyes
@@ -214,7 +217,10 @@ export class RacePicture {
           vec2 chip = chips(a, rr, 41.0, 3.0, 2.6);
           if (chip.x < 0.05) chip = chips(a + 0.7, rr, 67.0, 8.0, 3.4);
           if (chip.x < 0.05) chip = chips(a + 1.9, rr, 103.0, 14.0, 4.2);
-          col = mix(col, uGrit * chip.y, chip.x * 0.88);
+          if (chip.x < 0.05) chip = chips(a + 2.6, rr, 171.0, 23.0, 3.8);
+          if (chip.x < 0.05) chip = chips(a + 4.1, rr, 239.0, 31.0, 4.7);
+          vec3 stone = mix(uGrit, vec3(dot(uGrit, vec3(0.34))), 0.35);
+          col = mix(col, stone * chip.y, chip.x * 0.9);
         }
         vec4 grit = texture2D(tGrit, uv);
         // Whatever sticks to the glass stands proud of it: lit from above, with a thin shadow beneath

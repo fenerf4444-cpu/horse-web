@@ -283,16 +283,16 @@ function growMane(style: ManeId, skin: Skin, cards: Shaper, solids: Shaper, hair
       fall(130, (i) => (i % 8 === 0 ? -RIGHT : RIGHT), () => 0.072, 0.036, { points: 5, back: 0.4, lay: 0.012 }, 0.25, 0.8);
       break;
     case 'roached':
-      for (let i = 0; i < 300; i++) {
-        const k = (i + rnd()) / 300;
+      for (let i = 0; i < 520; i++) {
+        const k = (i + rnd()) / 520;
         const x = at(k);
-        const z = (rnd() - 0.5) * 0.022;
+        const z = (rnd() + rnd() - 1) * 0.015;
         const y = skin.top(x, 0) - 0.008;
         const h = 0.072 * (0.8 + 0.3 * rnd()) * Math.min(1, 0.45 + 5 * k, 0.55 + 7 * (1 - k));
-        const lean = 0.35 + 0.25 * rnd();
+        const lean = 0.12 + 0.2 * rnd();
         const line = [0, 0.5, 1].map((q) => v3(x - lean * h * q, y + h * q, z * (1 + 1.6 * q)));
         const turn = rnd() * 1.2 - 0.6;
-        cards.card(line, v3(Math.cos(turn), 0.3, Math.sin(turn)).normalize(), 0.02 + 0.008 * rnd(), root(x), rnd, 0.16, 1, v3(-0.2, 0.75, Math.sign(z) * 0.6).normalize());
+        cards.card(line, v3(Math.cos(turn), 0.3, Math.sin(turn)).normalize(), 0.011 + 0.006 * rnd(), root(x), rnd, 0.1, 1, v3(-0.2, 0.75, Math.sign(z) * 0.6).normalize());
       }
       break;
     case 'braids':

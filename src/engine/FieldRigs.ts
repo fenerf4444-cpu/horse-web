@@ -21,6 +21,8 @@ interface FieldPose {
   everyDetail: boolean;
   /** Rider whose own eyes the camera is looking through. */
   eyesOf?: string | null;
+  /** Filled with where the nostrils are, for the breath in cold air. */
+  muzzles?: Map<string, THREE.Vector3>;
   sink: number;
   surface: SurfaceType;
   talk?: (h: HorseSimState) => BanterPose;
@@ -130,6 +132,12 @@ export class FieldRigs {
         horseManner: manners?.horse,
         riderManner: manners?.rider,
       });
+      if (p.muzzles && away < 60) {
+        let at = p.muzzles.get(h.id);
+        if (!at) p.muzzles.set(h.id, (at = new THREE.Vector3()));
+        rig.root.updateMatrix();
+        rig.noseAnchor.getWorldPosition(at);
+      }
     }
   }
 
