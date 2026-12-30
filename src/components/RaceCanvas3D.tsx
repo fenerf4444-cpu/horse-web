@@ -30,7 +30,7 @@ import type { Announcer } from '../engine/announcer/Announcer';
 import { ENTRY_SECONDS, GateEntry } from '../engine/GateEntry';
 import { Parade, ParadeCard } from '../engine/Parade';
 import { ReplayCut, ReplayScope } from '../engine/ReplayPlayer';
-import { savedField } from '../engine/savedField';
+import { onCourse, savedField } from '../engine/savedField';
 import { BanterBubbles } from './BanterBubbles';
 import { NameTags } from './NameTags';
 import {
@@ -427,7 +427,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const rigs = new FieldRigs(sceneBundle.scene, horses, renderer.capabilities.getMaxAnisotropy(), (h) => h.equippedGear ?? h.profile.defaultGear, mirrored);
       const isWet = isRaining(savedReplay.weather);
       const stage = new ReplayStage({
-        frames: savedReplay.frames, horses, view: new RaceView(horses), rigs, scene: sceneBundle, director: camDirector, camera, track,
+        frames: isOldCourse ? savedReplay.frames : onCourse(savedReplay.frames, track), horses, view: new RaceView(horses), rigs, scene: sceneBundle, director: camDirector, camera, track,
         distanceMeters: savedReplay.distanceMeters, wetness: isWet ? 0.85 : 0, surface: savedReplay.surface,
       });
       stage.start('full');

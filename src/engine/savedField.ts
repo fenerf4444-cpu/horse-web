@@ -1,3 +1,5 @@
+import type { ReplayFrame } from '../types/game';
+import type { TrackGeometryEngine } from './TrackGeometryEngine';
 import { HORSES, JOCKEYS } from '../data/roster';
 import { HorseSimState, SavedRaceReplay } from '../types/game';
 import { createPace } from './pacing';
@@ -33,4 +35,19 @@ export function savedField(replay: SavedRaceReplay): HorseSimState[] {
       aiPlan: { archetype: 'stalker', nextDecisionTime: 0, preferredLane: 1, targetPaceOffset: 0, aggression: 0.5, skillLevel: 0.5 },
     };
   });
+}
+
+/** A race kept from before a course got its true outline is laid onto the new one, place for place. */
+export function onCourse(frames: ReplayFrame[], track: TrackGeometryEngine): ReplayFrame[] {
+  const h = frames[0]?.horses[0];
+  if (h?.distance === undefined || h.lane === undefined) return frames;
+  const at = track.sampleHorsePosition(h.distance, h.lane);
+  if (Math.hypot(at.x - h.worldX, at.z - h.worldZ) < 2) return frames;
+  return frames.map((f) => ({
+    ...f,
+    horses: f.horses.map((s) => {
+      const p = track.sampleHorsePosition(s.distance ?? 0, s.lane ?? 0);
+      return { ...s, worldX: p.x, worldY: p.y, worldZ: p.z, headingRad: p.headingRad, curvature: p.curvature };
+    }),
+  }));
 }
