@@ -64,7 +64,7 @@ export const PHRASES = {
   duel: { tone: 'hot', tr: ['Kafa kafaya! Kafa kafaya gidiyorlar!', 'Omuz omuza! Hiçbiri bırakmıyor!', 'İnanılmaz bir mücadele! Burun buruna!'], en: ['Head to head! They are head to head!', 'Shoulder to shoulder! Neither gives in!', 'What a battle! Nose to nose!'], ku: ['Serî bi serî! Serî bi serî diçin!', 'Mil bi mil! Kes bernade!', 'Çi şer e! Poz bi poz!'] },
   shrinking: { tone: 'hot', tr: ['Fark eriyor! Fark her adımda eriyor!', 'Aradaki fark kapanıyor, bu iş daha bitmedi!'], en: ['The gap is melting! With every stride!', 'The gap is closing, this is not over!'], ku: ['Ferq dihele! Bi her gavê ferq dihele!', 'Ferq kêm dibe, ev kar hê neqediyaye!'] },
   open_race: { tone: 'hot', tr: ['Yarış hâlâ açık! Her şey olabilir!', 'Kim kazanacak? Ben de bilmiyorum!'], en: ['It is still wide open! Anything can happen!', 'Who is going to win this? I have no idea!'], ku: ['Pêşbazî hê vekirî ye! Her tişt dikare bibe!', 'Kî dê bi ser bikeve? Ez jî nizanim!'] },
-  crowd: { tone: 'hot', tr: ['Tribünler ayakta! Yer yerinden oynuyor!', 'Duyuyor musunuz bu sesi? Herkes ayakta!'], en: ['The stands are on their feet! The ground is shaking!', 'Can you hear that? Everybody is up!'], ku: ['Temaşevan li ser piyan in! Erd dihejê!', 'Hûn vî dengî dibihîzin? Her kes li ser piyan e!'] },
+  crowd: { tone: 'hot', tr: ['Tribünler ayakta! Yer yerinden oynuyor!', 'Duyuyor musunuz bu sesi? Herkes ayakta!', 'Toynaklar davul gibi! Ne yarış ama, ne yarış!'], en: ['The stands are on their feet! The ground is shaking!', 'Can you hear that? Everybody is up!', 'Hooves like drums! What a race! What a race!'], ku: ['Temaşevan li ser piyan in! Erd dihejê!', 'Hûn vî dengî dibihîzin? Her kes li ser piyan e!', 'Sim wek defê ne! Çi pêşbazî ye!'] },
   line: { tone: 'hot', tr: ['Çizgi göründü! Son adımlar!', 'Son nefesler, son adımlar!'], en: ['There is the line! The last few strides!', 'The last breath, the last strides!'], ku: ['Xet xuya bû! Gavên dawî!', 'Bêhna dawî, gavên dawî!'] },
   // Only when nothing else happens, once in a race
   joke: {
@@ -152,6 +152,12 @@ export const CALLS = {
   holds: { tone: 'hot', tr: '{N} direniyor, bırakmıyor!', en: '{N} is holding on! Will not give in!', ku: '{N} li ber xwe dide, bernade!' },
   fades: { tone: 'hot', tr: '{N} yoruldu, geriliyor!', en: '{N} is tiring, and dropping back!', ku: '{N} westiya, li paş dimîne!' },
   alone: { tone: 'hot', tr: '{N} uçuyor! Kimse yetişemiyor!', en: '{N} is flying! Nobody can catch up!', ku: '{N} difire! Kes nikare bigihêjê!' },
+  second_up: { tone: 'warm', tr: '{N} ikinciliğe yükseldi!', en: '{N} moves up into second!', ku: '{N} derket rêza duyem!' },
+  third_up: { tone: 'warm', tr: '{N} üçüncü sıraya çıktı!', en: '{N} moves up into third!', ku: '{N} derket rêza sêyem!' },
+  gains: { tone: 'warm', tr: '{N} lidere yaklaşıyor, adım adım!', en: '{N} is closing on the leader, stride by stride!', ku: '{N} nêzîkî pêşeng dibe, gav bi gav!' },
+  turns_first: { tone: 'hot', tr: 'Düzlüğe {N} önde giriyor!', en: '{N} leads them into the straight!', ku: '{N} li pêş dikeve rêya dawî!' },
+  last_furlong: { tone: 'hot', tr: '{N} önde, bitişe iki yüz metre!', en: '{N} in front, two hundred to go!', ku: '{N} li pêş e, du sed metre ma!' },
+  digs_in: { tone: 'hot', tr: '{N} yeniden toparlandı, pes etmiyor!', en: '{N} finds more! Refuses to be beaten!', ku: '{N} dîsa hêz girt, dev jê bernade!' },
   ask: { tone: 'hot', tr: '{N} {MI}?', en: 'Is it {N}?', ku: 'Gelo {N}?' },
   or: { tone: 'hot', tr: 'Yoksa {N} {MI}?', en: 'Or is it {N}?', ku: 'An jî {N}?' },
   wins: { tone: 'hot', tr: '{N} kazanıyor! {N}!', en: '{N} wins it! {N}!', ku: '{N} bi ser dikeve! {N}!' },

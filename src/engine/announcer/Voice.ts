@@ -48,7 +48,8 @@ export class Voice {
           // The next home, or silence
         }
       }
-      if (pack === WORDS) this.wanted = '';
+      // Tried again, but not with every frame
+      if (pack === WORDS) window.setTimeout(() => (this.wanted = ''), 5000);
       else packs.set(pack, null);
     };
     await (this.loading = Promise.all([

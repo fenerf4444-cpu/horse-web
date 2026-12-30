@@ -412,7 +412,14 @@ export class SpatialAudioEngine {
       // 1b. Dedicated Sub-Buses
       this.hoofBus = this.ctx.createGain();
       this.hoofBus.gain.value = 0.62;
-      this.hoofBus.connect(this.sfxMasterGain);
+      // The knock of a hoof lives around 400 Hz: the part of it that a phone can play
+      const knock = this.ctx.createBiquadFilter();
+      knock.type = 'peaking';
+      knock.frequency.value = 410;
+      knock.Q.value = 0.8;
+      knock.gain.value = 4.5;
+      this.hoofBus.connect(knock);
+      knock.connect(this.sfxMasterGain);
 
       this.breathBus = this.ctx.createGain();
       this.breathBus.gain.value = 0.92;
@@ -784,7 +791,7 @@ export class SpatialAudioEngine {
   public breathe(o: { effort: number; spent: number; pan?: number; strideSec: number; metres?: number }) {
     if (!this.audible || !this.foley) return;
     const seat = this.currentCameraMode === 'jockey' ? 1 : this.currentCameraMode === 'follow' ? 0.72 : 0.42;
-    const gain = o.metres ? 0.3 / (1 + (o.metres / 2.6) ** 2) : 0.5 * seat;
+    const gain = o.metres ? 0.42 / (1 + (o.metres / 3) ** 2) : 0.62 * seat;
     this.foley.breathe({ ...o, gain: gain * this.duckLevel });
     // The recorded blow lies under every deep one and gives it a body
     if (!o.metres && this.breathBus) this.samples?.playShot('blow', this.breathBus, (0.05 + o.effort * 0.16) * seat * this.duckLevel, 0, 1.02 - o.effort * 0.1);

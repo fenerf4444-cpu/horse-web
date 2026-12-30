@@ -38,8 +38,9 @@ import type { RaceTwist } from '../data/story';
 import { createPace, distanceMisfit, driveReserve, selfPreservation, EFFORT_KMH, effortCost, effortOf, kickOf, legTypeOf, placeZone, rideEffort, rideStep, updateFlow } from './pacing';
 import { raceRating } from './raceRating';
 import {
-  RideEvent, SHELTERED_SEC, WHIP_LIMIT, againstNature, breathBack, breatheWith, createRide, driveStroke, foulsOf, judgeBeat, launch, liftKmh, prizeShare, rideDrag, slingPower, slipstream, strike, strikePower, surgeOf, updateRide, watchMoment,
+  RideEvent, SHELTERED_SEC, WHIP_LIMIT, againstNature, breathBack, breatheWith, createRide, driveStroke, foulsOf, gaugeStroke, judgeBeat, launch, liftKmh, prizeShare, rideDrag, slingPower, slipstream, strike, strikePower, surgeOf, updateRide, watchMoment,
 } from './riding';
+import { followGauge, rideGauge } from './gauge';
 import type { RaceLink } from '../online/RaceLink';
 import { dayKmh, drawDay, drawStory, jumpOf, partKmh, RaceStory, shapeEffort, shapeSpread, SURPRISE_KMH, SURPRISE_METERS } from './raceDay';
 import { guide, placesOf, plansFor } from './tactics';
@@ -191,6 +192,8 @@ const SHOVED_KMH = 1.7;
 
 /** Share of a good or bad day that reaches the player's horse: how it is ridden counts for more. */
 const OWN_DAY = 0.5;
+/** Online: metres from the gates over which the outer paths are no longer than the inner ones. */
+const SETTLE_METERS = 450;
 /** What a horse gives a rider it trusts completely: km/h in the straight and share of the breath saved before it. */
 const TRUST_KMH = 1.5;
 const TRUST_BREATH = 0.16;
@@ -432,7 +435,8 @@ export class RaceSimulationEngine {
 
   /** What the mood, the trip and the ground of the day give or take, km/h. A surprise only shows its hand near the end. */
   private dayGain(h: HorseSimState): number {
-    if (!h.day) return 0;
+    // Online nobody wins on a horse that got out of bed on the right side
+    if (!h.day || this.config.online) return 0;
     const late = h.day.surprise && this.config.distanceMeters - h.distance < SURPRISE_METERS && h.stamina > 4 ? SURPRISE_KMH : 0;
     return (dayKmh(h.day) + late) * (h.isPlayer ? OWN_DAY : 1);
   }
@@ -977,6 +981,11 @@ export class RaceSimulationEngine {
   }
 
   /** The horse is ridden on another phone and we have just heard from it. */
+  /** Course metres per metre galloped. Between people the draw is no handicap: whoever starts wide has this long to find a place. */
+  private groundWon(h: HorseSimState): number {
+    return this.config.online && h.distance < SETTLE_METERS ? 1 : this.track.getCurvatureProgressRatio(h.distance, h.lane);
+  }
+
   private isAway(h: HorseSimState): boolean {
     return this.config.online?.isAway(h.index, this.raceTimeSec) ?? false;
   }
@@ -1024,7 +1033,7 @@ export class RaceSimulationEngine {
         this.phase = 'racing';
         for (const h of this.horses) {
           const mine = raceRating(h);
-          h.ride.underdog = this.horses.filter((o) => raceRating(o) > mine).length / Math.max(1, this.horses.length - 1);
+          h.ride.underdog = link ? 0 : this.horses.filter((o) => raceRating(o) > mine).length / Math.max(1, this.horses.length - 1);
         }
         this.events.gateOpened = true;
         this.events.gateReflexQuality = this.startGate.quality;
@@ -1069,7 +1078,7 @@ export class RaceSimulationEngine {
       this.evaluatePackRelations(dt);
       for (const h of this.horses) {
         if (!h.finished) {
-          if (this.isAway(h)) link?.carry(h, this.raceTimeSec, dt, this.track.getCurvatureProgressRatio(h.distance, h.lane));
+          if (this.isAway(h)) link?.carry(h, this.raceTimeSec, dt, this.groundWon(h));
           else this.stepHorsePhysics(h, dt);
         }
       }
@@ -1121,7 +1130,7 @@ export class RaceSimulationEngine {
     // 4. Update Speed Physics, Stamina, Harmony, and Integration
     for (const h of this.horses) {
       if (h.finished) continue;
-      if (this.isAway(h)) link?.carry(h, this.raceTimeSec, dt, this.track.getCurvatureProgressRatio(h.distance, h.lane));
+      if (this.isAway(h)) link?.carry(h, this.raceTimeSec, dt, this.groundWon(h));
       else this.stepHorsePhysics(h, dt);
     }
 
@@ -1244,7 +1253,7 @@ export class RaceSimulationEngine {
     this.keepApart(h, dt);
     h.lane = Math.max(0, Math.min(this.track.config.laneCount - 1, h.lane));
 
-    const curvatureRatio = this.track.getCurvatureProgressRatio(h.distance, h.lane);
+    const curvatureRatio = this.groundWon(h);
     h.distance += h.speedMs * curvatureRatio * dt;
     this.updateSpatialTransform(h, dt);
   }
@@ -1355,18 +1364,24 @@ export class RaceSimulationEngine {
     h.jockeyLookYaw += (input.lookYaw - h.jockeyLookYaw) * Math.min(1, dt * 10);
 
     if (input.reinJustPressed) this.events.playerReinSeq += 1;
-    h.ride.rein += (Math.max(input.easePaceHeld || input.tempo === 'hold' ? 1 : 0, input.rein ?? 0) - h.ride.rein) * Math.min(1, dt * 8);
+    const stroke = input.gaugeHeld === undefined ? null : rideGauge(h, dt, input.gaugeHeld);
+    const bar = input.gaugeHeld === undefined ? undefined : h.ride.gauge;
+    if (!bar) h.ride.gauge = undefined;
+    // A stroke that asks for little is a pull on the reins
+    const eased = bar !== undefined && bar.aim < h.pace.center - h.pace.half - 6;
+    h.ride.rein += (Math.max(input.easePaceHeld || input.tempo === 'hold' || eased ? 1 : 0, input.rein ?? 0) - h.ride.rein) * Math.min(1, dt * 8);
     if (h.ride.rein < 0.01) h.ride.rein = 0;
-    if (input.tempo && h.ride.rein < 0.25) {
+    if (bar && !input.easePaceHeld) followGauge(h, dt);
+    else if (input.tempo && h.ride.rein < 0.25) {
       rideStep(h.pace, dt, input.tempo);
       // Practised hands: every stride is driven, but none as well as by a thumb that hits the beat
       const driving = input.tempo === 'push' || input.tempo === 'all';
       if (driving && h.ride.beat < 0.12) h.ride.lift = Math.max(h.ride.lift, 0.6);
     } else rideEffort(h.pace, dt, input.pushHeld ?? false, h.ride.rein);
     const asked = h.ride.advice.step;
-    const following = input.tempo ? input.tempo === asked : asked === 'hold' ? h.ride.rein > 0.3 : h.pace.stretch ? h.pace.effort > 62 : Math.abs(h.pace.effort - effortOf(asked, h.pace)) <= h.pace.half;
+    const following = bar ? bar.since < 2 && (bar.last === 'perfect' || bar.last === 'good') : input.tempo ? input.tempo === asked : asked === 'hold' ? h.ride.rein > 0.3 : h.pace.stretch ? h.pace.effort > 62 : Math.abs(h.pace.effort - effortOf(asked, h.pace)) <= h.pace.half;
     if (this.phase === 'racing') guide(h, dt, this.horses, this.track.config.laneCount, this.config.distanceMeters, this.stretchMeters, following);
-    if (input.rhythmJustPressed) {
+    if (input.rhythmJustPressed && !bar) {
       h.rhythm.lastTriggerTime = this.raceTimeSec;
       const q = driveStroke(h);
       this.playerStrokes += 1;
@@ -1384,10 +1399,16 @@ export class RaceSimulationEngine {
       this.countBreath(q);
       this.events.rideEvents.push(h.ride.deepBreaths > full ? 'deep_breath' : `breath_${q}`);
     }
-    this.driving = input.tempo ? input.tempo === 'push' || input.tempo === 'all' : (input.pushHeld ?? false) || h.ride.lift > 0;
-    const attack = input.tempo ? input.tempo === 'all' : input.sprintJustPressed && h.sprint.charges >= 1;
+    if (stroke && this.phase === 'racing') {
+      const full = h.ride.deepBreaths;
+      this.countBreath(gaugeStroke(h, stroke));
+      this.events.rideEvents.push(`gauge_${stroke}`);
+      if (h.ride.deepBreaths > full) this.events.rideEvents.push('deep_breath');
+    }
+    this.driving = bar ? bar.aim > h.pace.center + h.pace.half : input.tempo ? input.tempo === 'push' || input.tempo === 'all' : (input.pushHeld ?? false) || h.ride.lift > 0;
+    const attack = bar ? asked === 'all' && (stroke === 'perfect' || stroke === 'good') : input.tempo ? input.tempo === 'all' : input.sprintJustPressed && h.sprint.charges >= 1;
     if (!h.ride.launch) watchMoment(h, this.config.distanceMeters - h.distance, dt);
-    if (attack && !h.ride.launch && h.pace.stretch && this.phase === 'racing') this.events.rideEvents.push(launch(h, this.config.distanceMeters - h.distance));
+    if (attack && !h.ride.launch && h.pace.stretch && this.phase === 'racing') this.events.rideEvents.push(launch(h, this.config.distanceMeters - h.distance, !bar || stroke === 'perfect'));
 
     // Sprint trigger (edge-triggered, auto-alternating single-button whip)
     if (input.sprintJustPressed) {
@@ -1774,6 +1795,8 @@ export class RaceSimulationEngine {
 
   /** Each horse gets its own surge once per race, as soon as it has earned it. */
   private updateSignature(h: HorseSimState, dt: number): number {
+    // A surge that comes by itself would settle an online race for the horse instead of the rider
+    if (this.config.online) return 0;
     const sig = signatureOf(h.profile);
     if (h.signatureRemaining === undefined) {
       if (this.phase !== 'racing' || this.raceTimeSec < 1.5 || h.finished) return 0;
@@ -2141,6 +2164,7 @@ export class RaceSimulationEngine {
         trustBonus +
         surgeOf(h.ride) +
         this.dayGain(h) +
+        (legTypeOf(h).gift ?? 0) +
         (h.isPlayer ? 0 : this.fieldKmh) +
         this.partGain(h) +
         this.rivalry(h, dt) +
@@ -2221,7 +2245,7 @@ export class RaceSimulationEngine {
     h.stamina = Math.max(0, Math.min(100, h.stamina + (breathBack(h.ride, h.pace.stretch) - energyDrain * (1 - h.ride.rein * 0.4)) * dt));
 
     // 7. Advance Distance along Centerline (accounting for shorter inner lane radius on turns!)
-    const curvatureRatio = this.track.getCurvatureProgressRatio(h.distance, h.lane);
+    const curvatureRatio = this.groundWon(h);
     h.distance += h.speedMs * curvatureRatio * dt;
   }
 
@@ -2467,7 +2491,7 @@ export class RaceSimulationEngine {
     const noseDist = h.distance + NOSE_OFFSET_METERS;
     if (noseDist >= this.config.distanceMeters && !h.finished) {
       // Sub-frame interpolation independent of render FPS!
-      const prevNoseDist = noseDist - h.speedMs * this.track.getCurvatureProgressRatio(h.distance, h.lane) * dt;
+      const prevNoseDist = noseDist - h.speedMs * this.groundWon(h) * dt;
       const denom = Math.max(0.0001, noseDist - prevNoseDist);
       const frac = Math.max(0, Math.min(1, (this.config.distanceMeters - prevNoseDist) / denom));
       const exactTime = this.raceTimeSec - dt + frac * dt;

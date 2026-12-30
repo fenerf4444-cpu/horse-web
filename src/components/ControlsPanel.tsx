@@ -20,6 +20,7 @@ const Choice = <T extends string | number>({ label, value, options, onPick }: { 
 
 const HOW = {
   buttons: 'Dört tuş: Bastır, İt, Rahat, Topla. Seçtiğin tempo sürer. Üstündeki halka kapanırken aynı tuşa dokun; üst üste üç doğru dokunuş halkayı doldurur, at derin nefes alıp hızlanır.',
+  gauge: 'Yetenek isteyen sürüş. Basılı tut, çubuk dolar; altın pencerede bırak. Pencerenin yeri doğru tempoyu gösterir: tam isabet atı hızlandırır, üst üste üçü derin nefes aldırır. Kısa ya da geç bırakırsan nefes yanar.',
   rhythm: 'Halka kapanınca Sür’e dokun. Ritmi tutan daha hızlı gider, atı da daha iyi nefes alır.',
 } as const;
 
@@ -28,7 +29,7 @@ export const ControlsPanel: React.FC<{ settings: GameSettings; onChange: (next: 
   const set = (part: Partial<GameSettings>) => onChange({ ...settings, ...part });
   return (
     <div className="clay-card-soft w-full p-3 rounded-2xl flex flex-col gap-2.5 text-left text-slate-800">
-      <Choice label="Tempo" value={settings.tempoControl} options={[['buttons', 'Tuşlarla'], ['rhythm', 'Ritimle']]} onPick={(tempoControl) => set({ tempoControl })} />
+      <Choice label="Tempo" value={settings.tempoControl} options={[['buttons', 'Tuşlarla'], ['rhythm', 'Ritimle'], ['gauge', 'Çubukla']]} onPick={(tempoControl) => set({ tempoControl })} />
       <p className="text-[13px] font-medium text-slate-600 leading-snug -mt-1">{HOW[settings.tempoControl]}</p>
       <Choice
         label="Yön" value={settings.steerControl}
@@ -39,6 +40,7 @@ export const ControlsPanel: React.FC<{ settings: GameSettings; onChange: (next: 
       <Choice label="Tempo tuşları" value={settings.leftHandedMobile ? 'left' : 'right'} options={[['right', 'Sağda'], ['left', 'Solda']]} onPick={(side) => set({ leftHandedMobile: side === 'left' })} />
       <Choice label="Koşu sırası şeridi" value={settings.orderStrip ? 'on' : 'off'} options={[['on', 'Göster'], ['off', 'Gizle']]} onPick={(v) => set({ orderStrip: v === 'on' })} />
       <Choice label="Biniciler üstünde isimler" value={settings.nameTags !== false ? 'on' : 'off'} options={[['on', 'Göster'], ['off', 'Gizle']]} onPick={(v) => set({ nameTags: v === 'on' })} />
+      <Choice label="Spikerin sözleri ekranda" value={settings.callerText !== false ? 'on' : 'off'} options={[['on', 'Göster'], ['off', 'Gizle']]} onPick={(v) => set({ callerText: v === 'on' })} />
     </div>
   );
 };

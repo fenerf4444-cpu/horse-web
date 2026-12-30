@@ -296,3 +296,9 @@
 .lrh-fill.n0 .run { opacity: 0; } .lrh-fill.n2 .run { stroke: #d8ff7a; filter: drop-shadow(0 0 8px rgba(190, 255, 60, 0.95)); }
 .lrh-fill.deep .run { opacity: 1; stroke: var(--gold); transition: stroke-dashoffset 0.06s linear; filter: drop-shadow(0 0 10px rgba(255, 197, 46, 1)); }
 .lrh-touch.deep { animation-duration: 0.8s; box-shadow: 0 0 0 7px var(--gold), 0 0 46px 18px rgba(255, 197, 46, 0.85); }
+
+/* What the race caller is saying, for a phone with the sound off */
+.lrh-said { position: absolute; left: var(--left); top: calc(var(--top) + 78px); max-width: min(62vw, 330px); margin: 0; padding: 5px 11px 6px; border-radius: 9px; background: rgba(9, 20, 33, 0.66); font: 700 15px/1.25 var(--font-display); animation: lrh-said 3.4s both; }
+.lrh-said svg { display: inline-block; vertical-align: -2px; margin-right: 6px; color: var(--gold); }
+@keyframes lrh-said { 0% { opacity: 0; transform: translateX(-14px); } 7%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (orientation: landscape) and (max-height: 520px) { .lrh-said { left: calc(var(--left) + 206px); top: calc(var(--top) + 6px); max-width: 36vw; } }

@@ -1,4 +1,5 @@
 import { HorseSimState, LaunchQuality, RideState, RunningStyle } from '../types/game';
+import type { GaugeQuality } from './gauge';
 import { driveReserve } from './pacing';
 
 /**
@@ -27,6 +28,8 @@ export type RideEvent =
   /** Leaned a rival out of the way, or is being leaned on. */
   | 'barged' | 'crowded'
   | 'breath_perfect' | 'breath_good' | 'breath_miss'
+  /** A stroke on the bar. */
+  | 'gauge_perfect' | 'gauge_good' | 'gauge_short' | 'gauge_late'
   /** Three touches in time, one after the other: the ring is full and the horse draws one deep breath. */
   | 'deep_breath'
   | 'launch_perfect' | 'launch_good' | 'launch_early' | 'launch_late'
@@ -69,6 +72,25 @@ export function driveStroke(h: HorseSimState): BeatQuality {
   }
   r.lift = Math.max(r.lift, q === 'perfect' ? 1 : 0.6);
   return q;
+}
+
+/** A stroke on the bar: in the window it carries the horse forward and helps it breathe, beside it the horse only gets annoyed. */
+export function gaugeStroke(h: HorseSimState, q: GaugeQuality) {
+  const r = h.ride;
+  const hit = q === 'perfect' || q === 'good';
+  r.sinceTouch = 9;
+  if (hit) {
+    r.lift = Math.max(r.lift, q === 'perfect' ? 1.1 : 0.65);
+    r.combo = q === 'perfect' ? r.combo + 1 : Math.max(0, r.combo - 1);
+    if (q === 'perfect') {
+      r.temper = Math.max(0, r.temper - 0.04);
+      h.pace.flow = Math.min(1, h.pace.flow + 0.05);
+    }
+  } else {
+    r.combo = 0;
+    if (r.temper < 0.55) r.temper += q === 'late' ? 0.05 : 0.02;
+  }
+  return breatheWith(h, q === 'perfect' || q === 'good' ? q : 'miss', 0.8);
 }
 
 /** Breath won by one touch in time, growing with every further one in a row, and lost by one out of time. */
@@ -151,8 +173,9 @@ function judgeLaunch(h: HorseSimState, remaining: number): LaunchQuality {
 }
 
 /** The first all-out move in the straight. There is only one: whoever goes too soon cannot take it back. */
-export function launch(h: HorseSimState, remaining: number): RideEvent {
-  const q = judgeLaunch(h, remaining);
+export function launch(h: HorseSimState, remaining: number, /** Asked for without a slip of the hand. */ clean = true): RideEvent {
+  const judged = judgeLaunch(h, remaining);
+  const q = judged === 'perfect' && !clean ? 'good' : judged;
   h.ride.launch = q;
   if (q === 'perfect' || q === 'good') {
     // An attack on top of a deep breath carries both
