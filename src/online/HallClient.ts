@@ -1,4 +1,5 @@
 import type { Line, LineRefusal } from './protocol';
+import { IS_APP } from '../utils/platform';
 import { riderKey, SERVER } from './identity';
 import type { HallAsk, HallTell, Invitation, OpenTable, Report, Social } from './social';
 
@@ -46,7 +47,13 @@ export class HallClient {
 
   constructor(private readonly server: string = SERVER, private readonly key: () => string = riderKey) {
     if (typeof document === 'undefined') return;
-    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && this.wake());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') return this.wake();
+      if (!IS_APP || !this.wanted) return;
+      // From here on calls have to come as notifications, and the hall only sends those to riders who are not there
+      this.drop();
+      this.set({ open: false, table: null });
+    });
     window.addEventListener('online', this.wake);
   }
 

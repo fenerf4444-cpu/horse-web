@@ -19,6 +19,19 @@ Kullanıcı adı olan biri arkadaş odasına girince oda kalıcı olur: adı, ü
 
 Oyuncular kendi yetiştirdikleri atla da gelebilir. Telefonun gönderdiği ad, görünüş ve antrenman düzeyi `../src/data/ownHorse.ts` içindeki `readDress` ile sunucuda denetlenir.
 
+## Salon: açık yarış, sohbet, arkadaşlar
+
+`hall.ts` herkesin bağlandığı tek bir Durable Object'tir, dili `../src/online/social.ts` içindedir.
+
+- **Açık yarış:** ilk giren 30 saniyelik geri sayımı başlatır, sonra gelenler aynı yarışa oturur. 10 kişi olunca beklemeden kalkar. Yarış bitince "Bu ekiple tekrar yarış" aynı kişilere ortak bir oda açar.
+- **Sohbet:** genel sohbet salonda, oda sohbeti odanın kendisinde (`Talk`) durur. Misafirler genel sohbeti okur, yazamaz. Üç kayıtlı oyuncunun ya da tek bir düzen görevlisinin bildirdiği mesaj silinir, yazan 24 saat susar.
+- **Arkadaşlar:** istek ve kabul. Engellenen kişi çağıramaz, isteği görünmez.
+- **Çağrı:** oyunu açık olana ekranda, kapalı olana Android bildirimi (`push.ts`) gider. Odayı listesinden kaldıran üyeye gitmez.
+
+Ayarlar (Cloudflare, Settings, Variables and Secrets): `MODERATORS` düzen görevlilerinin kullanıcı adları, virgülle. `FCM_SERVICE_ACCOUNT` Firebase hizmet hesabının JSON anahtarı, gizli. Kurulumu `../docs/play-store.md` anlatır.
+
+Yayın sırası: önce sunucu, sonra oyun. Eski oyun sürümleri yeni sunucuda açık yarışa girebilir, sohbeti görmez.
+
 ## Lig
 
 `league.ts` tek bir Durable Object'tir: kullanıcı adları ve puanlar onun SQLite tablosunda durur. Kurallar (10, 6, 4, 2 puan; en az iki adlı oyuncu; ay Türkiye saatiyle değişir) `../src/online/league.ts` içindedir. Oyuncuyu telefonundaki 16 karakterlik kod tanıtır, sunucu yalnızca kodun özetini saklar. Uygunsuz bir adı silmek için Cloudflare panelinden `riders` ve `scores` tablolarındaki satırı silmek yeter.

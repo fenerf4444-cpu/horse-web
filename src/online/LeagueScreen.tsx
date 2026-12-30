@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { BarChart3, Timer, Trophy } from 'lucide-react';
 import { portraitOf } from '../components/horsePortraits';
 import { horseName } from '../data/stable';
+import { siteOrigin } from './courses';
 import { claimName, goToGoogle, googleWays, guestName, leagueTable, leaveLeague, moveHere, myName, playAsGuest, spelledKey } from './identity';
 import { LEAGUE_POINTS, LeagueRow, LeagueTable, NAME_MINIMUM, NameRefusal } from './league';
 import { NAME_LENGTH } from './protocol';
@@ -78,7 +79,7 @@ export const NameCard: React.FC<{ onNamed: () => void; /** Signed in with Google
           ? <input value={code} maxLength={19} placeholder="16 harf ve rakam" autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => setCode(e.target.value.toUpperCase())} />
           : <input value={name} maxLength={NAME_LENGTH} placeholder="Örneğin Rüzgâr" autoComplete="off" spellCheck={false} enterKeyHint="done" onChange={(e) => setName(e.target.value.replace(/[^\p{L}\p{N} ]/gu, ''))} />}
       </label>
-      {trouble ? <p className="ol-wrong" role="alert">{trouble}</p> : !moving && <p className="ol-note">Bütün oyuncular görür. Gerçek adını ve soyadını yazma.</p>}
+      {trouble ? <p className="ol-wrong" role="alert">{trouble}</p> : !moving && <p className="ol-note">Bütün oyuncular görür. Gerçek adını ve soyadını yazma. Adı alınca <a href={`${siteOrigin()}/kurallar.html`} target="_blank" rel="noreferrer">oyun kurallarını</a> kabul etmiş olursun.</p>}
       <button type="submit" className="ol-go clay-btn-amber clay-press" disabled={busy}>{busy ? 'Bekle' : moving ? 'Adımı getir' : 'Bu adı al'}</button>
       <button type="button" className="ol-link" onClick={() => { setMoving(!moving); setTrouble(''); }}>{moving ? 'Yeni kullanıcı adı al' : 'Başka telefonda adım var'}</button>
       {!guestName() && !signedIn && <button type="button" className="ol-guest clay-btn-cream clay-press" onClick={() => { playAsGuest(); onNamed(); }}>Misafir olarak oyna<small>Yarışırsın, ama derecen ve odaların saklanmaz</small></button>}
@@ -177,7 +178,7 @@ export const AccountCard: React.FC<{ onLeft: () => void }> = ({ onLeft }) => {
         <button type="button" className="ol-link" onClick={() => setLeaving('sure')}>Adımı ve bütün kayıtlarımı sil</button>
         ) : (
         <>
-          <p className="ol-wrong" role="alert">{leaving === 'failed' ? OFFLINE : 'Adın, puanların, rekorların ve kariyerin silinir, geri alınamaz.'}</p>
+          <p className="ol-wrong" role="alert">{leaving === 'failed' ? OFFLINE : 'Adın, puanların, rekorların, kariyerin, arkadaşların ve mesajların silinir, geri alınamaz.'}</p>
           <div className="ol-sure">
             <button type="button" className="clay-btn-cream clay-press" onClick={() => setLeaving('no')}>Vazgeç</button>
             <button type="button" className="clay-btn-coral clay-press" disabled={leaving === 'busy'} onClick={leave}>Sil</button>

@@ -34,6 +34,8 @@ export interface RoomView {
   book: { title: string; yours: boolean; members: Member[] } | null;
   /** The chat of a friends' room. */
   lines: Line[];
+  /** The last line that has been looked at, or was there before we came. */
+  seen: number;
   /** Why the last line did not go out; counts up so that the same reason twice is news. */
   unsaid: { why: LineRefusal; n: number } | null;
   /** What came of the last call to the members, or of a report. */
@@ -43,7 +45,7 @@ export interface RoomView {
   again: { code: string; by: string } | null;
 }
 
-const EMPTY: RoomView = { status: 'idle', lost: false, room: null, trouble: null, taken: 0, race: null, book: null, lines: [], unsaid: null, told: null, reported: 0, again: null };
+const EMPTY: RoomView = { status: 'idle', lost: false, room: null, trouble: null, taken: 0, race: null, book: null, lines: [], seen: 0, unsaid: null, told: null, reported: 0, again: null };
 
 export const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(ROOM_CODE_LENGTH)), (n) => CODE_LETTERS[n % CODE_LETTERS.length]).join('');
 
@@ -160,6 +162,10 @@ export class RoomClient {
   }
   say(text: string) {
     this.send({ t: 'say', text });
+  }
+  read() {
+    const last = this.view.lines[this.view.lines.length - 1]?.id ?? 0;
+    if (last > this.view.seen) this.set({ seen: last });
   }
   report(id: number) {
     this.send({ t: 'report', id });
@@ -329,7 +335,7 @@ export class RoomClient {
         if (race?.card.no === m.r) this.set({ race: { ...race, news: [...(race.news ?? []), ...m.news] } });
         break;
       case 'chat':
-        this.set({ lines: m.lines });
+        this.set({ lines: m.lines, seen: this.view.seen || (m.lines[m.lines.length - 1]?.id ?? 0) });
         break;
       case 'said':
         this.set({ lines: [...this.view.lines, m.line].slice(-100) });

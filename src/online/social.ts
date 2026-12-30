@@ -93,5 +93,5 @@ export type HallTell =
   | { t: 'unsaid'; why: LineRefusal }
   | ({ t: 'social' } & Social)
   | ({ t: 'called' } & Invitation)
-  | { t: 'done'; what: 'reported' | 'asked' | 'invited' | 'nobody' | 'full' | 'soon'; name: string }
+  | { t: 'done'; what: 'reported' | 'asked' | 'invited' | 'away' | 'nobody' | 'full' | 'soon'; name: string }
   | { t: 'reports'; reports: Report[] };

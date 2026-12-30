@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, Crown, Pencil, Play, Share2, Timer, Users, X } from 'lucide-react';
+import { ArrowLeft, BellRing, Check, ChevronLeft, ChevronRight, Copy, Crown, DoorOpen, MessageCircle, Pencil, Play, RotateCcw, Share2, Timer, UserPlus, Users, X } from 'lucide-react';
 import { Share } from '@capacitor/share';
 import { distanceNote } from '../components/HorsePicker';
 import { portraitOf } from '../components/horsePortraits';
@@ -15,12 +15,16 @@ import { CardContent, clock } from '../engine/shareCard';
 import { IS_APP } from '../utils/platform';
 import { useBack } from '../utils/backStack';
 import { cleanCode, COURSES, FIELD_SIZE, isCode, News, ROOM_CODE_LENGTH, TITLE_LENGTH } from './protocol';
-import { featCard, inviteLink, SURFACES } from './courses';
+import { ChatBox } from './ChatBox';
+import { ago, courseLine, featCard, inviteLink, SURFACES } from './courses';
+import { CallBanner, CallsCard, FriendsScreen, HallWord, ReportsScreen } from './FriendsScreen';
+import { hall, HallView } from './HallClient';
 import { backFromGoogle, calledOnline, guestName, hideRoom, myName, myRooms } from './identity';
 import type { MyRoom } from './league';
 import { LeagueScreen, NameCard, StandingCard } from './LeagueScreen';
 import { RecordsScreen } from './RecordsScreen';
 import { RiderScreen } from './RiderScreen';
+import { renewCalls } from './phone';
 import { lastRoom, newCode, online, Room, RoomView, Trouble } from './RoomClient';
 import './online.css';
 
@@ -65,6 +69,9 @@ interface OnlineScreenProps {
   dress: (horseId: string) => Dress;
   masterVolume: number;
   invitation: string | null;
+  /** The room of a notification that was tapped; straight in. */
+  called: string | null;
+  onCalledIn: () => void;
   /** Just back from signing in with Google. */
   ticket: string | null;
   onTicketUsed: () => void;
@@ -73,8 +80,13 @@ interface OnlineScreenProps {
   onMyHorse: () => void;
 }
 
-export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, masterVolume, invitation, ticket, onTicketUsed, onHorse, onBack, onMyHorse }) => {
+export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, masterVolume, invitation, called, onCalledIn, ticket, onTicketUsed, onHorse, onBack, onMyHorse }) => {
   const view = useSyncExternalStore(online.subscribe, online.snapshot);
+  const place = useSyncExternalStore(hall.subscribe, hall.snapshot);
+  const [tab, setTab] = useState<Tab>(lastTab);
+  const [rooms, setRooms] = useState<MyRoom[]>([]);
+  /** The friend to call as soon as we are in a room. */
+  const [bring, setBring] = useState('');
   const [named, setNamed] = useState(() => calledOnline() !== '');
   const [page, setPage] = useState<Page>({ at: 'home' });
   const [signedIn, setSignedIn] = useState(false);
@@ -91,7 +103,14 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, mast
   const elsewhere = page.at !== 'home' && !inside && !waiting;
   const pageBack = () => setPage(page.at === 'rider' && page.from ? { at: page.from } : { at: 'home' });
   useBack(elsewhere, pageBack);
-  const toRider = (from: 'league' | 'records') => (name: string) => setPage({ at: 'rider', name, from });
+  const home = page.at === 'home' && !inside && !waiting;
+  const show = (to: Tab) => {
+    playUiSound('tab', masterVolume, false);
+    lastTab = to;
+    setTab(to);
+  };
+  useBack(home && named && tab !== 'race', () => show('race'));
+  const toRider = (from?: 'league' | 'records') => (name: string) => setPage({ at: 'rider', name, from });
 
   useEffect(() => {
     if (!ticket) return;
@@ -105,6 +124,41 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, mast
     }, () => setSignIn('Google ile giriş olmadı. İnternetini kontrol edip yeniden dene.'));
   }, [ticket]);
 
+  // Who we are changes with the name: the hall has to be told
+  const who = calledOnline();
+  useEffect(() => {
+    if (place.open && place.name !== (myName() || null)) hall.again();
+  }, [who, place.open, place.name]);
+  useEffect(() => {
+    if (place.open) void renewCalls().catch(() => {});
+  }, [place.open]);
+  useEffect(() => {
+    if (!home || !myName()) return;
+    let here = true;
+    const look = () => void myRooms().then((r) => here && Array.isArray(r) && setRooms(r), () => {});
+    look();
+    // Who is in which room changes while we look at the list
+    const id = tab === 'rooms' ? setInterval(() => document.visibilityState === 'visible' && look(), 15_000) : undefined;
+    return () => {
+      here = false;
+      clearInterval(id);
+    };
+  }, [home, tab, who]);
+  useEffect(() => {
+    if (!called) return;
+    if (named) enter({ kind: 'friends', code: called, create: false, meet: true });
+    onCalledIn();
+  }, [called]);
+  useEffect(() => {
+    if (!bring || !inside || view.room!.open) return;
+    hall.ask({ t: 'invite', name: bring, code: view.room!.code });
+    setBring('');
+  }, [bring, inside]);
+  const calls = place.calls.length;
+  useEffect(() => {
+    if (calls > 0) playUiSound('confirm', masterVolume, false);
+  }, [calls]);
+
   const enter = (door: Parameters<typeof online.join>[0]) => {
     playUiSound('confirm', masterVolume, false);
     online.join(door, calledOnline(), horseId, dress(horseId));
@@ -117,15 +171,44 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, mast
           <ArrowLeft size={22} />
         </button>
         <h1>{inside ? (view.room!.open ? 'Açık yarış' : view.book?.title || 'Arkadaş odası') : elsewhere ? TITLES[page.at] : 'Online yarış'}</h1>
+        {home && place.open && place.here > 1 && <span className="ol-here">{place.here} kişi burada</span>}
       </header>
+      <HallWord done={place.done} />
+      <CallBanner calls={place.calls.filter((c) => !inside || c.code !== view.room!.code)} onJoin={(code) => { if (named) enter({ kind: 'friends', code, create: false, meet: true }); }} />
       {inside ? (
-        <Lobby room={view.room!} lost={view.lost} taken={view.taken} book={view.book} masterVolume={masterVolume} onHorse={onHorse} dress={dress} />
+        <Lobby room={view.room!} lost={view.lost} taken={view.taken} view={view} place={place} masterVolume={masterVolume} onHorse={onHorse} dress={dress} />
       ) : elsewhere && page.at === 'league' ? (
         <LeagueScreen onRider={toRider('league')} />
       ) : elsewhere && page.at === 'records' ? (
         <RecordsScreen onRider={toRider('records')} />
       ) : elsewhere && page.at === 'rider' ? (
-        <RiderScreen name={page.name} onRecords={() => setPage({ at: 'records' })} onLeft={() => { setPage({ at: 'home' }); setNamed(calledOnline() !== ''); }} />
+        <RiderScreen name={page.name} onRecords={() => setPage({ at: 'records' })} onLeft={() => { setPage({ at: 'home' }); setRooms([]); setNamed(calledOnline() !== ''); }} />
+      ) : elsewhere && page.at === 'reports' ? (
+        <ReportsScreen view={place} />
+      ) : named && !waiting && tab === 'friends' ? (
+        <FriendsScreen view={place} onRider={toRider()} onNeedName={() => { show('race'); setNamed(false); }} onCall={(name) => { setBring(name); enter({ kind: 'friends', code: newCode(), create: true }); }} />
+      ) : named && !waiting && tab === 'chat' ? (
+        <PublicChat view={place} onRider={toRider()} onNeedName={() => { show('race'); setNamed(false); }} onReports={() => setPage({ at: 'reports' })} />
+      ) : named && !waiting && tab === 'rooms' ? (
+        <main className="ol-main">
+          {view.trouble && <p className="ol-trouble" role="alert">{TROUBLES[view.trouble]}</p>}
+          <MyRooms rooms={rooms} onGone={(code) => setRooms((all) => all.filter((r) => r.code !== code))} onEnter={(code) => enter({ kind: 'friends', code, create: false })} />
+          <section className="ol-card">
+            <h2>{rooms.length > 0 ? 'Yeni oda' : 'Arkadaşlarla'}</h2>
+            <p>{myName() ? 'Bir kez kur, hep senin kalsın. Üyeleri, sohbeti ve rekorları kaybolmaz, bir daha oda kurman gerekmez.' : 'Oda kur, kodu gönder, herkes gelince yarışı başlat. Odan kalıcı olsun istersen kullanıcı adı al.'}</p>
+            <button type="button" className="ol-go clay-btn-emerald clay-press" onClick={() => enter({ kind: 'friends', code: newCode(), create: true })}>
+              <Users size={20} /> Oda kur
+            </button>
+            <form className="ol-code" onSubmit={(e) => { e.preventDefault(); if (isCode(code)) enter({ kind: 'friends', code, create: false }); }}>
+              <label className="ol-field">
+                <span>Kodun var mı?</span>
+                <input value={code} maxLength={ROOM_CODE_LENGTH} placeholder="5 harf ya da rakam" autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => setCode(cleanCode(e.target.value))} />
+              </label>
+              <button type="submit" className="clay-btn-sky clay-press" disabled={!isCode(code)}>Katıl</button>
+            </form>
+          </section>
+          <CallsCard push={place.push} />
+        </main>
       ) : (
         <main className="ol-main">
           {signIn && <p className="ol-wait" role="status">{signIn}</p>}
@@ -163,14 +246,14 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, mast
             </>
           ) : (
             <>
-              {myName() && <MyRooms onEnter={(code) => enter({ kind: 'friends', code, create: false })} />}
-              <section className="ol-card">
-                <h2>Herkese açık yarış</h2>
-                <p>İki dakikada bir kalkar. Aynı sırada giren herkes aynı yarışta koşar, boş kalan atları bilgisayar sürer.</p>
-                <button type="button" className="ol-go clay-btn-amber clay-press" onClick={() => enter({ kind: 'open' })}>
-                  <Play size={20} fill="currentColor" /> Yarışa katıl
-                </button>
-              </section>
+              <OpenRace table={place.table} onJoin={() => enter({ kind: 'open' })} />
+              {rooms[0] && !back && (
+                <section className="ol-card ol-ride">
+                  <DoorOpen size={34} />
+                  <div><h2>{rooms[0].title || `Oda ${rooms[0].code}`}</h2><p>{rooms[0].here ? `${rooms[0].here} kişi şu an içeride.` : `${rooms[0].members} üye, oda seni bekliyor.`}</p></div>
+                  <button type="button" className="clay-btn-emerald clay-press" onClick={() => enter({ kind: 'friends', code: rooms[0].code, create: false })}>Odama gir</button>
+                </section>
+              )}
               <section className="ol-card ol-ride">
                 <img src={portraitOf(horseId)} alt="" />
                 <div>
@@ -179,49 +262,82 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, mast
                 </div>
                 <button type="button" className="clay-btn-cream clay-press" onClick={onMyHorse}>Atımı süsle</button>
               </section>
-              <section className="ol-card">
-                <h2>Arkadaşlarla</h2>
-                <p>Oda kur, kodu gönder. {myName() ? 'Oda, üyeleri ve rekorları kaybolmaz, istediğiniz gün aynı kodla buluşursunuz.' : 'Herkes gelince yarışı sen başlatırsın.'}</p>
-                <button type="button" className="ol-go clay-btn-emerald clay-press" onClick={() => enter({ kind: 'friends', code: newCode(), create: true })}>
-                  <Users size={20} /> Oda kur
-                </button>
-                <form className="ol-code" onSubmit={(e) => { e.preventDefault(); if (isCode(code)) enter({ kind: 'friends', code, create: false }); }}>
-                  <label className="ol-field">
-                    <span>Kodun var mı?</span>
-                    <input value={code} maxLength={ROOM_CODE_LENGTH} placeholder="5 harf ya da rakam" autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => setCode(cleanCode(e.target.value))} />
-                  </label>
-                  <button type="submit" className="clay-btn-sky clay-press" disabled={!isCode(code)}>Katıl</button>
-                </form>
-              </section>
             </>
           )}
         </main>
+      )}
+      {home && named && (
+        <nav className="ol-nav" aria-label="Online bölümler">
+          {TABS.map(({ id, label, icon: Icon }) => {
+            const news = id === 'chat' ? place.unread : id === 'friends' ? place.social.asks.length : 0;
+            return (
+              <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => show(id)}>
+                <Icon size={24} />{label}{news > 0 && <i aria-label={`${news} yeni`}>{news > 99 ? '99+' : news}</i>}
+              </button>
+            );
+          })}
+        </nav>
       )}
     </div>
   );
 };
 
-type Page = { at: 'home' | 'league' | 'records' } | { at: 'rider'; name?: string; from?: 'league' | 'records' };
-const TITLES = { league: 'Lig', records: 'Pist rekorları', rider: 'Jokey kariyeri', home: '' };
+type Page = { at: 'home' | 'league' | 'records' | 'reports' } | { at: 'rider'; name?: string; from?: 'league' | 'records' };
+const TITLES = { league: 'Lig', records: 'Pist rekorları', rider: 'Jokey kariyeri', reports: 'Düzen', home: '' };
+type Tab = 'race' | 'rooms' | 'friends' | 'chat';
+const TABS = [
+  { id: 'race', label: 'Yarış', icon: Play }, { id: 'rooms', label: 'Odalar', icon: DoorOpen }, { id: 'friends', label: 'Arkadaşlar', icon: Users }, { id: 'chat', label: 'Sohbet', icon: MessageCircle },
+] as const satisfies readonly { id: Tab; label: string; icon: typeof Play }[];
+/** Whoever comes back from a race finds the tab they left. */
+let lastTab: Tab = 'race';
 
-const ago = (at: number) => {
-  const days = Math.floor((Date.now() - at) / 86_400_000);
-  return days < 1 ? 'bugün' : days === 1 ? 'dün' : days < 30 ? `${days} gün önce` : `${Math.floor(days / 30)} ay önce`;
+/** The race for everybody: no code, and one look tells whether somebody is waiting. */
+const OpenRace: React.FC<{ table: HallView['table']; onJoin: () => void }> = ({ table, onJoin }) => {
+  const [now, setNow] = useState(() => performance.now());
+  useEffect(() => {
+    if (!table) return;
+    setNow(performance.now());
+    const id = setInterval(() => setNow(performance.now()), 250);
+    return () => clearInterval(id);
+  }, [table]);
+  const left = table ? Math.ceil((table.leavesAt - now) / 1000) : 0;
+  const filling = table !== null && left > 0;
+  return (
+    <section className="ol-card ol-open">
+      <h2>Herkese açık yarış</h2>
+      {filling ? (
+        <>
+          <p className="count"><b>{left}</b><span>saniye sonra kalkıyor<small>{courseLine(table.course)}</small></span></p>
+          <ol aria-label={`${table.riders} jokey hazır`}>{Array.from({ length: FIELD_SIZE }, (_, i) => <li key={i} className={i < table.riders ? 'in' : ''} />)}</ol>
+          <p>{table.riders} jokey bekliyor, {FIELD_SIZE - table.riders} yer var.</p>
+        </>
+      ) : <p>Kod gerekmez. İlk giren 30 saniyelik geri sayımı başlatır, 10 kişi olunca beklemeden kalkar. Boş atları bilgisayar sürer.</p>}
+      <button type="button" className="ol-go clay-btn-amber clay-press" onClick={onJoin}><Play size={20} fill="currentColor" /> {filling ? 'Hemen katıl' : 'Yarışa katıl'}</button>
+    </section>
+  );
+};
+
+const PublicChat: React.FC<{ view: HallView; onRider: (name: string) => void; onNeedName: () => void; onReports: () => void }> = ({ view, onRider, onNeedName, onReports }) => {
+  useEffect(() => {
+    hall.read(true);
+    return () => hall.read(false);
+  }, []);
+  return (
+    <>
+      {!view.open && <p className="ol-wait" role="status">Sohbete bağlanılıyor.</p>}
+      {view.mod && <button type="button" className="ol-link ol-mod" onClick={onReports}>Şikâyetlere bak</button>}
+      <ChatBox lines={view.lines} social={view.social} unsaid={view.unsaid} quick={['Yarışa var mısınız?', 'Selam jokeyler', 'İyi yarıştı']} empty="Henüz mesaj yok. İlk selamı sen ver." onSay={(text) => hall.ask({ t: 'say', text })} onReport={(id) => hall.ask({ t: 'report', id })} onRider={onRider} onNeedName={onNeedName} />
+    </>
+  );
 };
 
 /** The friends' rooms this rider belongs to. They stay until the rider takes them off the list. */
-const MyRooms: React.FC<{ onEnter: (code: string) => void }> = ({ onEnter }) => {
-  const [rooms, setRooms] = useState<MyRoom[]>([]);
+const MyRooms: React.FC<{ rooms: MyRoom[]; onEnter: (code: string) => void; onGone: (code: string) => void }> = ({ rooms, onEnter, onGone }) => {
   const [asking, setAsking] = useState('');
-  useEffect(() => {
-    let here = true;
-    myRooms().then((r) => here && Array.isArray(r) && setRooms(r), () => {});
-    return () => void (here = false);
-  }, []);
   if (rooms.length === 0) return null;
   const drop = (code: string) => {
     if (asking !== code) return setAsking(code);
-    hideRoom(code).then(() => setRooms((all) => all.filter((r) => r.code !== code)), () => setAsking(''));
+    hideRoom(code).then(() => onGone(code), () => setAsking(''));
   };
   return (
     <section className="ol-card">
@@ -230,7 +346,8 @@ const MyRooms: React.FC<{ onEnter: (code: string) => void }> = ({ onEnter }) => 
         {rooms.map((r) => (
           <li key={r.code}>
             <button type="button" className="in" onClick={() => onEnter(r.code)}>
-              <span><b>{r.title || `Oda ${r.code}`}</b><small>{r.title && `${r.code}, `}{r.members} üye, son yarış ya da giriş {ago(r.at)}</small></span>
+              <span><b>{r.title || `Oda ${r.code}`}</b><small>{r.title && `${r.code}, `}{r.members} üye, son hareket {ago(r.at)}</small></span>
+              {!!r.here && <em>{r.here} kişi içeride</em>}
               <ChevronRight size={22} />
             </button>
             <button type="button" className={asking === r.code ? 'out sure' : 'out'} aria-label={`${r.title || r.code} odasını listeden kaldır`} onClick={() => drop(r.code)}>{asking === r.code ? 'Kaldır' : <X size={18} />}</button>
@@ -294,7 +411,16 @@ function useNow(active: boolean) {
   return now;
 }
 
-const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; book: RoomView['book']; masterVolume: number; onHorse: (id: string) => void; dress: (horseId: string) => Dress }> = ({ room, lost, taken, book, masterVolume, onHorse, dress }) => {
+const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; view: RoomView; place: HallView; masterVolume: number; onHorse: (id: string) => void; dress: (horseId: string) => Dress }> = ({ room, lost, taken, view, place, masterVolume, onHorse, dress }) => {
+  const { book, lines, told } = view;
+  const [part, setPart] = useState<'race' | 'chat' | 'table'>('race');
+  const newest = lines[lines.length - 1]?.id ?? 0;
+  useEffect(() => {
+    if (part === 'chat') online.read();
+  }, [part, newest]);
+  const unread = part === 'chat' ? 0 : lines.filter((l) => l.id > view.seen && l.name && l.name !== myName() && !place.social.blocked.includes(l.name)).length;
+  const absent = book ? book.members.filter((m) => !room.players.some((p) => p.name === m.name)).length : 0;
+  const callable = place.social.friends.filter((f) => !room.players.some((p) => p.name === f.name)).slice(0, 12);
   const now = useNow(room.leavesAt !== null);
   const [copied, setCopied] = useState(false);
   const me = room.players.find((p) => p.seat === room.you);
@@ -330,16 +456,43 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; book: RoomView
     }
   };
 
+  const parts = !room.open && (
+    <div className="ol-tabs three" role="group" aria-label="Oda bölümleri">
+      <button type="button" aria-pressed={part === 'race'} onClick={() => setPart('race')}>Yarış</button>
+      <button type="button" aria-pressed={part === 'chat'} onClick={() => setPart('chat')}>Sohbet{unread > 0 && <i>{unread}</i>}</button>
+      <button type="button" aria-pressed={part === 'table'} onClick={() => setPart('table')}>Sıralama</button>
+    </div>
+  );
+  if (parts && part === 'chat') {
+    return (
+      <>
+        {parts}
+        <ChatBox lines={lines} social={place.social} unsaid={view.unsaid} quick={['Rövanş isterim!', 'Hadi yarışalım', 'İyi yarıştı', 'Bekleyin geliyorum']} empty="Bu odada henüz konuşan yok. Yarışların sonucu da buraya yazılır." onSay={(text) => online.say(text)} onReport={(id) => online.report(id)} />
+      </>
+    );
+  }
+  if (parts && part === 'table') {
+    return (
+      <>
+        {parts}
+        <main className="ol-main">
+          {book && book.members.length > 0 ? <RoomBook book={book} course={room.course} here={room.players.map((p) => p.name)} /> : <p className="ol-wait">Sıralamaya kullanıcı adı olanlar yazılır. Burada henüz yok.</p>}
+        </main>
+      </>
+    );
+  }
+
   return (
     <>
+      {parts}
       <main className="ol-main">
         {lost && <p className="ol-trouble" role="status">Bağlantı koptu, yeniden bağlanılıyor.</p>}
         {room.racing && <p className="ol-wait" role="status">Yarış sürüyor. Bitince buradan yenisi başlar.</p>}
         {room.open ? (
           room.leavesAt !== null && !room.racing && (
             <section className="ol-clock" aria-live="off">
-              <b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b>
-              <span>sonra atlar kapılara gider. Herkes hazırsa beklemeden.</span>
+              <b>{left}</b>
+              <span>saniye sonra atlar kapılara gider. 10 kişi olunca ya da herkes hazırsa beklemeden.</span>
             </section>
           )
         ) : (
@@ -348,6 +501,16 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; book: RoomView
             <button type="button" className="clay-btn-emerald clay-press" onClick={() => void invite()}>
               {copied ? <><Check size={18} /> Kopyalandı</> : 'share' in navigator || IS_APP ? <><Share2 size={18} /> Davet et</> : <><Copy size={18} /> Kopyala</>}
             </button>
+          </section>
+        )}
+        {!room.open && myName() && absent > 0 && (
+          <section className="ol-card ol-ride">
+            <BellRing size={30} />
+            <div>
+              <h2>Yarış yapalım!</h2>
+              <p role="status">{!told ? `Odada olmayan ${absent} üyeye haber gider.` : told.members === null ? 'Az önce çağrıldılar. Biraz bekle.' : told.members > 0 ? `${told.members} kişiye haber verildi.` : 'Şu an kimseye ulaşılamadı. Kodu gönderebilirsin.'}</p>
+            </div>
+            <button type="button" className="clay-btn-amber clay-press" disabled={lost} onClick={() => { tap('confirm'); online.call(); }}>Çağır</button>
           </section>
         )}
         {!room.open && book && <RoomTitle book={book} />}
@@ -380,7 +543,12 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; book: RoomView
           </ul>
           {spare > 0 && <p className="ol-note">Kalan {spare} atı bilgisayar sürer.</p>}
         </section>
-        {!room.open && book && book.members.length > 0 && <RoomBook book={book} course={room.course} here={room.players.map((p) => p.name)} />}
+        {!room.open && callable.length > 0 && (
+          <section className="ol-card">
+            <h2>Arkadaşını çağır</h2>
+            <div className="ol-quick wrap">{callable.map((f) => <button key={f.name} type="button" className={f.here ? 'here' : ''} onClick={() => { tap('tab'); hall.ask({ t: 'invite', name: f.name, code: room.code }); }}>{f.name}{f.here && <small>oyunda</small>}</button>)}</div>
+          </section>
+        )}
 
         <section className="ol-card">
           <h2>Atın: {horse.name}</h2>
@@ -427,9 +595,15 @@ const newsLine = ({ kind, before }: News, name: string, own: boolean) => {
 };
 
 /** The official order of the race that has just been run, filled in while the last horses come home. */
-export const OnlineResult: React.FC<{ onReplay: () => void; onRoom: () => void; onMenu: () => void; /** The picture from the finish. */ photo?: string | null; onVideo?: () => void }> = ({ onReplay, onRoom, onMenu, photo, onVideo }) => {
+export const OnlineResult: React.FC<{ onReplay: () => void; onRoom: () => void; onMenu: () => void; /** The picture from the finish. */ photo?: string | null; onVideo?: () => void; /** Off to a friends' room. */ onMeet: (code: string) => void }> = ({ onReplay, onRoom, onMenu, photo, onVideo, onMeet }) => {
   const [card, setCard] = useState<CardContent | null>(null);
-  const { race, room, trouble, lost } = useSyncExternalStore(online.subscribe, online.snapshot);
+  const { race, room, trouble, lost, again } = useSyncExternalStore(online.subscribe, online.snapshot);
+  const people = useSyncExternalStore(hall.subscribe, hall.snapshot);
+  /** We asked for the rematch ourselves, so there is nothing left to confirm. */
+  const [asked, setAsked] = useState(false);
+  useEffect(() => {
+    if (asked && again) onMeet(again.code);
+  }, [asked, again]);
   if (!race) return null;
   const { card: ran, seat, home, order, points, news } = race;
   const rows = order ?? [...home].map(([index, time]) => ({ index, time })).sort((a, b) => a.time - b.time);
@@ -460,21 +634,30 @@ export const OnlineResult: React.FC<{ onReplay: () => void; onRoom: () => void; 
         {order && !myName() && <p className="ol-won">Misafir derecesi saklanmaz. Kayıtlı oynarsan rekorlara adın yazılır.</p>}
         {training > 0 && <p className="ol-won some"><b>+{training}</b> GP: {horseName(mine!.horse, mine!.dress)} güçlenmeye hazır</p>}
         {!order && (trouble || lost) && <p className="ol-won">{lost ? 'Bağlantı koptu, yeniden bağlanılıyor. Resmî sonuç gelecek.' : 'Bağlantı kurulamadı, resmî sonuç alınamadı.'}</p>}
+        {again && !asked && (
+          <div className="ol-again" role="status"><span><b>{again.by}</b> bu ekiple bir daha koşmak istiyor.</span><button type="button" className="clay-btn-emerald clay-press" onClick={() => onMeet(again.code)}>Katıl</button></div>
+        )}
+        <CallBanner calls={people.calls} onJoin={onMeet} />
+        <HallWord done={people.done} />
         <ol>
           {rows.map((r, i) => {
             const f = ran.field[r.index];
+            const other = f.name && f.seat !== seat && myName() && people.open && !/^(jokey|misafir) ?\d+$/i.test(f.name) && !people.social.blocked.includes(f.name) ? f.name : null;
+            const tied = other !== null && (people.social.friends.some((x) => x.name === other) ? 'friend' : people.social.asked.includes(other) ? 'asked' : null);
             const horse = horseName(f.horse, f.dress);
             return (
               <li key={r.index} className={f.seat === seat ? 'me' : f.seat !== null ? 'rider' : ''}>
                 <em>{i + 1}</em>
                 <span><b>{f.name ?? horse}</b><small>{f.name ? horse : 'bilgisayar'}</small></span>
                 {(points?.get(r.index) ?? 0) > 0 && <strong>+{points!.get(r.index)}</strong>}
+                {other && (tied ? <small className="tied">{tied === 'friend' ? 'arkadaşın' : 'istek gitti'}</small> : <button type="button" className="add" aria-label={`${other} adlı jokeyi arkadaş ekle`} onClick={() => hall.ask({ t: 'befriend', name: other })}><UserPlus size={18} /> Ekle</button>)}
                 <i>{r.time === null ? 'geride' : i === 0 ? clock(r.time) : `+${(r.time - best).toFixed(2)}`}</i>
               </li>
             );
           })}
         </ol>
         {order && time !== null && <button type="button" className="ol-go ol-boast clay-btn-coral clay-press" onClick={boast}><Share2 size={20} /> Derecemi paylaş</button>}
+        {order && room?.open && riders > 1 && !again && <button type="button" className="ol-go clay-btn-emerald clay-press" disabled={asked} onClick={() => { setAsked(true); online.again(); }}><RotateCcw size={20} /> {asked ? 'Oda açılıyor' : 'Bu ekiple tekrar yarış'}</button>}
         <button type="button" className="ol-go clay-btn-amber clay-press" onClick={onRoom}>{room && !room.open ? 'Odaya dön' : 'Yeni yarışa katıl'}</button>
         <div>
           <button type="button" className="clay-btn-sky clay-press" onClick={onReplay}>Tekrarı izle</button>

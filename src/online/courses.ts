@@ -14,6 +14,11 @@ export const courseLine = (course: number) => `${COURSES[course].name}, ${COURSE
 export const siteOrigin = () => (IS_APP ? `https://${SITE}` : location.origin);
 export const inviteLink = (code: string) => `${siteOrigin()}/?oda=${code}`;
 
+export const ago = (at: number) => {
+  const days = Math.floor((Date.now() - at) / 86_400_000);
+  return days < 1 ? 'bugün' : days === 1 ? 'dün' : days < 30 ? `${days} gün önce` : `${Math.floor(days / 30)} ay önce`;
+};
+
 export interface Feat {
   course: number;
   who: string;

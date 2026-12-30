@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Award, Flag, Flame, Map as MapIcon, Medal, Share2, Timer, Trophy, Users } from 'lucide-react';
 import { portraitOf } from '../components/horsePortraits';
 import { ShareCard } from '../components/ShareCard';
 import { horseName } from '../data/stable';
 import type { CardContent } from '../engine/shareCard';
 import { siteOrigin } from './courses';
+import { RiderActs } from './FriendsScreen';
+import { hall } from './HallClient';
 import { career, myName } from './identity';
 import { Career, paceMark, rankOf, xpOf } from './league';
 import { AccountCard, OFFLINE } from './LeagueScreen';
@@ -53,6 +55,7 @@ function careerCard(c: Career): CardContent {
 /** The online career: one's own, or that of another rider next to one's own. */
 export const RiderScreen: React.FC<{ name?: string; onRecords: () => void; onLeft: () => void }> = ({ name, onRecords, onLeft }) => {
   const own = !name || name === myName();
+  const view = useSyncExternalStore(hall.subscribe, hall.snapshot);
   const [c, setCareer] = useState<Career | null | undefined>(undefined);
   const [me, setMe] = useState<Career | null>(null);
   const [failed, setFailed] = useState(false);
@@ -135,6 +138,7 @@ export const RiderScreen: React.FC<{ name?: string; onRecords: () => void; onLef
         <p>Derece yapılan pist: <b>{c.bests.length} / {COURSES.length}</b></p>
         <button type="button" className="ol-link" onClick={onRecords}>Bütün pist rekorlarını gör</button>
       </section>
+      {!own && <RiderActs name={c.name} view={view} />}
       {own && <AccountCard onLeft={onLeft} />}
       {card && <ShareCard card={card} onClose={() => setCard(null)} />}
     </main>

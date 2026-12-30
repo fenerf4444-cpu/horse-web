@@ -133,5 +133,55 @@ main > .ol-link { justify-self: start; margin: -6px 0 -4px 4px; }
 .ol-result .ol-go { min-height: 50px; margin-top: 10px; flex: none; }
 .ol-result ol { min-height: 120px; }
 @media (orientation: landscape) and (max-height: 520px) { .ol-hero, .ol-stats, .ol-courses, main > .ol-link { grid-column: 1 / -1; } .ol-result > div { overflow-y: auto; } .ol-result ol { flex: none; max-height: none; overflow: visible; } }
-.ol-result { grid-template-rows: minmax(0, 1fr); }
+.ol-result { grid-template: minmax(0, 1fr) / minmax(0, 1fr); justify-items: center; }
+.ol-result ol { grid-template-columns: minmax(0, 1fr); } .ol-result li b { overflow: hidden; text-overflow: ellipsis; }
 .ol-main { grid-auto-rows: max-content; }
+.ol-top h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-block: 3px; }
+.ol-here { display: flex; align-items: center; gap: 7px; flex: none; font-size: 14px; font-weight: 700; color: #2c3a58; } .ol-here::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #12875a; }
+.ol-nav { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px 8px max(8px, env(safe-area-inset-bottom)); background: #f7faff; border-top: 1px solid rgba(60, 92, 145, 0.18); }
+.ol-nav button { position: relative; min-height: 56px; display: grid; justify-items: center; align-content: center; gap: 3px; border-radius: 16px; font-size: 13.5px; color: #3f4f6e; } .ol-nav [aria-current] { background: #14213d; color: #fff; }
+.ol-nav i, .ol-tabs i { min-width: 21px; padding: 0 6px; border-radius: 99px; background: #c2241f; color: #fff; font: 800 13px/21px var(--font-sans); text-align: center; } .ol-nav i { position: absolute; top: 3px; left: calc(50% + 8px); }
+.ol-tabs.three { flex: none; width: calc(100% - 24px); max-width: 596px; margin: 0 auto 10px; grid-template-columns: repeat(3, 1fr); } .ol-tabs.three button { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.ol > .ol-wait { margin: 0 12px 8px; }
+
+.ol-open .count { display: flex; align-items: center; gap: 14px; margin-top: 10px; } .ol-open .count b { min-width: 76px; padding: 6px 10px; border-radius: 16px; background: #14213d; color: #ffc52e; font: 800 44px/1 var(--font-mono); font-variant-numeric: tabular-nums; text-align: center; }
+.ol-open .count span { font-size: 16.5px; font-weight: 800; color: #14213d; } .ol-open small { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: #3f4f6e; }
+.ol-open ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; } .ol-open li { height: 14px; border-radius: 5px; background: #d3e1f5; } .ol-open li.in { background: #e59a00; }
+.ol-ride > svg { flex: none; margin-left: 8px; color: #1c4f96; } .ol-ride h2 { overflow-wrap: anywhere; }
+.ol-rooms em { flex: none; padding: 4px 10px; border-radius: 99px; background: #0b6b3b; color: #fff; font: 700 13px/1.3 var(--font-sans); }
+
+.ol-chat { flex: 1; min-height: 0; width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; }
+.ol-lines { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 3px; } .ol-lines > :first-child { margin-top: auto; }
+.ol-lines li { max-width: 86%; align-self: flex-start; padding-top: 7px; } .ol-lines li.on { padding-top: 0; } .ol-lines .mine { align-self: flex-end; text-align: right; }
+.ol-lines li > small { display: block; margin: 0 6px 3px; font-size: 13px; font-weight: 600; color: #3f4f6e; } .ol-lines small b { font-size: 14.5px; font-weight: 800; color: #14213d; }
+.ol-lines li > p, .ol-lines li > button { display: inline-block; max-width: 100%; margin: 0; padding: 9px 14px; border-radius: 6px 18px 18px 18px; background: #fff; color: #14213d; font-size: 16px !important; font-weight: 600 !important; line-height: 1.4; text-align: left; overflow-wrap: anywhere; box-shadow: 0 2px 6px rgba(30, 60, 110, 0.1); }
+.ol-lines .mine > p { border-radius: 18px 6px 18px 18px; background: #ffdf8a; } .ol-lines li > button[aria-expanded='true'] { background: #dcebff; }
+.ol-lines .note { align-self: center; max-width: 100%; text-align: center; } .ol-lines .note > p { padding: 7px 14px; border-radius: 14px; background: #d3e1f5; box-shadow: none; font-size: 14px !important; text-align: center; color: #2c3a58; }
+.ol-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; } .ol-acts button { min-height: 46px; padding: 0 13px; display: flex; align-items: center; gap: 7px; border-radius: 14px; background: #dcebff; color: #14213d; font-size: 14.5px; } .ol-chat .ol-acts button { background: #14213d; color: #fff; }
+.ol-write, .ol-say { flex: none; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); background: #f7faff; border-top: 1px solid rgba(60, 92, 145, 0.18); }
+.ol-chat:not(:last-child) .ol-write, .ol-chat:not(:last-child) .ol-say { padding-bottom: 8px; }
+.ol-say { display: flex; align-items: center; gap: 12px; } .ol-say p { flex: 1; margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.4; } .ol-say a, .ol-note a { color: #1c4f96; } .ol-agree { min-height: 50px; padding: 0 16px; font-size: 15px; flex: none; }
+.ol-write > p { margin: 0 0 8px; padding: 9px 12px; border-radius: 12px; background: #fbdcdc; color: #8a1c1a; font-size: 14.5px; font-weight: 700; }
+.ol-write form { display: flex; gap: 8px; } .ol-write input { flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 2px solid #b9cbe6; border-radius: 16px; background: #fff; color: inherit; font: 600 16px/1 var(--font-sans); user-select: text; -webkit-user-select: text; } .ol-write input::placeholder { color: #5b6b8c; } .ol-write form button { width: 56px; height: 50px; display: grid; place-items: center; flex: none; }
+.ol-quick { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; scrollbar-width: none; } .ol-quick button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 99px; background: #dcebff; color: #14213d; font-size: 14.5px; }
+.ol-quick.wrap { flex-wrap: wrap; margin: 12px 0 0; } .ol-quick .here { background: #d6f3e4; } .ol-quick small { margin-left: 6px; font-size: 13px; font-weight: 700; color: #0b6b3b; }
+
+.ol-people { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; } .ol-people:empty { display: none; }
+.ol-people li { display: flex; align-items: center; gap: 9px; min-height: 60px; padding: 5px 8px 5px 6px; border-radius: 16px; background: #eaf1fb; }
+.ol-people .face { position: relative; flex: none; } .ol-people img { display: block; width: 46px; height: 46px; } .ol-people .face.here::after { content: ''; position: absolute; right: 1px; bottom: 2px; width: 13px; height: 13px; border: 2px solid #eaf1fb; border-radius: 50%; background: #12875a; }
+.ol-people .who { flex: 1; min-width: 0; padding: 4px; text-align: left; } .ol-people b, .ol-people small { display: block; overflow: hidden; text-overflow: ellipsis; } .ol-people b { font-size: 16.5px; font-weight: 800; white-space: nowrap; } .ol-people small { font-size: 13.5px; font-weight: 600; color: #3f4f6e; }
+.ol-people .do { min-height: 46px; padding: 0 12px; display: flex; align-items: center; gap: 6px; font-size: 14.5px; flex: none; } .ol-people .x, .ol-call .x { width: 46px; height: 46px; display: grid; place-items: center; flex: none; }
+
+.ol-call { flex: none; display: flex; align-items: center; gap: 11px; margin: 0 12px 10px; padding: 9px 6px 9px 16px; border-radius: 20px; background: #14213d; color: #fff; animation: ol-drop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+.ol-call > svg { flex: none; color: #ffc52e; } .ol .ol-call p, .ol-result .ol-call p { flex: 1; min-width: 0; margin: 0; font-size: 14.5px; font-weight: 600; text-align: left; color: #fff; } .ol-call b { display: block; font-size: 16px; font-weight: 800; } .ol-call .clay-btn-emerald { min-height: 48px; padding: 0 18px; font-size: 16px; flex: none; }
+.ol-result .ol-call, .ol-result .ol-word { margin: 0 0 8px; }
+.ol-word { flex: none; align-self: center; margin: 0 12px 10px; padding: 11px 16px; border-radius: 14px; background: #14213d; color: #fff !important; font-size: 15px; font-weight: 700; text-align: center; animation: ol-drop 0.2s ease-out; }
+@keyframes ol-drop { from { opacity: 0; transform: translateY(-14px); } }
+.ol-result .ol-again { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; padding: 9px 9px 9px 14px; border-radius: 14px; background: #d6f3e4; font-size: 15px; font-weight: 600; } .ol-again span { flex: 1; } .ol-again button { min-height: 46px; padding: 0 18px; flex: none; }
+.ol-result li .add { min-height: 40px; padding: 0 11px; display: flex; align-items: center; gap: 5px; border-radius: 12px; background: #14213d; color: #fff; font-size: 13.5px; flex: none; } .ol-result li .tied { flex: none; color: #0b6b3b; font-weight: 700; }
+.ol-mod { align-self: center; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .ol-top h1 { font-size: 25px; } .ol-nav { padding-block: 4px max(4px, env(safe-area-inset-bottom)); } .ol-nav button { min-height: 46px; grid-auto-flow: column; align-items: center; justify-content: center; gap: 8px; } .ol-nav i { position: static; }
+  .ol-me { grid-column: auto; align-self: start; } .ol-tabs.three { margin-bottom: 6px; } .ol-write { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-block: 6px; } .ol-write > p { width: 100%; margin: 0; } .ol-write form { flex: 1; } .ol-quick { margin: 0; max-width: 45%; }
+}
+@media (prefers-reduced-motion: reduce) { .ol-call, .ol-word { animation: none; } }

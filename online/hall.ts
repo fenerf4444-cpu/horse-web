@@ -253,7 +253,7 @@ export class Hall extends DurableObject<HallEnv> {
       if (this.calls.size > 5000) this.calls.clear();
       this.calls.set(pair, Date.now());
       const reached = await this.reach(other.id, me.id, { code: m.code, title: '', by: me.name }, `Seni ${m.code} kodlu odasına çağırıyor. Dokun, katıl.`);
-      return this.send(ws, { t: 'done', what: reached ? 'invited' : 'nobody', name: other.name });
+      return this.send(ws, { t: 'done', what: reached ? 'invited' : 'away', name: other.name });
     }
   }
 
@@ -263,6 +263,9 @@ export class Hall extends DurableObject<HallEnv> {
     const { id, name } = await this.env.LEAGUE.getByName('league').rider(key, '');
     if (guestOf(ws) || ws.readyState !== WebSocket.OPEN) return;
     const me: Guest = { id, name, mod: this.isMod(name) };
+    // What the privacy page promises holds also when nobody writes or complains any more
+    this.sql.exec('DELETE FROM chat WHERE at < ?', Date.now() - LINE_AGE_MS);
+    this.sql.exec('DELETE FROM reports WHERE at < ?', Date.now() - REPORT_AGE_MS);
     ws.serializeAttachment(me);
     if (name) {
       const horse = (HORSE_IDS as readonly string[]).includes(m.horse) ? m.horse : HORSE_IDS[0];
