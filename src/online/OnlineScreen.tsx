@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { ArrowLeft, BellRing, Check, ChevronLeft, ChevronRight, Copy, Crown, DoorOpen, MessageCircle, Pencil, Play, RotateCcw, Share2, Timer, UserPlus, Users, X } from 'lucide-react';
 import { Share } from '@capacitor/share';
-import { distanceNote } from '../components/HorsePicker';
 import { portraitOf } from '../components/horsePortraits';
 import { ShareCard } from '../components/ShareCard';
 import { Dress, isOwn } from '../data/ownHorse';
@@ -10,7 +9,6 @@ import { findHorse, horseName, stableHorses, trainingFor } from '../data/stable'
 import { WEATHER_NAMES } from '../data/weather';
 import { playUiSound } from '../engine/AudioEngine';
 import { LEG_TYPES } from '../engine/pacing';
-import { groundFit, tripFit } from '../engine/raceDay';
 import { CardContent, clock } from '../engine/shareCard';
 import { IS_APP } from '../utils/platform';
 import { useBack } from '../utils/backStack';
@@ -429,11 +427,7 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; view: RoomView
   const course = COURSES[room.course];
   const hippodrome = HIPPODROMES.find((h) => h.id === course.hippodrome);
   const horse = findHorse(me?.horse) ?? HORSES[0];
-  const note = distanceNote(horse.preferredDistances, course.distance);
-  const ground = groundFit(horse, course.surface);
-  /** The horses made for this course; the mood of the day and the surprises only show in the race. */
   const horses = stableHorses();
-  const strong = [...horses].sort((a, b) => tripFit(b, course.distance) + groundFit(b, course.surface) - tripFit(a, course.distance) - groundFit(a, course.surface)).slice(0, 4).map((h) => h.id);
   const record = book?.members.filter((m) => m.bests[room.course] !== undefined).sort((a, b) => a.bests[room.course] - b.bests[room.course])[0];
   const left = room.leavesAt === null ? 0 : Math.max(0, Math.ceil((room.leavesAt - now) / 1000));
   const spare = FIELD_SIZE - room.players.length;
@@ -552,7 +546,7 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; view: RoomView
 
         <section className="ol-card">
           <h2>Atın: {horse.name}</h2>
-          <p>{LEG_TYPES[horse.style].label}. <b className={note.ok ? 'ok' : 'warn'}>{note.text}.</b> {ground > 0 ? 'En sevdiği zemin.' : ground < 0 ? 'Bu zemini sevmez.' : 'Bu zeminde idare eder.'} {isOwn(horse.id) ? 'Kendi atın online yarışta da çalıştırıldığı güçle koşar.' : 'Bu atın geliştirmeleri online yarışta sayılmaz.'} Atların günü ve sürprizleri yarışta belli olur.</p>
+          <p>{LEG_TYPES[horse.style].label}. Online yarışta bütün atlar eşit güçte koşar, zemin ve mesafe hiçbirini öne geçirmez. Atın yalnızca nasıl koşulacağını belirler, farkı senin sürüşün yapar.</p>
           <div className="ol-horses">
             {horses.map((h) => {
               const rider = room.players.find((p) => p.horse === h.id && !isOwn(h.id) && p.seat !== room.you);
@@ -562,7 +556,6 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; view: RoomView
                   onClick={() => { tap('tab'); online.pick(h.id, dress(h.id)); onHorse(h.id); }}
                 >
                   <img src={portraitOf(h.id)} alt="" />
-                  {strong.includes(h.id) && <em>Bu piste güçlü</em>}
                   <span>{h.name}<small>{rider ? rider.name : LEG_TYPES[h.style].label}</small></span>
                 </button>
               );
