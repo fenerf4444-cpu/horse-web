@@ -84,6 +84,7 @@ const RIDE_TEXT: Partial<Record<RideEvent, { text: string; tone: string }>> = {
   launch_good: { text: 'İyi atak', tone: 'ok' },
   launch_early: { text: 'Erken kalktın!', tone: 'bad' },
   launch_late: { text: 'Geç kalktın', tone: 'bad' },
+  deep_breath: { text: 'Derin nefes! At açıldı', tone: 'good' },
   sling: { text: 'Siperden fırladın!', tone: 'good' },
 };
 /** Small verdict over the buttons for each stroke. */
@@ -111,6 +112,16 @@ function rideNote(hud: HudSnapshot): { text: string; tone: '' | 'bad' | 'ask' } 
   if (hud.onRail) return { text: 'İç kulvar: nefes tasarrufu', tone: '' };
   return null;
 }
+
+/** Fills by a third with every touch in time; full, it turns gold and drains while the horse runs on the deep breath. */
+const BreathRing: React.FC<{ ring: number; deep: number; round?: boolean }> = ({ ring, deep, round }) => (
+  <svg className={`lrh-fill ${deep > 0 ? 'deep' : ''} n${ring}`} aria-hidden="true">
+    {(['bed', 'run'] as const).map((part) => (
+      <rect key={part} className={part} x="4" y="4" rx={round ? '46%' : 16} ry={round ? '46%' : 16} pathLength={300}
+        style={part === 'run' ? { strokeDashoffset: 300 - (deep > 0 ? deep * 300 : ring * 100) } : undefined} />
+    ))}
+  </svg>
+);
 
 /** Some phone browsers draw their bars over the page without telling it. */
 function underSystemBars(): boolean {
@@ -169,7 +180,8 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
 
   const [touch, setTouch] = useState<{ seq: number; kind: string } | null>(null);
   useEffect(() => {
-    if (ev?.kind.startsWith('breath_')) setTouch({ seq: ev.seq, kind: ev.kind.slice(7) });
+    if (ev?.kind === 'deep_breath') setTouch({ seq: ev.seq, kind: 'deep' });
+    else if (ev?.kind.startsWith('breath_')) setTouch({ seq: ev.seq, kind: ev.kind.slice(7) });
   }, [ev?.seq]);
 
   const rushCall = hud.rushCall;
@@ -441,7 +453,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
                   <button key={s.id} type="button" role="radio" data-step={s.id} aria-checked={racing && hud.tempo === s.id} disabled={countdown && s.id !== 'all'}
                     className={`${racing && hud.tempo === s.id ? 'on' : ''} ${racing && hud.plan?.advice.step === s.id && hud.tempo !== s.id && !ownMoment(hud) ? 'ask' : ''}`}
                     onPointerDown={press(() => askTempo(s.id))} onContextMenu={(e) => e.preventDefault()}>
-                    {racing && hud.tempo === s.id && <i className="lrh-halo" />}
+                    {racing && hud.tempo === s.id && <><i className="lrh-halo" /><BreathRing ring={ride?.ring ?? 0} deep={ride?.deep ?? 0} /></>}
                     {racing && hud.tempo === s.id && touch && <i key={touch.seq} className={`lrh-touch ${touch.kind}`} />}
                     {countdown && s.id === 'all' ? 'Çık!' : s.label}
                   </button>
@@ -455,7 +467,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
               onPointerLeave={press(() => ctl()?.setPush(false))}
               onContextMenu={(e) => e.preventDefault()}
             >
-              {racing && <i className="lrh-ring" />}
+              {racing && <><i className="lrh-ring" /><BreathRing ring={ride?.ring ?? 0} deep={ride?.deep ?? 0} round /></>}
               {countdown ? 'Çık!' : 'Sür'}
               <small>{countdown ? 'yeşilde bas' : 'halkada dokun'}</small>
             </button>}

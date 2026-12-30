@@ -9,7 +9,7 @@ import { courseFor } from '../data/tracks';
 import { SpatialAudioEngine, unlockSharedAudioContext } from '../engine/AudioEngine';
 import { CameraDirector } from '../engine/CameraDirector';
 import { WindStreaks } from '../engine/environment/windStreaks';
-import { MOMENT_SEC, RideEvent, SHELTERED_SEC } from '../engine/riding';
+import { MOMENT_SEC, RideEvent, SHELTERED_SEC, DEEP_SEC } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
 import { Kickback, sprayOn } from '../engine/Kickback';
 import { CLIP_HEIGHT, CLIP_WIDTH, ClipCaption, FinishClip } from '../engine/FinishClip';
@@ -167,6 +167,8 @@ export interface HudSnapshot {
     strikes: number;
     /** Breath won with the ring so far, and good touches in a row. */
     windWon: number; wind: number;
+    /** Touches in the ring (0-3), what is left of a deep breath (0-1), and the breath the last one gave. */
+    ring: number; deep: number; deepWon: number;
     /** Enough wind saved behind another horse to swing out and go. */
     sheltered: boolean;
     launch: LaunchQuality | null;
@@ -860,6 +862,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let accumulator = 0;
     /** Water on the rider's goggles, building up and drying off slowly. */
     let lensRain = 0;
+    let lensSnow = 0;
+    /** 1 in the saddle, less for the camera that rides along behind, 0 for the one by the track. */
+    const onLens = () => (replayRef.current ? 0 : camDirector.pov ? 1 : !camDirector.activeShot && (camDirector.onAir === 'follow' || camDirector.onAir === 'sprint') ? 0.4 : 0);
     const goggles = new Kickback(raceConfig.surface);
     const gritColor = new THREE.Color();
     let nextGritBuzz = 0;
@@ -1375,6 +1380,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             for (const kind of sim.events.rideEvents) {
               rideEvent = { seq: (rideEvent?.seq ?? 0) + 1, kind };
               if (kind === 'whip_perfect') camDirector.kick(1);
+              else if (kind === 'deep_breath') camDirector.kick(0.8 + 0.2 * sim.getPlayerHorse().ride.underdog);
               else if (kind === 'whip_off') camDirector.kick(0.55);
               else if (kind === 'perfect' || kind === 'threaded') camDirector.kick(0.35);
               if (banterOn() && (kind === 'balk' || kind === 'burnout')) banter.protest(view.of(sim.getPlayerHorse()), kind === 'balk' ? 'sulk' : 'spent');
@@ -1415,8 +1421,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           sceneBundle.seenBy(isJockeyPov ? player.id : null);
           // Sand and mud on the goggles of whoever rides behind others
           const spray = sim.phase === 'racing' ? sprayOn(player, field, raceConfig.surface, sim.dynamicWeather.trackWetness) : 0;
-          if (isJockeyPov && picture) {
-            goggles.update(dt * timeScale, spray, sim.dynamicWeather.trackWetness, sceneBundle.rainfall());
+          const lens = picture ? onLens() : 0;
+          if (lens > 0) {
+            goggles.aspect = camera.aspect;
+            goggles.update(dt * timeScale, spray * lens, sim.dynamicWeather.trackWetness, sceneBundle.rainfall(), isJockeyPov);
             for (const hit of goggles.hits) audio.playGrit(hit.size, hit.mud);
             const worst = goggles.hits.reduce((m, x) => Math.max(m, x.size), 0);
             if (worst > 0.55 && elapsedTotal > nextGritBuzz) {
@@ -1671,16 +1679,22 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       rigs.draw(camera);
       if (liveScreen && !replayRef.current && sim.phase === 'racing' && ++screenTick % 5 === 0) sceneBundle.broadcast(sim.getLeader(), camera);
       renderer.render(sceneBundle.scene, camera);
-      const seenByRider = camDirector.pov && !replayRef.current;
-      lensRain += ((seenByRider ? sceneBundle.rainfall() : 0) - lensRain) * (seenByRider ? 0.03 : 1);
+      const lens = onLens();
+      const still = settingsRef.current.reducedCameraMotion;
+      lensRain += (sceneBundle.rainfall() * lens - lensRain) * (lens > 0 ? 0.03 : 1);
+      lensSnow += (sceneBundle.snowfall() * lens - lensSnow) * (lens > 0 ? 0.03 : 1);
+      const day = sceneBundle.mood.sprite.value;
       picture?.develop(camera, {
         sunDir: sceneBundle.sunDir,
         sunColor: sceneBundle.mood.sun,
         sunStrength: sceneBundle.sunShine(),
-        drops: settingsRef.current.reducedCameraMotion ? 0 : lensRain,
+        drops: still ? 0 : lensRain,
+        flakes: still ? 0 : lensSnow,
+        splash: still || lens === 0 ? 0 : goggles.splash,
+        lit: Math.min(1, 0.25 + 0.75 * Math.sqrt(day.r * 0.3 + day.g * 0.55 + day.b * 0.15)),
         rush: settingsRef.current.reducedCameraMotion || replayRef.current || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.thrill,
         time: elapsedTotal,
-        grit: seenByRider && !settingsRef.current.reducedCameraMotion ? { texture: goggles.texture, haze: goggles.haze, color: goggles.air(gritColor, sceneBundle.mood, sim.dynamicWeather.trackWetness) } : null,
+        grit: lens > 0 && !still ? { texture: goggles.texture, haze: goggles.haze, color: goggles.air(gritColor, sceneBundle.mood, sim.dynamicWeather.trackWetness) } : null,
       });
       markOwnHorse();
       nameRiders();
@@ -1818,7 +1832,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             balking: player.ride.balk > 0, burnout: player.ride.burnout, fighting: sim.isFighting(player),
             swinging: player.curvature > 0 && player.lane > 0.6 && sim.overpace(player) > 0.35,
             strikes: sim.playerStrikes,
-            windWon: player.ride.windWon, wind: player.ride.wind, sheltered: player.ride.shelter >= SHELTERED_SEC, launch: player.ride.launch, momentGone: player.ride.readySec > MOMENT_SEC,
+            windWon: player.ride.windWon, wind: player.ride.wind, ring: player.ride.ring, deep: player.ride.deep / DEEP_SEC, deepWon: player.ride.deepWon, sheltered: player.ride.shelter >= SHELTERED_SEC, launch: player.ride.launch, momentGone: player.ride.readySec > MOMENT_SEC,
           },
           rideEvent,
           rushCall,

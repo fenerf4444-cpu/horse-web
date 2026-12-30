@@ -81,7 +81,8 @@ for (const [name, parts] of Object.entries(riders)) {
   const byStage = new Map<number, number[]>();
   const byStyle = new Map<string, number[]>();
   const attacks: Record<string, number> = {};
-  let quick = 0, won = 0, clock = 0, stretch = 0, end = 0, n = 0, zone = 0, passes = 0, whips = 0, balks = 0, burn = 0, tactic = 0, near = 0, alone = 0, ticks = 0, swaps = 0;
+  const under: number[] = [];
+  let quick = 0, deeps = 0, won = 0, clock = 0, stretch = 0, end = 0, n = 0, zone = 0, passes = 0, whips = 0, balks = 0, burn = 0, tactic = 0, near = 0, alone = 0, ticks = 0, swaps = 0;
   const solo = process.argv[4];
   const trained = Number(process.argv[5] ?? 0);
   for (const lvl of solo ? CAREER_STAGES.map((s) => s.level) : [1, 3, 5, 8, 12]) {
@@ -114,7 +115,7 @@ for (const [name, parts] of Object.entries(riders)) {
         }
         const p = sim.getPlayerHorse();
         whips += p.sprint.totalUsed;
-        quick = Math.max(quick, stage.distanceMeters / (p.finishTimeSec ?? 1e9)); won += p.ride.windWon; clock += p.finishTimeSec ?? 0; attacks[p.ride.launch ?? 'none'] = (attacks[p.ride.launch ?? 'none'] ?? 0) + 1;
+        quick = Math.max(quick, stage.distanceMeters / (p.finishTimeSec ?? 1e9)); won += p.ride.windWon; clock += p.finishTimeSec ?? 0; deeps += p.ride.deepBreaths; if (p.ride.underdog > 0.6) { under.push(p.rank); } attacks[p.ride.launch ?? 'none'] = (attacks[p.ride.launch ?? 'none'] ?? 0) + 1;
         passes += rank - p.rank; end += p.stamina; zone += p.rhythm.perfectCount / Math.max(1, p.rhythm.totalAttempts); n++;
         (byStage.get(lvl) ?? byStage.set(lvl, []).get(lvl)!).push(p.rank);
         (byStyle.get(horse.style) ?? byStyle.set(horse.style, []).get(horse.style)!).push(p.rank);
@@ -122,5 +123,5 @@ for (const [name, parts] of Object.entries(riders)) {
     }
   }
   const show = (m: Map<unknown, number[]>) => [...m].map(([k, v]) => `${k}:${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1)}/${Math.round((v.filter((x) => x === 1).length / v.length) * 100)}%`).join(' ');
-  console.log(name.padEnd(10), `top ${quick.toFixed(1)} m/s time ${(clock / n).toFixed(2)} breath +${(won / n).toFixed(1)} ${JSON.stringify(attacks)} zone ${(zone / n * 100).toFixed(0)}% stretch ${(stretch / n).toFixed(0)} end ${(end / n).toFixed(0)} gained ${(passes / n).toFixed(1)} whips ${(whips / n).toFixed(1)} balks ${(balks / n).toFixed(1)} burnt ${(burn / n).toFixed(1)} wrong ${(tactic / n).toFixed(0)}s company ${(near / ticks).toFixed(1)} alone ${(alone / ticks * 100).toFixed(0)}% swaps ${(swaps / n).toFixed(0)} |`, show(byStage), '|', show(byStyle));
+  console.log(name.padEnd(10), `top ${quick.toFixed(1)} m/s time ${(clock / n).toFixed(2)} breath +${(won / n).toFixed(1)} deep ${(deeps / n).toFixed(1)} underdog ${under.length}x wins ${Math.round(under.filter((x) => x === 1).length / Math.max(1, under.length) * 100)}% ${JSON.stringify(attacks)} zone ${(zone / n * 100).toFixed(0)}% stretch ${(stretch / n).toFixed(0)} end ${(end / n).toFixed(0)} gained ${(passes / n).toFixed(1)} whips ${(whips / n).toFixed(1)} balks ${(balks / n).toFixed(1)} burnt ${(burn / n).toFixed(1)} wrong ${(tactic / n).toFixed(0)}s company ${(near / ticks).toFixed(1)} alone ${(alone / ticks * 100).toFixed(0)}% swaps ${(swaps / n).toFixed(0)} |`, show(byStage), '|', show(byStyle));
 }

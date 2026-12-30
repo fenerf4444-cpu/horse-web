@@ -36,6 +36,7 @@ import { TrackGeometryEngine } from './TrackGeometryEngine';
 import { calculateTjkReward, DEFAULT_TJK_SAVE } from './TjkAlgoEngine';
 import type { RaceTwist } from '../data/story';
 import { createPace, distanceMisfit, driveReserve, selfPreservation, EFFORT_KMH, effortCost, effortOf, kickOf, legTypeOf, placeZone, rideEffort, rideStep, updateFlow } from './pacing';
+import { raceRating } from './raceRating';
 import {
   RideEvent, SHELTERED_SEC, WHIP_LIMIT, againstNature, breathBack, breatheWith, createRide, driveStroke, foulsOf, judgeBeat, launch, liftKmh, prizeShare, rideDrag, slingPower, slipstream, strike, strikePower, surgeOf, updateRide, watchMoment,
 } from './riding';
@@ -1005,6 +1006,10 @@ export class RaceSimulationEngine {
         }
         this.startGate.feedbackTimer = 1.9;
         this.phase = 'racing';
+        for (const h of this.horses) {
+          const mine = raceRating(h);
+          h.ride.underdog = this.horses.filter((o) => raceRating(o) > mine).length / Math.max(1, this.horses.length - 1);
+        }
         this.events.gateOpened = true;
         this.events.gateReflexQuality = this.startGate.quality;
         this.applyGateBreak();
@@ -1350,13 +1355,18 @@ export class RaceSimulationEngine {
       const q = driveStroke(h);
       this.playerStrokes += 1;
       if (q === 'perfect') this.playerPerfectStrokes += 1;
-      if (this.phase === 'racing') this.countBreath(breatheWith(h, q, 0.6));
+      if (this.phase === 'racing') {
+        const full = h.ride.deepBreaths;
+        this.countBreath(breatheWith(h, q, 0.6));
+        if (h.ride.deepBreaths > full) this.events.rideEvents.push('deep_breath');
+      }
       this.events.rideEvents.push(q);
     }
     if (input.breathJustPressed && this.phase === 'racing') {
+      const full = h.ride.deepBreaths;
       const q = breatheWith(h, judgeBeat(h.ride));
       this.countBreath(q);
-      this.events.rideEvents.push(`breath_${q}`);
+      this.events.rideEvents.push(h.ride.deepBreaths > full ? 'deep_breath' : `breath_${q}`);
     }
     this.driving = input.tempo ? input.tempo === 'push' || input.tempo === 'all' : (input.pushHeld ?? false) || h.ride.lift > 0;
     const attack = input.tempo ? input.tempo === 'all' : input.sprintJustPressed && h.sprint.charges >= 1;

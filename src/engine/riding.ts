@@ -27,6 +27,8 @@ export type RideEvent =
   /** Leaned a rival out of the way, or is being leaned on. */
   | 'barged' | 'crowded'
   | 'breath_perfect' | 'breath_good' | 'breath_miss'
+  /** Three touches in time, one after the other: the ring is full and the horse draws one deep breath. */
+  | 'deep_breath'
   | 'launch_perfect' | 'launch_good' | 'launch_early' | 'launch_late'
   /** Swung out of the slipstream with the wind saved up behind the horse in front. */
   | 'sling';
@@ -35,7 +37,7 @@ export function createRide(plan: RunningStyle): RideState {
   return {
     beat: 0, beatSec: 0.85, combo: 0, lift: 0, temper: 0, balk: 0, burnout: false, emptySec: 0, rein: 0, cover: 0, tactic: 0,
     plan, advice: { step: 'cruise', why: 'there' }, adviceFor: 0, way: 0, trust: 0,
-    wind: 0, sinceTouch: 9, windWon: 0, shelter: 0, launch: null, readySec: 0, surge: 0, surgeKmh: 0,
+    wind: 0, sinceTouch: 9, windWon: 0, ring: 0, ringQuality: 0, deep: 0, deepWon: 0, deepBreaths: 0, underdog: 0, shelter: 0, launch: null, readySec: 0, surge: 0, surgeKmh: 0,
   };
 }
 
@@ -79,6 +81,32 @@ const HASTY = 0.5;
 /** Beats left out until the run of good breaths is over. */
 const FORGOTTEN = 2.5;
 
+/** Touches in a row that fill the ring. */
+export const RING = 3;
+/** Seconds the horse runs on a deep breath; the ring drains and fills again only after that. */
+export const DEEP_SEC = 5;
+/** What one deep breath is worth: breath, and km/h while it lasts. */
+const DEEP_BREATH = 1.1;
+const DEEP_KMH = 0.65;
+/** The horse nobody backs has the most to win from good hands: this much more for the lowest rated of the field. */
+const UNDERDOG = 0.9;
+
+/** The third touch in a row: a deep breath, and a few seconds in which the horse runs lighter. */
+function drawDeepBreath(h: HorseSimState, share: number) {
+  const r = h.ride;
+  const worth = (0.6 + (0.4 * r.ringQuality) / RING) * (1 + UNDERDOG * r.underdog) * share;
+  const won = Math.min(100 - h.stamina, DEEP_BREATH * worth);
+  h.stamina += won;
+  r.windWon += won;
+  r.deepWon = won;
+  r.deepBreaths += 1;
+  r.deep = DEEP_SEC;
+  r.surgeKmh = Math.max(r.surge > 0 ? r.surgeKmh : 0, DEEP_KMH * worth);
+  r.surge = Math.max(r.surge, DEEP_SEC);
+  r.temper = Math.max(0, r.temper - 0.12);
+}
+const emptyRing = (r: RideState) => { r.ring = 0; r.ringQuality = 0; };
+
 /** A touch on the ring: in time it helps the horse breathe, a hair at a time. `share` is less when the touch drives the horse as well. */
 export function breatheWith(h: HorseSimState, q: BeatQuality, share = 1): BeatQuality {
   const r = h.ride;
@@ -86,6 +114,7 @@ export function breatheWith(h: HorseSimState, q: BeatQuality, share = 1): BeatQu
   r.sinceTouch = 0;
   if (hasty || q === 'miss') {
     r.wind = 0;
+    if (r.deep <= 0) emptyRing(r);
     if (!hasty) h.stamina = Math.max(0, h.stamina - BREATH_MISS * share);
     return 'miss';
   }
@@ -93,6 +122,11 @@ export function breatheWith(h: HorseSimState, q: BeatQuality, share = 1): BeatQu
   const won = Math.min(100 - h.stamina, (q === 'perfect' ? BREATH_PERFECT + Math.min(10, r.wind) * BREATH_STREAK : BREATH_GOOD) * share);
   h.stamina += won;
   r.windWon += won;
+  if (r.deep <= 0) {
+    r.ring += 1;
+    r.ringQuality += q === 'perfect' ? 1 : 0;
+    if (r.ring >= RING) drawDeepBreath(h, share);
+  }
   return q;
 }
 
@@ -121,8 +155,9 @@ export function launch(h: HorseSimState, remaining: number): RideEvent {
   const q = judgeLaunch(h, remaining);
   h.ride.launch = q;
   if (q === 'perfect' || q === 'good') {
+    // An attack on top of a deep breath carries both
+    h.ride.surgeKmh = SURGE[q].kmh + (h.ride.surge > 0 ? h.ride.surgeKmh * 0.5 : 0);
     h.ride.surge = SURGE[q].sec;
-    h.ride.surgeKmh = SURGE[q].kmh;
   }
   return `launch_${q}`;
 }
@@ -150,7 +185,14 @@ export function updateRide(h: HorseSimState, dt: number): RideEvent | null {
   r.lift = Math.max(0, r.lift - dt);
   r.surge = Math.max(0, r.surge - dt);
   r.sinceTouch += dt;
-  if (r.sinceTouch > r.beatSec * FORGOTTEN) r.wind = 0;
+  if (r.deep > 0) {
+    r.deep = Math.max(0, r.deep - dt);
+    if (r.deep === 0) emptyRing(r);
+  }
+  if (r.sinceTouch > r.beatSec * FORGOTTEN) {
+    r.wind = 0;
+    if (r.deep <= 0) emptyRing(r);
+  }
   if (r.balk > 0) r.balk = Math.max(0, r.balk - dt);
   else r.temper = Math.max(0, r.temper - dt * 0.09);
   r.emptySec = h.stamina <= 0.01 ? r.emptySec + dt : 0;

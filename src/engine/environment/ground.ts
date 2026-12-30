@@ -12,6 +12,8 @@ export const INNER_COURSE_WIDTH = 13;
 
 export interface GroundUniforms {
   uWet: { value: number };
+  /** 0..1 of fresh snow lying on the ground. */
+  uSnowy: { value: number };
   /** x = length of ground already run over, y = arc position of the leader, z = mean lateral, w = spread. */
   uPack: { value: THREE.Vector4 };
   /** Ground covered while the shutter is open, in metres: smears the grain along the gallop. */
@@ -88,6 +90,7 @@ export function createGround(params: {
 
   const uniforms = {
     uWet: { value: 0 },
+    uSnowy: { value: 0 },
     uPack: { value: new THREE.Vector4(-10, 0, 0, 1) },
     uMotion: { value: new THREE.Vector2() },
     uLamps: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 31, 1e4)) },
@@ -127,7 +130,7 @@ export function createGround(params: {
         '#include <common>',
         /* glsl */ `#include <common>
         uniform sampler2D tTurf, tTurfN, tDirt, tDirtN, tConcrete;
-        uniform float uWet, uHalfW, uSurface, uFinish, uDry, uLush, uShade, uLap; uniform vec2 uInner, uApron; uniform vec4 uPack; uniform vec2 uMotion; uniform vec3 uLamps[4]; uniform float uLampOn;
+        uniform float uSnowy, uWet, uHalfW, uSurface, uFinish, uDry, uLush, uShade, uLap; uniform vec2 uInner, uApron; uniform vec4 uPack; uniform vec2 uMotion; uniform vec3 uLamps[4]; uniform float uLampOn;
         varying vec2 vTrack; varying vec3 vWPos;
         float gHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float gNoise(vec2 p) {
@@ -277,6 +280,14 @@ export function createGround(params: {
           col = mix(col, col * 0.80, puddle);
           gRough = mix(mix(0.93, 0.98, isDirt), 0.55 - 0.13 * isDirt, uWet);
           gRough = mix(gRough, mix(0.2, 0.07, max(isDirt, apron)), puddle);
+          if (uSnowy > 0.01) {
+            // Fresh snow lies in the hollows and along the rails; where the field gallops it is trodden into the ground
+            float ridden = smoothstep(uHalfW * 1.05, uHalfW * 0.55, abs(lat)) * (0.45 + 0.35 * isDirt);
+            float lies = gNoise(p * 0.7) * 0.4 + gNoise(p * 3.1 + 5.0) * 0.35 + gNoise(p * 11.0) * 0.25;
+            float snow = smoothstep(0.24 + 0.42 * ridden, 0.44 + 0.42 * ridden, lies) * uSnowy * (1.0 - 0.35 * apron);
+            col = mix(col, vec3(0.80, 0.85, 0.92) * (0.84 + 0.22 * gNoise(p * 17.0)), snow * 0.92);
+            gRough = mix(gRough, 0.9, snow); puddle *= 1.0 - snow; nn *= 1.0 - 0.6 * snow;
+          }
           nn *= (1.0 - puddle) / (1.0 + px * 9.0);
           vec2 across = vec2(0.0);
           { vec2 g1 = vec2(dFdx(lat), dFdy(lat)); float det = dx.x * dy.y - dx.y * dy.x;

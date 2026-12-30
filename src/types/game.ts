@@ -618,6 +618,14 @@ export interface RideState {
   wind: number;
   sinceTouch: number;
   windWon: number;
+  /** Touches in time that fill the ring (0-3), how many of them were exact, and the breath and seconds the full ring gave. */
+  ring: number;
+  ringQuality: number;
+  deep: number;
+  deepWon: number;
+  deepBreaths: number;
+  /** 0-1: how lowly rated this horse is among the field of the day. */
+  underdog: number;
   /** Seconds the horse has sat in the slipstream without a break. */
   shelter: number;
   /** The one attack of the race: when it came, judged by the breath left for the way home. */

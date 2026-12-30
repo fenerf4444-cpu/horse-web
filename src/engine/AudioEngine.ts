@@ -1230,6 +1230,14 @@ export class SpatialAudioEngine {
     this.thump(base, base * 0.98, quality === 'miss' ? 0.05 : 0.045, quality === 'perfect' ? 0.14 : 0.08, 0.008, 'triangle');
   }
 
+  /** The ring is full: three rising notes, and the pulse under them. */
+  public playDeepBreath() {
+    if (!this.ctx || !this.sfxMasterGain || this.muted || this.pausedSilenced || this.ctx.state !== 'running') return;
+    [392, 523, 784].forEach((f, i) => this.thump(f, f * 1.01, 0.05 + 0.012 * i, 0.16 + 0.12 * i, 0.01 + i * 0.075, 'triangle'));
+    this.playSprintWhoosh();
+    this.playHeartbeat(1.3);
+  }
+
   /** The rider's own pulse, for the moments when it counts. */
   public playHeartbeat(strength = 1) {
     if (!this.ctx || !this.sfxMasterGain || this.muted || this.pausedSilenced || this.ctx.state !== 'running') return;

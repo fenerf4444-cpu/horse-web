@@ -40,6 +40,8 @@ export interface RaceEnvironment {
   sunShine: () => number;
   /** Drops that fall, 0..1, whatever they come from. */
   rainfall: () => number;
+  /** 0..1 of snow in the air. */
+  snowfall: () => number;
   /** Seconds since the last lightning; the thunder follows it. */
   lastBolt: () => number;
   setTitle: (title: string) => void;
@@ -229,6 +231,7 @@ export function buildRaceEnvironment(params: {
     const glare = dynamicWeather?.sunGlareIntensity ?? 0;
     wind.uWind.value = mood.wind + rain * 0.4;
     ground.uniforms.uWet.value = wet;
+    ground.uniforms.uSnowy.value = atm.snow ? 1 : 0;
     fog.density = mood.fogDensity + mist * 0.004;
     sun.color.copy(mood.sun);
     let flash = 0;
@@ -333,6 +336,7 @@ export function buildRaceEnvironment(params: {
     sunDir,
     sunShine: () => (atm.night ? 0 : Math.min(1, Math.max(0, mood.sunIntensity / 4 - 0.12)) * (atm.sunElevation < 0.5 ? 1 : 0.35)),
     rainfall: () => (atm.snow ? 0 : falling),
+    snowfall: () => (atm.snow ? falling : 0),
     lastBolt: () => time - bolt,
     hoofSink: surface === 'dirt' ? 0.015 : surface === 'turf' ? 0.009 + atm.wetness * 0.007 : 0.003,
     setTitle: (t) => (title = t.toLocaleUpperCase('tr-TR')),

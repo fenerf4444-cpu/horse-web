@@ -19,7 +19,7 @@ const Choice = <T extends string | number>({ label, value, options, onPick }: { 
 );
 
 const HOW = {
-  buttons: 'Dört tuş: Bastır, İt, Rahat, Topla. Seçtiğin tempo sürer. Üstündeki halka kapanırken aynı tuşa dokun, at daha iyi nefes alır.',
+  buttons: 'Dört tuş: Bastır, İt, Rahat, Topla. Seçtiğin tempo sürer. Üstündeki halka kapanırken aynı tuşa dokun; üst üste üç doğru dokunuş halkayı doldurur, at derin nefes alıp hızlanır.',
   rhythm: 'Halka kapanınca Sür’e dokun. Ritmi tutan daha hızlı gider, atı da daha iyi nefes alır.',
 } as const;
 

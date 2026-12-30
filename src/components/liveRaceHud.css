@@ -287,3 +287,12 @@
 .lrh-touch.perfect { box-shadow: 0 0 0 5px #7dffb4, 0 0 22px 6px #35d07f; } .lrh-touch.good { box-shadow: 0 0 0 4px #ffe27a; } .lrh-touch.miss { box-shadow: 0 0 0 4px #e2352f; }
 @keyframes lrh-touch { from { opacity: 1; } to { opacity: 0; transform: scale(1.18, 1.35); } }
 .lrh-breath u { margin-left: 8px; text-decoration: none; font-variant-numeric: tabular-nums; opacity: 0.85; } .lrh-breath u.on { color: #b9ffd6; opacity: 1; }
+
+/* Three touches in time, one after the other, fill this ring; full, it burns down in gold */
+.lrh-fill { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); overflow: visible; pointer-events: none; }
+.lrh-fill rect { width: calc(100% - 8px); height: calc(100% - 8px); fill: none; stroke-width: 7; }
+.lrh-fill .bed { stroke: rgba(9, 20, 33, 0.72); stroke-dasharray: 92 8; }
+.lrh-fill .run { stroke: #8dffc0; stroke-dasharray: 300 300; stroke-linecap: butt; transition: stroke-dashoffset 0.16s cubic-bezier(0.2, 1.4, 0.4, 1); filter: drop-shadow(0 0 5px rgba(53, 208, 127, 0.95)); }
+.lrh-fill.n0 .run { opacity: 0; } .lrh-fill.n2 .run { stroke: #d8ff7a; filter: drop-shadow(0 0 8px rgba(190, 255, 60, 0.95)); }
+.lrh-fill.deep .run { opacity: 1; stroke: var(--gold); transition: stroke-dashoffset 0.06s linear; filter: drop-shadow(0 0 10px rgba(255, 197, 46, 1)); }
+.lrh-touch.deep { animation-duration: 0.8s; box-shadow: 0 0 0 7px var(--gold), 0 0 46px 18px rgba(255, 197, 46, 0.85); }
