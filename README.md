@@ -53,6 +53,7 @@ Ayrıca oyun içinde **Ayarlar & Simülasyon Doğrulama** ekranından aynı 11 f
 - **Online yarış (`src/online/`, `online/`)**: en çok 10 kişi aynı yarışta koşar, boş atları bilgisayar sürer. Her atı tek bir telefon yönetir ve saniyede birkaç kez bildirir; oda sunucusu (Cloudflare Durable Objects, ücretsiz plan) bildirimleri dağıtır, saati tutar, resmî sonucu yazar. Kurulum ve sınırlar: [online/README.md](online/README.md).
 - **Android uygulaması (`android/`, `src/utils/platform.ts`)**: Capacitor paketi. Google Play adımları [docs/play-store.md](docs/play-store.md) dosyasındadır.
 - **Kariyer hikâyesi (`src/data/story.ts`, `src/engine/careerStory.ts`)**: 12 bölüm, seçimler, itibar ve Kara Eküri. Portreler `tools/models/people.py`, yarış sesleri `tools/audio/recorded.py` ile üretilir.
+- **Kariyer ekonomisi (`src/engine/careerStable.ts`, `src/data/yard.ts`, `src/components/CareerYard.tsx`)**: her koşu ya da dinlenme bir hafta sürer; idman, yorgunluk, sakatlık, veteriner, jokey ve seyis payı, banka ve Rıza’ya borç, at ve kupa satışı. Tutarlar bölümün birincilik ödülünün payıdır. Kuralların ve dengenin denetimi: `npx tsx tools/qa/career.ts`.
 - **Ses Motoru & Sunucu (`src/engine/AudioEngine.ts`, `server.ts`)**:
   - Prosedürel Web Audio 4-nal koşu sesi, yarış konumuna duyarlı 3 kanallı çevresel ses mikseri (nal, son düzlük tribün coşkusu, rüzgâr/jokey uyarısı) ve menü sinematik müziği.
   - Express `/api/tts/commentary` uç noktası (IP başına hız sınırı ve 8.5 sn zaman aşımı koruması ile).
