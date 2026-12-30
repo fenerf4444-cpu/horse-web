@@ -15,13 +15,27 @@ Deneme: sunucu açıkken depo kökünde `npx tsx tools/qa/online.ts`. Dört oyun
 
 `protocol.ts` içindeki bir mesajın biçimi değişirse `PROTOCOL` artırılır ve önce sunucu yenilenir, sonra yeni uygulama dağıtılır. `OLDEST_PROTOCOL` altındaki sürümlere güncelleme mesajı çıkar.
 
-Boş oda hemen kapanmaz: arkadaş odası 15, açık oda 3 dakika bekler. Yarışta 20 saniye ses vermeyen telefonun atını bilgisayar sürer, dönen oyuncu atını geri alır.
+Kullanıcı adı olan biri arkadaş odasına girince oda kalıcı olur: adı, üyeleri, puanları ve pist dereceleri son girişten sonra bir yıl saklanır (`Book`, en çok 60 üye). Yalnızca misafirlerin girdiği oda boşalınca 15, açık oda 3 dakika bekler. Yarışta 20 saniye ses vermeyen telefonun atını bilgisayar sürer, dönen oyuncu atını geri alır.
 
 Oyuncular kendi yetiştirdikleri atla da gelebilir. Telefonun gönderdiği ad, görünüş ve antrenman düzeyi `../src/data/ownHorse.ts` içindeki `readDress` ile sunucuda denetlenir.
 
 ## Lig
 
 `league.ts` tek bir Durable Object'tir: kullanıcı adları ve puanlar onun SQLite tablosunda durur. Kurallar (10, 6, 4, 2 puan; en az iki adlı oyuncu; ay Türkiye saatiyle değişir) `../src/online/league.ts` içindedir. Oyuncuyu telefonundaki 16 karakterlik kod tanıtır, sunucu yalnızca kodun özetini saklar. Uygunsuz bir adı silmek için Cloudflare panelinden `riders` ve `scores` tablolarındaki satırı silmek yeter.
+
+Aynı nesne kariyerleri (`careers`, son 30 yarış `runs`), pist derecelerini (`bests`) ve kimin hangi odaya kayıtlı olduğunu (`members`) da tutar. Kariyer ve rekor için tek başına koşulan online yarış da sayılır, lig puanı için sayılmaz. Bitirmeden ayrılanın ya da yerine bilgisayarın bitirdiği atın derecesi yazılmaz. "Adımı ve bütün kayıtlarımı sil" hepsini, odalardaki kayıtlar dâhil, siler.
+
+Rekorlar telefonların bildirdiği süredir. Sunucu yalnızca olanaksız hızları reddeder, uydurulmuş ama olası bir süreyi ayırt edemez.
+
+## Google ile giriş
+
+`google.ts`. Anahtarlar girilene kadar düğme oyunda görünmez. Açmak için:
+
+1. [Google Cloud Console](https://console.cloud.google.com/auth/clients) içinde bir proje aç, izin ekranını doldur ve yayımla (yalnızca `openid` istenir).
+2. "Web application" türünde bir OAuth istemcisi oluştur. Authorized redirect URI: `https://horsetjk-online.sinyal.workers.dev/google/back`
+3. İki değeri sunucuya gizli olarak ekle: `bunx wrangler secret put GOOGLE_CLIENT_ID` ve `bunx wrangler secret put GOOGLE_CLIENT_SECRET` (ya da Cloudflare panelinde horsetjk-online, Settings, Variables and Secrets).
+
+Google'dan ad ya da e-posta istenmez. Hesap numarasının yalnızca özeti saklanır. Android uygulaması aynı istemciyi telefonun tarayıcısında açar ve `horsefun://google` bağlantısıyla geri döner.
 
 ## Ücretsiz planın taşıdığı yük
 

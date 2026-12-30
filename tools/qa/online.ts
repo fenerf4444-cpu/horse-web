@@ -5,7 +5,7 @@
  */
 import { FIXED_DT, RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
 import type { Dress } from '../../src/data/ownHorse';
-import { LeagueTable, pointsFor } from '../../src/online/league';
+import { Career, CourseBoard, LeagueTable, MyRoom, pointsFor } from '../../src/online/league';
 import { newCode, RoomClient } from '../../src/online/RoomClient';
 import { onlineRaceConfig } from '../../src/online/raceConfig';
 import type { PlayerInputState } from '../../src/types/game';
@@ -212,6 +212,24 @@ async function main() {
   check('a rider without a username is not in the league', (await league<LeagueTable>('table', { key: can.key })).me === null && official.length === 10);
   const table = await league<LeagueTable>('table', { key: ali.key });
   check('the table runs from most points to fewest', table.top.every((r, i) => i === 0 || r.points <= table.top[i - 1].points) && table.riders >= 3);
+  // What the race leaves behind: the room's book, careers and course records
+  const book = ali.client.view.book!;
+  const riding = [ali, oya].map((r) => ({ r, name: names.get(r)!, time: official.find((p) => card.field[p.index].seat === r.client.view.race!.seat)!.time! })).sort((a, b) => a.time - b.time);
+  const [quick, slow] = riding;
+  check('the room writes down its members with a username and their times', book.members.length === 3 && riding.every((x) => book.members.find((m) => m.name === x.name)?.bests[card.course] === x.time), JSON.stringify(book.members));
+  check('who left has a race in the book but no time', (() => { const m = book.members.find((x) => x.name === names.get(eda)); return m?.races === 1 && Object.keys(m.bests).length === 0; })());
+  const news = ali.client.view.race!.news ?? [];
+  const quickIndex = card.field.findIndex((f) => f.name === quick.name);
+  check('everybody hears of the record of the room', news.some((n) => n.kind === 'room' && n.index === quickIndex && !n.before) && JSON.stringify(news) === JSON.stringify(oya.client.view.race!.news), JSON.stringify(news));
+  const board = await league<CourseBoard>('course', { key: slow.r.key, course: card.course });
+  check('the course board has both, the quicker first', board.top.findIndex((t) => t.name === quick.name) < board.top.findIndex((t) => t.name === slow.name) && board.me?.time === slow.time);
+  const life = await league<Career>('career', { key: can.key, name: quick.name });
+  check('a career can be looked up by name', life.races === 1 && life.runs[0].time === quick.time && life.runs[0].riders === 4 && life.bests[0].course === card.course && life.podiums === (placeOf(quick.r) <= 3 ? 1 : 0), JSON.stringify(life.runs));
+  ali.client.title('Bizim  <b>Ahır');
+  await until('the name of the room', () => ali.client.view.book!.title !== '', 3000);
+  oya.client.title('Oya nin');
+  await sleep(600);
+  check('the founder names the room, nobody else', oya.client.view.book!.title === 'Bizim bAhır' && ali.client.view.book!.yours && !oya.client.view.book!.yours, oya.client.view.book!.title);
   await sleep(8500);
   for (const r of [ali, oya, can]) {
     const me = r.sim!.getPlayerHorse();
@@ -221,6 +239,26 @@ async function main() {
   check('horses are seen where they are', off.calm.n > 500 && off.calm.sum / off.calm.n < 0.3, `${(['calm', 'cut'] as const).map((k) => `${k}: mean ${(off[k].sum / off[k].n).toFixed(2)} m, worst ${off[k].worst.toFixed(2)} m of ${off[k].n}`).join('; ')}; biggest jump ${jump.toFixed(2)} m`);
   await until('the room after the race', () => ali.client.view.room!.racing === false, 5000);
   check('the friends are still together for the next race', ali.client.view.room!.players.length === 3, ali.client.view.room!.players.map((p) => p.name).join(' '));
+
+  // Everybody goes home; the room and its book are still there
+  for (const r of [ali, oya, can]) r.client.quit();
+  await sleep(700);
+  const listed = (await league<MyRoom[]>('rooms', { key: oya.key })).find((r) => r.code === code);
+  check('the room is on the list of its members', listed?.members === 3 && listed.title === 'Bizim bAhır', JSON.stringify(listed));
+  oya.client.join({ kind: 'friends', code, create: false }, 'Öykü', 'ribella');
+  await until('the old room', () => oya.client.view.book !== null, 5000);
+  check('the records stand when somebody comes back', oya.client.view.book!.members.find((m) => m.name === quick.name)?.bests[card.course] === quick.time);
+  const thief = new RoomClient(SERVER, () => crypto.randomUUID());
+  thief.join({ kind: 'friends', code, create: true }, 'Yeni', 'turbo');
+  await until('another code', () => thief.view.status === 'lobby', 6000);
+  check('a new room never lands in one that has members', thief.view.room!.code !== code);
+  thief.quit();
+  await league('hide', { key: oya.key, code });
+  check('a room can be taken off the list', !(await league<MyRoom[]>('rooms', { key: oya.key })).some((r) => r.code === code));
+  await league('leave', { key: eda.key });
+  await until('the forgotten member', () => oya.client.view.book!.members.length === 2, 4000);
+  check('who deletes their name is gone from the room, too', !oya.client.view.book!.members.some((m) => m.name === names.get(eda)));
+  oya.client.quit();
 
   // The open race, alone and ready at once
   const solo = new Rider('Solo', 0);

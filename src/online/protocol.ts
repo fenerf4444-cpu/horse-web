@@ -84,6 +84,28 @@ export interface RaceCard {
   field: FieldEntry[];
 }
 
+/** A rider who has been in a friends' room; the room remembers them and what they have done there. */
+export interface Member {
+  name: string;
+  /** The horse they came with last. */
+  horse: string;
+  races: number;
+  wins: number;
+  points: number;
+  /** When they were last here, milliseconds. */
+  seen: number;
+  /** Their quickest time in this room by course, seconds. */
+  bests: Record<number, number>;
+}
+
+/** What makes a race worth telling: a personal best, the best time of the room or of everybody who ever rode the course. */
+export interface News {
+  index: number;
+  kind: 'best' | 'room' | 'course';
+  /** The time that stood until now; absent for the first one. */
+  before?: { name: string; time: number };
+}
+
 export interface Placing {
   index: number;
   /** Seconds; null for a horse whose time was never reported. */
@@ -100,6 +122,8 @@ export type ClientMessage =
   | { t: 'clock'; c: number }
   | { t: 's'; r: number; c: number; h: HorseReport[] }
   | { t: 'home'; r: number; h: [number, number][] }
+  /** Whoever founded a friends' room gives it a name. */
+  | { t: 'title'; title: string }
   /** Out of the race, but still in the room. */
   | { t: 'leave' };
 
@@ -111,6 +135,9 @@ export type ServerMessage =
   | { t: 'pacer'; r: number; seat: number; /** Riders who have left; their horses run on with the pacer. */ gone: number[] }
   | { t: 'home'; r: number; h: [number, number][] }
   | { t: 'end'; r: number; order: Placing[]; /** League points by index in the field; absent when the race does not count. */ points?: [number, number][] }
+  /** Sent when it changes: the name of a friends' room and everybody who belongs to it. */
+  | { t: 'book'; title: string; /** You founded it. */ yours: boolean; members: Member[] }
+  | { t: 'news'; r: number; news: News[] }
   | { t: 'taken' }
   | { t: 'refused'; why: 'full' | 'racing' | 'version' | 'unknown' | 'busy' };
 
@@ -129,6 +156,13 @@ export const isRude = (name: string) => {
 export function cleanName(raw: unknown, seat: number): string {
   const name = String(raw ?? '').normalize('NFC').replace(/[^\p{L}\p{N} ]/gu, '').replace(/ +/g, ' ').trim().slice(0, NAME_LENGTH).trim();
   return !name || isRude(name) ? `Jokey ${seat + 1}` : name;
+}
+
+export const TITLE_LENGTH = 24;
+/** Empty when there is no name fit to be shown. */
+export function cleanTitle(raw: unknown): string {
+  const title = String(raw ?? '').normalize('NFC').replace(/[^\p{L}\p{N} '’!.&-]/gu, '').replace(/ +/g, ' ').trim().slice(0, TITLE_LENGTH).trim();
+  return isRude(title) ? '' : title;
 }
 
 export const cleanCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, ROOM_CODE_LENGTH);

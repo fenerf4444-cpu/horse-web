@@ -1,4 +1,4 @@
-import { ClientMessage, CODE_LETTERS, Placing, PROTOCOL, RaceCard, ROOM_CODE_LENGTH, ServerMessage } from './protocol';
+import { ClientMessage, CODE_LETTERS, Member, News, Placing, PROTOCOL, RaceCard, ROOM_CODE_LENGTH, ServerMessage } from './protocol';
 import type { Dress } from '../data/ownHorse';
 import { riderKey, SERVER } from './identity';
 import { RaceLink } from './RaceLink';
@@ -29,10 +29,12 @@ export interface RoomView {
   /** Counts up each time somebody else was quicker with the horse asked for. */
   taken: number;
   /** The race being run or the last one, with the official order once it is known. */
-  race: { card: RaceCard; seat: number; home: Map<number, number>; order: Placing[] | null; /** League points by index, once known; undefined when the race does not count. */ points?: Map<number, number> } | null;
+  race: { card: RaceCard; seat: number; home: Map<number, number>; order: Placing[] | null; /** League points by index, once known; undefined when the race does not count. */ points?: Map<number, number>; /** Best times set in it. */ news?: News[] } | null;
+  /** What a friends' room remembers: its name and everybody who belongs to it. */
+  book: { title: string; yours: boolean; members: Member[] } | null;
 }
 
-const EMPTY: RoomView = { status: 'idle', lost: false, room: null, trouble: null, taken: 0, race: null };
+const EMPTY: RoomView = { status: 'idle', lost: false, room: null, trouble: null, taken: 0, race: null, book: null };
 
 export const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(ROOM_CODE_LENGTH)), (n) => CODE_LETTERS[n % CODE_LETTERS.length]).join('');
 
@@ -143,6 +145,9 @@ export class RoomClient {
   }
   start() {
     this.send({ t: 'start' });
+  }
+  title(title: string) {
+    this.send({ t: 'title', title });
   }
   /** Out of the race; the seat in the room stays. */
   leaveRace() {
@@ -293,6 +298,12 @@ export class RoomClient {
         break;
       case 'end':
         if (race?.card.no === m.r) this.set({ race: { ...race, order: m.order, points: m.points && new Map(m.points) } });
+        break;
+      case 'book':
+        this.set({ book: { title: m.title, yours: m.yours, members: m.members } });
+        break;
+      case 'news':
+        if (race?.card.no === m.r) this.set({ race: { ...race, news: [...(race.news ?? []), ...m.news] } });
         break;
       case 'taken':
         this.set({ taken: this.view.taken + 1 });

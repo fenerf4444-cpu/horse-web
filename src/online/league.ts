@@ -32,6 +32,75 @@ export interface LeagueTable {
   me: LeagueRow | null;
 }
 
+/** The quickest time of one rider on one course. */
+export interface CourseTime {
+  course: number;
+  name: string;
+  horse: string;
+  time: number;
+  at: number;
+}
+
+export interface Run {
+  at: number;
+  course: number;
+  horse: string;
+  place: number;
+  /** Null when the rider did not finish. */
+  time: number | null;
+  /** People in the race. */
+  riders: number;
+}
+
+/** All online races of one rider. */
+export interface Career {
+  name: string;
+  races: number;
+  wins: number;
+  podiums: number;
+  /** Races in a row among the first three: now, and the longest ever. */
+  streak: number;
+  longest: number;
+  points: number;
+  /** The latest first. */
+  runs: Run[];
+  bests: CourseTime[];
+  /** The best time of everybody, by course. */
+  records: CourseTime[];
+}
+
+/** For every course the best time of everybody and one's own. */
+export interface Records {
+  records: CourseTime[];
+  mine: CourseTime[];
+}
+
+export interface CourseBoard {
+  top: CourseTime[];
+  /** The one who asks: null without a time here. */
+  me: { place: number; time: number } | null;
+}
+
+export interface MyRoom {
+  code: string;
+  title: string;
+  members: number;
+  /** The last race or visit. */
+  at: number;
+}
+
+export const xpOf = (c: Pick<Career, 'races' | 'wins' | 'podiums'>) => c.races * 5 + c.podiums * 10 + c.wins * 15;
+const RANKS: readonly [number, string][] = [[0, 'Çırak'], [50, 'Aday jokey'], [200, 'Jokey'], [500, 'Usta jokey'], [1200, 'Baş jokey'], [3000, 'Efsane']];
+/** What a rider may call themselves, and how far it is to the next title. */
+export function rankOf(xp: number) {
+  const at = RANKS.filter(([from]) => xp >= from).length - 1;
+  const next = RANKS[at + 1];
+  return { title: RANKS[at][1], next: next?.[1] ?? null, missing: next ? next[0] - xp : 0, done: next ? (xp - RANKS[at][0]) / (next[0] - RANKS[at][0]) : 1 };
+}
+
+/** How good a time is: 100 for the record of the course, 0 from a tenth slower on. */
+export const paceMark = (time: number, record: number) => Math.round(100 * Math.min(1, Math.max(0, 1 - (time / record - 1) * 10)));
+
 export type NameRefusal = 'short' | 'rude' | 'taken' | 'busy';
 
 /** The username as it will be shown, or why it cannot be had. */
@@ -40,7 +109,7 @@ export function wantedName(raw: unknown): { name: string } | { why: NameRefusal 
   if (name.replace(/ /g, '').length < NAME_MINIMUM) return { why: 'short' };
   if (isRude(name)) return { why: 'rude' };
   // What riders without a username are called
-  if (/^jokey ?\d+$/i.test(name)) return { why: 'taken' };
+  if (/^(jokey|misafir) ?\d+$/i.test(name)) return { why: 'taken' };
   return { name };
 }
 
