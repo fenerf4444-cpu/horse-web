@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { noteFor, noteText, RIDE_TEXT, wording } from '../data/hints';
-import { ChevronLeft, ChevronRight, Clapperboard, Drone, Eye, LucideIcon, Pause, Rotate3d, Tv, Video, Volume2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clapperboard, Drone, Eye, LucideIcon, Mic, Pause, Rotate3d, Tv, Video, Volume2 } from 'lucide-react';
 import { GameSettings, TempoStep } from '../types/game';
 import { formatRaceTime } from '../utils/timeFormat';
 import { ParadeCard } from '../engine/Parade';
@@ -9,6 +9,8 @@ import { RideEvent, WHIP_LIMIT } from '../engine/riding';
 import { IS_APP } from '../utils/platform';
 import { PLANS } from '../engine/tactics';
 import { RunningStrip } from './RunningStrip';
+import { StrokeBar } from './StrokeBar';
+import type { GaugeQuality } from '../engine/gauge';
 import { TrackMap } from './TrackMap';
 import './liveRaceHud.css';
 
@@ -62,6 +64,19 @@ function adviceText(hud: HudSnapshot): { text: string; tone: string } {
     case 'behind': return step === 'push' ? { text: heard ? 'Yerine gidiyorsun' : 'Yerin daha önde: biraz İt', tone } : { text: heard ? 'Acele yok, yerin açılır' : 'Nefesi koru: Rahat', tone };
     case 'ahead': return { text: heard ? 'Öndesin, rahat git' : 'Yerinden öndesin: Rahat', tone };
     default: return { text: heard ? 'Yerin tam, böyle git' : 'Yerin tam: Rahat', tone };
+  }
+}
+
+/** The window says how much; the words say why. */
+function barText(hud: HudSnapshot): { text: string; tone: string } {
+  switch (hud.plan!.advice.why) {
+    case 'spent': return { text: 'Nefesi bitti: kısa tut, dinlendir', tone: 'warn' };
+    case 'breath': return { text: 'Nefes aldır: kısa tut', tone: 'warn' };
+    case 'home': return { text: 'Nefesin yeter: altına kadar doldur!', tone: 'go' };
+    case 'save': return { text: `Diri tut, atağı son ${Math.round((hud.allOutFrom ?? 0) / 10) * 10} metreye sakla`, tone: 'low' };
+    case 'behind': return { text: 'Yerin daha önde: uzun tut', tone: 'low' };
+    case 'ahead': return { text: 'Yerinden öndesin, rahat git', tone: 'low' };
+    default: return { text: 'Yerin tam, altında bırak', tone: 'go' };
   }
 }
 
@@ -151,6 +166,11 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   useEffect(() => {
     if (ev?.kind === 'deep_breath') setTouch({ seq: ev.seq, kind: 'deep' });
     else if (ev?.kind.startsWith('breath_')) setTouch({ seq: ev.seq, kind: ev.kind.slice(7) });
+  }, [ev?.seq]);
+
+  const [barStroke, setBarStroke] = useState<{ seq: number; quality: GaugeQuality; run: number } | null>(null);
+  useEffect(() => {
+    if (ev?.kind.startsWith('gauge_')) setBarStroke({ seq: ev.seq, quality: ev.kind.slice(6) as GaugeQuality, run: controllerRef.current?.gauge()?.streak ?? 0 });
   }, [ev?.seq]);
 
   const rushCall = hud.rushCall;
@@ -302,7 +322,8 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   };
   const steerBy = (side: number) => press(() => ctl()?.setJoystickSteer(side));
   const buttons = settings.tempoControl === 'buttons';
-  const tempo = !pace || !racing ? null : buttons && hud.plan ? adviceText(hud) : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false, hud.breathShort ?? 0);
+  const gauge = settings.tempoControl === 'gauge';
+  const tempo = !pace || !racing ? null : gauge && hud.plan ? barText(hud) : buttons && hud.plan ? adviceText(hud) : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false, hud.breathShort ?? 0);
   const ride = hud.ride;
   // Which way the breath is going, and how fast.
   const flowing = pulling ? 'fill' : pace && racing && (pace.stretch || pace.effort > pace.high || hud.isSprinting) ? 'burn' : 'hold';
@@ -352,6 +373,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
 
       {!countdown && settings.orderStrip !== false && <RunningStrip runners={hud.runners} distance={hud.distanceMeters} rivalId={hud.dare?.kind === 'beat' ? hud.dare.rivalId : undefined} />}
 
+      {hud.said && settings.callerText !== false && !cinematic && !done && <p key={`c${hud.said.seq}`} className="lrh-said"><Mic size={14} aria-hidden="true" />{hud.said.text}</p>}
       {camLabel && <div className="lrh-cam"><CameraIcon size={18} aria-hidden="true" />{camLabel}</div>}
       {tutorialStep && !cinematic && !countdown && <p className="lrh-tip">{tutorialStep}</p>}
       {hud.cinematic === 'overtake' && <div className="lrh-pass">{hud.duelTitle}</div>}
@@ -396,8 +418,8 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
             )}
           </div>
           <div className="lrh-pads" ref={pads}>
-            {stroke && racing && (!buttons || stroke.text.includes('vur')) && <b key={stroke.seq} className={`lrh-stroke lrh-${stroke.tone}`}>{stroke.text}</b>}
-            {!buttons && <button
+            {stroke && racing && !gauge && (!buttons || stroke.text.includes('vur')) && <b key={stroke.seq} className={`lrh-stroke lrh-${stroke.tone}`}>{stroke.text}</b>}
+            {!buttons && !gauge && <button
               type="button" className={`lrh-pad lrh-rein ${ride?.burnout ? 'hot' : ''}`} disabled={countdown}
               onPointerDown={press(() => { ctl()?.triggerRein(); ctl()?.setEasePace(true); })}
               onPointerUp={press(() => ctl()?.setEasePace(false))}
@@ -421,7 +443,9 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
               ) : <small>son düzlükte</small>}
               {strikes > 0 && <em className={strikes >= WHIP_LIMIT ? 'over' : ''}>{strikes}/{WHIP_LIMIT}</em>}
             </button>
-            {buttons ? (
+            {gauge ? (
+              <StrokeBar controllerRef={controllerRef} waiting={countdown} racing={racing} stroke={barStroke} ring={ride?.ring ?? 0} deep={ride?.deep ?? 0} onStart={() => ctl()?.triggerStartGate()} />
+            ) : buttons ? (
               <div className={`lrh-ladder ${countdown ? 'gate' : ''}`} role="radiogroup" aria-label="Tempo" onPointerMove={slideTempo}>
                 {TEMPO_STEPS.map((s) => (
                   <button key={s.id} type="button" role="radio" data-step={s.id} aria-checked={racing && hud.tempo === s.id} disabled={countdown && s.id !== 'all'}
@@ -447,17 +471,17 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
             </button>}
           </div>
           {pace && (
-            <div className={`lrh-tempo ${tempo?.tone ?? ''} ${buttons ? 'plain' : ''}`}>
+            <div className={`lrh-tempo ${tempo?.tone ?? ''} ${buttons || gauge ? 'plain' : ''}`}>
               <div className={`lrh-breath ${flowing} ${tired ? 'low' : ''}`} role="meter" aria-label="Atın nefesi" aria-valuenow={hud.stamina} aria-valuemin={0} aria-valuemax={100}>
                 <i style={{ width: `${hud.stamina}%` }} />
                 <span>{ride?.burnout ? 'Nefes bitti' : 'Nefes'}{(ride?.windWon ?? 0) >= 0.1 && <u className={ride!.wind > 2 ? 'on' : ''}>+{ride!.windWon.toFixed(1).replace('.', ',')}</u>}</span>
-                <b>{buttons && racing ? `Bastır: son ${Math.round((hud.allOutFrom ?? 0) / 10) * 10} m` : hud.stamina}</b>
+                <b>{(buttons || gauge) && racing ? `${gauge ? 'Atak' : 'Bastır'}: son ${Math.round((hud.allOutFrom ?? 0) / 10) * 10} m` : hud.stamina}</b>
               </div>
-              {buttons && racing && hud.breathDue !== undefined && (
+              {(buttons || gauge) && racing && hud.breathDue !== undefined && (
                 <em className={`lrh-due ${hud.stamina < hud.breathDue - 5 ? 'behind' : ''}`} style={{ left: `${hud.breathDue}%` }} title="İyi sürüşte nefesin burada olmalı" />
               )}
-              <p>{tempo?.text ?? (buttons ? (countdown ? 'Kapı açılınca Çık!' : '\u00a0') : 'Tempoyu yeşilde tut')}</p>
-              {!buttons && <div className="lrh-track">
+              <p>{tempo?.text ?? (buttons || gauge ? (countdown ? 'Kapı açılınca Çık!' : '\u00a0') : 'Tempoyu yeşilde tut')}</p>
+              {!buttons && !gauge && <div className="lrh-track">
                 {pace.stretch ? <span className="zone all" /> : <span className="zone" style={{ left: `${pace.low}%`, width: `${pace.high - pace.low}%` }}><i style={{ width: `${pace.flow * 100}%` }} /></span>}
                 <b style={{ left: `${pace.effort}%` }} />
               </div>}

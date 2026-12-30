@@ -25,6 +25,7 @@ import { buildRaceEnvironment } from '../engine/RaceEnvironment';
 import { HorseRig, preloadHorseGlbModel } from '../engine/HorseMeshBuilder';
 import { RaceView } from '../engine/RaceView';
 import { LINE_HOLD, ReplayControls, ReplayHud, ReplayStage } from '../engine/ReplayStage';
+import type { GaugeState } from '../engine/gauge';
 import type { Announcer } from '../engine/announcer/Announcer';
 import { ENTRY_SECONDS, GateEntry } from '../engine/GateEntry';
 import { Parade, ParadeCard } from '../engine/Parade';
@@ -184,6 +185,8 @@ export interface HudSnapshot {
   adrenaline?: boolean;
   /** Shouted at the rider as the close-up hands the race back. */
   rushCall?: { seq: number; text: string } | null;
+  /** The last sentence of the race caller. */
+  said?: { seq: number; text: string } | null;
   scenarioCue?: { label: string; tone: 'gold' | 'emerald' | 'sky' | 'rose' } | null;
 }
 
@@ -202,6 +205,8 @@ export interface RaceControllerHandle {
   nextPlan: () => void;
   /** 0-1 through the beat of the gallop, 0 being the moment to drive. */
   beat: () => number;
+  /** The bar the player rides with; null while another way of riding is chosen. */
+  gauge: () => GaugeState | null;
   setLookYaw: (yaw: number) => void;
   setPaused: (paused: boolean) => void;
   skipPostFinishCooldown: () => void;
@@ -435,6 +440,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         triggerStartGate: nothing,
         triggerSprint: nothing,
         beat: () => 0,
+        gauge: () => null,
         setEasePace: nothing,
         setPush: nothing,
         setTempo: nothing,
@@ -773,6 +779,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         rememberPlan(me.profile.id, next);
       },
       beat: () => view.of(sim.getPlayerHorse()).ride.beat,
+      gauge: () => sim.getPlayerHorse().ride.gauge ?? null,
       setLookYaw: (yaw) => {
         lookYawTouchRef.current = yaw;
       },
@@ -973,6 +980,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let rideEvent: HudSnapshot['rideEvent'] = null;
     let rushUntil = 0;
     let rushCall: HudSnapshot['rushCall'] = null;
+    let said: HudSnapshot['said'] = null;
+    raceController.announcer.byRider = !!raceConfig.online;
+    raceController.announcer.onLine = (text) => (said = { seq: (said?.seq ?? 0) + 1, text });
     let nextPulse = 0;
     let shotBefore: string | null = null;
     let duelRival: HorseSimState | null = null;
@@ -1179,6 +1189,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let tilt: TiltSteering | null = null;
     tempoRef.current = 'cruise';
     let prevGpRhythm = false;
+    let gamepadPush = false;
     let prevGpSprint = false;
     let prevGpRein = false;
     let prevGpBreath = false;
@@ -1209,6 +1220,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       if (xPressed && !prevGpRein && byButtons) stepTempo(-1);
       if (bPressed && !prevGpSprint) pendingSprintRef.current = true;
       if (xPressed && !prevGpRein) pendingReinRef.current = true;
+      gamepadPush = aPressed;
       if (l2Held || (xPressed && !byButtons)) input.easePaceHeld = true;
       prevGpRhythm = aPressed;
       prevGpSprint = bPressed;
@@ -1407,7 +1419,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               sprintJustPressed: pendingSprintRef.current,
               sprintSide: mirrored && pendingSprintSideRef.current ? (pendingSprintSideRef.current === 'left' ? 'right' : 'left') : pendingSprintSideRef.current,
               pushHeld: pushTouchRef.current || touchPushRef.current || keys.has('Space') || keys.has(kb?.rhythm ?? 'Space'),
-              easePaceHeld: settingsRef.current.tempoControl === 'rhythm' && (
+              gaugeHeld: settingsRef.current.tempoControl === 'gauge' ? pushTouchRef.current || gamepadPush || keys.has('Space') || keys.has(kb?.rhythm ?? 'Space') : undefined,
+              easePaceHeld: settingsRef.current.tempoControl !== 'buttons' && (
                 easePaceTouchRef.current ||
                 keys.has(easeCode) ||
                 keys.has('KeyS') ||
@@ -1435,7 +1448,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               if (kind === 'whip_perfect') camDirector.kick(1);
               else if (kind === 'deep_breath') camDirector.kick(0.8 + 0.2 * sim.getPlayerHorse().ride.underdog);
               else if (kind === 'whip_off') camDirector.kick(0.55);
-              else if (kind === 'perfect' || kind === 'threaded') camDirector.kick(0.35);
+              else if (kind === 'perfect' || kind === 'threaded' || kind === 'gauge_perfect') camDirector.kick(0.35);
+              else if (kind === 'gauge_good') camDirector.kick(0.16);
               if (banterOn() && (kind === 'balk' || kind === 'burnout')) banter.protest(view.of(sim.getPlayerHorse()), kind === 'balk' ? 'sulk' : 'spent');
               if (kind === 'sling' || kind === 'launch_perfect') banter.tell(kind === 'sling' ? 'sling' : 'launch', 4);
               if (kind === 'deep_breath') banter.tell('deep', 4);
@@ -1897,6 +1911,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           },
           rideEvent,
           rushCall,
+          said,
           adrenaline: sim.phase === 'racing' && !shotKind && elapsedTotal < rushUntil,
           scenarioCue,
         };

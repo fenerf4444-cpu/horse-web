@@ -872,9 +872,9 @@ export class CameraDirector {
       const motionScale = (this.reducedMotion ? 0.2 : 1.0) * THREE.MathUtils.smoothstep(player.speedKmh, 8, 48) * (1 + boost * 0.55);
       // When the horse goes, the rider is left behind for a moment, then folds down over the neck
       const thrown = this.reducedMotion || isReplay ? 0 : THREE.MathUtils.clamp(this.gaining, -2, 4) * 0.022;
-      const drop = (Math.sin(strideRad) * 0.027 + Math.sin(strideRad * 2 + 0.7) * 0.009) * motionScale;
-      const surge = Math.cos(strideRad) * 0.022 * motionScale;
-      const sway = Math.sin(strideRad * 0.5) * 0.024 * motionScale;
+      const drop = (Math.sin(strideRad) * 0.034 + Math.sin(strideRad * 2 + 0.7) * 0.012) * motionScale;
+      const surge = Math.cos(strideRad) * 0.03 * motionScale;
+      const sway = Math.sin(strideRad * 0.5) * 0.029 * motionScale;
 
       const bank = Math.atan((player.speedMs * player.speedMs * player.curvature) / 9.81) * 0.62;
       const lean = THREE.MathUtils.clamp(player.lateralVelocity, -4, 4) * 0.035 - THREE.MathUtils.clamp(bank, -0.22, 0.22);
@@ -890,7 +890,7 @@ export class CameraDirector {
       this.look(dt, player, isReplay ? 0 : remaining, params.field ?? [], params.track);
       const lookAngle = h + this.glance * (portrait ? 0.62 : 0.85) + headYaw + ((headYaw === 0 ? player.jockeyLookYaw * 1.15 : 0) + apexAnticipation) * (portrait ? 0.4 : 0.8) + Math.sin(strideRad * 0.5 + 0.6) * 0.004 * motionScale;
       // Eyes on the horses ahead; the nod of the head lags a little behind the seat
-      const nod = Math.sin(strideRad - 0.9) * 0.2 * motionScale;
+      const nod = Math.sin(strideRad - 0.9) * 0.27 * motionScale;
       const lookPitchDrop = (portrait ? -4.6 : isReplay ? -3.9 : -2.95) + nod - this.headPitch * 18;
       _jockeyLookOffset.set(Math.cos(lookAngle) * 18.5, lookPitchDrop, Math.sin(lookAngle) * 18.5);
       _desiredLook.copy(_desiredPos).add(_jockeyLookOffset);
@@ -898,7 +898,7 @@ export class CameraDirector {
       targetRoll = this.reducedMotion
         ? 0
         : THREE.MathUtils.clamp(-player.curvature * 16.0 - player.lateralVelocity * 0.032, -0.14, 0.14) + sway * 0.9 + this.glance * 0.05;
-      targetFov = (portrait ? 74 : 60) + speedFrac * 3.0 + (isSprinting ? 5.0 : 0) + boost * 11;
+      targetFov = (portrait ? 74 : 60) + speedFrac * 5.0 + (isSprinting ? 5.0 : 0) + boost * 11;
       posDamp = 32;
       lookDamp = 26;
     } else if (activeMode === 'tv') {

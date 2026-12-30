@@ -12,6 +12,8 @@ export interface LegType {
   kick: number;
   /** Metres off the lead this type is happy with before the straight. */
   trail: number;
+  /** Km/h that make up for what the way of running itself costs or saves; measured with tools/qa/fair.ts. */
+  gift?: number;
 }
 
 export const LEG_TYPES: Record<RunningStyle, LegType> = {
@@ -31,13 +33,20 @@ const STYLE_OF_ARCHETYPE: Record<HorseSimState['aiPlan']['archetype'], RunningSt
   explosive_sprinter: 'closer',
 };
 
+/** Between people the way of running is a matter of taste: it says where to sit, and costs and pays the same. */
+const evenly = (t: LegType, gift: number): LegType => ({ ...t, early: 55, middle: 53, late: 58, kick: 1, gift });
+const EVEN_TYPES: Record<RunningStyle, LegType> = {
+  front_runner: evenly(LEG_TYPES.front_runner, -0.95), stalker: evenly(LEG_TYPES.stalker, -0.2), balanced: evenly(LEG_TYPES.balanced, 0.35), closer: evenly(LEG_TYPES.closer, 0.5),
+};
+
 /** How the horse is ridden today: by the plan of the player, or the way its own rider goes about it. */
-export function legTypeOf(h: Pick<HorseSimState, 'isPlayer' | 'ride' | 'aiPlan'>): LegType {
+export function legTypeOf(h: Pick<HorseSimState, 'isPlayer' | 'ride' | 'aiPlan'> & { profile?: HorseSimState['profile'] }): LegType {
+  if (h.profile?.even) return EVEN_TYPES[h.isPlayer ? h.ride.plan : STYLE_OF_ARCHETYPE[h.aiPlan.archetype]];
   return LEG_TYPES[h.isPlayer ? h.ride.plan : STYLE_OF_ARCHETYPE[h.aiPlan.archetype]];
 }
 /** A plan does not change what a horse finds under the whip. */
 export function kickOf(h: Pick<HorseSimState, 'isPlayer' | 'profile' | 'aiPlan'>): number {
-  return LEG_TYPES[h.isPlayer ? h.profile.style : STYLE_OF_ARCHETYPE[h.aiPlan.archetype]].kick;
+  return h.profile.even ? 1 : LEG_TYPES[h.isPlayer ? h.profile.style : STYLE_OF_ARCHETYPE[h.aiPlan.archetype]].kick;
 }
 
 /** Metres outside the range the horse is bred for: negative when the race is too short, positive when too long. */

@@ -1,7 +1,7 @@
 import type { RaceShape } from '../raceDay';
 import { HorseSimState, SurfaceType } from '../../types/game';
 import { raceRating } from '../raceRating';
-import { AnnouncerLanguage, CallId, Clip, clipOfDistance, clipOfPhrase, clipOfVenue, packOfHorse, packOfNumber, PhraseId, PHRASES, STALL } from './phrases';
+import { AnnouncerLanguage, CALLS, CallId, callText, Clip, clipOfDistance, clipOfPhrase, clipOfVenue, packOfHorse, packOfNumber, PhraseId, PHRASES, STALL } from './phrases';
 import { Voice } from './Voice';
 
 export interface RaceMoment {
@@ -52,6 +52,10 @@ export class Announcer {
   language: AnnouncerLanguage = 'tr';
   /** Told when he starts and stops talking, so the race can make room for him. */
   onSpeaking?: (speaking: boolean) => void;
+  /** Every sentence as he begins it, in words. */
+  onLine?: (text: string) => void;
+  /** Between people the words on the screen name the rider, though he calls the horse. */
+  byRider = false;
 
   private call: Call | null = null;
   private step = 0;
@@ -165,6 +169,8 @@ export class Announcer {
       const clip = call.says[this.step++](now);
       const length = clip ? this.voice.play(clip, 1 + heat * 0.04) : 0;
       if (length === 0) continue;
+      const words = this.onLine && inWords(this.language, clip!, now.horses, this.byRider);
+      if (words) this.onLine!(words);
       this.left = length + (clip!.key === STALL ? 0.02 : BREATH * (1 - heat * 0.8));
       return;
     }
@@ -263,7 +269,9 @@ export class Announcer {
       // A short race starts inside its first marks
       if (remaining < metres - 25 || now.raceTimeSec < 6) continue;
       if (metres === 400) this.ranksAt400 = new Map(field.map((h) => [h.id, h.rank]));
-      this.pending = { rank: EVENT, says: [this.say(id)], holds: (n) => n.distanceMeters - order(n)[0].distance > metres - 45 };
+      // Two hundred to go is the leader's moment, if there is a clear one
+      const clear = metres === 200 && second && leader.distance - second.distance > 1.5;
+      this.pending = { rank: EVENT, says: [clear ? this.either(this.the(leader, 'last_furlong', true), this.say(id)) : this.say(id)], holds: (n) => n.distanceMeters - order(n)[0].distance > metres - 45 };
       this.round = FRONT;
       this.rest = 0;
     }
@@ -273,15 +281,51 @@ export class Announcer {
       this.bending = bending;
       if (!this.pending && remaining > 150) {
         if (bending && this.fresh(now, 'bend', 20)) this.pending = { rank: EVENT, says: [this.say('bend')], holds: (n) => Math.abs(order(n)[0].curvature) > 0.002 };
-        else if (!bending && remaining < 700) this.pending = { rank: EVENT, says: [this.say('straight')] };
+        else if (!bending && remaining < 700) this.pending = { rank: EVENT, says: [this.say('straight'), this.at(1, 'turns_first')] };
       }
     }
+
+    this.watchPlaces(dt, now, remaining);
 
     const last = this.trail[this.trail.length - 1];
     if (!last || now.raceTimeSec - last.at >= 1) {
       this.trail.push({ at: now.raceTimeSec, ranks: new Map(now.horses.map((h) => [h.id, h.rank])), gaps: new Map(now.horses.map((h) => [h.id, leader.distance - h.distance])) });
       if (this.trail.length > 6) this.trail.shift();
     }
+  }
+
+  /** Who has just fought its way into second or third, and for how long it has been there. */
+  private climbing = { id: '', rank: 0, seconds: 0 };
+  private podium: string[] = [];
+  /** A place won among the first three is news, above all when it is the player's. */
+  private watchPlaces(dt: number, now: RaceMoment, remaining: number) {
+    const front = order(now).slice(0, 3).map((h) => h.id);
+    if (now.raceTimeSec < 9 || remaining < 40) {
+      this.podium = front;
+      return;
+    }
+    const c = this.climbing;
+    const places = [1, 2].filter((i) => front[i] && !this.podium.slice(0, i + 1).includes(front[i]));
+    const own = places.find((i) => now.horses.some((h) => h.isPlayer && h.id === front[i]));
+    const i = own ?? places[0];
+    if (i === undefined) {
+      c.id = '';
+      this.podium = front;
+      return;
+    }
+    if (c.id !== front[i] || c.rank !== i) Object.assign(c, { id: front[i], rank: i, seconds: 0 });
+    c.seconds += dt;
+    if (c.seconds < 0.7) return;
+    this.podium = front;
+    const id = c.id;
+    const h = now.horses.find((o) => o.id === id)!;
+    c.id = '';
+    if (this.pending || !this.fresh(now, h.isPlayer ? 'climb own' : 'climb', h.isPlayer ? 6 : 13)) return;
+    this.pending = { rank: EVENT, says: [this.the(h, i === 1 ? 'second_up' : 'third_up', true)], holds: (n) => (n.horses.find((o) => o.id === id)?.rank ?? 9) <= i + 1 };
+  }
+
+  private either(first: Sentence, other: Sentence): Sentence {
+    return (now) => first(now) ?? other(now);
   }
 
   private watchFinish(now: RaceMoment, field: HorseSimState[]) {
@@ -331,6 +375,9 @@ export class Announcer {
       this.round = CHASERS;
       return { rank: ROUTINE, says: [this.the(a, 'clear')], holds: (n) => order(n)[0].id === a.id };
     }
+
+    const then = this.trail[Math.max(0, this.trail.length - 5)]?.gaps.get(b.id) ?? 0;
+    if (gap > 1.5 && gap < 12 && then - gap > 1.2 && this.fresh(now, 'gains', 15)) return { rank: ROUTINE, says: [this.the(b, 'gains')], holds: (n) => order(n)[1]?.id === b.id };
 
     const part = this.round;
     this.round = (part + 1) % 4;
@@ -383,6 +430,9 @@ export class Announcer {
       const way: CallId = beside > 1.3 && this.fresh(now, 'outside', 9) ? 'outside' : beside < -1.3 && this.fresh(now, 'inside', 9) ? 'inside' : 'comes';
       return line(this.the(chaser, way));
     }
+    // One that had dropped back and comes again
+    const again = field.slice(1, 4).find((h) => behind(h) < 4 && h.ride.surge > 0 && won(h) > 0.1);
+    if (again && this.fresh(now, 'digs', 16)) return line(this.the(again, 'digs_in'));
     if (gap < 1 && this.fresh(now, 'duel', 7)) {
       // Close enough to the post to wonder aloud
       const wonder = remaining < 260 && this.fresh(now, 'ask', 99);
@@ -410,6 +460,17 @@ export class Announcer {
     }
     return h ?? null;
   }
+}
+
+/** What a clip says. */
+function inWords(lang: AnnouncerLanguage, { pack, key }: Clip, horses: readonly HorseSimState[], byRider: boolean): string | null {
+  if (key === STALL) return null;
+  if (key in CALLS) {
+    const h = horses.find((o) => pack === packOfHorse(nameOf(o)) || pack === packOfNumber(numberOf(o)));
+    return h ? callText(lang, key as CallId, byRider ? h.profile.name : nameOf(h)) : null;
+  }
+  const [id, wording] = key.split('.');
+  return PHRASES[id as PhraseId]?.[lang][Number(wording)] ?? null;
 }
 
 function order(now: RaceMoment): HorseSimState[] {

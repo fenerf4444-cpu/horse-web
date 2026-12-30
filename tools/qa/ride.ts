@@ -59,6 +59,14 @@ const riders: Record<string, Rider[]> = {
 };
 /** Goes with the horse's breath through the ring, a little unevenly. */
 const breathe = (share: number): Rider => (i, p, _rem, t) => { i.breathJustPressed = p.ride.beat < 0.02 && ((Math.floor(t / 51) * 37) % 100) / 100 < share; };
+/** Lets go in the middle of the gold, `slip` seconds off on average, and rests a moment between strokes. */
+const bar = (slip: number): Rider => (i, p) => {
+  const g = p.ride.gauge;
+  if (!g) return void (i.gaugeHeld = false);
+  const luck = (k: number) => (((g.strokes * 0.7548 + k) * 97.13) % 1 + ((g.strokes * 0.5698 + k) * 57.7) % 1 - 1) * 2;
+  if (g.held) i.gaugeHeld = g.fill < g.middle + 2.6 + luck(0.31) * slip * 87;
+  else i.gaugeHeld = !g.spilled && g.since > 0.28;
+};
 Object.assign(riders, {
   buttons: [step((p, rem) => (!p.pace.stretch ? 'cruise' : driveReserve(p.stamina, rem) > 1 ? 'all' : 'push')), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem))],
   breath70: [step((p, rem) => (!p.pace.stretch ? 'cruise' : driveReserve(p.stamina, rem) > 1 ? 'all' : 'push')), breathe(0.7), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem))],
@@ -67,6 +75,11 @@ Object.assign(riders, {
   late: [step((p, rem) => (!p.pace.stretch ? 'cruise' : driveReserve(p.stamina, rem) > 1.35 ? 'all' : 'push')), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem))],
   /** Does what the screen says, a moment late, and nothing else. */
   guided: [(i, p, rem) => { i.tempo = p.ride.adviceFor > 0.5 || !told ? p.ride.advice.step : told; told = i.tempo; if (rem < 5) told = undefined; }, sideways, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem))],
+  gaugeSharp: [bar(0.03), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem))],
+  gaugeFair: [bar(0.07), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem))],
+  gaugeLoose: [bar(0.16), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem))],
+  gaugeMash: [(i, _p, _rem, t) => { i.gaugeHeld = t % 16 < 8; }, steer, whip((p) => p.pace.stretch)],
+  gaugeIdle: [(i) => { i.gaugeHeld = false; }, steer],
   buttonsPull: [step((p, rem) => (p.distance > 600 && p.distance < 700 ? 'hold' : !p.pace.stretch ? 'cruise' : driveReserve(p.stamina, rem) > 1 ? 'all' : 'push')), steer, whip((p, rem) => p.pace.stretch && whipWorthIt(p.stamina, rem) && p.ride.beat < 0.05)],
   buttonsLazy: [step((p) => (p.pace.stretch ? 'all' : 'cruise')), steer, whip((p) => p.pace.stretch)],
   buttonsPush: [step((p) => (p.pace.stretch ? 'all' : 'push')), steer, whip((p) => p.pace.stretch)],

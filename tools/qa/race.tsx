@@ -107,7 +107,9 @@ function autopilot(h: HudSnapshot) {
       const step = !h.pace.stretch ? (h.stamina < (h.breathDue ?? 0) - 6 ? 'hold' : 'cruise') : (h.allOutFrom ?? 0) > h.remainingMeters ? 'all' : 'push';
       if (onBeat || step !== h.tempo) c.setTempo(step);
     }
-    c.setEasePace(!h.pace.stretch && h.pace.effort > h.pace.high);
+    const g = c.gauge();
+    if (g) c.setPush(g.held ? g.fill < g.middle + 1 : !g.spilled && g.since > 0.28);
+    c.setEasePace(!g && !h.pace.stretch && h.pace.effort > h.pace.high);
   }
   c.setJoystickSteer(h.blockedAhead ? (h.freeSide === 'left' ? -0.8 : 0.8) : h.lane > 2.2 ? (courseFor(hippo, cfg.surface).clockwise ? 0.35 : -0.35) : 0);
   if (h.driveReady && !h.isSprinting && h.sprintCharges > 0 && c.beat() < 0.12) c.triggerSprint();

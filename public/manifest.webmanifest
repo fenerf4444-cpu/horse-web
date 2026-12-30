@@ -5,6 +5,7 @@
   "description": "Yarış ciddi, keyfi bol: atını seç, rakibine laf at, son düzlükte tozu dumana kat. Telefonda ücretsiz 3D at yarışı.",
   "start_url": "/",
   "display": "fullscreen",
+  "orientation": "any",
   "background_color": "#0b1b2d",
   "theme_color": "#0b1b2d",
   "icons": [

@@ -1,3 +1,4 @@
+import type { GaugeState } from '../engine/gauge';
 import type { HorseLook } from '../data/look';
 import type { OwnHorse } from '../data/ownHorse';
 import type { DayForm } from '../engine/raceDay';
@@ -122,6 +123,8 @@ export interface HorseProfile {
   careerHighlights: string[];
   stats: HorseBaseStats;
   traits: HorseExtraTraits;
+  /** In a race between people: the style decides where the horse sits, not how fast it is. */
+  even?: boolean;
   morphology: HorseMorphology;
   visuals: HorseVisuals;
   defaultGear?: EquippedHorseGear;
@@ -528,6 +531,8 @@ export interface GameSettings {
   orderStrip: boolean;
   /** Small names over the heads of the other riders. */
   nameTags: boolean;
+  /** The words of the race caller on the screen. */
+  callerText?: boolean;
   /** Short slow-motion cut when the player passes a rival. */
   cinematicOvertakes: boolean;
   colorBlindPalette?: ColorBlindPalette;
@@ -635,6 +640,8 @@ export interface RideState {
   /** Seconds left of what a well-timed attack gives, and how much, km/h. */
   surge: number;
   surgeKmh: number;
+  /** Only while the bar is what the player rides with. */
+  gauge?: GaugeState;
 }
 
 export type LaunchQuality = 'perfect' | 'good' | 'early' | 'late';
@@ -912,8 +919,8 @@ export interface RaceResultSummary {
 
 /** How much the rider asks of the horse when the tempo is chosen with a button instead of being ridden by hand. */
 export type TempoStep = 'hold' | 'cruise' | 'push' | 'all';
-/** Who minds the stride: four tempo buttons, or the player's own thumb on the beat. */
-export type TempoControl = 'buttons' | 'rhythm';
+/** Who minds the stride: four tempo buttons, the player's own thumb on the beat, or a bar to be let go in the gold. */
+export type TempoControl = 'buttons' | 'rhythm' | 'gauge';
 /** What turns the horse. With `buttons` and `tilt` a finger on the picture turns the rider's head. */
 export type SteerControl = 'buttons' | 'drag' | 'tilt';
 
@@ -930,6 +937,8 @@ export interface PlayerInputState {
   tempo?: TempoStep;
   /** A touch on the ring of the tempo button that is already down: helps the horse breathe. */
   breathJustPressed?: boolean;
+  /** Set while the bar is in use: whether the thumb is on it. */
+  gaugeHeld?: boolean;
   /** 0-1 when the reins are held with a finger or a stick instead of a button. */
   rein?: number;
   lookYaw: number; // -1 left, 0 center, +1 right (for jockey POV)

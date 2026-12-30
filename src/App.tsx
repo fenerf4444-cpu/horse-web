@@ -119,6 +119,7 @@ import {
 import { OWN_ID, isOwn } from './data/ownHorse';
 import { dressFor, findHorse, openStable, trainingFor } from './data/stable';
 import { MyHorseScreen } from './components/MyHorseScreen';
+import { followPhone } from './utils/orientation';
 import { hall } from './online/HallClient';
 import { onCalledByPhone } from './online/phone';
 import { googleTicket, invitedTo, OnlineResult, OnlineScreen } from './online/OnlineScreen';
@@ -401,8 +402,9 @@ export default function App() {
       unlockSharedAudioContext();
       try {
         if (window.matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen && !document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
+          // In full screen the picture may follow the phone even where the phone's own rotation is switched off
+          document.documentElement.requestFullscreen().then(followPhone).catch(() => {});
+        } else followPhone();
       } catch {
         // Safe fallback
       }
@@ -822,12 +824,16 @@ export default function App() {
         setTutorialHint(
           snap.blockedAhead
             ? '3/4 Geçiş: Önün kapalı! Boş tarafa dön ve rakibini geç.'
+            : settings.tempoControl === 'gauge'
+            ? '2/4 Çubuk: Basılı tut, dolum altın pencereye girince bırak. Pencere aşağıdaysa atı dinlendirir, yukarıdaysa hızlandırır. Üst üste üç isabet derin nefes aldırır. (Klavye: Boşluk)'
             : settings.tempoControl === 'buttons'
             ? '2/4 Nefes: Rahat git. Seçili tuşun halkası kapandığı anda aynı tuşa dokun. Üst üste üç doğru dokunuş halkayı doldurur, at derin nefes alıp hızlanır. Beyaz çizginin gerisine düşersen Topla’ya bas. (Klavye: B nefes, Boşluk artırır, S azaltır)'
             : '2/4 Ritim: Halka düğmeye kapandığı anda Sür’e dokun, at hızlanır. Nefes azalırsa Dizgini çek, geri dolar. (Klavye: Boşluk ve S)'
         );
       } else {
-        setTutorialHint(settings.tempoControl === 'buttons'
+        setTutorialHint(settings.tempoControl === 'gauge'
+          ? '4/4 Son düzlük: Pencere yukarı çıkınca nefesin bitişe yetiyor demektir, tam isabetle atağa kalk. Kamçı parlayınca vur. (Klavye: Shift)'
+          : settings.tempoControl === 'buttons'
           ? '4/4 Son düzlük: Önce İt. Nefes çubuğundaki metre kalan metreye yetişince Bastır, tek atak hakkın var. Kamçı parlayınca vur. (Klavye: Shift)'
           : '4/4 Son düzlük: Ritimle sür, Kamçı parlayınca halkada vur. Üst üste vurursan at küser! (Klavye: Shift)');
       }

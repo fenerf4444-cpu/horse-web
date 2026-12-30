@@ -258,7 +258,7 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, mast
                 <img src={portraitOf(horseId)} alt="" />
                 <div>
                   <h2>{findHorse(horseId)?.name}</h2>
-                  <p>{isOwn(horseId) ? 'Kendi atınla yarışıyorsun.' : 'Kendi atını yetiştirip online yarışta da koşturabilirsin.'}</p>
+                  <p>{isOwn(horseId) ? 'Kendi atınla yarışıyorsun.' : 'Kendi atını yetiştirip online yarışta da koşturabilirsin.'} Burada bütün atlar eşit güçte: iyi süren kazanır.</p>
                 </div>
                 <button type="button" className="clay-btn-cream clay-press" onClick={onMyHorse}>Atımı süsle</button>
               </section>

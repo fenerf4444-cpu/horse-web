@@ -40,6 +40,9 @@ export function breathTake(rate: number, out: boolean, rattle: number, seed: num
   const chest = band(air, rate, 210 + rnd() * 50, 2.2);
   const throat = band(air, rate, 520 + rnd() * 120, 1.6);
   const nose = band(air, rate, out ? 1350 + rnd() * 250 : 2100 + rnd() * 300, 0.9);
+  // The blast itself, up where a phone speaker still carries it
+  const blast = band(air, rate, out ? 3300 + rnd() * 700 : 3900, 0.55);
+  // Neighbouring bands take turns in sign, or they would cancel out where they meet
   const y = new Float32Array(n);
   let turn = 0;
   let beat = 34 + rnd() * 8;
@@ -52,8 +55,39 @@ export function breathTake(rate: number, out: boolean, rattle: number, seed: num
     const rough = 1 - rattle * (1 - flap ** 2.2);
     const swell = out ? Math.min(1, t / 0.07) * (1 - t) ** 1.7 : Math.sin(Math.PI * t ** 0.8) ** 1.4;
     y[i] = swell * (out
-      ? (chest[i] * (2.1 + 1.5 * rattle) + throat[i] * 1.5) * rough + nose[i] * (0.95 - 0.35 * rattle) * (0.55 + 0.45 * rough)
+      ? (chest[i] * (2.1 + 1.5 * rattle) - throat[i] * 1.5) * rough + nose[i] * (0.95 - 0.35 * rattle) * (0.55 + 0.45 * rough) - blast[i] * 0.42 * (0.35 + 0.65 * rough)
       : throat[i] * 0.8 * rough + nose[i] * 1.1);
+  }
+  return level(y, 0.9);
+}
+
+/**
+ * The long blow of a horse working hard: air driven through loose nostrils, which clap shut and open some twenty times a second
+ * and slow down as it runs out. Every so often it takes the place of an ordinary breath.
+ */
+export function flutterTake(rate: number, seed: number): Float32Array {
+  const rnd = seeded(seed * 6151 + 3);
+  const n = Math.floor(rate * (0.46 + rnd() * 0.16));
+  const air = new Float32Array(n).map(() => rnd() * 2 - 1);
+  const chest = band(air, rate, 260 + rnd() * 60, 1.8);
+  const throat = band(air, rate, 640 + rnd() * 160, 1.5);
+  const nose = band(air, rate, 1700 + rnd() * 400, 0.8);
+  const hiss = band(air, rate, 4200, 0.6);
+  const y = new Float32Array(n);
+  const beat = 27 + rnd() * 7;
+  let turn = 0;
+  let clap = 1;
+  for (let i = 0; i < n; i++) {
+    const t = i / n;
+    turn += (beat * (1 - 0.42 * t) * clap) / rate;
+    if (turn >= 1) {
+      turn -= 1;
+      clap = 0.82 + rnd() * 0.36;
+    }
+    // Shut most of the beat, then torn open: a sharp front and a quick fall
+    const open = turn < 0.08 ? turn / 0.08 : Math.exp(-(turn - 0.08) * 3.4);
+    const swell = Math.min(1, t / 0.05) * (1 - t) ** 1.25;
+    y[i] = swell * ((chest[i] * 2 - throat[i] * 1.7) * (0.25 + 0.75 * open) + nose[i] * 1.2 * open - hiss[i] * 0.55 * open ** 1.5);
   }
   return level(y, 0.9);
 }
@@ -100,6 +134,9 @@ export class RaceFoley {
   private readonly out: AudioBuffer[] = [];
   private readonly rough: AudioBuffer[] = [];
   private readonly inn: AudioBuffer[] = [];
+  private readonly flutter: AudioBuffer[] = [];
+  /** Breaths until the horse blows out hard again. */
+  private untilFlutter = 5;
   private readonly sand: AudioBuffer[] = [];
   private readonly mud: AudioBuffer[] = [];
   private readonly rainAir: GainNode;
@@ -117,6 +154,7 @@ export class RaceFoley {
       this.out.push(make(breathTake(rate, true, 0.25, i + 1)));
       this.rough.push(make(breathTake(rate, true, 0.85, i + 9)));
       this.inn.push(make(breathTake(rate, false, 0.3, i + 17)));
+      this.flutter.push(make(flutterTake(rate, i + 1)));
       this.sand.push(make(gritTake(rate, false, i + 1)));
       this.mud.push(make(gritTake(rate, true, i + 5)));
     }
@@ -167,6 +205,12 @@ export class RaceFoley {
     const loud = o.gain * (0.36 + 0.64 * o.effort);
     const deep = 1.06 - 0.16 * o.effort - 0.05 * o.spent + (Math.random() - 0.5) * 0.06;
     const rough = Math.min(1, o.spent * 1.25);
+    // Hard work and an empty tank bring it on more often; the horses alongside are heard doing it as well
+    if (o.metres ? Math.random() < 0.05 : --this.untilFlutter <= 0) {
+      if (!o.metres) this.untilFlutter = Math.round(8 - 3 * o.effort - 2 * o.spent + Math.random() * 4);
+      this.play(pick(this.flutter), loud * 1.25, o.pan ?? 0, deep * 0.98, 0, cut);
+      return;
+    }
     this.play(pick(this.out), loud * (1 - rough * 0.75), o.pan ?? 0, deep, 0, cut);
     if (rough > 0.05) this.play(pick(this.rough), loud * rough * 1.05, o.pan ?? 0, deep, 0, cut);
     this.play(pick(this.inn), loud * (0.3 + 0.25 * o.spent), o.pan ?? 0, 0.95 + Math.random() * 0.1, (o.strideSec ?? 0.42) * 0.52, cut);
