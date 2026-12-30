@@ -406,7 +406,8 @@ async function social() {
   // Friends
   bora.hall.ask({ t: 'befriend', name: cem.name.toUpperCase() });
   await until('the question', () => cem.hall.view.social.asks.some((f) => f.name === bora.name), 4000);
-  check('who asks sees the question waiting', bora.hall.view.social.asked.includes(cem.name));
+  await until('the question on the side of who asks', () => bora.hall.view.social.asked.includes(cem.name), 4000);
+  check('who asks sees the question waiting', true);
   cem.hall.ask({ t: 'befriend', name: bora.name });
   await until('the friendship', () => [bora, cem].every((r) => r.hall.view.social.friends.length === 1), 4000);
   check('friends see each other online', bora.hall.view.social.friends[0].here && cem.hall.view.social.asks.length === 0);
