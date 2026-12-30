@@ -70,6 +70,8 @@ export interface HudSnapshot {
   /** Opening flyover before the stalls; the simulation is not running yet. */
   intro: boolean;
   introTitle?: string;
+  /** What is special about riding in this town. */
+  townNote?: string;
   /** The horse being presented before the race. */
   parade?: ParadeCard | null;
   /** Directed shot on screen, used for letterbox bars. */
@@ -1812,6 +1814,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         const snap: HudSnapshot = {
           intro: introRef.current,
           introTitle: raceConfig.raceName,
+          townNote: sim.town.note,
           parade: parade?.card() ?? null,
           cinematic:
             replayRef.current || !shotKind

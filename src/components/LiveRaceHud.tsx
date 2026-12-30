@@ -238,6 +238,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
           <div className="lrh-title">
             <strong>{hud.introTitle}</strong>
             <span>{hud.distanceMeters} metre, {hud.totalRunners} at</span>
+            {hud.townNote && <small>{hud.townNote}</small>}
           </div>
         )}
         <button type="button" className="lrh-skip" onClick={() => ctl()?.skipIntro()}>Geç</button>

@@ -83,20 +83,6 @@ def pack(gallop):
     save('pack', np.tanh(out / (3.2 * out.std())), '64k')
 
 
-def blows(snort):
-    """Hard breathing, four breaths in a row of slots: out through the nostrils, taken from the snort without its rattle."""
-    rng = np.random.default_rng(5)
-    out = np.zeros(int(4 * 0.5 * SR))
-    for v in range(4):
-        a = int(rng.uniform(0.34, 0.62) * SR)
-        c = band(snort[a:a + int(0.36 * SR)], 180, 1500 + 250 * v, 1)
-        t = np.arange(len(c)) / SR
-        c = c / c.std() * np.clip(t / 0.05, 0, 1) * np.exp(-np.maximum(t - 0.07, 0) / 0.085) * np.clip((t[-1] - t) / 0.05, 0, 1)
-        i = int(v * 0.5 * SR)
-        out[i:i + len(c)] += c
-    save('blow', out, '64k')
-
-
 def whip():
     """Four cracks: the cane cuts the air, then lands. Dry and short, most of it gone in 40 ms."""
     rng = np.random.default_rng(11)
@@ -126,7 +112,6 @@ if __name__ == '__main__':
     gallop, snort, neigh, whinny = map(load, sys.argv[1:5])
     hooves(gallop)
     pack(gallop)
-    blows(snort)
     whip()
     voice('snort', snort, 0.25, 1.12)
     voice('neigh', neigh, 0.02, 3.68)

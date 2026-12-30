@@ -30,7 +30,7 @@ import {
   WeatherType,
   XpBreakdownItem,
 } from '../types/game';
-import { courseFor, tightTurns } from '../data/tracks';
+import { courseFor, type TownTest, townTest, tightTurns } from '../data/tracks';
 import { REPLAY_HZ } from './ReplayPlayer';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 import { calculateTjkReward, DEFAULT_TJK_SAVE } from './TjkAlgoEngine';
@@ -213,6 +213,8 @@ export class RaceSimulationEngine {
   public readonly rng: SeededRandom;
   /** Everything that differs from one running of this race to the next follows from this number. */
   public readonly seed: number;
+  /** What this town asks of all of them. */
+  public readonly town: TownTest;
   /** Metres from the post where the home straight, and the whip, begin. */
   public readonly stretchMeters: number;
   /** Metres from the post at which a horse that has been waiting makes its run. */
@@ -415,6 +417,7 @@ export class RaceSimulationEngine {
     const step = config.story?.rivals ?? config.careerStageLevel ?? config.stage?.level ?? 4;
     this.fieldKmh = config.online ? 0 : FIELD_KMH * Math.max(0.1, Math.min(1, step / 5));
     this.bendMeters = Math.max(this.stretchMeters + 60, Math.min(this.stretchMeters + 260, this.track.lastBendMeters));
+    this.town = townTest(config.hippodrome.id, config.weather);
     this.seed = config.seed ?? Math.floor(Date.now() % 1000000) + 1337;
     this.rng = new SeededRandom(this.seed);
     this.dynamicWeather = this.createInitialWeatherState(config.weather);
@@ -2239,7 +2242,8 @@ export class RaceSimulationEngine {
       Math.max(0.6, 1.42 - (stats.stamina / 100) * 0.48) *
       jockey.energyManagement *
       (1.07 - (h.harmony / 100) * 0.12) *
-      (1 - h.ride.cover * 0.3) *
+      this.town.drain *
+      (1 - h.ride.cover * 0.3 * this.town.shelter) *
       (1 + Math.abs(h.ride.tactic) * 0.32) *
       (h.isPlayer && !h.pace.stretch ? 1 - h.ride.trust * TRUST_BREATH : 1) *
       (h.onRail ? 0.84 : 1) *

@@ -43,6 +43,8 @@ export class RaceController {
   }) {
     this.sim = params.sim;
     this.audio = params.audio;
+    const { hippodrome, weather } = this.sim.config;
+    this.audio.openRace(this.sim.seed, hippodrome.id, weather);
     this.voice = new Voice(() => this.audio.getVoiceOutput());
     this.announcer = new Announcer(this.voice);
     this.announcer.onSpeaking = (on) => this.audio.setCommentaryDucking(on);
@@ -183,7 +185,7 @@ export class RaceController {
         const metres = h === own ? 0 : Math.hypot(h.worldX - own.worldX, h.worldZ - own.worldZ);
         if (metres > 6.5) continue;
         const effort = Math.min(1, 0.22 + Math.max(0, hf.speedKmh - 50) * 0.018 + (hf.isSprinting ? 0.28 : 0) + (hf.inFinalStretch ? 0.12 : 0) + spent * 0.35);
-        this.audio.breathe({ effort, spent, pan: hf.pan, strideSec: h.ride.beatSec / 2, metres });
+        this.audio.breathe({ id: h.id, effort, spent, pan: hf.pan, strideSec: h.ride.beatSec / 2, metres });
       }
     }
   }

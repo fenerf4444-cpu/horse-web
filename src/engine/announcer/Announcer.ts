@@ -1,7 +1,7 @@
 import type { RaceShape } from '../raceDay';
 import { HorseSimState, SurfaceType } from '../../types/game';
 import { raceRating } from '../raceRating';
-import { AnnouncerLanguage, CALLS, CallId, callText, Clip, clipOfDistance, clipOfPhrase, clipOfVenue, packOfHorse, packOfNumber, PhraseId, PHRASES, STALL } from './phrases';
+import { AnnouncerLanguage, CALLS, CallId, callText, Clip, clipOfDistance, clipOfPhrase, clipOfTown, clipOfVenue, packOfHorse, packOfNumber, PhraseId, PHRASES, STALL, TOWNS } from './phrases';
 import { Voice } from './Voice';
 
 export interface RaceMoment {
@@ -84,6 +84,10 @@ export class Announcer {
   /** When each kind of remark was last made, some of them per horse. */
   private readonly saidAt = new Map<string, number>();
   private lastMover = -99;
+  private town = '';
+  /** Since when the first four have run in the same order, and in which. */
+  private settled = { order: '', since: 0 };
+  private readonly whips = new Map<string, { count: number; at: number }>();
 
   constructor(private readonly voice: Voice) {}
 
@@ -109,7 +113,19 @@ export class Announcer {
   /** On the air: where we are, what will be run and what the day is like. */
   welcome(hippo: { id: string }, distanceMeters: number, surface: SurfaceType, about: PhraseId[]) {
     if (!this.enabled) return;
-    this.begin({ rank: START, says: [() => clipOfVenue(hippo), () => clipOfDistance(distanceMeters, surface), ...about.map((id) => this.say(id))] });
+    this.begin({ rank: START, says: [() => clipOfVenue(hippo), () => clipOfDistance(distanceMeters, surface), this.ofTown(hippo.id), ...about.map((id) => this.say(id))] });
+  }
+
+  /** A word about the town and its track, another one each time. */
+  private ofTown(id: string): Sentence {
+    this.town = id;
+    return () => {
+      const n = this.turn.get(`town ${id}`) ?? Math.floor(Math.random() * 2);
+      this.turn.set(`town ${id}`, n + 1);
+      const lines = TOWNS[id]?.[this.language].length ?? 0;
+      const clip = lines ? clipOfTown({ id }, n % lines) : null;
+      return clip && this.voice.has(clip) ? clip : null;
+    };
   }
 
   /** Before the start, one horse at a time, with a remark on it if there is time for one. */
@@ -286,6 +302,12 @@ export class Announcer {
     }
 
     this.watchPlaces(dt, now, remaining);
+    const four = field.slice(0, 4).map((h) => h.id).join();
+    if (four !== this.settled.order) this.settled = { order: four, since: now.raceTimeSec };
+    for (const h of now.horses) {
+      const count = h.whipTriggerCount ?? 0;
+      if (count > (this.whips.get(h.id)?.count ?? 0)) this.whips.set(h.id, { count, at: now.raceTimeSec });
+    }
 
     const last = this.trail[this.trail.length - 1];
     if (!last || now.raceTimeSec - last.at >= 1) {
@@ -379,6 +401,17 @@ export class Announcer {
     const then = this.trail[Math.max(0, this.trail.length - 5)]?.gaps.get(b.id) ?? 0;
     if (gap > 1.5 && gap < 12 && then - gap > 1.2 && this.fresh(now, 'gains', 15)) return { rank: ROUTINE, says: [this.the(b, 'gains')], holds: (n) => order(n)[1]?.id === b.id };
 
+    if (now.distanceMeters >= 1200 && remaining < now.distanceMeters / 2 && remaining > now.distanceMeters / 2 - 120 && this.fresh(now, 'halfway', 999)) return { rank: ROUTINE, says: [this.say('halfway')] };
+    // Every other thing he says is what he makes of the race
+    if (now.raceTimeSec > 9 && !this.reading) {
+      const seen = this.read(now, field, remaining);
+      if (seen) {
+        this.reading = true;
+        return seen;
+      }
+    }
+    this.reading = false;
+
     const part = this.round;
     this.round = (part + 1) % 4;
     if (part === COLOUR && remaining > 650) {
@@ -387,6 +420,8 @@ export class Announcer {
       const id: PhraseId =
         shape === 'breakaway' && gap > 4 ? 'away' : shape === 'hot' ? 'fast' : shape === 'crawl' ? 'crawling' : spread < 11 ? 'bunched' : spread > 26 ? 'strung' : 'steady';
       if (this.fresh(now, id, 40)) return { rank: ROUTINE, says: [this.say(id)] };
+      if (remaining > 800 && this.town && this.fresh(now, 'town', 999)) return { rank: ROUTINE, says: [this.ofTown(this.town)] };
+      if (this.fresh(now, 'hoofbeat', 999)) return { rank: ROUTINE, says: [this.say('hoofbeat')] };
       if (remaining > 800 && this.fresh(now, 'joke', 999)) return { rank: ROUTINE, says: [this.say('joke')] };
     }
     if (part === BACK) {
@@ -401,7 +436,47 @@ export class Announcer {
     const places: [number, CallId][] = chasers ? [[3, 'third'], [4, 'fourth']] : [[1, front], [2, 'second']];
     const there = (n: RaceMoment) => places.map(([rank]) => order(n)[rank - 1]?.id).join();
     const start = there(now);
-    return { rank: ROUTINE, says: places.map(([rank, id]) => this.at(rank, id)), holds: (n) => there(n) === start };
+    const lengths = gap / LENGTH_METERS;
+    const margin: PhraseId | null = chasers ? null : lengths > 4 ? 'gap_many' : lengths > 1.6 && lengths < 2.5 ? 'gap_two' : lengths > 0.75 && lengths < 1.3 ? 'gap_one' : null;
+    const says = places.map(([rank, id]) => this.at(rank, id));
+    if (margin && this.fresh(now, margin, 30)) says.push(this.say(margin));
+    return { rank: ROUTINE, says, holds: (n) => there(n) === start };
+  }
+
+  private reading = false;
+  /** What an old hand sees from the stand: who goes the long way round, who is sheltered, whose breath will not last. */
+  private read(now: RaceMoment, field: HorseSimState[], remaining: number): Call | null {
+    const [a, b] = field;
+    const gap = a.distance - b.distance;
+    const front = field.slice(0, 6);
+    const bending = Math.abs(a.curvature) > 0.002;
+    const { shape } = now;
+    const then = this.trail[Math.max(0, this.trail.length - 5)];
+    const won = (h: HorseSimState) => (then?.gaps.get(h.id) ?? 0) - (a.distance - h.distance);
+    /** Breath left against the way left: 1 is an even share. */
+    const share = (h: HorseSimState) => h.stamina / 100 / Math.max(0.1, remaining / now.distanceMeters);
+    const middle = [...field].map(share).sort((x, y) => x - y)[field.length >> 1];
+    const of = (h: HorseSimState | undefined, id: CallId, seconds: number, still?: (h: HorseSimState) => boolean): Call | null =>
+      h && now.raceTimeSec - (this.saidAt.get(id) ?? -999) >= seconds && this.fresh(now, `seen ${h.id}`, 11) && this.fresh(now, id, seconds)
+        ? { rank: ROUTINE, says: [this.the(h, id)], holds: (n) => (still ? n.horses.some((o) => o.id === h.id && still(o)) : true) }
+        : null;
+    const remark = (id: PhraseId, when: boolean, seconds: number): Call | null => (when && this.fresh(now, id, seconds) ? { rank: ROUTINE, says: [this.say(id)] } : null);
+    // The player's own horse first, if there is a choice
+    const pick = (fits: (h: HorseSimState) => boolean) => front.find((h) => h.isPlayer && fits(h)) ?? front.find(fits);
+
+    return (
+      of(pick((h) => h.rank <= 4 && share(h) < Math.min(0.72, middle * 0.82)), 'spent', 24) ??
+      (bending ? of(pick((h) => h.lane > 3.6), 'wide', 26, (h) => h.lane > 3) : null) ??
+      of(pick((h) => h.rank > 1 && h.rank < 5 && a.distance - h.distance < 8 && won(h) > 1.1), 'danger', 20) ??
+      remark('crowded_rail', bending && field.filter((h) => h.lane < 1.6 && a.distance - h.distance < 9).length >= 4, 60) ??
+      of(pick((h) => h.rank > 1 && h.ride.shelter > 2.5), 'shelter', 26, (h) => h.draftingActive) ??
+      (gap < 1 ? of(a, 'pressed', 28, (h) => h.rank === 1) : gap > 2 && share(a) > middle ? of(a, 'easy', 34, (h) => h.rank === 1) : null) ??
+      remark('hot_front', shape === 'hot' && remaining < now.distanceMeters * 0.6 && share(a) < middle, 999) ??
+      remark('slow_front', shape === 'crawl' && remaining < now.distanceMeters * 0.6, 999) ??
+      (bending ? of(pick((h) => h.lane < 0.5 && h.rank < 6), 'rail', 34, (h) => h.lane < 1) : null) ??
+      remark('same_order', now.raceTimeSec - this.settled.since > 11, 45) ??
+      of(field.find((h) => h.rank > 4 && h.profile.style === 'closer' && share(h) > middle * 1.05), 'patient', 40, (h) => h.rank > 3)
+    );
   }
 
   /** Whether this has not been said for so many seconds; from now on it has. */
@@ -433,6 +508,10 @@ export class Announcer {
     // One that had dropped back and comes again
     const again = field.slice(1, 4).find((h) => behind(h) < 4 && h.ride.surge > 0 && won(h) > 0.1);
     if (again && this.fresh(now, 'digs', 16)) return line(this.the(again, 'digs_in'));
+    const whipped = field.slice(0, 5).find((h) => now.raceTimeSec - (this.whips.get(h.id)?.at ?? -99) < 1.6 && won(h) > 0.15);
+    if (whipped && this.fresh(now, 'whip', 11)) return line(this.the(whipped, 'whip'));
+    if (c && behind(c) < 1.1 && this.fresh(now, 'three', 99)) return line(this.say('three_abreast'));
+    if (remaining > 90 && field.slice(3).filter((h) => behind(h) < 14 && won(h) > 0.8).length >= 2 && this.fresh(now, 'rush', 99)) return line(this.say('late_rush'));
     if (gap < 1 && this.fresh(now, 'duel', 7)) {
       // Close enough to the post to wonder aloud
       const wonder = remaining < 260 && this.fresh(now, 'ask', 99);
@@ -469,7 +548,8 @@ function inWords(lang: AnnouncerLanguage, { pack, key }: Clip, horses: readonly 
     const h = horses.find((o) => pack === packOfHorse(nameOf(o)) || pack === packOfNumber(numberOf(o)));
     return h ? callText(lang, key as CallId, byRider ? h.profile.name : nameOf(h)) : null;
   }
-  const [id, wording] = key.split('.');
+  const [id, wording, which] = key.split('.');
+  if (id === 'town') return TOWNS[wording]?.[lang][Number(which)] ?? null;
   return PHRASES[id as PhraseId]?.[lang][Number(wording)] ?? null;
 }
 
