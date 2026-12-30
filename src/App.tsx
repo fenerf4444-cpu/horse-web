@@ -384,6 +384,14 @@ function Game() {
     saveCareerData(next);
   }, []);
 
+  // With the menu up, the rest of the game is fetched quietly, so that the first race does not have to wait for it
+  useEffect(() => {
+    if (!introDone) return;
+    const later = window.setTimeout(() => {
+      void warmUp().then(() => import('./engine/HorseMeshBuilder').then((m) => m.preloadHorseGlbModel())).catch(() => {});
+    }, 800);
+    return () => window.clearTimeout(later);
+  }, [introDone]);
   useEffect(() => {
     if (introDone) void startAds();
   }, [introDone]);
@@ -1090,6 +1098,7 @@ function Game() {
         <div className="absolute inset-0 overflow-hidden">
           <video
             src="./media/intro.mp4"
+            poster="./media/intro.jpg"
             autoPlay
             loop
             muted
