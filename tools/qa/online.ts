@@ -306,7 +306,8 @@ async function rough() {
   await until('the older phone', () => greeted !== '', 5000);
   check('a phone on the version before may still come in', greeted.includes('"t":"room"'), greeted.slice(0, 60));
   old.close();
-  await until('the third rider', () => host.client.view.room!.players.length === 3, 5000);
+  // The older phone may still be counted for a moment, so it has to be these three
+  await until('the third rider', () => mute.client.view.status === 'lobby' && ['Hasan', 'Gül', 'Mert'].every((n) => host.client.view.room!.players.some((p) => p.name === n)) && host.client.view.room!.players.length === 3, 8000);
   host.client.start();
   await until('the second race', () => [host, guest, mute].every((r) => r.client.view.race), 5000);
   const card = host.client.view.race!.card;
