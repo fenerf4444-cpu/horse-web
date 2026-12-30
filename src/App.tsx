@@ -229,7 +229,8 @@ function Game() {
   const [screen, setScreen] = useState<ScreenId>(() => (invitation || ticket ? 'online' : 'title'));
   const [pickingHorse, setPickingHorse] = useState(false);
   const ads = useAds();
-  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes || invitation !== null || ticket !== null);
+  // The opening film plays on the first visit only; afterwards the menu is there at once
+  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes || invitation !== null || ticket !== null || localStorage.getItem('hf_intro_seen') === '1');
   const [lastExitHint, setLastExitHint] = useState(false);
   const [titleRevealKey, setTitleRevealKey] = useState(1);
   const [musicRunning, setMusicRunning] = useState(() => menuMusicEngine.isRunning());
@@ -1099,6 +1100,7 @@ function Game() {
           <CinematicIntroOverlay
             masterVolume={musicLevel}
             onComplete={() => {
+              localStorage.setItem('hf_intro_seen', '1');
               setIntroDone(true);
               setTitleRevealKey((k) => k + 1);
               menuMusicEngine.setMood('title');
