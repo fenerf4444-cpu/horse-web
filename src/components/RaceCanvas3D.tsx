@@ -22,6 +22,7 @@ import { makeDare, RaceDare, settleDare } from '../engine/raceDare';
 import { BanterDirector } from '../engine/BanterDirector';
 import { skyFor } from '../engine/environment/atmosphere';
 import { buildRaceEnvironment } from '../engine/RaceEnvironment';
+import { HORSES_STAY_SHARP } from '../engine/RaceMaterials';
 import { HorseRig, preloadHorseGlbModel } from '../engine/HorseMeshBuilder';
 import { RaceView } from '../engine/RaceView';
 import { LINE_HOLD, ReplayControls, ReplayHud, ReplayStage } from '../engine/ReplayStage';
@@ -1750,7 +1751,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       }
       rigs.draw(camera);
       if (liveScreen && !replayRef.current && sim.phase === 'racing' && ++screenTick % 5 === 0) sceneBundle.broadcast(sim.getLeader(), camera);
+      HORSES_STAY_SHARP.value = picture ? 1 : 0;
       renderer.render(sceneBundle.scene, camera);
+      HORSES_STAY_SHARP.value = 0;
       const lens = onLens();
       const still = settingsRef.current.reducedCameraMotion;
       lensRain += (sceneBundle.rainfall() * lens - lensRain) * (lens > 0 ? 0.03 : 1);
