@@ -1,3 +1,4 @@
+import { WALK_STRIDE_METERS } from './walkGait';
 import { HorseSimState } from '../types/game';
 import { PhraseId, PHRASES } from './announcer/phrases';
 import { MOOD_WORDS } from './raceDay';
@@ -22,9 +23,9 @@ export interface ParadeCard {
   mood: string;
 }
 
-const CANTER_KMH = 17;
+const WALK_KMH = 6.2;
 /** Each horse comes on this far before the post, in front of the stands. */
-const ENTRY_METERS = 34;
+const ENTRY_METERS = 22;
 const LANE = 3;
 /** Seconds a horse is on at least, and at most when the caller has a lot to say about it. */
 const SHORTEST = 2.3;
@@ -36,7 +37,7 @@ const BIG_FIELD = 10;
 /** A field is presented once; whoever runs the same race again has seen it. */
 let shown = '';
 
-/** Before the race the horses canter past the stands one at a time, as on television. */
+/** Before the race the horses walk past the stands one at a time, as on television. */
 export class Parade {
   private at = -1;
   private time = 0;
@@ -107,7 +108,7 @@ export class Parade {
   pose() {
     const h = this.horse;
     if (!h) return;
-    const speed = CANTER_KMH / 3.6;
+    const speed = WALK_KMH / 3.6;
     const spot = this.track.sampleHorsePosition(this.distanceMeters - ENTRY_METERS + this.time * speed, LANE);
     h.worldX = spot.x;
     h.worldY = spot.y;
@@ -115,9 +116,9 @@ export class Parade {
     h.headingRad = spot.headingRad;
     h.curvature = 0;
     h.speedMs = speed;
-    h.speedKmh = CANTER_KMH;
+    h.speedKmh = WALK_KMH;
     h.jockeyLean = 0.12;
-    h.stridePhase = (this.time * 1.45) % 1;
+    h.stridePhase = ((this.time * speed) / WALK_STRIDE_METERS) % 1;
     h.animState = 'cooldown';
   }
 

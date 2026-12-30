@@ -1,3 +1,4 @@
+import { WALK_STRIDE_METERS } from './walkGait';
 import { isDark, isPouring, isRaining } from '../data/weather';
 import { CAREER_STAGES, HORSES, JOCKEYS } from '../data/roster';
 import { SignatureContext, signatureOf } from '../data/signatures';
@@ -2401,7 +2402,9 @@ export class RaceSimulationEngine {
     h.curvature = sample.curvature;
 
     // Advance stride phase proportional to speed & stride frequency bias (~2.1 to 2.75 strides/sec)
-    const freq = (1.1 + (h.speedKmh / 65) * 1.6) * h.profile.morphology.strideFrequencyBias;
+    const canter = (1.1 + (h.speedKmh / 65) * 1.6) * h.profile.morphology.strideFrequencyBias;
+    // Pulled up to a walk after the post, the feet keep to the ground they cover
+    const freq = h.finished && h.speedKmh < 12 ? h.speedMs / WALK_STRIDE_METERS : canter;
     const prevPhase = h.stridePhase;
     const nextPhase = (prevPhase + freq * dt) % 1;
     h.stridePhase = nextPhase;

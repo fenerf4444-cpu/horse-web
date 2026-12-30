@@ -16,6 +16,7 @@ import {
 } from './RaceMaterials';
 import { NATURAL } from '../data/look';
 import type { CharmStyle } from '../types/game';
+import { WALKS, WalkWay, walkLegs } from './walkGait';
 import { turnOut } from './ManeStyles';
 import { createContactShadowTexture } from './ProceduralTextures';
 import { createSaddleView, type SaddleView } from './SaddleView';
@@ -239,6 +240,9 @@ interface RigState {
   lastT: number;
   seed: number;
   move: number;
+  /** 0..1 going at a walk instead of a canter. */
+  walk: number;
+  way: WalkWay;
   speed: number;
   sprint: number;
   urge: number;
@@ -623,6 +627,8 @@ export function buildHorseRig(
     lastT: 0,
     seed: (seed % 100) * 0.063,
     move: 0,
+    walk: 0,
+    way: WALKS[(seed * 7) % WALKS.length],
     speed: 0,
     sprint: 0,
     urge: 0,
@@ -825,6 +831,8 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   const moving = p.animState !== 'gate_wait' && p.speedKmh > 1.5 ? 1 : 0;
   s.move = k(s.move, moving, 7);
   s.speed = k(s.speed, moving ? p.speedKmh : 0, 8);
+  s.walk = k(s.walk, moving && (p.finished || p.animState === 'cooldown') ? 1 - smooth(8.5, 12, p.speedKmh) : 0, 4);
+  const walk = s.walk * s.move;
   const sprinting = p.animState === 'sprint' || p.animState === 'finish_drive' || (p.sprintRemaining ?? 0) > 0;
   s.sprint = k(s.sprint, moving && sprinting ? 1 : 0, 5);
   s.urge = k(s.urge, moving ? clamp(p.urging ?? 0, 0, 1) : 0, 4);
@@ -907,8 +915,40 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     else if (c.bone >= ix.neck1 && c.bone <= ix.neck3) a *= 1.2 + 0.18 * s.sprint;
     pitch[c.bone] += a * s.move;
   }
+  if (walk > 0.01) {
+    const legs = walkLegs(p.stridePhase);
+    const to = (name: string, a: number) => (pitch[ix[name]] = lerp(pitch[ix[name]], a, walk));
+    for (let i = 0; i < t.horseBoneCount; i++) if (i < ix.scapL || i >= ix.hjaw) pitch[i] *= 1 - walk;
+    for (const [i, side] of SIDES.entries()) {
+      const f = legs.fore[i];
+      const h = legs.hind[i];
+      to(`scap${side}`, f.upper * 0.22);
+      to(`hum${side}`, f.upper);
+      to(`rad${side}`, f.middle);
+      to(`fcan${side}`, f.cannon);
+      to(`fpas${side}`, f.pastern);
+      to(`fhoof${side}`, f.hoof);
+      to(`fem${side}`, h.upper);
+      to(`tib${side}`, h.middle);
+      to(`hcan${side}`, h.cannon);
+      to(`hpas${side}`, h.pastern);
+      to(`hhoof${side}`, h.hoof);
+    }
+    // The head goes down with every forefoot that lands, the quarters swing from side to side
+    const nods = Math.sin(TAU * (p.stridePhase * 2 + 0.3));
+    const toss = s.way === 'shake' ? burst(time * 0.21 + s.seed, 0.3) : 0;
+    const w = walk * (1 - s.stand);
+    const nod = (s.way === 'nod' ? 0.11 : 0.035) * walk;
+    const neck = (s.way === 'arched' ? 0.27 : s.way === 'low' ? -0.36 : s.way === 'look' ? 0.12 : 0.04) * w;
+    pitch[ix.body] += 0.008 * nods * walk;
+    pitch[ix.neck1] += nod * 0.6 * nods + neck;
+    pitch[ix.neck2] += nod * nods + neck * (s.way === 'arched' ? 0.7 : 1.1);
+    pitch[ix.neck3] += nod * nods + neck * (s.way === 'arched' ? -0.25 : 1.1);
+    pitch[ix.head] += nod * 0.8 * nods + (s.way === 'arched' ? -0.42 : s.way === 'low' ? -0.12 : -0.05) * w + toss * w * 0.3 * Math.sin(time * 16);
+    for (const [name, a] of [['neck2', 0.05], ['neck3', 0.12], ['head', 0.24]] as const) yaw[ix[name]] = a * toss * w * Math.sin(time * 14);
+  }
   // Racing outline: neck lowers and stretches as effort rises; checked rein lifts the head
-  let stretch = s.move * (0.10 + 0.16 * s.sprint + 0.10 * s.duel + 0.10 * s.whipKick + 0.08 * s.fatigue - 0.26 * s.rein - (p.carriage ?? 0));
+  let stretch = s.move * (1 - walk) * (0.10 + 0.16 * s.sprint + 0.10 * s.duel + 0.10 * s.whipKick + 0.08 * s.fatigue - 0.26 * s.rein - (p.carriage ?? 0));
   // Between a rider's own hands the neck stays in the picture, whatever the effort
   if (p.ownEyes) stretch = s.move * (0.24 + 0.05 * s.sprint - 0.05 * s.rein);
   pitch[ix.neck1] -= stretch * 0.75;
@@ -966,10 +1006,11 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     pitch[ix.neck3] += 0.02 * s.move;
     pitch[ix.head] -= 0.05 * s.move;
   }
-  yaw[ix.neck1] = look * 0.22;
-  yaw[ix.neck2] = look * 0.5;
-  yaw[ix.neck3] = look * 0.78;
-  yaw[ix.head] = look;
+  const about = look + (s.way === 'look' ? 0.4 * Math.sin(time * 0.8 + s.seed * 3) : 0) * walk * (1 - s.stand);
+  yaw[ix.neck1] = about * 0.22;
+  yaw[ix.neck2] += about * 0.5;
+  yaw[ix.neck3] += about * 0.78;
+  yaw[ix.head] += about;
   // Ears flick at rest, pin back at full effort or when arguing
   const pin = -0.25 * (gaze + prance) + clamp(s.sprint * 0.5 + s.duel * 0.4 + s.talk * 0.4 + s.whipKick * 0.3, 0, 1);
   const flick = Math.max(0, Math.sin(time * 2.1 + s.seed * 5)) ** 12 * 0.5;
@@ -1016,7 +1057,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     }
   };
   const body = ix.body;
-  const airborne = lerp(0.35, 1, smooth(14, 50, s.speed)) * s.move;
+  const airborne = lerp(0.35, 1, smooth(14, 50, s.speed)) * s.move * (1 - walk);
   s.pos[body].copy(t.bind[body]);
   s.pos[body].x += sampleKeys(g.x, frame) * airborne;
   s.pos[body].y += sampleKeys(g.y, frame) * airborne;
@@ -1042,7 +1083,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   const planted = lowest;
   lowest = 9;
   for (const h of t.hoofs) {
-    const load = landed * (1 - smooth(0.015, 0.075, floorOf(h) - planted)) * (0.35 + 0.65 * s.move);
+    const load = landed * (1 - smooth(0.015, 0.075, floorOf(h) - planted)) * (0.35 + 0.65 * s.move) * (1 - walk);
     const pastern = t.parent[h.bone];
     if (load > 0.01) {
       pitch[pastern] += 0.36 * load * s.move;
@@ -1091,7 +1132,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   const greetSide = s.greet < 0 ? -1 : 1;
   const upright = clamp(0.52 - 0.26 * s.move * (1 - s.rein) - s.lean + s.habit.crouch * s.move, -0.42, 0.5) * (1 - cel) * (1 - stand);
   s.pos[jp].copy(t.bind[jp]);
-  s.pos[jp].y += s.seatY + 0.03 * cel + upright * 0.05 - s.sprint * 0.05 - 0.024 * drive * beat - s.rein * 0.03 * (1 - stand) + stand * 0.045;
+  s.pos[jp].y += s.seatY + 0.03 * cel + upright * 0.05 - s.sprint * 0.05 - 0.024 * drive * beat - s.rein * 0.03 * (1 - stand) + stand * 0.045 - walk * (1 - stand) * 0.05;
   s.pos[jp].x += saddleDx * 0.6 - s.rein * 0.05 * (1 - stand) - upright * 0.03 + 0.042 * drive * beat - cel * 0.02 + stand * 0.03;
   s.pos[jp].z = 0.03 * s.greet;
   const horsePitch = pitch[ix.chest];
