@@ -376,14 +376,18 @@ export class Room extends DurableObject<Env> {
     const race = this.running();
     const last = room.race;
 
-    // The same rider on a new connection takes the old seat again
-    const before = this.sockets().find((s) => s !== ws && seatOf(s)?.key === key);
+    // The same rider on a new connection takes the old seat again, also from another phone that shares the name
+    const before = this.sockets().find((s) => {
+      const other = s === ws ? null : seatOf(s);
+      return !!other && (other.key === key || other.id === who.id);
+    });
+    const rode = last ? last.riders[key] ?? Object.entries(last.named ?? {}).filter(([, id]) => id === who.id).map(([seat]) => Number(seat))[0] : undefined;
     let me = before ? seatOf(before)! : null;
     if (before) {
       before.serializeAttachment(null);
       before.close(1000, 'moved');
     } else if (last && (race || room.open)) {
-      const seat = last.riders[key];
+      const seat = rode;
       const entry = seat === undefined ? undefined : last.field.find((f) => f.seat === seat);
       if (entry) me = { key, seat: seat!, name: entry.name ?? '', horse: entry.horse, dress: entry.dress, ready: false, league: who.name !== null };
     }
@@ -395,7 +399,7 @@ export class Room extends DurableObject<Env> {
         this.heard.set(me.seat, Date.now());
         this.backIn(race, me.seat);
         if (!race.gone.includes(me.seat)) this.send(ws, this.goMessage(race));
-      } else if (last?.result && last.riders[key] !== undefined) this.send(ws, last.result);
+      } else if (last?.result && rode !== undefined) this.send(ws, last.result);
       return;
     }
     if (room.open && last) return this.refuse(ws, 'racing');
@@ -409,7 +413,7 @@ export class Room extends DurableObject<Env> {
     const mine: Seat = { key, id: who.id, seat, name: who.name ?? cleanName(who.taken ? '' : m.name, seat), horse, dress: dress && { ...dress, own: horse === OWN_ID ? dress.own : undefined }, ready: false, league: who.name !== null };
     ws.serializeAttachment(mine);
     this.arrived(mine);
-    if (last?.result && last.riders[key] !== undefined) this.send(ws, last.result);
+    if (last?.result && rode !== undefined) this.send(ws, last.result);
   }
 
   private arrived(me: Seat) {

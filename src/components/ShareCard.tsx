@@ -26,6 +26,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({ card, onClose, onVideo }) 
 
   useEffect(() => {
     let gone = false;
+    setReady(false);
     // Drawn aside, so that a slow picture never lands on a newer choice
     const sheet = document.createElement('canvas');
     void drawCard(sheet, JSON.parse(key) as CardContent, shape, theme).then(() => {
