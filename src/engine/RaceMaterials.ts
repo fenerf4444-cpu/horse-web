@@ -96,7 +96,9 @@ export const maneColor = (horse: HorseProfile) => {
   const c = new THREE.Color(horse.visuals.maneHex);
   const hsl = { h: 0, s: 0, l: 0 };
   c.getHSL(hsl);
-  return c.setHSL(hsl.h, hsl.s * 0.55, hsl.l > 0.5 ? hsl.l * 0.72 : hsl.l * 0.5);
+  c.setHSL(hsl.h, hsl.s * (hsl.l > 0.35 ? 0.8 : 0.55), hsl.l > 0.5 ? hsl.l * 0.74 : hsl.l * 0.55);
+  // Even a black mane is a very dark brown in the sun
+  return c.setRGB(Math.max(c.r, 0.017), Math.max(c.g, 0.0125), Math.max(c.b, 0.0105));
 };
 
 /* ------------------------------------------------------------------ COAT */
@@ -123,7 +125,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.6 });
   patch(
     mat,
-    'hrs-coat-7',
+    'hrs-coat-8',
     {
       ...u,
       uBase: { value: base },
@@ -231,9 +233,9 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
           float clump = hrsNoise(vec3(flow * 34., fall * 5., 2.));
           float strand = hrsNoise(vec3(flow * 150., fall * 9., 5.)) * .6 + hrsNoise(vec3(flow * 420., fall * 14., 9.)) * .4;
           float reach = .075 + .085 * clump + .03 * strand;
-          mane = inMane * smoothstep(-.006, .006, over + .008 * (strand - .5)) * (1. - smoothstep(reach - .02, reach, fall));
+          mane = inMane * smoothstep(-.004, .016, over + .004 * (strand - .5)) * (1. - smoothstep(reach - .02, reach, fall));
           locks = clump * .62 + strand * .38;
-          c = mix(c, uMane * (.28 + 1.25 * locks * locks), mane);
+          c = mix(c, uMane * (.46 + .85 * locks * locks), mane);
           c *= 1. - .35 * (1. - mane) * inMane * smoothstep(reach + .03, reach, fall) * step(0., over);
         }
         // kicked-up dirt on legs/belly
@@ -269,7 +271,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
       normal: /* glsl */ `
         float hgt = (fur * .0007 + n2 * .0008) * (1. - smoothstep(3., 9., length(vViewPosition))) * smoothstep(.7, 2.2, length(vViewPosition));
         hgt -= fold * .0085 + ribs * .0013;
-        hgt += mane * (.004 + locks * .011);
+        hgt += mane * (.004 + locks * .011) * smoothstep(.022, .05, b.z);
         // veins stand out on the shoulder, belly and face of a horse in work
         vec3 vq = b * vec3(8.3, 7.1, 6.) + vec3(n1, hrsNoise(b * 9. + 7.), 0.) * 1.3;
         float vn = hrsNoise(vq) * .6 + hrsNoise(vq.yxz * 1.9 + vec3(vq.y, -vq.x, 3.) * .7) * .4;
