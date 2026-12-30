@@ -10,6 +10,9 @@ jobs:
   race:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Open races on the live server are shared by everybody: two checks at once end up in each other's race.
+    concurrency:
+      group: ${{ startsWith(matrix.server, 'wss:') && 'online-live' || format('online-{0}', github.run_id) }}
     strategy:
       fail-fast: false
       matrix:
