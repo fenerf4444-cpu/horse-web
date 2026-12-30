@@ -1,2 +1,3 @@
 # Languages to record, in this order. A change to this file starts .github/workflows/voices.yml
 tr en ku
+# Places won, closing in, first into the straight
