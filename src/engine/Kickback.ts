@@ -45,7 +45,7 @@ interface Tone {
   edge: string;
 }
 const TONES: Record<SurfaceType, { dry: Tone; wet: Tone }> = {
-  dirt: { dry: { core: '150,118,82', edge: '176,146,108' }, wet: { core: '58,42,28', edge: '92,70,48' } },
+  dirt: { dry: { core: '112,86,61', edge: '141,114,86' }, wet: { core: '58,42,28', edge: '92,70,48' } },
   turf: { dry: { core: '70,66,38', edge: '104,102,64' }, wet: { core: '44,40,22', edge: '74,72,42' } },
   synthetic: { dry: { core: '74,66,58', edge: '104,94,84' }, wet: { core: '46,42,38', edge: '76,70,64' } },
 };
@@ -185,14 +185,14 @@ export class Kickback {
       }
       for (let i = 0; i < 9; i++) {
         const a = out + (Math.random() - 0.5) * 2.6;
-        const reach = r * (1 + Math.random() * 1.5);
-        for (let d = r * 0.6; d < reach; d += 2.4) chip(x + Math.cos(a) * d * wide, y + (Math.sin(a) * d) / wide, Math.max(0.8, r * 0.2 * (1 - d / reach) + 0.7), 0.88, 0.8 + Math.random() * 0.3, 7);
+        const reach = r * (0.8 + Math.random() ** 2 * 1.1);
+        for (let d = r * 0.6; d < reach; d += 2.4) chip(x + Math.cos(a) * d * wide, y + (Math.sin(a) * d) / wide, Math.max(1, r * 0.34 * (1 - (d / reach) ** 2) + 0.6), 0.9, 0.8 + Math.random() * 0.3, 7);
         chip(x + Math.cos(a) * reach * wide, y + (Math.sin(a) * reach) / wide, 1 + Math.random() * r * 0.14, 0.9, 0.9, 8);
       }
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 34; i++) {
         const a = out + (Math.random() - 0.5) * 3.4;
-        const d = r * (1.3 + Math.random() * 2.6);
-        chip(x + Math.cos(a) * d * wide, y + (Math.sin(a) * d) / wide, 0.7 + Math.random() * 1.6, 0.85, 0.8 + Math.random() * 0.4, 6);
+        const d = r * (1 + Math.random() ** 1.6 * 3.4);
+        chip(x + Math.cos(a) * d * wide, y + (Math.sin(a) * d) / wide, 0.5 + Math.random() ** 3 * 2.4, 0.85, 0.8 + Math.random() * 0.4, 6);
       }
       this.cover += (r * r * 4) / (SIZE * SIZE);
     } else {
@@ -207,13 +207,13 @@ export class Kickback {
       g.fillStyle = film;
       g.fillRect(-reach, -reach, reach * 2, reach * 2);
       g.restore();
-      const grains = 34 + Math.round(size * 90);
+      const grains = 60 + Math.round(size * 150);
       for (let i = 0; i < grains; i++) {
         const a = Math.random() * 6.28;
         const d = reach * Math.random() ** 0.8;
-        chip(x + Math.cos(a) * d * wide, y + (Math.sin(a) * d) / wide, 0.6 + Math.random() ** 5 * 3.4, 0.7 + Math.random() * 0.3, 0.55 + Math.random() * 0.9, 5 + (i % 3));
+        chip(x + Math.cos(a) * d * wide, y + (Math.sin(a) * d) / wide, 0.45 + Math.random() ** 7 * 2.6, 0.6 + Math.random() * 0.4, 0.5 + Math.random() * 0.85, 5 + (i % 3));
       }
-      this.cover += (grains * 5) / (SIZE * SIZE);
+      this.cover += (grains * 3) / (SIZE * SIZE);
     }
     this.texture.needsUpdate = true;
     this.hits.push({ size, mud });

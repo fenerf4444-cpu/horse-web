@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
+import { noteFor, noteText, RIDE_TEXT, wording } from '../data/hints';
 import { ChevronLeft, ChevronRight, Clapperboard, Drone, Eye, LucideIcon, Pause, Rotate3d, Tv, Video, Volume2 } from 'lucide-react';
 import { GameSettings, TempoStep } from '../types/game';
 import { formatRaceTime } from '../utils/timeFormat';
@@ -71,22 +72,6 @@ const GATE_TEXT: Record<string, { text: string; tone: string }> = {
   missed: { text: 'Geç kaldın', tone: 'bad' },
 };
 
-/** Headline for what the horse just did. */
-const RIDE_TEXT: Partial<Record<RideEvent, { text: string; tone: string }>> = {
-  balk: { text: 'At huysuzlandı!', tone: 'bad' },
-  burnout: { text: 'Nefesi bitti! Dizgini çek', tone: 'bad' },
-  recovered: { text: 'Nefesi açıldı, devam!', tone: 'good' },
-  foul: { text: 'Kamçı sınırı aşıldı! Ödülden kesinti', tone: 'bad' },
-  barged: { text: 'Yer açtın! Biraz hız gitti', tone: 'good' },
-  crowded: { text: 'Seni itiyorlar, diren!', tone: 'bad' },
-  threaded: { text: 'Aradan süzüldün!', tone: 'good' },
-  launch_perfect: { text: 'Tam zamanında atak!', tone: 'good' },
-  launch_good: { text: 'İyi atak', tone: 'ok' },
-  launch_early: { text: 'Erken kalktın!', tone: 'bad' },
-  launch_late: { text: 'Geç kalktın', tone: 'bad' },
-  deep_breath: { text: 'Derin nefes! At açıldı', tone: 'good' },
-  sling: { text: 'Siperden fırladın!', tone: 'good' },
-};
 /** Small verdict over the buttons for each stroke. */
 const STROKE_TEXT: Partial<Record<RideEvent, { text: string; tone: string }>> = {
   perfect: { text: 'Tam ritim', tone: 'good' },
@@ -96,22 +81,6 @@ const STROKE_TEXT: Partial<Record<RideEvent, { text: string; tone: string }>> = 
   whip_off: { text: 'Zamansız vuruş', tone: 'bad' },
   whip_empty: { text: 'Boşuna vurma!', tone: 'bad' },
 };
-
-/** The one thing the rider should know about position and mood, most urgent first. */
-function rideNote(hud: HudSnapshot): { text: string; tone: '' | 'bad' | 'ask' } | null {
-  const r = hud.ride;
-  if (r?.burnout) return { text: 'Nefes nefese: dizgini çek', tone: 'bad' };
-  if (r?.balking) return { text: 'Küstü: biraz bekle', tone: 'bad' };
-  if (r?.swinging) return { text: 'Savruluyorsun: yavaşla, içe kır', tone: 'bad' };
-  if (hud.blockedAhead) return { text: 'Önün kapalı', tone: 'bad' };
-  if (r && r.tactic > 0.35) return { text: 'Plandan geridesin, öne yaklaş', tone: 'ask' };
-  if (r && r.tactic < -0.35) return { text: 'Plandan öndesin, arkaya otur', tone: 'ask' };
-  if (r?.fighting) return { text: 'Kapışma! Ritimle sür, geç onu', tone: 'ask' };
-  if (r?.sheltered && !hud.plan?.advice.why.startsWith('breath')) return { text: 'Siper doldu: İt ve yana çık, fırla', tone: 'ask' };
-  if (r && r.cover > 0.3) return { text: 'Rüzgâr siperi: nefes tasarrufu', tone: '' };
-  if (hud.onRail) return { text: 'İç kulvar: nefes tasarrufu', tone: '' };
-  return null;
-}
 
 /** Fills by a third with every touch in time; full, it turns gold and drains while the horse runs on the deep breath. */
 const BreathRing: React.FC<{ ring: number; deep: number; round?: boolean }> = ({ ring, deep, round }) => (
@@ -173,7 +142,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   useEffect(() => {
     if (!ev) return;
     const big = RIDE_TEXT[ev.kind];
-    if (big) flash(big.text, big.tone);
+    if (big) flash(wording(ev.kind, big.text), big.tone);
     const small = STROKE_TEXT[ev.kind];
     if (small) setStroke({ seq: ev.seq, tone: small.tone, text: ev.kind === 'perfect' && (hud.ride?.combo ?? 0) > 1 ? `${small.text} x${hud.ride!.combo}` : small.text });
   }, [ev?.seq]);
@@ -232,6 +201,12 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
     const t = window.setTimeout(() => setPop(null), 900);
     return () => window.clearTimeout(t);
   }, [pop]);
+
+  const slot = Math.floor(hud.raceTimeSec / 7);
+  const note = riding ? ((slot % 2 ? noteFor(hud, false) : null) ?? noteFor(hud)) : null;
+  // A hint that stays on finds other words after a while; a warning stands still
+  const spell = note && note.tone !== 'bad' ? slot : 0;
+  const noteWords = useMemo(() => (note ? noteText(note.key, hud) : ''), [note?.key, spell]);
 
   if (hud.intro) {
     return (
@@ -328,7 +303,6 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   const steerBy = (side: number) => press(() => ctl()?.setJoystickSteer(side));
   const buttons = settings.tempoControl === 'buttons';
   const tempo = !pace || !racing ? null : buttons && hud.plan ? adviceText(hud) : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false, hud.breathShort ?? 0);
-  const note = racing ? rideNote(hud) : null;
   const ride = hud.ride;
   // Which way the breath is going, and how fast.
   const flowing = pulling ? 'fill' : pace && racing && (pace.stretch || pace.effort > pace.high || hud.isSprinting) ? 'burn' : 'hold';
@@ -400,7 +374,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
       {!done && (
         <footer className="lrh-bottom">
           <div className="lrh-gauge">
-            {note && <div className={`lrh-lap ${note.tone}`}>{note.text}</div>}
+            {note && <div className={`lrh-lap ${note.tone}`}>{noteWords}</div>}
             {hud.plan && !pace?.stretch && !done && (
               <button type="button" className="lrh-plan" style={{ '--trust': hud.plan.trust } as React.CSSProperties} aria-label={`Taktik: ${PLANS[hud.plan.id].label}. Değiştirmek için dokun`} onPointerDown={press(() => ctl()?.nextPlan())}>
                 <b>{PLANS[hud.plan.id].label}</b>

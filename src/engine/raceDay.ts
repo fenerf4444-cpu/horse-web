@@ -117,10 +117,17 @@ export interface GateMoment {
   /** Which way it goes: -1 to the inside. */
   side: number;
 }
+/**
+ * The part a horse plays today. `bolter` takes a big lead and pays for it in the straight, `wire` leads from the gates to the post,
+ * `sweeper` sits last and comes round the field in the last bend, `shadow` hangs on the winner and is beaten by a nose,
+ * `grinder` never lets go of its tempo and picks up the tired ones.
+ */
+export type RacePart = 'bolter' | 'wire' | 'sweeper' | 'shadow' | 'grinder';
 export interface RaceStory {
   shape: RaceShape;
-  /** The horse that goes off on its own in a breakaway. */
+  /** The horse that goes off on its own: a bolter or one that lasts all the way. */
   runaway: string | null;
+  parts: Map<string, RacePart>;
   gate: Map<string, GateMoment>;
 }
 
@@ -152,7 +159,47 @@ export function drawStory(race: RaceTerms, field: readonly (Bred & { style: Runn
       break;
     }
   }
-  return { shape, runaway: shape === 'breakaway' ? bold[0].id : null, gate };
+  const parts = castParts(race, field, shape === 'breakaway' ? bold[0].id : null);
+  const runaway = [...parts].find(([, part]) => part === 'bolter' || part === 'wire')?.[0] ?? null;
+  return { shape, runaway, parts, gate };
+}
+
+/** Hands the parts to the horses built for them, each at most once, so that no two races go the same way. */
+function castParts(race: RaceTerms, field: readonly (Bred & { style: RunningStyle })[], alone: string | null): Map<string, RacePart> {
+  const parts = new Map<string, RacePart>();
+  const give = (part: RacePart, chance: number, styles: RunningStyle[]) => {
+    if (draw(race.seed, race.distanceMeters, 'part', part) >= chance) return;
+    const fit = field.filter((h) => styles.includes(h.style) && !parts.has(h.id)).sort((a, b) => draw(race.seed, a.id, part) - draw(race.seed, b.id, part));
+    if (fit[0]) parts.set(fit[0].id, part);
+  };
+  const lasts = draw(race.seed, 'lasts') < 0.4;
+  if (alone) parts.set(alone, lasts ? 'wire' : 'bolter');
+  else give(lasts ? 'wire' : 'bolter', 0.55, ['front_runner']);
+  give('sweeper', 0.75, ['closer']);
+  give('shadow', 0.8, ['stalker', 'balanced']);
+  give('grinder', 0.6, ['balanced', 'stalker']);
+  return parts;
+}
+
+const ramp = (v: number, from: number, to: number) => Math.max(0, Math.min(1, (v - from) / (to - from)));
+
+/** Km/h a part adds or costs. `done` is the share of the way run, `left` the metres to go, `bend` how far from the post the last bend begins, `off` the metres to the horse in front of the race, negative when leading, `place` 0 for the first and 1 for the last of the field. */
+export function partKmh(part: RacePart | undefined, done: number, left: number, bend: number, off: number, place: number): number {
+  const settled = ramp(done, 0.04, 0.12);
+  switch (part) {
+    // Six lengths clear and then nothing left: the lead melts from the last furlongs on
+    case 'bolter': return left > 430 ? settled * (off < -19 ? -1.8 : off < -14 ? 0 : 2.1) : -2.7 * ramp(430 - left, 60, 260);
+    // Two or three lengths, never more than it has to
+    case 'wire': return left > 420 ? settled * (off < -10 ? -1.6 : off < -6 ? 0 : 1.3) : 0.75 * (off < -5 ? 0.3 : 1);
+    // Last and at its ease, then wide round the bend and past them one by one
+    case 'sweeper': return left > bend ? (place > 0.75 || off > 34 ? (off > 26 ? 0.8 : 0) : -1.6 * settled) : 2.2 * ramp(bend - left, 0, 80) * (left > 120 ? 1 : 0.55 + left / 270);
+    // The nearer it comes the harder it gets: it arrives at the girth of the leader and stays there
+    case 'shadow': 
+      if (left > 380) return off > 7 ? Math.min(1.5, (off - 7) * 0.12) : 0;
+      return off > 0 ? Math.min(2.6, Math.max(0, off - 0.3) * 0.7) : -1.1 * Math.min(1, -off);
+    case 'grinder': return 0.35 + 0.55 * ramp(done, 0.55, 0.85);
+    default: return 0;
+  }
 }
 
 /** Points of effort the shape of the race adds, `done` 0..1 of the way run. Whatever is spent early is missing later. */
@@ -162,7 +209,7 @@ export function shapeEffort(story: RaceStory, id: string, trail: number, done: n
   switch (story.shape) {
     case 'hot': return (early * 17 - late * 10) * (trail < 6 ? 1 : 0.35);
     case 'crawl': return early * -17 + late * 10;
-    case 'breakaway': return story.runaway === id ? early * 26 - late * 8 : early * -3 + late * 3;
+    case 'breakaway': return story.runaway === id ? early * 20 - late * 6 : early * -3 + late * 3;
     default: return 0;
   }
 }

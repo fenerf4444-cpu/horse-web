@@ -260,6 +260,25 @@ export class RaceController {
     });
   }
 
+  /** A second caller for a film; it needs his recordings even if the race itself was run without him. */
+  public async callFilm(settings: GameSettings): Promise<Announcer> {
+    await this.prepareVoice({ ...settings, commentaryEnabled: true });
+    this.announcer.reset();
+    const caller = new Announcer(this.voice);
+    caller.language = settings.announcerLanguage;
+    caller.onSpeaking = (on) => this.audio.setCommentaryDucking(on);
+    caller.joinLate();
+    return caller;
+  }
+
+  /** What he sees of the tape. `over` once the picture stands on the line. */
+  public callTape(caller: Announcer, dt: number, horses: readonly HorseSimState[], raceTimeSec: number, over: boolean) {
+    caller.update(dt, {
+      horses, raceTimeSec, distanceMeters: this.sim.config.distanceMeters, phase: over ? 'cooldown' : 'racing', rough: false, shape: this.sim.story.shape,
+      wet: this.sim.dynamicWeather.trackWetness > 0.4 && this.sim.config.surface !== 'synthetic',
+    });
+  }
+
   /** Only the hooves are heard while a replay runs. */
   public updateReplayGallop(field: readonly HorseSimState[], camera: Camera) {
     camera.getWorldDirection(_dir);

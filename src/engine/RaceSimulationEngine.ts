@@ -41,7 +41,7 @@ import {
   RideEvent, SHELTERED_SEC, WHIP_LIMIT, againstNature, breathBack, breatheWith, createRide, driveStroke, foulsOf, judgeBeat, launch, liftKmh, prizeShare, rideDrag, slingPower, slipstream, strike, strikePower, surgeOf, updateRide, watchMoment,
 } from './riding';
 import type { RaceLink } from '../online/RaceLink';
-import { dayKmh, drawDay, drawStory, jumpOf, RaceStory, shapeEffort, shapeSpread, SURPRISE_KMH, SURPRISE_METERS } from './raceDay';
+import { dayKmh, drawDay, drawStory, jumpOf, partKmh, RaceStory, shapeEffort, shapeSpread, SURPRISE_KMH, SURPRISE_METERS } from './raceDay';
 import { guide, placesOf, plansFor } from './tactics';
 import { TjkComputedRunner, TjkRaceEntry, TjkSaveState } from '../types/tjk';
 
@@ -192,7 +192,7 @@ const SHOVED_KMH = 1.7;
 /** Share of a good or bad day that reaches the player's horse: how it is ridden counts for more. */
 const OWN_DAY = 0.5;
 /** What a horse gives a rider it trusts completely: km/h in the straight and share of the breath saved before it. */
-const TRUST_KMH = 1.8;
+const TRUST_KMH = 1.5;
 const TRUST_BREATH = 0.16;
 
 /** Most a rival speeds up or waits to stay with the player before the straight, km/h. */
@@ -200,7 +200,9 @@ const PACK_PULL = 1.7;
 /** What a horse finds when another one comes up beside it in the straight, km/h. */
 const ANSWER_KMH = 1.6;
 /** How hard the nearest chasers go after a player who leads into the straight, km/h. */
-const CHASE_KMH = 1;
+const CHASE_KMH = 1.3;
+/** Km/h the riders of the field are worth: next to nothing in the first races, this much from the fifth step of the career on. */
+const FIELD_KMH = 0.42;
 
 export class RaceSimulationEngine {
   public readonly config: RaceConfig;
@@ -210,6 +212,9 @@ export class RaceSimulationEngine {
   public readonly seed: number;
   /** Metres from the post where the home straight, and the whip, begin. */
   public readonly stretchMeters: number;
+  /** Metres from the post at which a horse that has been waiting makes its run. */
+  private readonly bendMeters: number;
+  private readonly fieldKmh: number;
 
   public horses: HorseSimState[] = [];
   public phase: 'countdown' | 'racing' | 'cooldown' | 'finished' = 'countdown';
@@ -404,6 +409,9 @@ export class RaceSimulationEngine {
     let straight = 0;
     while (straight < 480 && this.track.sampleHorsePosition(config.distanceMeters - straight - 5, 0).curvature <= 0) straight += 5;
     this.stretchMeters = Math.max(360, Math.min(450, straight));
+    const step = config.story?.rivals ?? config.careerStageLevel ?? config.stage?.level ?? 4;
+    this.fieldKmh = config.online ? 0 : FIELD_KMH * Math.max(0.1, Math.min(1, step / 5));
+    this.bendMeters = Math.max(this.stretchMeters + 60, Math.min(this.stretchMeters + 260, this.track.lastBendMeters));
     this.seed = config.seed ?? Math.floor(Date.now() % 1000000) + 1337;
     this.rng = new SeededRandom(this.seed);
     this.dynamicWeather = this.createInitialWeatherState(config.weather);
@@ -427,6 +435,14 @@ export class RaceSimulationEngine {
     if (!h.day) return 0;
     const late = h.day.surprise && this.config.distanceMeters - h.distance < SURPRISE_METERS && h.stamina > 4 ? SURPRISE_KMH : 0;
     return (dayKmh(h.day) + late) * (h.isPlayer ? OWN_DAY : 1);
+  }
+
+  /** What the part drawn for a horse adds; the rider's own horse and those of other people have none. */
+  private partGain(h: HorseSimState): number {
+    const part = this.story.parts.get(h.id);
+    if (!part || h.isPlayer || this.phase !== 'racing' || h.stamina < 1) return 0;
+    const off = h.distance >= this.currentLeaderDist - 0.05 ? this.currentSecondDist - h.distance : this.currentLeaderDist - h.distance;
+    return partKmh(part, h.distance / this.config.distanceMeters, this.config.distanceMeters - h.distance, this.bendMeters, off, (h.rank - 1) / Math.max(1, this.horses.length - 1));
   }
 
   private getTrackConditionWetnessFloor(): number {
@@ -1735,6 +1751,8 @@ export class RaceSimulationEngine {
     if (me.finished) return 0;
     const gap = me.distance - h.distance;
     if (!h.pace.stretch) {
+      const part = this.story.parts.get(h.id);
+      if (part && part !== 'shadow' && part !== 'grinder') return 0;
       if (gap > 3) return Math.min(PACK_PULL, (gap - 3) * 0.09);
       if (gap < -5) return -Math.min(PACK_PULL, (-gap - 5) * 0.07);
       return 0;
@@ -2123,6 +2141,8 @@ export class RaceSimulationEngine {
         trustBonus +
         surgeOf(h.ride) +
         this.dayGain(h) +
+        (h.isPlayer ? 0 : this.fieldKmh) +
+        this.partGain(h) +
         this.rivalry(h, dt) +
         rhythmBonus +
         sprintBonus +

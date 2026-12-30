@@ -72,9 +72,9 @@ export function driveStroke(h: HorseSimState): BeatQuality {
 }
 
 /** Breath won by one touch in time, growing with every further one in a row, and lost by one out of time. */
-const BREATH_GOOD = 0.05;
-const BREATH_PERFECT = 0.08;
-const BREATH_STREAK = 0.006;
+const BREATH_GOOD = 0.03;
+const BREATH_PERFECT = 0.045;
+const BREATH_STREAK = 0.003;
 const BREATH_MISS = 0.12;
 /** Touches closer together than this share of a beat are hammering, not timing. */
 const HASTY = 0.5;
@@ -86,10 +86,10 @@ export const RING = 3;
 /** Seconds the horse runs on a deep breath; the ring drains and fills again only after that. */
 export const DEEP_SEC = 5;
 /** What one deep breath is worth: breath, and km/h while it lasts. */
-const DEEP_BREATH = 1.1;
-const DEEP_KMH = 0.65;
+const DEEP_BREATH = 0.55;
+const DEEP_KMH = 0.36;
 /** The horse nobody backs has the most to win from good hands: this much more for the lowest rated of the field. */
-const UNDERDOG = 0.9;
+const UNDERDOG = 0.8;
 
 /** The third touch in a row: a deep breath, and a few seconds in which the horse runs lighter. */
 function drawDeepBreath(h: HorseSimState, share: number) {
@@ -131,7 +131,7 @@ export function breatheWith(h: HorseSimState, q: BeatQuality, share = 1): BeatQu
 }
 
 /** What the right moment gives, km/h and seconds. */
-const SURGE = { perfect: { kmh: 1.3, sec: 5 }, good: { kmh: 0.6, sec: 4 } };
+const SURGE = { perfect: { kmh: 1, sec: 5 }, good: { kmh: 0.45, sec: 4 } };
 
 /** Share of the breath for the way home from which an attack holds to the post, and seconds the best moment lasts from then on. */
 const ENOUGH = 0.96;

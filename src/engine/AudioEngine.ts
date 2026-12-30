@@ -326,6 +326,7 @@ export class SpatialAudioEngine {
   private sfxOut: GainNode | null = null;
   private voiceMasterGain: GainNode | null = null;
   private voiceBus: GainNode | null = null;
+  private voiceDesk: AudioNode | null = null;
 
   // Layered SFX Sub-Buses
   private hoofBus: GainNode | null = null;
@@ -467,6 +468,7 @@ export class SpatialAudioEngine {
       warmth.connect(presence);
       presence.connect(voiceComp);
       voiceComp.connect(this.voiceMasterGain);
+      this.voiceDesk = voiceComp;
 
       // 3. Build 3-second Seamless Pink Noise Buffer
       const sr = this.ctx.sampleRate;
@@ -548,14 +550,25 @@ export class SpatialAudioEngine {
     return this.ctx;
   }
 
-  /** The sound of the race as a stream, for a film of it. */
-  public openTap(): { stream: MediaStream; close: () => void } | null {
+  /** The sound of the race as a stream, for a film of it, with the caller if he is wanted. */
+  public openTap(withVoice: boolean): { stream: MediaStream; close: () => void } | null {
     const ctx = this.ensureStarted();
     const out = this.sfxOut;
     if (!ctx || !out) return null;
     const tap = ctx.createMediaStreamDestination();
     out.connect(tap);
-    return { stream: tap.stream, close: () => out.disconnect(tap) };
+    // Straight from his microphone: turned down in the race he is still heard in the film
+    const voice = withVoice ? this.voiceDesk : null;
+    const level = ctx.createGain();
+    level.gain.value = 0.92;
+    voice?.connect(level).connect(tap);
+    return {
+      stream: tap.stream,
+      close: () => {
+        out.disconnect(tap);
+        voice?.disconnect(level);
+      },
+    };
   }
 
   public getVoiceOutput(): { ctx: AudioContext; destination: AudioNode } | null {
@@ -1290,6 +1303,26 @@ export class SpatialAudioEngine {
       };
       src.start(t, 0.2, 0.48);
     });
+  }
+
+  /** A stall door falling shut: a padded thump and the bolt dropping after it. */
+  public playLatch(level = 1) {
+    if (!this.ctx || !this.sfxMasterGain || !this.noiseBuffer || this.muted || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime + 0.01;
+    for (const [at, freq, q, len, peak] of [[0, 170, 1.1, 0.09, 0.62], [0.015, 640, 2.4, 0.06, 0.24], [0.085, 2150, 7, 0.05, 0.3], [0.13, 3100, 9, 0.035, 0.16]]) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const f = this.ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.frequency.value = freq * (0.95 + Math.random() * 0.1);
+      f.Q.value = q;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(peak * level, t + at);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + at + len * 2.4);
+      src.connect(f).connect(g).connect(this.sfxMasterGain);
+      src.onended = () => g.disconnect();
+      src.start(t + at, Math.random(), len * 2.6);
+    }
   }
 
   /** Mirror slap and shutter of the photo-finish camera. */

@@ -33,6 +33,7 @@ export interface RaceEnvironment {
   photoInnerPostGroup: THREE.Group;
   /** Metres the hooves sink into the ground. */
   hoofSink: number;
+  muzzles: Map<string, THREE.Vector3>;
   /** The weather right now, and where its sun stands. */
   mood: SkyMood;
   sunDir: THREE.Vector3;
@@ -45,6 +46,8 @@ export interface RaceEnvironment {
   /** Seconds since the last lightning; the thunder follows it. */
   lastBolt: () => number;
   setTitle: (title: string) => void;
+  /** Swings the tail doors of a starting stall, 0 shut to 1 open. */
+  openTail: (stall: number, open: number) => void;
   /** Puts a fresh picture of the leader on the big screen. */
   broadcast: (leader: HorseSimState, viewer: THREE.PerspectiveCamera) => void;
   /** Through whose eyes the picture is taken, if anybody's. */
@@ -147,10 +150,10 @@ export function buildRaceEnvironment(params: {
   const video = createVideoBoard(track, paint);
   const lights = createFloodlights(track, paint, atm.night);
   ground.uniforms.uLampOn.value = atm.night ? 1 : 0;
-  const horizon = createHorizon(track, hippo, atm.night);
+  const horizon = createHorizon(track, hippo, atm.night, atm.snow);
   const flags = createFlags(track, wind);
   const courseFlags = createCourseFlags(track, paint, wind);
-  textures.push(raceday.texture, boards.texture, video.texture, flags.texture, courseFlags.texture, ...posts.textures, ...gate.textures, ...lights.textures, ...horizon.textures);
+  textures.push(raceday.texture, boards.texture, video.texture, flags.texture, courseFlags.texture, ...courseFlags.textures, ...posts.textures, ...gate.textures, ...lights.textures, ...horizon.textures);
   const crowd = createCrowd({
     seats: stand.seats,
     accent: hippo.adBoardColors,
@@ -338,7 +341,9 @@ export function buildRaceEnvironment(params: {
     rainfall: () => (atm.snow ? 0 : falling),
     snowfall: () => (atm.snow ? falling : 0),
     lastBolt: () => time - bolt,
+    muzzles: effects.muzzles,
     hoofSink: surface === 'dirt' ? 0.015 : surface === 'turf' ? 0.009 + atm.wetness * 0.007 : 0.003,
+    openTail: gate.openTail,
     setTitle: (t) => (title = t.toLocaleUpperCase('tr-TR')),
     broadcast: (h, viewer) => {
       const at = video.group.position;
