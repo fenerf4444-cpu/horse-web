@@ -9,7 +9,7 @@ import { courseFor } from '../data/tracks';
 import { SpatialAudioEngine, unlockSharedAudioContext } from '../engine/AudioEngine';
 import { CameraDirector } from '../engine/CameraDirector';
 import { WindStreaks } from '../engine/environment/windStreaks';
-import { RideEvent } from '../engine/riding';
+import { MOMENT_SEC, RideEvent, SHELTERED_SEC } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
 import { Kickback, sprayOn } from '../engine/Kickback';
 import { CLIP_HEIGHT, CLIP_WIDTH, ClipCaption, FinishClip } from '../engine/FinishClip';
@@ -29,6 +29,7 @@ import { Parade, ParadeCard } from '../engine/Parade';
 import { ReplayCut, ReplayScope } from '../engine/ReplayPlayer';
 import { savedField } from '../engine/savedField';
 import { BanterBubbles } from './BanterBubbles';
+import { NameTags } from './NameTags';
 import {
   FIXED_DT,
   RaceConfig,
@@ -43,6 +44,7 @@ import {
   DynamicWeatherEventType,
   GameSettings,
   HorseSimState,
+  LaunchQuality,
   PhotoFinishEntry,
   PlayerInputState,
   RaceResultSummary,
@@ -163,6 +165,13 @@ export interface HudSnapshot {
     /** Carried wide on the bend by too much speed. */
     swinging: boolean;
     strikes: number;
+    /** Breath won with the ring so far, and good touches in a row. */
+    windWon: number; wind: number;
+    /** Enough wind saved behind another horse to swing out and go. */
+    sheltered: boolean;
+    launch: LaunchQuality | null;
+    /** The best moment to attack has passed. */
+    momentGone: boolean;
   };
   rideEvent?: { seq: number; kind: RideEvent } | null;
   /** Heart in the mouth: right after a duel, and in a tight finish. */
@@ -254,6 +263,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const bubbleLayerRef = useRef<HTMLDivElement>(null);
+  const nameLayerRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
@@ -284,6 +294,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
   const replayRef = useRef<ReplayStage | null>(null);
   const simPhaseRef = useRef<'countdown' | 'racing' | 'cooldown' | 'finished'>('countdown');
   const pendingRhythmRef = useRef(false);
+  const pendingBreathRef = useRef(false);
   const pendingReinRef = useRef(false);
   const pendingSprintRef = useRef(false);
   const pendingSprintSideRef = useRef<'left' | 'right' | undefined>(undefined);
@@ -583,6 +594,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           if (byButtons) stepTempo(1);
           else pendingRhythmRef.current = true;
         }
+        if (byButtons && (e.code === 'KeyB' || e.code === 'Enter')) pendingBreathRef.current = true;
         if (e.code === reinCode || e.code === 'KeyF' || e.code === easeCode || e.code === 'ArrowDown') {
           pendingReinRef.current = true;
           if (byButtons) stepTempo(-1);
@@ -736,6 +748,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       },
       setTempo: (step) => {
         audio.ensureStarted();
+        // A second touch on the button that is down goes with the horse's breath
+        if (step === tempoRef.current && sim.phase === 'racing') pendingBreathRef.current = true;
         tempoRef.current = step;
         if (step === 'hold') pendingReinRef.current = true;
       },
@@ -951,6 +965,21 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const character = ((speaker.index * 37) % 11) / 10;
       audio.playBanterVoice(line.voice, character, line.text);
     };
+    // Online the people among the riders, otherwise the jockeys of the horses close by
+    const names = nameLayerRef.current
+      ? new NameTags(
+          nameLayerRef.current,
+          sim.horses.filter((h) => !h.isPlayer && (!raceConfig.online || raceConfig.online.isRidden(h.index)))
+            .map((h) => ({ id: h.id, name: raceConfig.online ? h.profile.name : h.jockey.name, colour: h.jockey.silkPrimary })),
+          raceConfig.online ? 9 : 4
+        )
+      : null;
+    const nameRiders = () => {
+      if (!names) return;
+      const wanted = settingsRef.current.nameTags !== false && sim.phase === 'racing' && sim.raceTimeSec > 2.5 && !replayRef.current && !introRef.current && !camDirector.activeShot && !photo && !encore;
+      if (!wanted) return names.hide();
+      names.update(camera, container.clientWidth, container.clientHeight, mirrored, camDirector.pov ? null : rigMap.get(sim.getPlayerHorse().id)?.jockeyAnchor ?? null, (id) => rigMap.get(id)?.jockeyAnchor ?? null);
+    };
     const gateFocus = sim.track.sampleHorsePosition(0, (sim.track.config.laneCount - 1) / 2);
     const announceSignature = (h: HorseSimState, player: HorseSimState) => {
       if (!h.isPlayer && (Math.abs(h.distance - player.distance) > 9 || elapsedTotal < signatureUntil)) return;
@@ -1106,6 +1135,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let prevGpRhythm = false;
     let prevGpSprint = false;
     let prevGpRein = false;
+    let prevGpBreath = false;
     let prevGateLocked = false;
     const savedCamPos = new THREE.Vector3();
     const savedCamQuat = new THREE.Quaternion();
@@ -1137,6 +1167,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       prevGpRhythm = aPressed;
       prevGpSprint = bPressed;
       prevGpRein = xPressed;
+      const shoulder = Boolean(gp.buttons[4]?.pressed || gp.buttons[5]?.pressed);
+      if (shoulder && !prevGpBreath && byButtons) pendingBreathRef.current = true;
+      prevGpBreath = shoulder;
     };
 
     const onContextLost = (e: Event) => {
@@ -1311,6 +1344,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             const input: PlayerInputState = {
               steer,
               rhythmJustPressed: pendingRhythmRef.current,
+              breathJustPressed: pendingBreathRef.current && settingsRef.current.tempoControl === 'buttons',
               reinJustPressed: pendingReinRef.current,
               sprintJustPressed: pendingSprintRef.current,
               sprintSide: mirrored && pendingSprintSideRef.current ? (pendingSprintSideRef.current === 'left' ? 'right' : 'left') : pendingSprintSideRef.current,
@@ -1328,6 +1362,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             readGamepad(input);
             pendingRhythmRef.current = false;
             pendingReinRef.current = false;
+            pendingBreathRef.current = false;
             pendingSprintRef.current = false;
             pendingSprintSideRef.current = undefined;
 
@@ -1648,6 +1683,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         grit: seenByRider && !settingsRef.current.reducedCameraMotion ? { texture: goggles.texture, haze: goggles.haze, color: goggles.air(gritColor, sceneBundle.mood, sim.dynamicWeather.trackWetness) } : null,
       });
       markOwnHorse();
+      nameRiders();
       // Copied in the same turn as it was drawn: a moment later the picture is gone from the canvas
       if (film && replayRef.current) film.onProgress(film.clip.frame(renderer.domElement, mirrored, replayRef.current.hud(), dt));
 
@@ -1782,6 +1818,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             balking: player.ride.balk > 0, burnout: player.ride.burnout, fighting: sim.isFighting(player),
             swinging: player.curvature > 0 && player.lane > 0.6 && sim.overpace(player) > 0.35,
             strikes: sim.playerStrikes,
+            windWon: player.ride.windWon, wind: player.ride.wind, sheltered: player.ride.shelter >= SHELTERED_SEC, launch: player.ride.launch, momentGone: player.ride.readySec > MOMENT_SEC,
           },
           rideEvent,
           rushCall,
@@ -1865,6 +1902,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       raceController.dispose();
       bubbles?.clear();
+      names?.dispose();
       rigs.dispose();
       replayRef.current = null;
       streaks.dispose();
@@ -2097,6 +2135,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       className="relative w-full h-full overflow-hidden touch-none select-none bg-[#0c1a29]"
     >
       <div ref={containerRef} className="absolute inset-0" />
+      <div ref={nameLayerRef} className="absolute inset-0 z-[18] pointer-events-none overflow-hidden" aria-hidden="true" />
       <div ref={bubbleLayerRef} className="absolute inset-0 z-[22] pointer-events-none overflow-hidden" />
       <div ref={markRef} className="own-mark" aria-hidden="true"><span /></div>
       <div ref={stickRef} className="steer-stick"><i /></div>

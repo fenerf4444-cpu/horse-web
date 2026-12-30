@@ -798,12 +798,12 @@ export default function App() {
           snap.blockedAhead
             ? '3/4 Geçiş: Önün kapalı! Boş tarafa dön ve rakibini geç.'
             : settings.tempoControl === 'buttons'
-            ? '2/4 Nefes: Rahat git. Nefesin beyaz çizginin gerisine düşerse Topla’ya bas, yetişsin. (Klavye: Boşluk artırır, S azaltır)'
+            ? '2/4 Nefes: Rahat git. Seçili tuşun halkası kapandığı anda aynı tuşa dokun, nefes azar azar artar. Beyaz çizginin gerisine düşersen Topla’ya bas. (Klavye: B nefes, Boşluk artırır, S azaltır)'
             : '2/4 Ritim: Halka düğmeye kapandığı anda Sür’e dokun, at hızlanır. Nefes azalırsa Dizgini çek, geri dolar. (Klavye: Boşluk ve S)'
         );
       } else {
         setTutorialHint(settings.tempoControl === 'buttons'
-          ? '4/4 Son düzlük: Önce İt. Nefesin bitişe yetince Bastır, Kamçı parlayınca vur. Üst üste vurursan at küser! (Klavye: Shift)'
+          ? '4/4 Son düzlük: Önce İt. Nefes çubuğundaki metre kalan metreye yetişince Bastır, tek atak hakkın var. Kamçı parlayınca vur. (Klavye: Shift)'
           : '4/4 Son düzlük: Ritimle sür, Kamçı parlayınca halkada vur. Üst üste vurursan at küser! (Klavye: Shift)');
       }
     },

@@ -102,6 +102,8 @@ export class RaceController {
 
     for (const e of this.sim.events.rideEvents) {
       if (e === 'perfect' || e === 'good' || e === 'miss') this.audio.playStroke(e, this.sim.getPlayerHorse().ride.combo);
+      else if (e === 'breath_perfect' || e === 'breath_good') this.audio.playStroke(e === 'breath_perfect' ? 'perfect' : 'good', this.sim.getPlayerHorse().ride.wind);
+      else if (e === 'launch_perfect' || e === 'launch_good' || e === 'sling') this.audio.playSprintWhoosh();
       else if (e === 'balk') {
         this.audio.playHorseCall('neigh');
         camDirector.triggerShake(0.2, 0.4);
@@ -111,7 +113,7 @@ export class RaceController {
         this.audio.playSaddleCreak(0.9);
         camDirector.triggerShake(0.14, 0.3);
       } else if (e === 'threaded') this.audio.playSprintWhoosh();
-      if (e === 'perfect') buzz('beat');
+      if (e === 'perfect' || e === 'breath_perfect') buzz('beat');
       else if (e === 'barged' || e === 'crowded') buzz('bump');
       else if (e === 'balk' || e === 'burnout' || e === 'foul') buzz('trouble');
     }

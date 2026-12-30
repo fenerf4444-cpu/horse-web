@@ -526,6 +526,8 @@ export interface GameSettings {
   banterEnabled: boolean;
   /** The running order as a thin strip at the top right of the race. */
   orderStrip: boolean;
+  /** Small names over the heads of the other riders. */
+  nameTags: boolean;
   /** Short slow-motion cut when the player passes a rival. */
   cinematicOvertakes: boolean;
   colorBlindPalette?: ColorBlindPalette;
@@ -612,6 +614,36 @@ export interface RideState {
   way: -1 | 0 | 1;
   /** 0-1: how well the horse and a rider who listens get on by now. */
   trust: number;
+  /** Breaths in a row helped at the right moment, seconds since the last touch, and all the breath won that way. */
+  wind: number;
+  sinceTouch: number;
+  windWon: number;
+  /** Seconds the horse has sat in the slipstream without a break. */
+  shelter: number;
+  /** The one attack of the race: when it came, judged by the breath left for the way home. */
+  launch: LaunchQuality | null;
+  /** Seconds the breath has been enough for an attack in the straight. */
+  readySec: number;
+  /** Seconds left of what a well-timed attack gives, and how much, km/h. */
+  surge: number;
+  surgeKmh: number;
+}
+
+export type LaunchQuality = 'perfect' | 'good' | 'early' | 'late';
+
+/** How the race was ridden, each 0-100. */
+export interface RidingSkills {
+  /** Kept to the place in the field the plan asks for. */
+  place: number;
+  tempo: number;
+  /** Timing of the attack and of leaving the slipstream. */
+  move: number;
+  /** Touches on the ring in time with the horse's breath. */
+  breath: number;
+  overall: number;
+  /** Breath won with the ring over the whole race. */
+  breathWon: number;
+  launch: LaunchQuality | null;
 }
 
 export interface RideAdvice {
@@ -832,6 +864,7 @@ export interface RaceResultSummary {
     whipFouls?: number;
     /** Strokes given exactly in time with the stride. */
     beatRate?: number;
+    skills?: RidingSkills;
     laneChanges: number;
     boxedSec: number;
     ratingBefore: number;
@@ -887,6 +920,8 @@ export interface PlayerInputState {
   easePaceHeld: boolean; // small pace check control
   /** Set while the tempo buttons are in use; the hands then follow the stride by themselves. */
   tempo?: TempoStep;
+  /** A touch on the ring of the tempo button that is already down: helps the horse breathe. */
+  breathJustPressed?: boolean;
   /** 0-1 when the reins are held with a finger or a stick instead of a button. */
   rein?: number;
   lookYaw: number; // -1 left, 0 center, +1 right (for jockey POV)
