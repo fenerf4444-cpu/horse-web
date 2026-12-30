@@ -103,3 +103,7 @@ Bunlar mağaza incelemesinde reddedilme ya da şikâyet sebebi olabilir ve kodla
 - **Resmî formalar ve canlı program.** Türkiye Jokey Kulübü'nden izin gerekir. Formalara kırmızı nokta eklendi, ama çizimler hâlâ resmî formalara dayanıyor.
 - **Jokey ve at adları.** Oyunda kısaltılmış görünür (`src/data/names.ts`), yine de gerçek kişilerden ve atlardan gelir. Ticari üründe izin gerekebilir.
 - **Ses kayıtları.** Dörtnal ve kişneme kayıtlarının lisansını sakla; Mixkit ve Pixabay kayıtları oyunda kullanılabilir, dörtnal kaydının kaynağını kontrol et.
+
+## Sosyal medya linkleri
+
+`playhorsefun.pages.dev/ig`, `/x`, `/laf`, `/kim`, `/pist` ve `/kosu` paylaşılan yerde kendi resmini gösterir ve oyunu açar (`functions/_paylasim/link.ts`). Oyun Play'de herkese açılınca o dosyadaki `ON_GOOGLE_PLAY` değerini `true` yap: Android telefonlar mağazaya gider ve Play Console kurulumları kaynak ve kampanya adıyla ayrı ayrı gösterir.
