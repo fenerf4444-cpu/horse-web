@@ -10,6 +10,9 @@ jobs:
   race:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The live server has one public hall: two runs at once would fill each other's open race and chat
+    concurrency:
+      group: online-race-${{ startsWith(matrix.server, 'wss:') && 'live' || format('{0}-{1}', github.run_id, strategy.job-index) }}
     strategy:
       fail-fast: false
       matrix:
