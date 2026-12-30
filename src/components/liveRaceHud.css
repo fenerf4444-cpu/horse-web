@@ -272,3 +272,27 @@
   .lrh-strip { right: calc(var(--right) + 118px); top: calc(var(--top) + 14px); height: calc(100% - 200px); max-height: 230px; }
   .lrh-left .lrh-strip { right: calc(var(--right) + 10px); top: calc(var(--top) + 66px); height: calc(100% - 190px); }
 }
+
+/* Names over the other riders' heads: quiet enough to look past */
+.name-tag { position: absolute; left: 0; top: 0; padding: 0 1px 1px; border-bottom: 2px solid var(--silk, #fff); color: #fff; font: 700 13px/1.15 var(--font-display); letter-spacing: 0.01em; white-space: nowrap; text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8); opacity: 0; transition: opacity 0.25s; will-change: transform; }
+
+/* Breath ring round the tempo button that is down: closes with the stride, a touch in time helps the horse breathe */
+.lrh-ladder:not(.gate) { overflow: visible; }
+.lrh-ladder:not(.gate) button { position: relative; } .lrh-ladder:not(.gate) button:first-child { border-radius: 22px 22px 0 0; } .lrh-ladder:not(.gate) button:last-child { border-radius: 0 0 22px 22px; }
+.lrh-ladder .on { z-index: 1; }
+.lrh-halo, .lrh-touch { position: absolute; inset: 0; border-radius: 14px; pointer-events: none; }
+.lrh-halo { inset: calc((var(--ring, 1.55) - 1) * -34px); border: 4px solid #fff; opacity: var(--ring-on, 0); }
+.lrh-now .lrh-halo { border-color: var(--gold); } .lrh-now .lrh-ladder .on { box-shadow: 0 0 0 4px var(--gold); }
+.lrh-touch { animation: lrh-touch 0.4s ease-out both; }
+.lrh-touch.perfect { box-shadow: 0 0 0 5px #7dffb4, 0 0 22px 6px #35d07f; } .lrh-touch.good { box-shadow: 0 0 0 4px #ffe27a; } .lrh-touch.miss { box-shadow: 0 0 0 4px #e2352f; }
+@keyframes lrh-touch { from { opacity: 1; } to { opacity: 0; transform: scale(1.18, 1.35); } }
+.lrh-breath u { margin-left: 8px; text-decoration: none; font-variant-numeric: tabular-nums; opacity: 0.85; } .lrh-breath u.on { color: #b9ffd6; opacity: 1; }
+
+/* Three touches in time, one after the other, fill this ring; full, it burns down in gold */
+.lrh-fill { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); overflow: visible; pointer-events: none; }
+.lrh-fill rect { width: calc(100% - 8px); height: calc(100% - 8px); fill: none; stroke-width: 7; }
+.lrh-fill .bed { stroke: rgba(9, 20, 33, 0.72); stroke-dasharray: 92 8; }
+.lrh-fill .run { stroke: #8dffc0; stroke-dasharray: 300 300; stroke-linecap: butt; transition: stroke-dashoffset 0.16s cubic-bezier(0.2, 1.4, 0.4, 1); filter: drop-shadow(0 0 5px rgba(53, 208, 127, 0.95)); }
+.lrh-fill.n0 .run { opacity: 0; } .lrh-fill.n2 .run { stroke: #d8ff7a; filter: drop-shadow(0 0 8px rgba(190, 255, 60, 0.95)); }
+.lrh-fill.deep .run { opacity: 1; stroke: var(--gold); transition: stroke-dashoffset 0.06s linear; filter: drop-shadow(0 0 10px rgba(255, 197, 46, 1)); }
+.lrh-touch.deep { animation-duration: 0.8s; box-shadow: 0 0 0 7px var(--gold), 0 0 46px 18px rgba(255, 197, 46, 0.85); }

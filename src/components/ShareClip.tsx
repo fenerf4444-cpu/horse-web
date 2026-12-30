@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, Share2, X } from 'lucide-react';
+import { Download, Mic, MicOff, Share2, X } from 'lucide-react';
 import { ClipCaption, clipFormat } from '../engine/FinishClip';
 import { OnBack } from '../utils/backStack';
 import { ReplayCut } from '../engine/ReplayPlayer';
@@ -7,7 +7,7 @@ import { IS_APP, saveFile, shareFile } from '../utils/platform';
 import './postRace.css';
 
 export interface FilmMaker {
-  make: (canvas: HTMLCanvasElement, caption: ClipCaption, onProgress: (done: number) => void, cut?: ReplayCut) => Promise<Blob | null>;
+  make: (canvas: HTMLCanvasElement, caption: ClipCaption, onProgress: (done: number) => void, cut?: ReplayCut, voice?: boolean) => Promise<Blob | null>;
   cancel: () => void;
 }
 
@@ -19,6 +19,15 @@ interface ShareClipProps {
   onClose: () => void;
 }
 
+const VOICE_KEY = 'horsetjk.filmVoice';
+function wantsVoice(): boolean {
+  try {
+    return localStorage.getItem(VOICE_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
 /** Films a stretch of the race, plays the result back and hands it to the phone's share sheet. */
 export const ShareClip: React.FC<ShareClipProps> = ({ film, caption, cut, onClose }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -26,17 +35,21 @@ export const ShareClip: React.FC<ShareClipProps> = ({ film, caption, cut, onClos
   const [clip, setClip] = useState<Blob | null>(null);
   const [problem, setProblem] = useState<string | null>(clipFormat() ? null : 'Bu telefonun tarayıcısı video kaydedemiyor. Chrome’u güncellersen çalışır.');
   const [note, setNote] = useState<string | null>(null);
+  const [voice, setVoice] = useState(wantsVoice);
   const latest = useRef({ film, caption, cut, onClose });
   latest.current = { film, caption, cut, onClose };
 
   useEffect(() => {
     if (!canvas.current || !clipFormat()) return;
     let gone = false;
+    setClip(null);
+    setDone(0);
+    setNote(null);
     const { film, caption, cut } = latest.current;
     // One turn later, so that a mount that is undone at once never starts a film
     const begin = window.setTimeout(() => {
       film
-        .make(canvas.current!, caption, (d) => !gone && setDone(Math.round(d * 100)), cut)
+        .make(canvas.current!, caption, (d) => !gone && setDone(Math.round(d * 100)), cut, voice)
         .then((blob) => {
           if (gone) return;
           if (blob) setClip(blob);
@@ -49,10 +62,21 @@ export const ShareClip: React.FC<ShareClipProps> = ({ film, caption, cut, onClos
       window.clearTimeout(begin);
       film.cancel();
     };
-  }, []);
+  }, [voice]);
 
   const url = useMemo(() => (clip ? URL.createObjectURL(clip) : null), [clip]);
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
+
+  /** With or without the race caller; the film is made again at once. */
+  const turnVoice = () => {
+    const on = !voice;
+    try {
+      localStorage.setItem(VOICE_KEY, on ? 'on' : 'off');
+    } catch {
+      // It is asked for again next time
+    }
+    setVoice(on);
+  };
 
   const fileName = `horsefun-${cut ? 'yaris' : 'son-400'}.${clip?.type.includes('mp4') ? 'mp4' : 'webm'}`;
   const share = async () => {
@@ -69,9 +93,15 @@ export const ShareClip: React.FC<ShareClipProps> = ({ film, caption, cut, onClos
         <button type="button" aria-label="Kapat" onClick={onClose}><X /></button>
       </header>
       <div className="prz-film-stage">
-        {problem ? <p>{problem}</p> : url ? <video src={url} controls autoPlay loop playsInline /> : <canvas ref={canvas} />}
+        {problem ? <p>{problem}</p> : url ? <video src={url} controls autoPlay loop playsInline /> : null}
+        {!problem && <canvas ref={canvas} hidden={!!url} key={String(voice)} />}
       </div>
       <footer>
+        {!problem && (
+          <button type="button" className="prz-voice" role="switch" aria-checked={voice} onClick={turnVoice}>
+            {voice ? <Mic /> : <MicOff />}<span>Spiker sesi</span><i aria-hidden="true" />
+          </button>
+        )}
         {clip ? (
           <>
             {note && <p role="status">{note}</p>}
@@ -83,7 +113,7 @@ export const ShareClip: React.FC<ShareClipProps> = ({ film, caption, cut, onClos
         ) : (
           <>
             <div className="prz-bar" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${done}%` }} /></div>
-            <p>Yarış yeniden oynarken logolu videon çekiliyor. Bu ekranı açık tut.</p>
+            <p>Her açıdan çekilip fotofinişte bitiyor. Bu ekranı açık tut.</p>
           </>
         )}
       </footer>

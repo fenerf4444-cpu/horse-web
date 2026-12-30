@@ -5,14 +5,17 @@ import {
 } from 'lucide-react';
 import { analyzeRacePerformance } from '../engine/AnalysisEngine';
 import { playUiSound } from '../engine/AudioEngine';
-import { ACHIEVEMENTS } from '../data/roster';
+import { ACHIEVEMENTS, HIPPODROMES } from '../data/roster';
+import { CardContent, clock, SITE } from '../engine/shareCard';
 import { clipCaption, podiumNotes, SURFACE_NAMES } from '../engine/raceNewspaper';
 import { PhotoFinishEntry, RaceResultSummary } from '../types/game';
 import { OnBack } from '../utils/backStack';
 import { shareFile } from '../utils/platform';
 import { formatRaceTime, formatTurfMargin } from '../utils/timeFormat';
 import { NewspaperTab } from './NewspaperTab';
+import { RidingSkillsCard } from './RidingSkillsCard';
 import { FilmMaker, ShareClip } from './ShareClip';
+import { ShareCard } from './ShareCard';
 import './postRace.css';
 
 interface PostRaceModalProps {
@@ -83,7 +86,8 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
   const [doubled, setDoubled] = useState(false);
   const [filming, setFilming] = useState(false);
   const [saving, setSaving] = useState(false);
-  const covered = photoOpen || filming;
+  const [boasting, setBoasting] = useState(false);
+  const covered = photoOpen || filming || boasting;
 
   const open = (next: TabId) => {
     if (next !== tab) playUiSound('tab', 0.4, false);
@@ -123,6 +127,19 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
   };
   const sharePhoto = () =>
     photoEntry.snapshotDataUrl && void share(photoEntry.snapshotDataUrl, `fotofinis-${slug(summary.raceName)}.jpg`, `${winner?.horseName ?? photoEntry.winnerName}, ${margin}`);
+
+  const card = useMemo((): CardContent => {
+    const me = summary.standings.find((s) => s.isPlayer) ?? summary.standings[0];
+    const hippodrome = HIPPODROMES.find((h) => h.name === summary.hippodromeName);
+    const ribbon = won ? 'Birinci' : summary.isNewRecord ? 'Yeni derecem' : rank <= 3 ? `${rank}. oldum` : 'Derecem';
+    return {
+      who: me.horseName, under: `Jokeyi: ${me.jockeyName}`, ribbon, big: clock(summary.totalTimeSec),
+      place: `${summary.raceName}, ${summary.hippodromeName}, ${SURFACE_NAMES[summary.surface]}`,
+      facts: [['Sıralama', `${rank}. / ${summary.standings.length}`], ['Mesafe', `${summary.distanceMeters} m`], ['En yüksek hız', `${Math.round(summary.maxSpeedKmh)} km/sa`]],
+      course: hippodrome && { hippodrome: hippodrome.id, surface: summary.surface }, photo: photoEntry.snapshotDataUrl, dare: 'Geçebilir misin?',
+      text: `${summary.raceName}, ${summary.distanceMeters} m: ${clock(summary.totalTimeSec)}. Geçebilir misin? https://${SITE}`, file: `horsefun-${slug(summary.raceName)}`,
+    };
+  }, [summary, photoEntry, rank, won]);
 
   const main = onBackToStory
     ? { label: 'Hikâyeye dön', run: onBackToStory }
@@ -166,6 +183,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
               <button type="button" className="prz-big video" onClick={() => setFilming(true)}>
                 <Clapperboard /> <span>Son 400 metreyi paylaş<small>Logolu video, Instagram, Facebook, X</small></span>
               </button>
+              <button type="button" className="prz-big sky" onClick={() => setBoasting(true)}><Share2 /> Derece kartını paylaş</button>
               <div className="prz-pair">
                 <button type="button" className="prz-big white" onClick={() => onWatchReplay('finish')}><Play /> Tekrarı izle</button>
                 {onSaveReplay10s && (
@@ -287,6 +305,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                   <Fact label="Omuz teması" value={summary.contactCount} />
                 </dl>
               </section>
+              {drive?.skills && <RidingSkillsCard skills={drive.skills} />}
               {drive && (
                 <section className="prz-card">
                   <h2>Jokey puanın</h2>
@@ -321,6 +340,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
           </footer>
         </div>
       )}
+      {boasting && <ShareCard card={card} onVideo={() => { setBoasting(false); setFilming(true); }} onClose={() => setBoasting(false)} />}
       {filming && <ShareClip film={film} caption={caption} onClose={() => setFilming(false)} />}
     </div>
   );

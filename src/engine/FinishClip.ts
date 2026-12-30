@@ -1,10 +1,15 @@
-import { ReplayHud } from './ReplayStage';
+import { MIRROR_LINE, ReplayHud } from './ReplayStage';
 
 /** Upright, the shape Reels, Stories and Shorts want. */
 export const CLIP_WIDTH = 720;
 export const CLIP_HEIGHT = 1280;
 const FPS = 30;
-const END_CARD_SEC = 3;
+const END_CARD_SEC = 2.8;
+/** The first nose stands on the line this long before the card comes. */
+const MIRROR_SEC = 2.3;
+/** The card waits a little for the caller to finish his sentence. */
+const PATIENCE_SEC = 2.5;
+const TITLE_SEC = 2.1;
 /** Darkened sky behind the lettering. */
 const SHADE = 440;
 const SITE = 'playhorsefun.pages.dev';
@@ -46,6 +51,10 @@ export class FinishClip {
   private readonly picture: MediaStream;
   private readonly shade: CanvasGradient;
   private ending = 0;
+  private age = 0;
+  private shot = -1;
+  private sinceCut = 9;
+  private late = 0;
   private cancelled = false;
 
   static async create(canvas: HTMLCanvasElement, caption: ClipCaption, sound: MediaStream | null): Promise<FinishClip> {
@@ -91,24 +100,39 @@ export class FinishClip {
   }
 
   /** Returns how much of the film is done, 1 when it is finished. */
-  frame(race: HTMLCanvasElement, mirrored: boolean, tape: ReplayHud, dt: number): number {
+  frame(race: HTMLCanvasElement, mirrored: boolean, tape: ReplayHud, dt: number, speaking = false): number {
     if (this.recorder.state === 'inactive') return 1;
     const { g } = this;
+    this.age += dt;
+    this.sinceCut += dt;
+    if (tape.shot !== this.shot) {
+      if (this.shot >= 0) this.sinceCut = 0;
+      this.shot = tape.shot;
+    }
+    const mirror = tape.mirror && tape.progress >= 1 && tape.remaining <= 4;
+    // Every cut lands with a small push of the lens; the mirror goes slowly closer
+    const push = 1 + 0.07 * Math.max(0, 1 - this.sinceCut / 0.22) ** 2 + (mirror ? 0.035 * Math.min(1, this.ending / MIRROR_SEC) : 0);
     g.save();
-    if (mirrored) g.setTransform(-1, 0, 0, 1, CLIP_WIDTH, 0);
+    g.setTransform(mirrored ? -push : push, 0, 0, push, (CLIP_WIDTH * (mirrored ? 1 + push : 1 - push)) / 2, (CLIP_HEIGHT * (1 - push)) / 2);
     g.drawImage(race, 0, 0, CLIP_WIDTH, CLIP_HEIGHT);
     g.restore();
     g.fillStyle = this.shade;
     g.fillRect(0, 0, CLIP_WIDTH, SHADE);
     if (tape.progress >= 1) {
+      const hold = mirror ? MIRROR_SEC : 0;
+      if (mirror && this.ending < hold) this.mirror(tape, CLIP_WIDTH * (0.5 + (MIRROR_LINE - 0.5) * push * (mirrored ? -1 : 1)));
       this.ending += dt;
-      this.endCard(Math.min(1, this.ending / 0.45));
-      if (this.ending >= END_CARD_SEC) {
+      if (this.ending >= hold) this.endCard(Math.min(1, (this.ending - hold) / 0.45));
+      if (this.ending >= hold + END_CARD_SEC) {
+        if (speaking && (this.late += dt) < PATIENCE_SEC) return 0.99;
         this.recorder.stop();
         return 1;
       }
-    } else this.live(tape);
-    return tape.progress * 0.9 + Math.min(1, this.ending / END_CARD_SEC) * 0.1;
+    } else {
+      this.live(tape);
+      if (this.age < TITLE_SEC) this.title(this.age);
+    }
+    return tape.progress * 0.85 + Math.min(1, this.ending / (MIRROR_SEC + END_CARD_SEC)) * 0.14;
   }
 
   private mark(width: number, x: number, y: number) {
@@ -142,6 +166,58 @@ export class FinishClip {
       g.fillRect(72, y - 26, 12, 28);
       this.write(h.name, 96, y, `900 37px ${DISPLAY}`, h.isPlayer ? '#ffc52e' : '#fff', 'left', 300);
     });
+  }
+
+  /** The name of the race over the first shot, gone again before the next one. */
+  private title(age: number) {
+    const { g, caption } = this;
+    const a = Math.min(1, age / 0.3, (TITLE_SEC - age) / 0.4);
+    g.globalAlpha = Math.max(0, a);
+    const y = 800 + (1 - Math.min(1, age / 0.35)) * 26;
+    g.fillStyle = 'rgba(6,14,28,.62)';
+    g.fillRect(0, y - 76, CLIP_WIDTH, 146);
+    g.fillStyle = '#ffc52e';
+    g.fillRect(0, y - 76, 14, 146);
+    this.write(caption.raceName, 48, y - 6, `italic 900 62px ${DISPLAY}`, '#fff', 'left', CLIP_WIDTH - 90);
+    this.write(caption.place, 48, y + 42, `600 27px ${TEXT}`, '#ffd97a', 'left', CLIP_WIDTH - 90);
+    g.globalAlpha = 1;
+  }
+
+  /** The picture of the line itself: a flash, the hairline on the first nose and who it belongs to. */
+  private mirror(tape: ReplayHud, line: number) {
+    const { g, caption } = this;
+    const t = this.ending;
+    const first = tape.order[0];
+    const shown = Math.min(1, t / 0.25);
+    this.mark(236, 24, 84);
+    g.fillStyle = `rgba(255,48,48,${0.9 * shown})`;
+    g.fillRect(line - 1.5, 250, 3, 700);
+    g.globalAlpha = shown;
+    g.fillStyle = '#d8231f';
+    g.beginPath();
+    g.roundRect(CLIP_WIDTH - 306, 96, 270, 66, 12);
+    g.fill();
+    this.write('FOTO FİNİŞ', CLIP_WIDTH - 171, 144, `italic 900 46px ${DISPLAY}`, '#fff', 'center');
+    if (first) {
+      const y = 1010 + (1 - shown) * 24;
+      g.fillStyle = first.isPlayer ? '#ffc52e' : 'rgba(6,14,28,.82)';
+      g.beginPath();
+      g.roundRect(48, y, CLIP_WIDTH - 96, 116, 22);
+      g.fill();
+      const ink = first.isPlayer ? '#14213d' : '#fff';
+      g.fillStyle = first.silk;
+      g.beginPath();
+      g.roundRect(76, y + 28, 18, 60, 6);
+      g.fill();
+      this.write(first.name, 116, y + 78, `italic 900 62px ${DISPLAY}`, ink, 'left', 330);
+      this.write(caption.podium[0]?.note ?? '', CLIP_WIDTH - 78, y + 74, `800 44px ${DISPLAY}`, ink, 'right', 200);
+    }
+    g.globalAlpha = 1;
+    // The shutter
+    if (t < 0.32) {
+      g.fillStyle = `rgba(255,255,255,${0.95 * (1 - t / 0.32)})`;
+      g.fillRect(0, 0, CLIP_WIDTH, CLIP_HEIGHT);
+    }
   }
 
   private endCard(shown: number) {

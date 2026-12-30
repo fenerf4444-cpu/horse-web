@@ -25,6 +25,8 @@ export class ReplayPlayer {
   autoSpeed = true;
   scope: ReplayScope = 'finish';
   focus: 'player' | 'leader' = 'player';
+  /** How much slower than usual the film runs at this moment, for its slow motion shots. */
+  ramp = 1;
   private cursor = 0;
   private from = 0;
   private to = 1;
@@ -55,7 +57,7 @@ export class ReplayPlayer {
     home = Math.max(home, own);
     this.to = Math.max(this.from + 1, Math.min(last, home + Math.round(AFTER_FINISH_SEC * REPLAY_HZ)));
     // The official picture takes over the moment the first nose is there
-    if (scope === 'line') this.to = Math.max(this.from + 1, f.findIndex((x) => x.leaderRemainingMeters <= NOSE_METERS), won - 6);
+    if (scope === 'line' || scope === 'clip') this.to = Math.max(this.from + 1, f.findIndex((x) => x.leaderRemainingMeters <= NOSE_METERS), won - 6);
     if (cut) [this.from, this.to] = [cut.from * this.to, Math.max(cut.from * this.to + 1, cut.to * this.to)];
     this.restart();
   }
@@ -73,6 +75,8 @@ export class ReplayPlayer {
     // Slow at the post for the winner and for the player, brisk while nobody of interest is near it.
     // The television replay is slow from its first metre and slowest on the line
     if (this.scope === 'line') return 0.6 - 0.4 * Math.min(1, Math.max(0, (74 - now.leaderRemainingMeters) / 60));
+    // The film rides its shots at full speed and stretches the last strides into the mirror
+    if (this.scope === 'clip') return this.ramp * (1 - 0.8 * Math.min(1, Math.max(0, (34 - now.leaderRemainingMeters) / 22)));
     const toPost = (d: number | undefined) => (d === undefined ? now.leaderRemainingMeters : Math.abs(this.totalMeters - d));
     const lead = now.horses[0]?.distance === undefined ? undefined : Math.max(...now.horses.map((h) => h.distance!));
     const rem = Math.min(toPost(lead), toPost(this.playerIn(now)?.distance));

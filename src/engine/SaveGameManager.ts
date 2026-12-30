@@ -113,6 +113,7 @@ export function createDefaultSettings(): GameSettings {
     autoAdvanceCareer: true,
     banterEnabled: true,
     orderStrip: true,
+    nameTags: true,
     cinematicOvertakes: true,
     colorBlindPalette: 'none',
     hudTextScale: 'normal',

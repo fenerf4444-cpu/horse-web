@@ -5,7 +5,8 @@
  */
 import { FIXED_DT, RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
 import type { Dress } from '../../src/data/ownHorse';
-import { LeagueTable, pointsFor } from '../../src/online/league';
+import { Career, CourseBoard, LeagueTable, MyRoom, pointsFor } from '../../src/online/league';
+import { HallClient } from '../../src/online/HallClient';
 import { newCode, RoomClient } from '../../src/online/RoomClient';
 import { onlineRaceConfig } from '../../src/online/raceConfig';
 import type { PlayerInputState } from '../../src/types/game';
@@ -212,6 +213,24 @@ async function main() {
   check('a rider without a username is not in the league', (await league<LeagueTable>('table', { key: can.key })).me === null && official.length === 10);
   const table = await league<LeagueTable>('table', { key: ali.key });
   check('the table runs from most points to fewest', table.top.every((r, i) => i === 0 || r.points <= table.top[i - 1].points) && table.riders >= 3);
+  // What the race leaves behind: the room's book, careers and course records
+  const book = ali.client.view.book!;
+  const riding = [ali, oya].map((r) => ({ r, name: names.get(r)!, time: official.find((p) => card.field[p.index].seat === r.client.view.race!.seat)!.time! })).sort((a, b) => a.time - b.time);
+  const [quick, slow] = riding;
+  check('the room writes down its members with a username and their times', book.members.length === 3 && riding.every((x) => book.members.find((m) => m.name === x.name)?.bests[card.course] === x.time), JSON.stringify(book.members));
+  check('who left has a race in the book but no time', (() => { const m = book.members.find((x) => x.name === names.get(eda)); return m?.races === 1 && Object.keys(m.bests).length === 0; })());
+  const news = ali.client.view.race!.news ?? [];
+  const quickIndex = card.field.findIndex((f) => f.name === quick.name);
+  check('everybody hears of the record of the room', news.some((n) => n.kind === 'room' && n.index === quickIndex && !n.before) && JSON.stringify(news) === JSON.stringify(oya.client.view.race!.news), JSON.stringify(news));
+  const board = await league<CourseBoard>('course', { key: slow.r.key, course: card.course });
+  check('the course board has both, the quicker first', board.top.findIndex((t) => t.name === quick.name) < board.top.findIndex((t) => t.name === slow.name) && board.me?.time === slow.time);
+  const life = await league<Career>('career', { key: can.key, name: quick.name });
+  check('a career can be looked up by name', life.races === 1 && life.runs[0].time === quick.time && life.runs[0].riders === 4 && life.bests[0].course === card.course && life.podiums === (placeOf(quick.r) <= 3 ? 1 : 0), JSON.stringify(life.runs));
+  ali.client.title('Bizim  <b>Ahır');
+  await until('the name of the room', () => ali.client.view.book!.title !== '', 3000);
+  oya.client.title('Oya nin');
+  await sleep(600);
+  check('the founder names the room, nobody else', oya.client.view.book!.title === 'Bizim bAhır' && ali.client.view.book!.yours && !oya.client.view.book!.yours, oya.client.view.book!.title);
   await sleep(8500);
   for (const r of [ali, oya, can]) {
     const me = r.sim!.getPlayerHorse();
@@ -221,6 +240,26 @@ async function main() {
   check('horses are seen where they are', off.calm.n > 500 && off.calm.sum / off.calm.n < 0.3, `${(['calm', 'cut'] as const).map((k) => `${k}: mean ${(off[k].sum / off[k].n).toFixed(2)} m, worst ${off[k].worst.toFixed(2)} m of ${off[k].n}`).join('; ')}; biggest jump ${jump.toFixed(2)} m`);
   await until('the room after the race', () => ali.client.view.room!.racing === false, 5000);
   check('the friends are still together for the next race', ali.client.view.room!.players.length === 3, ali.client.view.room!.players.map((p) => p.name).join(' '));
+
+  // Everybody goes home; the room and its book are still there
+  for (const r of [ali, oya, can]) r.client.quit();
+  await sleep(700);
+  const listed = (await league<MyRoom[]>('rooms', { key: oya.key })).find((r) => r.code === code);
+  check('the room is on the list of its members', listed?.members === 3 && listed.title === 'Bizim bAhır', JSON.stringify(listed));
+  oya.client.join({ kind: 'friends', code, create: false }, 'Öykü', 'ribella');
+  await until('the old room', () => oya.client.view.book !== null, 5000);
+  check('the records stand when somebody comes back', oya.client.view.book!.members.find((m) => m.name === quick.name)?.bests[card.course] === quick.time);
+  const thief = new RoomClient(SERVER, () => crypto.randomUUID());
+  thief.join({ kind: 'friends', code, create: true }, 'Yeni', 'turbo');
+  await until('another code', () => thief.view.status === 'lobby', 6000);
+  check('a new room never lands in one that has members', thief.view.room!.code !== code);
+  thief.quit();
+  await league('hide', { key: oya.key, code });
+  check('a room can be taken off the list', !(await league<MyRoom[]>('rooms', { key: oya.key })).some((r) => r.code === code));
+  await league('leave', { key: eda.key });
+  await until('the forgotten member', () => oya.client.view.book!.members.length === 2, 4000);
+  check('who deletes their name is gone from the room, too', !oya.client.view.book!.members.some((m) => m.name === names.get(eda)));
+  oya.client.quit();
 
   // The open race, alone and ready at once
   const solo = new Rider('Solo', 0);
@@ -268,7 +307,8 @@ async function rough() {
   await until('the older phone', () => greeted !== '', 5000);
   check('a phone on the version before may still come in', greeted.includes('"t":"room"'), greeted.slice(0, 60));
   old.close();
-  await until('the third rider', () => host.client.view.room!.players.length === 3, 5000);
+  // The older phone may still be counted for a moment, so it has to be these three
+  await until('the third rider', () => mute.client.view.status === 'lobby' && ['Hasan', 'Gül', 'Mert'].every((n) => host.client.view.room!.players.some((p) => p.name === n)) && host.client.view.room!.players.length === 3, 8000);
   host.client.start();
   await until('the second race', () => [host, guest, mute].every((r) => r.client.view.race), 5000);
   const card = host.client.view.race!.card;
@@ -321,7 +361,129 @@ async function rough() {
   await until('the result for the one who was away', () => !!guest.client.view.race?.order, 6000);
   check('who was away at the end gets the same result', JSON.stringify(guest.client.view.race!.order) === JSON.stringify(host.client.view.race!.order));
 }
-Promise.all([main(), rough()]).catch((e) => check(String(e), false)).then(async () => {
+
+/** The hall: open races that fill up, chat, friends and calls. */
+async function social() {
+  const tag = newCode().slice(0, 4).toLowerCase();
+  const riders = await Promise.all(['Ada', 'Bora', 'Cem', 'Defne'].map(async (n) => {
+    const r = new Rider(`${n} ${tag}`, 0);
+    named.push(r);
+    await claim(r.key, r.name);
+    const hall = new HallClient(SERVER, () => r.key);
+    hall.enter('turbo');
+    return Object.assign(r, { hall });
+  }));
+  const [ada, bora, cem, defne] = riders;
+  const guest = Object.assign(new Rider('Konuk', 0), { hall: null as unknown as HallClient });
+  guest.hall = new HallClient(SERVER, () => guest.key);
+  guest.hall.enter('turbo');
+  const halls = [...riders, guest].map((r) => r.hall);
+  await until('the hall', () => halls.every((h) => h.view.open), 6000);
+
+  // Public chat
+  const line = `Merhaba ${tag}`;
+  ada.hall.ask({ t: 'say', text: `  ${line}  ` });
+  await until('the first line', () => halls.every((h) => h.view.lines.some((l) => l.text === line && l.name === ada.name)), 4000);
+  check('everybody reads the public chat, also guests', guest.hall.view.unread >= 1 && ada.hall.view.unread === 0);
+  const refused = async (h: HallClient, text: string) => {
+    const n = h.view.unsaid?.n ?? 0;
+    h.ask({ t: 'say', text });
+    await until(`the refusal of "${text}"`, () => (h.view.unsaid?.n ?? 0) > n, 3000);
+    return h.view.unsaid!.why;
+  };
+  check('guests cannot write', (await refused(guest.hall, 'selam')) === 'guest');
+  check('foul lines, links and telephone numbers stay out', [await refused(bora.hall, 'siktir git'), await refused(bora.hall, 'gel www.x.com'), await refused(bora.hall, '0532 111 22 33')].join() === 'rude,link,link');
+  cem.hall.ask({ t: 'say', text: 'bir' });
+  check('nobody floods the chat', (await refused(cem.hall, 'iki')) === 'fast');
+  const bad = ada.hall.view.lines.find((l) => l.text === line)!;
+  for (const h of [guest.hall, bora.hall, bora.hall, cem.hall]) h.ask({ t: 'report', id: bad.id });
+  await sleep(900);
+  check('two riders, a guest and a double click do not take a line away', guest.hall.view.lines.some((l) => l.id === bad.id));
+  defne.hall.ask({ t: 'report', id: bad.id });
+  await until('the reported line', () => halls.every((h) => !h.view.lines.some((l) => l.id === bad.id)), 4000);
+  check('the third complaint takes the line away and silences its author', (await refused(ada.hall, 'tekrar ben')) === 'silenced');
+
+  // Friends
+  bora.hall.ask({ t: 'befriend', name: cem.name.toUpperCase() });
+  await until('the question', () => cem.hall.view.social.asks.some((f) => f.name === bora.name), 4000);
+  await until('the question on the side of who asks', () => bora.hall.view.social.asked.includes(cem.name), 4000);
+  check('who asks sees the question waiting', true);
+  cem.hall.ask({ t: 'befriend', name: bora.name });
+  await until('the friendship', () => [bora, cem].every((r) => r.hall.view.social.friends.length === 1), 4000);
+  check('friends see each other online', bora.hall.view.social.friends[0].here && cem.hall.view.social.asks.length === 0);
+  cem.hall.ask({ t: 'block', name: ada.name, on: true });
+  await until('the block', () => cem.hall.view.social.blocked.includes(ada.name), 4000);
+  ada.hall.ask({ t: 'befriend', name: cem.name });
+  await until('the unheard question', () => ada.hall.view.social.asked.includes(cem.name), 4000);
+  check('a blocked rider does not get through', cem.hall.view.social.asks.length === 0);
+  ada.hall.ask({ t: 'invite', name: bora.name, code: 'AAAAA' });
+  bora.hall.ask({ t: 'invite', name: cem.name, code: 'BBBBB' });
+  await until('the invitation', () => cem.hall.view.calls.length > 0, 4000);
+  check('friends can call each other into a room, strangers cannot', cem.hall.view.calls[0].code === 'BBBBB' && cem.hall.view.calls[0].by === bora.name && bora.hall.view.calls.length === 0);
+
+  // A room of their own: members, chat, call
+  const code = newCode();
+  bora.client.join({ kind: 'friends', code, create: true }, bora.name, 'turbo');
+  await until('the room of Bora', () => bora.client.view.status === 'lobby', 5000);
+  for (const r of [cem, defne, ada]) r.client.join({ kind: 'friends', code, create: false }, r.name, 'turbo');
+  await until('the members', () => bora.client.view.book?.members.length === 4, 6000);
+  cem.client.say('Rövanş ne zaman?');
+  await until('the line in the room', () => bora.client.view.lines.some((l) => l.name === cem.name), 4000);
+  ada.client.say('duyuyor musunuz');
+  await until('the silence in the room', () => ada.client.view.unsaid !== null, 4000);
+  check('who is silenced is silent in rooms, too', ada.client.view.unsaid!.why === 'silenced');
+  for (const r of [cem, defne, ada]) r.client.quit();
+  await sleep(600);
+  check('a member sees who is in the room', (await league<MyRoom[]>('rooms', { key: cem.key })).find((r) => r.code === code)?.here === 1);
+  await league('hide', { key: defne.key, code });
+  bora.client.call();
+  await until('the call', () => cem.hall.view.calls.some((c) => c.code === code && c.by === bora.name), 4000);
+  await until('the count', () => bora.client.view.told !== null, 4000);
+  check('a call reaches the members who still want to hear of the room', bora.client.view.told!.members === 2 && defne.hall.view.calls.length === 0, `${bora.client.view.told!.members}`);
+  bora.client.call();
+  await until('the second call', () => bora.client.view.told!.n === 2, 4000);
+  check('members are not called over and over', bora.client.view.told!.members === null);
+  cem.client.join({ kind: 'friends', code, create: false }, cem.name, 'turbo');
+  await until('the chat of before', () => cem.client.view.lines.length >= 2, 5000);
+  check('the chat is still there after coming back', cem.client.view.lines[0].text === 'Rövanş ne zaman?');
+  for (const r of [bora, cem]) r.client.quit();
+
+  // Open races: no code, off when full, and the next one for whoever comes too late
+  const crowd = Array.from({ length: 11 }, (_, i) => new Rider(`Yolcu ${i + 1}`, 0));
+  crowd[0].client.join({ kind: 'open' }, 'Yolcu 1', 'turbo');
+  await until('the first of the crowd', () => crowd[0].client.view.status === 'lobby', 6000);
+  await until('the open race in the hall', () => guest.hall.view.table !== null, 4000);
+  const wait = guest.hall.view.table!.leavesAt - performance.now();
+  check('the hall shows the race that fills up', wait > 20_000 && wait <= 30_000, `${Math.round(wait / 1000)} s`);
+  for (const r of crowd.slice(1)) {
+    r.client.join({ kind: 'open' }, r.name, 'turbo');
+    await sleep(120);
+  }
+  await until('the full race', () => crowd.filter((r) => r.client.view.race !== null).length === 10, 8000);
+  await until('a seat for the eleventh', () => crowd.every((r) => r.client.view.status === 'lobby'), 6000);
+  const last = crowd.find((r) => r.client.view.race === null)!;
+  check('ten riders start at once, the eleventh waits for the next race', last.client.view.room!.players.length === 1 && crowd.filter((r) => r !== last).every((r) => r.client.view.race!.card.field.every((f) => f.seat !== null)));
+  const left = last.client.view.room!.leavesAt! - last.client.serverNow();
+  bora.client.join({ kind: 'open' }, bora.name, 'turbo');
+  await until('company', () => last.client.view.room!.players.length === 2, 6000);
+  await until('the race after half a minute', () => last.client.view.race !== null, 32_000);
+  check('two riders start after half a minute, bots on the other horses', left <= 30_000 && last.client.view.race!.card.field.filter((f) => f.seat === null).length === 8);
+  for (const r of crowd) if (r !== last) r.client.quit();
+  await until('the end of the open race', () => !!last.client.view.race?.order && !!bora.client.view.race?.order, 170_000);
+  bora.client.again();
+  last.client.again();
+  await until('the rematch', () => [last, bora].every((r) => r.client.view.again), 4000);
+  const meet = bora.client.view.again!.code;
+  check('both hear of the same room for another race', meet === last.client.view.again!.code);
+  for (const r of [last, bora]) r.client.join({ kind: 'friends', code: meet, create: false, meet: true }, r.name, 'turbo');
+  await until('the riders together again', () => [last, bora].every((r) => r.client.view.room?.players.length === 2), 6000);
+  check('they meet again in a room of their own', bora.client.view.room!.code === meet && !bora.client.view.room!.open);
+  await league('leave', { key: cem.key });
+  await until('the lost friend', () => bora.hall.view.social.friends.length === 0, 4000);
+  check('who deletes their name leaves no friends and no lines behind', !bora.hall.view.lines.some((l) => l.name === cem.name));
+  for (const h of halls) h.leave();
+}
+Promise.all([main(), rough(), social()]).catch((e) => check(String(e), false)).then(async () => {
   for (const r of named) await league('leave', { key: r.key });
   if (named.length) check('who leaves the league is gone from it', (await league<LeagueTable>('table', { key: named[0].key, all: true })).me === null);
 }).catch((e) => check(String(e), false)).then(() => process.exit(failures.length ? 1 : 0));

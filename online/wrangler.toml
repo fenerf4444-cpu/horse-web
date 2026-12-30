@@ -11,6 +11,10 @@ class_name = "Room"
 name = "LEAGUE"
 class_name = "League"
 
+[[durable_objects.bindings]]
+name = "HALL"
+class_name = "Hall"
+
 # SQLite-backed classes are the ones the free plan allows
 [[migrations]]
 tag = "v1"
@@ -19,3 +23,7 @@ new_sqlite_classes = ["Room"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["League"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Hall"]

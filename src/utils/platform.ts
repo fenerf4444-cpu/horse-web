@@ -24,6 +24,16 @@ export function connectPhone(onBackground: () => void): () => void {
   };
 }
 
+/** The phone's browser hands the rider back to the app after signing in with Google; on the web the page itself is opened again. */
+export function onSignedIn(run: (ticket: string) => void): () => void {
+  if (!IS_APP) return () => {};
+  const link = NativeApp.addListener('appUrlOpen', ({ url }) => {
+    const ticket = /^horsefun:\/\/google\?google=([\w-]+)$/.exec(url)?.[1];
+    if (ticket) run(ticket);
+  });
+  return () => void link.then((h) => h.remove());
+}
+
 export const leaveApp = () => void NativeApp.exitApp();
 
 const asDataUrl = (blob: Blob) =>

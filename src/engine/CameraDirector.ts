@@ -24,11 +24,13 @@ export type CinematicShot =
   /** One horse at a time cantering past the stands. */
   | { kind: 'parade'; subject: HorseSimState }
   | { kind: 'grandstand'; focus: THREE.Vector3; headingRad: number }
+  /** From behind, with the rider's horse on its way into the starting stalls. */
+  | { kind: 'loading'; focus: THREE.Vector3; headingRad: number; side: number }
   | { kind: 'gates'; focus: THREE.Vector3; headingRad: number; span: number }
   | { kind: 'wire'; focus: THREE.Vector3; headingRad: number; halfWidth: number; subject: HorseSimState };
 
 const HELD_ANGLES: ReadonlySet<CameraMode> = new Set(['heli', 'front', 'rail', 'low', 'crane']);
-type DirectorAngle = 'chase' | 'crane' | 'rail' | 'front' | 'heli' | 'low' | 'jockey' | 'drone' | 'tv' | 'hero' | 'hooves' | 'arc' | 'flyby';
+export type DirectorAngle = 'chase' | 'crane' | 'rail' | 'front' | 'heli' | 'low' | 'jockey' | 'drone' | 'tv' | 'hero' | 'hooves' | 'arc' | 'flyby';
 /** Angles that are cameras of their own; the rest are framed by the director. */
 const FULL_CAMERAS: Partial<Record<DirectorAngle, CameraMode>> = { chase: 'follow', jockey: 'jockey', drone: 'drone', tv: 'tv' };
 
@@ -101,6 +103,7 @@ export class CameraDirector {
   private heading = 0;
   private favour = 0;
   private angle: DirectorAngle = 'chase';
+  private cued = false;
   private angleLeft = 5;
   private angleIndex = 0;
   private readonly broadcast = shuffled(BROADCAST);
@@ -241,7 +244,7 @@ export class CameraDirector {
     if (this.queued && (this.queued.wait -= dt) <= 0) this.startShot(this.queued.shot, this.queued.seconds);
     if (!this.shot) return false;
     this.shotTime += dt;
-    if (!this.outroWiped && this.shot.kind !== 'grandstand' && this.shot.kind !== 'parade' && this.shotLength - this.shotTime < WIPE_LEAD) {
+    if (!this.outroWiped && this.shot.kind !== 'grandstand' && this.shot.kind !== 'loading' && this.shot.kind !== 'parade' && this.shotLength - this.shotTime < WIPE_LEAD) {
       this.outroWiped = true;
       this.wipeSeq += 1;
     }
@@ -324,6 +327,16 @@ export class CameraDirector {
       _desiredPos.set(a.worldX, a.worldY + 0.95 + ease * 0.75, a.worldZ).addScaledVector(_forward, 5.4 - ease * 1.9).addScaledVector(_right, -Math.max(0.5, Math.min(portrait ? 2.6 : 3.1, s.railAt - 0.5)));
       _desiredLook.set(a.worldX, a.worldY + (portrait ? 1.55 : 1.8) + ease * 0.12, a.worldZ).addScaledVector(_forward, 0.2);
       fov = portrait ? 50 : 36;
+    } else if (s.kind === 'loading') {
+      // Over the quarters of the last horse, sinking towards the doors as they fall shut
+      _forward.set(Math.cos(s.headingRad), 0, Math.sin(s.headingRad));
+      _right.set(-Math.sin(s.headingRad), 0, Math.cos(s.headingRad));
+      const off = s.side * (portrait ? 1.9 : 3.1);
+      _desiredPos.copy(s.focus).addScaledVector(_forward, -(portrait ? 9.6 : 8.6) + ease * 1.9).addScaledVector(_right, off - ease * s.side * 0.7);
+      _desiredPos.y += 2.35 - ease * 0.75;
+      _desiredLook.copy(s.focus).addScaledVector(_forward, -1.6).addScaledVector(_right, s.side * 0.25);
+      _desiredLook.y += 1.45;
+      fov = portrait ? 56 : 44;
     } else if (s.kind === 'gates') {
       _forward.set(Math.cos(s.headingRad), 0, Math.sin(s.headingRad));
       _right.set(-Math.sin(s.headingRad), 0, Math.cos(s.headingRad));
@@ -479,6 +492,51 @@ export class CameraDirector {
     camera.updateMatrixWorld(true);
   }
 
+  /** A film cuts to this angle for so long; until `uncue` nobody else chooses. */
+  public cue(angle: DirectorAngle, seconds: number, player: HorseSimState, field: readonly HorseSimState[], track: TrackGeometryEngine) {
+    const lat = track.laneToLateralOffset(player.lane);
+    const covered = (side: number) =>
+      field.some((o) => {
+        const ahead = o.distance - player.distance;
+        const across = (track.laneToLateralOffset(o.lane) - lat) * side;
+        return o !== player && ahead > -2.2 && ahead < 6.5 && across > 0.3 && across < (angle === 'hero' ? 2.8 : 4.2);
+      });
+    const room = lat + track.config.trackWidth * 0.5 > 4.4;
+    this.angleSide = !covered(1) ? 1 : -1;
+    // With horses on both sides there is no place beside the rider: the picture is taken from above
+    if ((angle === 'hero' || angle === 'hooves') && covered(1) && (covered(-1) || !room)) angle = 'crane';
+    if (angle === 'flyby') this.plant(player, seconds, track);
+    this.mode = 'director';
+    this.cued = true;
+    this.angle = angle;
+    this.angleLength = seconds;
+    this.angleAge = 0;
+    this.cutPending = true;
+  }
+  /** Where the film's camera is, if one is on. */
+  public get cuedAngle(): DirectorAngle | null {
+    return this.cued ? this.angle : null;
+  }
+  public uncue() {
+    if (this.cued) this.cutPending = true;
+    this.cued = false;
+    this.angleLeft = 0;
+  }
+
+  /** Puts the camera beside the track where this horse will come past. */
+  private plant(player: HorseSimState, seconds: number, track: TrackGeometryEngine) {
+    const halfW = track.config.trackWidth * 0.5;
+    // Half way between two posts of the rail, so none of them fills the lens
+    const gap = track.lapLength / Math.floor(track.lapLength / RAIL_POST_METERS);
+    const arc = track.raceDistanceToArcS(player.distance + player.speedMs * seconds * 0.6);
+    const spot = track.sampleHorsePosition((Math.floor(arc / gap) + 0.5) * gap - track.startArcS, 0);
+    // On its tripod behind the rail, or in the grass at the foot of it with the hooves coming down on the lens
+    const inGrass = Math.random() < 0.5;
+    this.postHeight = inGrass ? 0.46 : 1.55;
+    const across = -halfW - (inGrass ? 0.62 : 1.1) - track.laneToLateralOffset(0);
+    this.post.set(spot.x + spot.normalX * across, spot.y + this.postHeight, spot.z + spot.normalZ * across);
+  }
+
   /** Picks the next broadcast angle; never leaves the rider looking at the race from the side while steering out of trouble. */
   private direct(dt: number, player: HorseSimState, final: boolean, field: readonly HorseSimState[], track: TrackGeometryEngine) {
     this.angleLeft -= dt;
@@ -508,17 +566,7 @@ export class CameraDirector {
     this.angleSide = lat + halfW > 4.4 && !covered(-1) ? -1 : 1;
     if ((busy && SIDE_ON.has(next[0])) || hidden(next[0])) next = ['chase', 3];
     if (next[0] !== this.angle) this.cutPending = true;
-    if (next[0] === 'flyby') {
-      // Half way between two posts of the rail, so none of them fills the lens
-      const gap = track.lapLength / Math.floor(track.lapLength / RAIL_POST_METERS);
-      const arc = track.raceDistanceToArcS(player.distance + player.speedMs * next[1] * 0.6);
-      const spot = track.sampleHorsePosition((Math.floor(arc / gap) + 0.5) * gap - track.startArcS, 0);
-      // On its tripod behind the rail, or in the grass at the foot of it with the hooves coming down on the lens
-      const inGrass = Math.random() < 0.5;
-      this.postHeight = inGrass ? 0.46 : 1.55;
-      const across = -halfW - (inGrass ? 0.62 : 1.1) - track.laneToLateralOffset(0);
-      this.post.set(spot.x + spot.normalX * across, spot.y + this.postHeight, spot.z + spot.normalZ * across);
-    }
+    if (next[0] === 'flyby') this.plant(player, next[1], track);
     [this.angle, this.angleLeft] = next;
     this.angleLength = next[1];
     this.angleAge = 0;
@@ -617,6 +665,8 @@ export class CameraDirector {
       if (this.angle !== activeMode) this.cutPending = true;
       this.angle = activeMode as DirectorAngle;
       activeMode = 'director';
+    } else if (this.cued && activeMode === 'director') {
+      activeMode = FULL_CAMERAS[this.angle] ?? 'director';
     } else if (activeMode === 'director') {
       if (!isReplay && (player.finished || isPostFinish)) activeMode = 'tv';
       else {
@@ -742,7 +792,7 @@ export class CameraDirector {
         // Helicopter off the outside shoulder, coming down and drawing level.
         _desiredPos.addScaledVector(_forward, -10 + t * 7).addScaledVector(_right, 10.5 - t * 1.5);
         _desiredPos.y += 10.5 - t * 3.5;
-        _desiredLook.addScaledVector(_forward, 4.5);
+        _desiredLook.addScaledVector(_forward, portrait ? 1.4 : 4.5);
         targetFov = portrait ? 62 : 48;
       }
     } else if (activeMode === 'drone') {

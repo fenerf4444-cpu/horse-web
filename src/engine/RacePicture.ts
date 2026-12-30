@@ -13,6 +13,10 @@ export interface PictureState {
   rush: number;
   time: number;
   /** What sticks to the rider's goggles, and 0..1 of sand or spray in the air before them. */
+  /** 0..1 snow that lands on the glass and melts, 0..1 water flung up by the hooves in front, and how bright the day is. */
+  flakes?: number;
+  splash?: number;
+  lit?: number;
   grit?: { texture: THREE.Texture; haze: number; color: THREE.Color } | null;
 }
 
@@ -74,37 +78,111 @@ export class RacePicture {
     this.final = pass(
       {
         tFrame: null, tGlow: null, uSun: new THREE.Vector2(), uSunColor: new THREE.Color(), uSunOn: 0, uAspect: 1, uDrops: 0, uRush: 0, uTime: 0,
-        tGrit: NOTHING, uHaze: 0, uGrit: new THREE.Color(),
+        tGrit: NOTHING, uTexel: new THREE.Vector2(), uFlakes: 0, uSplash: 0, uLit: 1, uHaze: 0, uGrit: new THREE.Color(),
       },
       /* glsl */ `
-      uniform sampler2D tFrame, tGlow, tGrit; uniform vec2 uSun; uniform vec3 uSunColor, uGrit; uniform float uHaze;
+      uniform sampler2D tFrame, tGlow, tGrit; uniform vec2 uSun; uniform vec3 uSunColor, uGrit; uniform float uHaze, uFlakes, uSplash, uLit; uniform vec2 uTexel;
       uniform float uSunOn, uAspect, uDrops, uRush, uTime; varying vec2 vUv;
       vec3 rnd3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+      float soft(vec2 x) { vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(rnd3(vec3(i, 1.0)).x, rnd3(vec3(i + vec2(1.0, 0.0), 1.0)).x, f.x), mix(rnd3(vec3(i + vec2(0.0, 1.0), 1.0)).x, rnd3(vec3(i + 1.0, 1.0)).x, f.x), f.y); }
+      /** Standing still, what lands on the glass runs down; at a gallop the wind drives it out to the rim. */
+      vec2 away(vec2 id, float n) {
+        vec2 out_ = normalize(id + 0.5 - n * vec2(0.5 * uAspect, 0.45) + 0.01);
+        return normalize(mix(vec2(0.0, -1.0), out_, clamp(uRush * 1.4, 0.0, 0.85)));
+      }
       /** One sheet of drops: xy = way the glass bends the picture, z = cover, w = how round the edge is. */
-      vec4 sheet(vec2 uv, float n, float seed) {
+      vec4 sheet(vec2 uv, float n, float seed, float much) {
         vec2 g = uv * n; vec2 id = floor(g); vec2 f = fract(g) - 0.5;
         vec3 h = rnd3(vec3(id, seed));
         float life = uTime * (0.16 + 0.22 * h.z) + h.x * 9.0; float turn = floor(life); float t = fract(life);
         vec3 k = rnd3(vec3(id + 17.0, seed + turn));
-        if (k.z > uDrops * 0.62) return vec4(0.0);
-        // A drop lands, sits, then lets go and runs down
-        vec2 at = (k.xy - 0.5) * 0.62; float run = smoothstep(0.62, 1.0, t);
-        // Standing still it runs down, at a gallop the wind drives it out to the rim
-        vec2 out_ = normalize(id + 0.5 - n * vec2(0.5 * uAspect, 0.45) + 0.01);
-        at += run * run * 0.34 * mix(vec2(0.0, -1.0), out_, clamp(uRush * 1.4, 0.0, 0.85));
-        float r = (0.035 + 0.095 * k.x * k.x) * smoothstep(0.0, 0.03, t) * (1.0 - smoothstep(0.82, 1.0, t));
-        vec2 d = f - at; d.y *= mix(0.86, 0.6, run); d.x *= 1.0 + 0.25 * run * step(0.0, d.y) * d.y / max(r, 0.01);
-        float l = length(d) / max(r, 0.001);
-        return vec4(d / max(r, 0.001), 1.0 - smoothstep(0.86, 1.0, l), l);
+        if (k.z > much * 0.62) return vec4(0.0);
+        // A drop lands, sits trembling, then lets go and runs, leaving a thin wet trail behind it
+        vec2 go = away(id, n); vec2 at = (k.xy - 0.5) * 0.56; float run = smoothstep(0.58, 1.0, t);
+        vec2 from = at; at += run * run * 0.36 * go;
+        float r = (0.04 + 0.125 * k.x * k.x) * smoothstep(0.0, 0.02, t) * (1.0 - smoothstep(0.84, 1.0, t));
+        r *= 1.0 + 0.28 * exp(-t * 60.0);
+        vec2 d = f - at; float along = dot(d, go), across = dot(d, vec2(-go.y, go.x));
+        // Never a true circle: surface tension fights the wind and the dirt on the glass
+        float turnA = atan(across, along);
+        float wob = 1.0 + 0.13 * sin(turnA * 2.0 + h.y * 6.28) + 0.07 * sin(turnA * 3.0 + k.y * 6.28 + uTime * 3.0 * uRush);
+        float tail = 1.0 + 1.5 * run * step(along, 0.0);
+        float l = length(vec2(along / tail, across * (1.0 + 0.3 * run))) / max(r * wob, 0.001);
+        vec4 drop = vec4(d / max(r * vec2(1.0), 0.001), 1.0 - smoothstep(0.88, 1.0, l), min(l, 1.0));
+        if (drop.z < 0.05 && run > 0.02) {
+          vec2 p = f - from; float s = dot(p, go), len = length(at - from);
+          float wide = r * (0.34 + 0.2 * sin(s * 60.0 + h.y * 9.0));
+          float w = abs(dot(p, vec2(-go.y, go.x))) / max(wide, 0.001);
+          float trail = (1.0 - smoothstep(0.6, 1.0, w)) * step(0.0, s) * step(s, len) * (1.0 - smoothstep(0.9, 1.0, t));
+          if (trail > 0.05) drop = vec4(vec2(-go.y, go.x) * dot(p, vec2(-go.y, go.x)) / max(wide, 0.001) * 0.55, trail * 0.75, w * 0.6);
+        }
+        return drop;
+      }
+      /** Water flung up by the hooves: it bursts on the glass and is torn into streaks. */
+      vec4 burst(vec2 uv, float seed) {
+        vec2 g = uv * 2.6; vec2 id = floor(g); vec2 f = fract(g) - 0.5;
+        float life = uTime * 0.9 + rnd3(vec3(id, seed)).x * 5.0; float t = fract(life);
+        vec3 k = rnd3(vec3(id + 5.0, seed + floor(life)));
+        if (k.z > uSplash) return vec4(0.0);
+        vec2 d = f - (k.xy - 0.5) * 0.4; float rr = length(d), a = atan(d.y, d.x);
+        float spoke = soft(vec2(a * 3.2 + k.x * 40.0, seed)), thin = soft(vec2(a * 9.0 + k.y * 40.0, seed + 3.0));
+        float reach = (0.09 + 0.30 * spoke * thin) * smoothstep(0.0, 0.1, t);
+        float bead = smoothstep(0.35, 0.7, soft(vec2(a * 7.0 + k.x * 30.0, rr * 26.0 - t * 2.0)));
+        float hole = smoothstep(0.02, 0.11, rr - t * 0.10);
+        float z = smoothstep(reach, reach * 0.82, rr) * mix(1.0, bead, smoothstep(0.03, 0.09, rr)) * hole * (1.0 - smoothstep(0.35, 0.95, t));
+        return vec4(d / max(reach, 0.01) * 0.8 + (vec2(thin, spoke) - 0.5) * 0.9, z * 0.85, 0.35 + 0.65 * smoothstep(0.75, 0.2, z));
+      }
+      /** Flakes on the glass: rgb-less, xy = bend of the melt water, z = cover, w = 1 ice .. 0 water. */
+      vec4 flakes(vec2 uv, float n, float seed) {
+        vec2 g = uv * n; vec2 id = floor(g); vec2 f = fract(g) - 0.5;
+        vec3 h = rnd3(vec3(id, seed));
+        float life = uTime * (0.30 + 0.30 * h.z) + h.x * 7.0; float t = fract(life);
+        vec3 k = rnd3(vec3(id + 31.0, seed + floor(life)));
+        if (k.z > uFlakes * 0.55) return vec4(0.0);
+        vec2 go = away(id, n); float melt = smoothstep(0.34, 0.66, t), run = smoothstep(0.7, 1.0, t);
+        vec2 at = (k.xy - 0.5) * 0.5 + go * run * run * 0.34; vec2 d = f - at;
+        float r = (0.07 + 0.20 * k.x * k.x * k.x) * smoothstep(0.0, 0.015, t);
+        float spin = k.y * 6.28; float a = atan(d.y, d.x) + spin, rr = length(d);
+        // A clump of crystals: ragged arms and gaps while frozen, drawn together into a bead as it melts
+        float arms = 0.70 + 0.06 * cos(a * 6.0) + 0.62 * (soft(vec2(a * 1.6 + 20.0, k.x * 30.0 + seed)) - 0.5) + 0.62 * (soft(d * 34.0 + k.xy * 50.0) - 0.5);
+        float edge = mix(r * arms, r * 0.42, melt);
+        float z = 1.0 - smoothstep(edge * mix(0.30, 0.86, melt), edge, rr);
+        float holes = mix(0.62 + 0.38 * smoothstep(0.25, 0.6, soft(d * 70.0 + k.yx * 40.0)), 1.0, melt);
+        return vec4(d / max(edge, 0.001), z * holes * (1.0 - smoothstep(0.86, 1.0, t)), 1.0 - melt);
+      }
+      /** Grains that shoot past the eyes: crisp chips, each with its own shade. */
+      vec2 chips(float a, float rr, float lanes, float seed, float tempo) {
+        float cell = floor(a * lanes); float lane = rnd3(vec3(cell, seed, 3.0)).x;
+        float way = lane * 9.0 - uTime * tempo * (0.7 + 0.8 * lane); float fly = 1.0 - fract(way); float at = 0.05 + fly * fly * 1.05;
+        vec3 k = rnd3(vec3(cell, floor(way) + 40.0, seed));
+        if (k.y > uHaze * 0.72) return vec2(0.0);
+        // Mostly dust-fine, now and then a real grain
+        float size = (0.0007 + 0.0030 * k.z * k.z * k.z * k.z) * (0.4 + 2.0 * at);
+        float across = (fract(a * lanes) - 0.5 - (k.x - 0.5) * 0.5) / lanes * rr;
+        // A crumb with corners, smeared along its flight; what is close to the glass is out of focus
+        float corner = 1.0 + 0.35 * sin(k.x * 40.0 + 5.0 * atan(across, rr - at));
+        float z = 1.0 - smoothstep(0.25, 1.0, length(vec2((rr - at) / (size * (1.6 + 5.0 * at)), across / size)) * corner);
+        return vec2(z * smoothstep(0.07, 0.2, at) * (0.55 + 0.45 * k.z), 0.42 + 0.68 * k.x * k.x + 0.1 * k.y);
       }
       void main() {
         vec2 uv = vUv; vec2 c = uv - vec2(0.5, 0.56);
         vec4 drop = vec4(0.0);
+        vec2 q = vec2(uv.x * uAspect, uv.y);
+        if (uSplash > 0.01) drop = burst(q, 21.0);
         if (uDrops > 0.01) {
-          vec2 q = vec2(uv.x * uAspect, uv.y);
-          drop = sheet(q, 9.0, 1.0);
-          if (drop.z < 0.05) drop = sheet(q + 3.7, 17.0, 5.0);
-          if (drop.z < 0.05) drop = sheet(q + 8.1, 27.0, 9.0);
+          if (drop.z < 0.05) drop = sheet(q, 6.5, 1.0, uDrops * 0.8);
+          if (drop.z < 0.05) drop = sheet(q + 3.7, 13.0, 5.0, uDrops);
+          if (drop.z < 0.05) drop = sheet(q + 8.1, 25.0, 9.0, uDrops * 1.25);
+          if (drop.z < 0.05) drop = sheet(q + 5.3, 52.0, 13.0, uDrops * 0.7);
+        }
+        vec4 ice = vec4(0.0);
+        if (uFlakes > 0.01) {
+          ice = flakes(q, 5.5, 2.0);
+          if (ice.z < 0.05) ice = flakes(q + 4.4, 10.0, 6.0);
+          if (ice.z < 0.05) ice = flakes(q + 7.9, 19.0, 11.0);
+          // What has melted is water again and bends the picture
+          if (ice.z > 0.05 && drop.z < 0.05) drop = vec4(ice.xy, ice.z * (1.0 - ice.w), length(ice.xy));
         }
         vec3 col = texture2D(tFrame, uv).rgb;
         if (uRush > 0.01) {
@@ -116,25 +194,42 @@ export class RacePicture {
             + texture2D(tFrame, uv + pull * 0.75).rgb + texture2D(tFrame, uv + pull).rgb) * 0.2;
         }
         if (drop.z > 0.01) {
-          vec2 look = uv - drop.xy * vec2(0.055 / uAspect, 0.055) * (0.4 + drop.w * drop.w);
+          // A drop is a tiny wide lens: it shows the whole scene upside down, dark at the top rim and bright below
+          vec2 look = uv - drop.xy * vec2(0.085 / uAspect, 0.085) * (0.25 + 1.2 * drop.w * drop.w);
           vec3 seen = texture2D(tFrame, clamp(look, 0.002, 0.998)).rgb;
-          float rim = smoothstep(0.55, 1.0, drop.w);
-          seen = seen * (1.12 - 0.55 * rim * smoothstep(-0.2, 0.8, drop.y)) + 0.20 * rim * smoothstep(0.1, -0.9, drop.y);
-          seen += 0.65 * smoothstep(0.34, 0.12, length(drop.xy - vec2(-0.34, 0.42)));
-          col = mix(col, seen, drop.z * 0.92);
+          float rim = smoothstep(0.5, 1.0, drop.w);
+          seen = seen * (1.10 - 0.72 * rim * smoothstep(-0.3, 0.8, drop.y)) + 0.26 * uLit * rim * smoothstep(0.15, -0.9, drop.y);
+          float spark = length((drop.xy - vec2(-0.32, 0.42)) * vec2(1.0, 1.5));
+          seen += uLit * (0.85 * smoothstep(0.24, 0.08, spark) + 0.18 * smoothstep(0.5, 0.1, length(drop.xy - vec2(0.34, -0.48))));
+          col = mix(col, seen, drop.z * 0.95);
+        }
+        if (ice.z * ice.w > 0.01) {
+          // Ice scatters the light: bright on the side of the sky, blue-grey below, sparkling where a crystal catches it
+          float grainy = soft(q * 190.0) * 0.6 + soft(q * 420.0) * 0.4;
+          vec3 white = vec3(0.86, 0.90, 0.96) * (0.52 + 0.30 * smoothstep(-0.8, 0.9, ice.y) + 0.34 * grainy) * (0.35 + 0.72 * uLit);
+          col = mix(col, white + 0.12 * uLit * smoothstep(0.82, 0.95, grainy), ice.z * ice.w * 0.86);
         }
         if (uHaze > 0.01) {
           // Sand in the air: a veil that thickens low in the picture and grains that shoot outwards past the eyes
           float a = atan(c.y, c.x * uAspect), rr = length(c * vec2(uAspect, 1.0));
-          vec2 cell = vec2(floor(a * 34.0), 0.0); float lane = rnd3(vec3(cell, 3.0)).x;
-          float fly = fract(lane * 7.0 - uTime * (2.2 + 2.6 * lane) + 0.0); float at = 0.10 + fly * fly * 1.0;
-          float grain = step(1.0 - uHaze * 0.55, rnd3(vec3(cell, floor(lane * 7.0 - uTime * (2.2 + 2.6 * lane)) + 9.0)).y)
-            * smoothstep(0.075 * at + 0.004, 0.0, abs(rr - at)) * smoothstep(0.5, 0.18, abs(fract(a * 34.0) - 0.5)) * smoothstep(0.1, 0.3, at);
-          float veil = uHaze * (0.05 + 0.26 * smoothstep(0.75, 0.05, uv.y));
-          col = mix(col, uGrit, clamp(veil + grain * 0.62, 0.0, 0.8));
+          float veil = uHaze * (0.03 + 0.22 * smoothstep(0.75, 0.05, uv.y) * (0.6 + 0.8 * soft(vec2(q.x * 5.0 + uTime * 0.7, q.y * 4.0 - uTime * 2.6))));
+          col = mix(col, uGrit, clamp(veil, 0.0, 0.6));
+          vec2 chip = chips(a, rr, 41.0, 3.0, 2.6);
+          if (chip.x < 0.05) chip = chips(a + 0.7, rr, 67.0, 8.0, 3.4);
+          if (chip.x < 0.05) chip = chips(a + 1.9, rr, 103.0, 14.0, 4.2);
+          if (chip.x < 0.05) chip = chips(a + 2.6, rr, 171.0, 23.0, 3.8);
+          if (chip.x < 0.05) chip = chips(a + 4.1, rr, 239.0, 31.0, 4.7);
+          vec3 stone = mix(uGrit, vec3(dot(uGrit, vec3(0.34))), 0.35);
+          col = mix(col, stone * chip.y, chip.x * 0.9);
         }
         vec4 grit = texture2D(tGrit, uv);
-        if (grit.a > 0.004) col = col * (1.0 - grit.a) + grit.rgb * (0.35 + 0.85 * dot(uGrit, vec3(0.6)));
+        // Whatever sticks to the glass stands proud of it: lit from above, with a thin shadow beneath
+        float above = texture2D(tGrit, uv + uTexel * vec2(-0.6, 1.4)).a, below = texture2D(tGrit, uv - uTexel * vec2(-0.6, 1.4)).a;
+        col *= 1.0 - 0.38 * above * (1.0 - grit.a);
+        if (grit.a > 0.004) {
+          float relief = clamp(1.0 + (below - above) * 0.75, 0.45, 1.7);
+          col = col * (1.0 - grit.a) + grit.rgb * relief * (0.35 + 0.85 * dot(uGrit, vec3(0.6)));
+        }
         vec3 glow = texture2D(tGlow, uv).rgb;
         vec2 s = (uv - uSun) * vec2(uAspect, 1.0); float ds = length(s);
         glow = glow * 0.5 + uSunColor * uSunOn * (0.30 * exp(-ds * 4.0) + 0.07 * exp(-ds * 1.2));
@@ -204,6 +299,13 @@ export class RacePicture {
     u.uAspect.value = w / h;
     u.uDrops.value = p.drops;
     u.uRush.value = p.rush;
+    u.uFlakes.value = p.flakes ?? 0;
+    u.uSplash.value = p.splash ?? 0;
+    u.uLit.value = p.lit ?? 1;
+    if (p.grit) {
+      const glass = p.grit.texture.image as { width: number; height: number };
+      u.uTexel.value.set(1 / glass.width, 1 / glass.height);
+    }
     u.uTime.value = p.time % 600;
     u.tGrit.value = p.grit?.texture ?? NOTHING;
     u.uHaze.value = p.grit?.haze ?? 0;

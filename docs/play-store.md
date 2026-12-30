@@ -65,11 +65,30 @@ Bir kez kurulur. Sonra `main` dalına giren her oyun değişikliği imzalanıp k
 ### Formlar
 
 - Gizlilik politikası: `https://playhorsefun.pages.dev/gizlilik.html` (site güncellendikten sonra açılır)
-- Veri güvenliği: veri toplanıyor ve üçüncü tarafla (Google AdMob) paylaşılıyor. Türler: yaklaşık konum (IP adresinden), uygulama etkileşimleri, kilitlenme günlükleri ve teşhis, cihaz ya da diğer kimlikler. Amaçlar: reklam, analiz, sahtekârlığı önleme. Online yarış için ayrıca "kullanıcı kimlikleri" (kullanıcı adı) ve "uygulama etkileşimleri" (lig puanı) işaretlenir: isteğe bağlı, uygulama işlevi için, oyuncu silene kadar saklanır. Silme yolu: Online yarış, Lig, "Adımı ve puanlarımı sil". Aktarım sırasında şifreli. Formdan önce Google'ın güncel listesi okunur: https://developers.google.com/admob/android/privacy/play-data-disclosure
+- Veri güvenliği: veri toplanıyor ve üçüncü tarafla (Google AdMob) paylaşılıyor. Türler: yaklaşık konum (IP adresinden), uygulama etkileşimleri, kilitlenme günlükleri ve teşhis, cihaz ya da diğer kimlikler. Amaçlar: reklam, analiz, sahtekârlığı önleme. Online yarış için ayrıca "kullanıcı kimlikleri" (kullanıcı adı) ve "uygulama etkileşimleri" (lig puanı, dereceler, arkadaşlar), sohbet için "uygulama içi mesajlar" ve "kullanıcı tarafından oluşturulan diğer içerik" (oda adı), bildirimler açıksa "cihaz ya da diğer kimlikler" işaretlenir: isteğe bağlı, uygulama işlevi için. Silme yolu: Online yarış, Kariyerim, "Adımı ve bütün kayıtlarımı sil". Formun istediği hesap silme adresi: `https://playhorsefun.pages.dev/gizlilik.html#hesap-silme`. Aktarım sırasında şifreli. Formdan önce Google'ın güncel listesi okunur: https://developers.google.com/admob/android/privacy/play-data-disclosure
 - Reklam: var. Uygulama içi satın alma: yok.
 - Reklam kimliği beyanı: kullanılıyor, amaç reklam.
 - İçerik derecelendirmesi: at yarışı sporu; gerçek para ile kumar yok, oyunda bahis oynanmıyor. Canlı program ekranı resmî yüzdeleri (AGF) bilgi olarak gösterir; form sorarsa böyle yaz.
-- Hedef kitle: 13 yaş ve üstü seçilmesi önerilir.
+- Hedef kitle: 13 yaş ve üstü seçilmesi önerilir. Herkese açık sohbet olduğu için çocuklara yönelik seçilmez.
+- İçerik derecelendirmesinde "kullanıcılar birbiriyle iletişim kurabilir" sorusuna evet denir.
+
+### Sohbet kuralları
+
+Google'ın [kullanıcı içeriği politikası](https://support.google.com/googleplay/android-developer/answer/9876937) için oyunda olanlar:
+
+- Yazmadan önce kurallar kabul edilir (`public/kurallar.html`).
+- Mesaja dokununca "Mesajı bildir" ve "Engelle", kariyer sayfasında "Kişiyi bildir" vardır.
+- Küfür, bağlantı ve telefon numarası sunucuda geri çevrilir. Üç farklı kayıtlı oyuncunun bildirdiği mesaj silinir, yazan 24 saat susar.
+- Düzeni sağlayan kişilerin adları Cloudflare'de horsetjk-online sunucusunun `MODERATORS` değişkenine virgülle yazılır. Sohbet sekmesinde "Şikâyetlere bak" düğmesi yalnızca onlarda çıkar. **En az bir kişi eklenmeli ve şikâyetlere düzenli bakmalıdır.** Kişi bildirimleri kendiliğinden ceza getirmez, yalnızca bu listeye düşer.
+
+### Yarış çağrısı bildirimleri
+
+Kurulana kadar uygulama bildirim izni istemez, çağrılar yalnızca oyun açıkken görünür. Açmak için:
+
+1. [Firebase](https://console.firebase.google.com/) içinde bir proje aç, `com.horsefun.game` kimliğiyle Android uygulaması ekle ve `google-services.json` dosyasını indir.
+2. Dosyanın içeriğini GitHub'da **Settings > Secrets and variables > Actions** altına `GOOGLE_SERVICES_JSON` adıyla ekle.
+3. Firebase'de **Project settings > Service accounts > Generate new private key** ile inen dosyanın içeriğini Cloudflare'de horsetjk-online, **Settings > Variables and Secrets** altına `FCM_SERVICE_ACCOUNT` adıyla gizli olarak ekle. Bu dosya sohbetten ya da mesajla gönderilmez.
+4. Android iş akışını yeniden çalıştır. Çıkan pakette Odalar sekmesinde "Bildirimleri aç" görünür.
 
 ## 3. Reklamlar
 

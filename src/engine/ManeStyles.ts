@@ -232,8 +232,8 @@ const POLL = 1.17;
 const RIGHT = 1;
 
 /** The way a lock takes over the crest and down the side of the neck. */
-function drape(skin: Skin, x0: number, side: number, length: number, o: { points?: number; back?: number; lay?: number; wave?: number; phase?: number; from?: number } = {}): V3[] {
-  const { points = 7, back = 0.3, lay = 0.012, wave = 0, phase = 0, from = 0 } = o;
+function drape(skin: Skin, x0: number, side: number, length: number, o: { points?: number; back?: number; lay?: number; wave?: number; phase?: number; from?: number; off?: number } = {}): V3[] {
+  const { points = 7, back = 0.3, lay = 0.012, wave = 0, phase = 0, from = 0, off = 0 } = o;
   const crest = skin.top(x0, 0);
   const line: V3[] = [];
   for (let i = 0; i < points; i++) {
@@ -242,7 +242,7 @@ function drape(skin: Skin, x0: number, side: number, length: number, o: { points
     const x = x0 - back * s + wave * Math.sin(s * 46 + phase) * Math.min(1, s * 9);
     const y = crest + 0.008 * Math.sin(over * Math.PI * 0.6) - Math.max(0, s - 0.012);
     const wall = Math.max(0, skin.side(x, y, side > 0));
-    line.push(v3(x, y, side * (Math.max(0.003 + 0.02 * over, wall) + lay * over + wave * 0.35 * Math.sin(s * 38 + phase * 2) * over)));
+    line.push(v3(x, y, side * (Math.max(0.003 + 0.02 * over, wall) + lay * over + off * s + wave * 0.35 * Math.sin(s * 38 + phase * 2) * over)));
   }
   return line;
 }
@@ -269,6 +269,9 @@ function growMane(style: ManeId, skin: Skin, cards: Shaper, solids: Shaper, hair
   };
   switch (style) {
     case 'loose':
+      // Under the sculpted locks a full head of hair: a long layer against the neck, a finer one over it, wisps along the crest
+      fall(150, (i) => (i % 13 === 0 ? -RIGHT : RIGHT), (k) => lerp(0.17, 0.27, Math.sin(k * Math.PI)), 0.046, { points: 9, back: 0.3, lay: 0.012, wave: 0.005, off: 0.14 }, 0.75);
+      fall(130, (i) => (i % 7 === 0 ? -RIGHT : RIGHT), (k) => lerp(0.13, 0.23, Math.sin(k * Math.PI)), 0.03, { points: 9, back: 0.42, lay: 0.022, wave: 0.009, off: 0.2 }, 1);
       break;
     case 'wavy':
       fall(150, (i) => (i % 9 === 0 ? -RIGHT : RIGHT), (k) => lerp(0.21, 0.27, Math.sin(k * Math.PI)), 0.044, { points: 11, back: 0.26, lay: 0.02, wave: 0.012 }, 0.85, 1);
@@ -280,16 +283,16 @@ function growMane(style: ManeId, skin: Skin, cards: Shaper, solids: Shaper, hair
       fall(130, (i) => (i % 8 === 0 ? -RIGHT : RIGHT), () => 0.072, 0.036, { points: 5, back: 0.4, lay: 0.012 }, 0.25, 0.8);
       break;
     case 'roached':
-      for (let i = 0; i < 300; i++) {
-        const k = (i + rnd()) / 300;
+      for (let i = 0; i < 520; i++) {
+        const k = (i + rnd()) / 520;
         const x = at(k);
-        const z = (rnd() - 0.5) * 0.022;
+        const z = (rnd() + rnd() - 1) * 0.015;
         const y = skin.top(x, 0) - 0.008;
         const h = 0.072 * (0.8 + 0.3 * rnd()) * Math.min(1, 0.45 + 5 * k, 0.55 + 7 * (1 - k));
-        const lean = 0.35 + 0.25 * rnd();
+        const lean = 0.12 + 0.2 * rnd();
         const line = [0, 0.5, 1].map((q) => v3(x - lean * h * q, y + h * q, z * (1 + 1.6 * q)));
         const turn = rnd() * 1.2 - 0.6;
-        cards.card(line, v3(Math.cos(turn), 0.3, Math.sin(turn)).normalize(), 0.02 + 0.008 * rnd(), root(x), rnd, 0.16, 1, v3(-0.2, 0.75, Math.sign(z) * 0.6).normalize());
+        cards.card(line, v3(Math.cos(turn), 0.3, Math.sin(turn)).normalize(), 0.011 + 0.006 * rnd(), root(x), rnd, 0.1, 1, v3(-0.2, 0.75, Math.sign(z) * 0.6).normalize());
       }
       break;
     case 'braids':
@@ -633,7 +636,6 @@ export function turnOut(
   charm?: { style: CharmStyle; primary: string; accent: string }
 ): Turnout | null {
   const natural = look.mane === 'loose' && look.forelock === 'normal';
-  if (natural && !charm) return null;
   const skin = skinOf(geometries.body0);
   const cards = new Shaper();
   const solids = new Shaper();
@@ -641,7 +643,7 @@ export function turnOut(
   const tie = new THREE.Color(TIES[look.tie].hex);
   // Plaited hair lies tight and catches more light than loose hair
   const plait = hair.clone().lerp(new THREE.Color('#6b5646'), 0.16);
-  if (!natural) {
+  {
     keep(geometries.hair, cards, (tail, head) => tail || (head ? look.forelock === 'normal' : look.mane === 'loose'));
     growMane(look.mane, skin, cards, solids, plait, tie, rnd);
     if (look.forelock !== 'normal') growForelock(look.forelock, skin, cards, solids, plait, tie, rnd);
@@ -649,7 +651,7 @@ export function turnOut(
   if (charm) addCharm(charm.style, skin, solids, new THREE.Color(charm.primary), new THREE.Color(charm.accent), rnd);
   const sphere = geometries.hair.boundingSphere!;
   return {
-    hair: natural ? geometries.hair : cards.geometry(sphere),
+    hair: cards.geometry(sphere),
     solids: solids.count > 0 ? { geometry: solids.geometry(sphere), material: plaitMaterial(u) } : null,
   };
 }
