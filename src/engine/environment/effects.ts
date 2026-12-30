@@ -129,12 +129,15 @@ export class TrackEffects {
 
     const clodCount = Math.round(420 * detail);
     this.clods = Array.from({ length: clodCount }, blank);
-    const clodGeo = new THREE.IcosahedronGeometry(1, 0);
+    const clodGeo = new THREE.IcosahedronGeometry(1, detail > 0.5 ? 2 : 1);
     const cp = clodGeo.getAttribute('position');
     for (let i = 0; i < cp.count; i++) {
-      const k = 0.75 + 0.45 * Math.abs(Math.sin(cp.getX(i) * 9 + cp.getY(i) * 5 + cp.getZ(i) * 7));
+      const [x, y, z] = [cp.getX(i), cp.getY(i), cp.getZ(i)];
+      // A torn-off lump: broken lobes, and crumbs along every edge
+      const k = 0.72 + 0.3 * Math.abs(Math.sin(x * 3.1 + y * 2.3 + 1)) + 0.2 * Math.sin(y * 5.7 + z * 4.1) + 0.16 * Math.sin(x * 11 + z * 13) * Math.sin(y * 12);
       cp.setXYZ(i, cp.getX(i) * k, cp.getY(i) * k * 0.7, cp.getZ(i) * k);
     }
+    clodGeo.computeVertexNormals();
     const clodMat = new THREE.MeshLambertMaterial();
     clodMat.onBeforeCompile = (shader) => {
       shader.uniforms.uNear = this.clodNear;
@@ -216,9 +219,10 @@ export class TrackEffects {
           depthWrite: false,
           uniforms: this.rainUniforms,
           vertexShader: /* glsl */ `
-            attribute vec3 iRnd; uniform float uTime, uAmount, uSnow, uGust; uniform vec3 uTravel; varying float vA;
+            attribute vec3 iRnd; uniform float uTime, uAmount, uSnow, uGust; uniform vec3 uTravel; varying float vA; varying vec4 vS;
             void main() {
-              vec3 box = vec3(26.0, 13.0, 26.0);
+              vS = vec4(0.0);
+              vec3 box = mix(vec3(26.0, 13.0, 26.0), vec3(17.0, 9.0, 17.0), uSnow);
               vec3 v = mix(vec3(1.2 + 3.4 * uGust, -11.5 - iRnd.x * 3.0, 0.5 + 1.8 * uGust), vec3(0.9 + sin(iRnd.y * 40.0) * 0.5, -1.25 - iRnd.x * 0.7, 0.5), uSnow);
               if (uSnow < 0.5 && iRnd.x < 0.3) {
                 // What the drops do where they land: a crown of water that jumps up and is gone
@@ -232,16 +236,39 @@ export class TrackEffects {
                 return;
               }
               vec3 p = mod(iRnd * box + v * uTime - cameraPosition, box) - box * 0.5 + cameraPosition;
+              float far = distance(p, cameraPosition);
+              if (uSnow > 0.5) {
+                // A flake flutters; the open shutter draws it out along its path past the lens, and close by it is out of focus
+                p += vec3(sin(uTime * 2.1 + iRnd.x * 60.0), 0.4 * sin(uTime * 3.3 + iRnd.z * 50.0), cos(uTime * 1.7 + iRnd.y * 70.0)) * 0.16;
+                float r = (0.011 + 0.024 * iRnd.y * iRnd.y) * (1.0 + 1.8 * smoothstep(3.5, 0.8, far));
+                vec4 a = viewMatrix * vec4(p, 1.0), b = viewMatrix * vec4(p + (uTravel - v) * 0.0065, 1.0);
+                vec2 dir = b.xy - a.xy; float len = length(dir); dir = len > 1e-4 ? dir / len : vec2(0.0, 1.0);
+                float along = position.y * (len + 2.0 * r) - r;
+                a.xy += dir * along + vec2(dir.y, -dir.x) * position.x * 2.0 * r;
+                vS = vec4(position.x * 2.0 * r, along, len, r);
+                vA = step(iRnd.z, uAmount) * smoothstep(0.45, 1.1, far) * mix(1.9, 0.9, smoothstep(3.0, 0.8, far)) * sqrt(2.0 * r / (len + 2.0 * r)) * (1.0 - smoothstep(6.5, 8.5, far));
+                gl_Position = projectionMatrix * a;
+                return;
+              }
               // What the eye sees is the drop's path past the moving lens
-              vec3 up = -(v - uTravel) * mix(0.034, 0.004, uSnow);
-              up += normalize(up + 1e-5) * 0.028 * uSnow;
+              vec3 up = -(v - uTravel) * 0.034;
               vec3 toCam = normalize(cameraPosition - p);
-              vec3 side = normalize(cross(up, toCam)) * mix(0.011, 0.04 + 0.03 * iRnd.y, uSnow);
+              vec3 side = normalize(cross(up, toCam)) * 0.011;
               // A drop right at the lens would cross the picture as a white bar
-              vA = step(iRnd.z, uAmount) * mix(position.y, 2.1, uSnow) * smoothstep(0.9, 2.4, distance(p, cameraPosition));
+              vA = step(iRnd.z, uAmount) * position.y * smoothstep(0.9, 2.4, far);
               gl_Position = projectionMatrix * viewMatrix * vec4(p + side * position.x + up * position.y, 1.0);
             }`,
-          fragmentShader: `varying float vA; void main() { if (vA < 0.01) discard; gl_FragColor = vec4(0.82, 0.87, 0.93, vA * 0.38); }`,
+          fragmentShader: /* glsl */ `
+            varying float vA; varying vec4 vS;
+            void main() {
+              if (vA < 0.01) discard;
+              float a = vA * 0.38; vec3 c = vec3(0.82, 0.87, 0.93);
+              if (vS.w > 0.0) {
+                float d = length(vec2(vS.x, vS.y - clamp(vS.y, 0.0, vS.z))) / vS.w;
+                a = min(0.95, vA * 0.62 * (1.0 - smoothstep(0.25, 1.0, d))); c = vec3(0.93, 0.95, 0.99);
+              }
+              gl_FragColor = vec4(c, a);
+            }`,
         })
       );
       this.rainMesh.frustumCulled = false;

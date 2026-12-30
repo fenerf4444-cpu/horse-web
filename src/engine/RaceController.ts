@@ -15,6 +15,9 @@ import { RaceSimulationEngine } from './RaceSimulationEngine';
 const _dir = new Vector3();
 
 /** Runs the race for one frame at a time: the simulation, everything that is heard of it and the race caller. */
+/** From the press to the stick on the quarter, as the rig swings it. */
+const WHIP_LANDS_MS = 270;
+
 export class RaceController {
   public readonly sim: RaceSimulationEngine;
   public readonly audio: SpatialAudioEngine;
@@ -102,6 +105,11 @@ export class RaceController {
 
     for (const e of this.sim.events.rideEvents) {
       if (e === 'perfect' || e === 'good' || e === 'miss') this.audio.playStroke(e, this.sim.getPlayerHorse().ride.combo);
+      else if (e === 'breath_perfect' || e === 'breath_good') this.audio.playStroke(e === 'breath_perfect' ? 'perfect' : 'good', this.sim.getPlayerHorse().ride.wind);
+      else if (e === 'deep_breath') {
+        this.audio.playDeepBreath();
+        this.audio.playHorseSnort(1, 0);
+      } else if (e === 'launch_perfect' || e === 'launch_good' || e === 'sling') this.audio.playSprintWhoosh();
       else if (e === 'balk') {
         this.audio.playHorseCall('neigh');
         camDirector.triggerShake(0.2, 0.4);
@@ -111,7 +119,8 @@ export class RaceController {
         this.audio.playSaddleCreak(0.9);
         camDirector.triggerShake(0.14, 0.3);
       } else if (e === 'threaded') this.audio.playSprintWhoosh();
-      if (e === 'perfect') buzz('beat');
+      if (e === 'perfect' || e === 'breath_perfect') buzz('beat');
+      else if (e === 'deep_breath') buzz('deep');
       else if (e === 'barged' || e === 'crowded') buzz('bump');
       else if (e === 'balk' || e === 'burnout' || e === 'foul') buzz('trouble');
     }
@@ -125,8 +134,9 @@ export class RaceController {
     // 3. Sprint whoosh, whip crack, saddle creak, snort, jockey drive cue
     if (this.sim.events.playerSprintSeq !== this.lastSprintSeq) {
       this.lastSprintSeq = this.sim.events.playerSprintSeq;
-      this.audio.playWhipCrack(1.0);
       this.audio.playSprintWhoosh();
+      // The arm goes up first; the crack comes when the stick lands
+      window.setTimeout(() => this.audio.playWhipCrack(1.0), WHIP_LANDS_MS);
       this.audio.playSaddleCreak(0.82);
       this.audio.playHorseSnort(0.92, 0);
       this.audio.playHorseCall('neigh', 1.45);

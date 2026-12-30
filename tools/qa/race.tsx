@@ -18,6 +18,9 @@ import { clipCaption } from '../../src/engine/raceNewspaper';
 import { RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
 import { CameraDirector } from '../../src/engine/CameraDirector';
 import { PostRaceModal } from '../../src/components/PostRaceModal';
+import { HORSE_IDS } from '../../src/online/protocol';
+import { onlineRaceConfig } from '../../src/online/raceConfig';
+import { RaceLink } from '../../src/online/RaceLink';
 import { PhotoFinishEntry, RaceResultSummary } from '../../src/types/game';
 
 const q = new URLSearchParams(location.search);
@@ -47,6 +50,12 @@ const cfg: any = {
   surface: q.get('surface') ?? 'dirt', weather: q.get('weather') ?? 'sunny', playerHorse: HORSES[Number(q.get('horse') ?? 1)], playerJockey: JOCKEYS[0],
   opponentCount: Number(q.get('n') ?? 9), aiDifficulty: Number(q.get('ai') ?? 0.55), seed: Number(q.get('seed') ?? 7),
 };
+// `online`: a race of ten people, all of whose horses this page rides
+if (q.has('online')) {
+  const people = ['Yeni', 'Dört Nal', 'Ayşe', 'Rüzgâr34', 'Mehmet', 'Kara Kız', null, null, null, 'Zeynep B'];
+  const card = { no: 1, seed: cfg.seed, course: 0, startAt: 8000, field: people.map((name, i) => ({ horse: HORSE_IDS[i], seat: name ? i : null, name })) };
+  Object.assign(cfg, onlineRaceConfig(new RaceLink(card, 0, 0, [], () => clock, () => {}), 0));
+}
 const settings = { ...createDefaultSettings(), adaptiveResolution: false, graphicsQuality: (q.get('q') ?? 'high') as any, announcerLanguage: (q.get('lang') ?? 'tr') as any, tempoControl: (q.get('tempo') ?? 'buttons') as any, steerControl: (q.get('steer') ?? 'buttons') as any, leftHandedMobile: q.has('left'), buttonScale: Number(q.get('size') ?? 1) };
 
 function App() {
@@ -91,8 +100,13 @@ function autopilot(h: HudSnapshot) {
   if (h.phase !== 'racing') return;
   if (h.pace) {
     const beat = c.beat();
-    if (beat < 0.08) { if (!drove) c.triggerRhythm(); drove = true; } else drove = false;
-    if (h.tempo) c.setTempo(!h.pace.stretch ? (h.stamina < (h.breathDue ?? 0) - 6 ? 'hold' : 'cruise') : (h.allOutFrom ?? 0) > h.remainingMeters ? 'all' : 'push');
+    const onBeat = beat < 0.08 && !drove;
+    drove = beat < 0.08;
+    if (onBeat && !h.tempo) c.triggerRhythm();
+    if (h.tempo) {
+      const step = !h.pace.stretch ? (h.stamina < (h.breathDue ?? 0) - 6 ? 'hold' : 'cruise') : (h.allOutFrom ?? 0) > h.remainingMeters ? 'all' : 'push';
+      if (onBeat || step !== h.tempo) c.setTempo(step);
+    }
     c.setEasePace(!h.pace.stretch && h.pace.effort > h.pace.high);
   }
   c.setJoystickSteer(h.blockedAhead ? (h.freeSide === 'left' ? -0.8 : 0.8) : h.lane > 2.2 ? (courseFor(hippo, cfg.surface).clockwise ? 0.35 : -0.35) : 0);

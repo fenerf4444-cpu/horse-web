@@ -19,8 +19,8 @@ const Choice = <T extends string | number>({ label, value, options, onPick }: { 
 );
 
 const HOW = {
-  buttons: 'Dört tuş: Bastır, İt, Rahat, Topla. Seçtiğin tempo sen değiştirene kadar sürer.',
-  rhythm: 'Halka kapanınca Sür’e dokun. Ritmi tutan daha hızlı gider.',
+  buttons: 'Dört tuş: Bastır, İt, Rahat, Topla. Seçtiğin tempo sürer. Üstündeki halka kapanırken aynı tuşa dokun; üst üste üç doğru dokunuş halkayı doldurur, at derin nefes alıp hızlanır.',
+  rhythm: 'Halka kapanınca Sür’e dokun. Ritmi tutan daha hızlı gider, atı da daha iyi nefes alır.',
 } as const;
 
 /** How the horse is ridden. The same card is in the settings and in the pause menu, and takes effect at once. */
@@ -38,6 +38,7 @@ export const ControlsPanel: React.FC<{ settings: GameSettings; onChange: (next: 
       <Choice label="Tuş boyu" value={settings.buttonScale} options={[[0.85, 'Küçük'], [1, 'Normal'], [1.15, 'Büyük']]} onPick={(buttonScale) => set({ buttonScale })} />
       <Choice label="Tempo tuşları" value={settings.leftHandedMobile ? 'left' : 'right'} options={[['right', 'Sağda'], ['left', 'Solda']]} onPick={(side) => set({ leftHandedMobile: side === 'left' })} />
       <Choice label="Koşu sırası şeridi" value={settings.orderStrip ? 'on' : 'off'} options={[['on', 'Göster'], ['off', 'Gizle']]} onPick={(v) => set({ orderStrip: v === 'on' })} />
+      <Choice label="Biniciler üstünde isimler" value={settings.nameTags !== false ? 'on' : 'off'} options={[['on', 'Göster'], ['off', 'Gizle']]} onPick={(v) => set({ nameTags: v === 'on' })} />
     </div>
   );
 };

@@ -8,7 +8,7 @@ const NEAR = 2.2;
 const FAR = 13;
 /** Metres of ground left and right of the one in front that the spray covers. */
 const WIDTH = 1.35;
-const SIZE = 256;
+const SIZE = 512;
 /** Share of the goggles that may be covered before the rider pulls the dirty pair down. */
 const FULL = 0.2;
 const WIPE_SEC = 0.32;
@@ -64,6 +64,10 @@ export class Kickback {
   /** True during the one update in which the rider reaches for the goggles. */
   changed = false;
   private readonly g: CanvasRenderingContext2D;
+  /** Width of the picture over its height: grains stay round on a tall phone. */
+  aspect = 1;
+  /** Hoof water on the glass right now, 0..1. */
+  splash = 0;
   private cover = 0;
   private wipe = 0;
   private worn = 0;
@@ -85,17 +89,22 @@ export class Kickback {
   }
 
   clear() {
-    if (this.cover === 0 && this.haze === 0) return;
+    if (this.cover === 0 && this.haze === 0 && this.splash === 0) return;
     this.g.clearRect(0, 0, SIZE, SIZE);
+    this.splash = 0;
     this.cover = this.haze = this.wipe = this.worn = 0;
     this.texture.needsUpdate = true;
   }
 
-  update(dt: number, spray: number, wetness: number, rain: number) {
+  /** `pairs`: the rider can pull a dirty pair down; a camera beside the track has only one glass. */
+  update(dt: number, spray: number, wetness: number, rain: number, pairs = true) {
     this.hits.length = 0;
     this.changed = false;
     this.haze += (spray - this.haze) * Math.min(1, dt * (spray > this.haze ? 5 : 2.2));
     this.worn += dt;
+    const water = spray * Math.min(1, Math.max(0, wetness - 0.3) * 1.6);
+    this.splash += (water - this.splash) * Math.min(1, dt * (water > this.splash ? 6 : 1.6));
+    if (this.splash < 0.005) this.splash = 0;
     if (this.wipe > 0) {
       const from = 1 - this.wipe / WIPE_SEC;
       this.wipe = Math.max(0, this.wipe - dt);
@@ -134,7 +143,7 @@ export class Kickback {
       }
       this.texture.needsUpdate = true;
     }
-    if (this.cover > FULL && this.worn > PAIR_SEC) {
+    if (pairs && this.cover > FULL && this.worn > PAIR_SEC) {
       this.wipe = WIPE_SEC;
       this.changed = true;
     }
@@ -150,32 +159,61 @@ export class Kickback {
     if (Math.hypot(x - 0.5, y - 0.45) < 0.2) x += x < 0.5 ? -0.26 : 0.26;
     x *= SIZE;
     y *= SIZE;
-    const blob = (bx: number, by: number, r: number, a: number) => {
-      const fill = g.createRadialGradient(bx, by, r * 0.15, bx, by, r);
-      fill.addColorStop(0, `rgba(${tone.core},${a})`);
-      fill.addColorStop(0.62, `rgba(${tone.edge},${a * 0.85})`);
-      fill.addColorStop(1, `rgba(${tone.edge},0)`);
-      g.fillStyle = fill;
+    const wide = 1 / Math.sqrt(Math.max(0.3, Math.min(2.4, this.aspect)));
+    const shade = (rgb: string, by: number) => rgb.split(',').map((v) => Math.min(255, Math.round(Number(v) * by))).join(',');
+    /** A chip with corners of its own; the light on it comes from the lens shader. */
+    const chip = (cx: number, cy: number, r: number, a: number, by: number, corners: number) => {
+      g.fillStyle = `rgba(${shade(Math.random() < 0.5 ? tone.core : tone.edge, by)},${a})`;
       g.beginPath();
-      g.arc(bx, by, r, 0, 7);
+      const turn = Math.random() * 6.28;
+      for (let i = 0; i < corners; i++) {
+        const t = turn + (i / corners) * 6.283;
+        const rr = r * (0.7 + Math.random() * 0.45);
+        g.lineTo(cx + Math.cos(t) * rr * wide, cy + (Math.sin(t) * rr) / wide);
+      }
+      g.closePath();
       g.fill();
     };
     if (mud) {
-      const r = 3 + size * 12;
-      blob(x, y, r, 0.92);
-      // It bursts outwards, away from the middle of the glass
+      const r = 5 + size * 19;
       const out = Math.atan2(y - SIZE * 0.45, x - SIZE * 0.5);
-      for (let i = 0; i < 6; i++) {
-        const a = out + (Math.random() - 0.5) * 2.4;
-        const d = r * (0.7 + Math.random() * 1.5);
-        blob(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.16 + Math.random() * 0.34), 0.85);
+      // It bursts outwards, away from the middle of the glass: a lumpy heart, fingers, and flecks beyond them
+      for (let i = 0; i < 9; i++) {
+        const a = Math.random() * 6.28;
+        const d = r * 0.42 * Math.random();
+        chip(x + Math.cos(a) * d * wide, y + (Math.sin(a) * d) / wide, r * (0.45 + Math.random() * 0.4), 0.9, 0.75 + Math.random() * 0.4, 11);
       }
-      this.cover += (r * r * 4.2) / (SIZE * SIZE);
+      for (let i = 0; i < 9; i++) {
+        const a = out + (Math.random() - 0.5) * 2.6;
+        const reach = r * (1 + Math.random() * 1.5);
+        for (let d = r * 0.6; d < reach; d += 2.4) chip(x + Math.cos(a) * d * wide, y + (Math.sin(a) * d) / wide, Math.max(0.8, r * 0.2 * (1 - d / reach) + 0.7), 0.88, 0.8 + Math.random() * 0.3, 7);
+        chip(x + Math.cos(a) * reach * wide, y + (Math.sin(a) * reach) / wide, 1 + Math.random() * r * 0.14, 0.9, 0.9, 8);
+      }
+      for (let i = 0; i < 14; i++) {
+        const a = out + (Math.random() - 0.5) * 3.4;
+        const d = r * (1.3 + Math.random() * 2.6);
+        chip(x + Math.cos(a) * d * wide, y + (Math.sin(a) * d) / wide, 0.7 + Math.random() * 1.6, 0.85, 0.8 + Math.random() * 0.4, 6);
+      }
+      this.cover += (r * r * 4) / (SIZE * SIZE);
     } else {
-      const grains = 5 + Math.round(size * 16);
-      const wide = 10 + size * 30;
-      for (let i = 0; i < grains; i++) blob(x + (Math.random() - 0.5) * wide * 2, y + (Math.random() - 0.5) * wide * 1.4, 0.8 + Math.random() ** 3 * 3.6, 0.8);
-      this.cover += (grains * 9) / (SIZE * SIZE);
+      // A handful of sand: a film of dust, hundreds of fine grains, a few real chips
+      const reach = 26 + size * 74;
+      const film = g.createRadialGradient(0, 0, 0, 0, 0, reach);
+      film.addColorStop(0, `rgba(${tone.edge},${0.10 + size * 0.14})`);
+      film.addColorStop(1, `rgba(${tone.edge},0)`);
+      g.save();
+      g.translate(x, y);
+      g.scale(wide, 1 / wide);
+      g.fillStyle = film;
+      g.fillRect(-reach, -reach, reach * 2, reach * 2);
+      g.restore();
+      const grains = 34 + Math.round(size * 90);
+      for (let i = 0; i < grains; i++) {
+        const a = Math.random() * 6.28;
+        const d = reach * Math.random() ** 0.8;
+        chip(x + Math.cos(a) * d * wide, y + (Math.sin(a) * d) / wide, 0.6 + Math.random() ** 5 * 3.4, 0.7 + Math.random() * 0.3, 0.55 + Math.random() * 0.9, 5 + (i % 3));
+      }
+      this.cover += (grains * 5) / (SIZE * SIZE);
     }
     this.texture.needsUpdate = true;
     this.hits.push({ size, mud });

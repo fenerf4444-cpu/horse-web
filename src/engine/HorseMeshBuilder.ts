@@ -7,7 +7,7 @@ import {
   createHairMaterial,
   createHoodMaterial,
   createJockeyMaterial,
-  createLeatherMaterial,
+  createLeatherMaterial, makeFlexible,
   createNumberClothTexture,
   createRigUniforms,
   createWrapMaterial,
@@ -282,6 +282,11 @@ interface RigState {
   swapT: number;
   whipCount: number;
   whipKick: number;
+  /** Left and right whip: where it is held, the way it points at rest, and how far the tip lags behind. */
+  sticks: { uGrip: { value: THREE.Vector3 }; uShaft: { value: THREE.Vector3 }; uFlex: { value: THREE.Vector3 } }[];
+  stickAim: THREE.Vector3;
+  flex: THREE.Vector3;
+  flexV: THREE.Vector3;
   dirt: number;
   attach: (() => void) | null;
   /** The rider's own hands, made the first time somebody looks through these eyes. */
@@ -310,6 +315,36 @@ function placeChild(s: RigState, child: number) {
 }
 
 /** Two-bone IK. Root position must already be in s.pos[a]; writes rotations of a & b and positions of b & c */
+/** One stroke, and the share of it after which the stick lands. */
+const WHIP_SEC = 0.6;
+const CONTACT = 0.46;
+/**
+ * The stroke as riders do it: the hand slips back off the rein and pulls the stick through, the arm swings up behind the
+ * shoulder, the elbow leads it down and the wrist snaps it onto the quarter; it springs off and the hand finds the rein again.
+ * Per moment: hand from the hips (forwards, up, out), and the way the stick points.
+ */
+const STROKE: readonly { at: number; hand: readonly [number, number, number]; stick: readonly [number, number, number] }[] = [
+  { at: 0, hand: [0.36, 0.2, 0.26], stick: [-0.9, 0.35, 0.2] },
+  { at: 0.12, hand: [0.2, 0.36, 0.42], stick: [-0.62, 0.76, 0.18] },
+  { at: 0.3, hand: [-0.04, 0.62, 0.5], stick: [-0.12, 0.98, 0.16] },
+  { at: 0.36, hand: [-0.06, 0.56, 0.52], stick: [-0.05, 0.99, 0.2] },
+  { at: CONTACT, hand: [-0.18, 0.02, 0.43], stick: [-0.93, -0.35, -0.1] },
+  { at: 0.52, hand: [-0.19, -0.01, 0.42], stick: [-0.91, -0.42, -0.08] },
+  { at: 0.64, hand: [-0.08, 0.2, 0.45], stick: [-0.93, 0.2, 0.28] },
+  { at: 1, hand: [0.36, 0.2, 0.26], stick: [-0.96, 0.2, 0.12] },
+];
+function strokeAt(w: number, sd: number, high: number, hand: THREE.Vector3, stick: THREE.Vector3) {
+  let i = 1;
+  while (i < STROKE.length - 1 && w > STROKE[i].at) i++;
+  const [a, b] = [STROKE[i - 1], STROKE[i]];
+  const k = clamp((w - a.at) / (b.at - a.at), 0, 1);
+  // The way down gathers speed to the last; everything else eases in and out
+  const e = b.at === CONTACT ? k * k : k * k * (3 - 2 * k);
+  const lift = high * 0.1 * smooth(0.1, 0.3, w) * (1 - smooth(0.36, CONTACT, w));
+  hand.set(lerp(a.hand[0], b.hand[0], e) - lift * 0.6, lerp(a.hand[1], b.hand[1], e) + lift, lerp(a.hand[2], b.hand[2], e) * sd);
+  stick.set(lerp(a.stick[0], b.stick[0], e), lerp(a.stick[1], b.stick[1], e), lerp(a.stick[2], b.stick[2], e) * sd).normalize();
+}
+
 function solveLimb(s: RigState, a: number, b: number, c: number, target: THREE.Vector3, pole: THREE.Vector3) {
   const t = s.t!;
   const l1 = t.bind[a].distanceTo(t.bind[b]);
@@ -449,6 +484,8 @@ function poseOwnHands(s: RigState, on: boolean) {
   });
 }
 
+const _hand = new THREE.Vector3();
+const _stick = new THREE.Vector3();
 const _r = new THREE.Vector3();
 const _r2 = new THREE.Vector3();
 const _bits = [new THREE.Vector3(), new THREE.Vector3()] as const;
@@ -483,7 +520,12 @@ function poseSaddleView(s: RigState, on: boolean, dt: number, time: number, phas
     free: s.free,
     stroke: s.whipT,
     stickHand: s.whipSide,
-    follow: (out, bind) => {
+    follow: (out, bind, skin) => {
+      if (skin) {
+        out.set(0, 0, 0);
+        skin.bone.forEach((bone, k) => skin.share[k] > 0 && out.addScaledVector(carried(_r, bind, bone), skin.share[k]));
+        return out;
+      }
       let i = chain.length - 1;
       while (i > 0 && bind.x < from[i]) i--;
       // The skin of the neck is shared between two neighbouring bones around every joint
@@ -513,8 +555,8 @@ export function buildHorseRig(
   const ownGeometries: THREE.BufferGeometry[] = [];
   const look = horse.look ?? NATURAL;
   /** Cut or plaited: the rider sees the same mane as everybody else, not loose locks. */
-  const tied = !['loose', 'wavy', 'parted'].includes(look.mane);
-  u.uManePaint.value = tied || look.mane === 'parted' ? 0 : 1;
+  const tied = !['loose', 'wavy', 'parted', 'short'].includes(look.mane);
+  u.uManePaint.value = tied || look.mane === 'parted' || look.mane === 'short' ? 0 : 1;
   const root = new THREE.Group();
   const bodyPivot = new THREE.Group();
   root.add(bodyPivot);
@@ -617,6 +659,10 @@ export function buildHorseRig(
     swapT: 1,
     whipCount: -1,
     whipKick: 0,
+    sticks: [0, 1].map(() => ({ uGrip: { value: new THREE.Vector3() }, uShaft: { value: new THREE.Vector3(-1, 0, 0) }, uFlex: { value: new THREE.Vector3() } })),
+    stickAim: new THREE.Vector3(-1, 0, 0),
+    flex: new THREE.Vector3(),
+    flexV: new THREE.Vector3(),
     dirt: 0,
     attach: null,
     own: null,
@@ -627,7 +673,7 @@ export function buildHorseRig(
     },
     view: null,
     makeView: () => {
-      const view = createSaddleView(state.t!.data.geometries.body0, maneColor(horse), jockey.silkPrimary);
+      const view = createSaddleView(state.t!.data.geometries.body0, maneColor(horse), jockey.silkPrimary, look.mane === 'short' ? 0.5 : 1);
       view.looseMane(!tied);
       bodyPivot.add(view.group);
       return view;
@@ -703,9 +749,20 @@ export function buildHorseRig(
         add('wraps', createWrapMaterial(gear.leg_wraps?.primaryColor ?? '#ecece6', gear.leg_wraps?.accentColor ?? jockey.silkPrimary, u), false)
       );
     }
-    state.meshes.whipL = add('whipL', leather, false);
-    state.meshes.whipR = add('whipR', leather, false);
-    state.meshes.whipL.visible = false;
+    for (const [i, side] of (['L', 'R'] as const).entries()) {
+      const at = t.data.geometries[`whip${side}`].getAttribute('position');
+      const stick = state.sticks[i];
+      stick.uGrip.value.copy(t.bind[t.index[`jha${side}`]]);
+      let far = 0;
+      for (let v = 0; v < at.count; v++) {
+        _v.fromBufferAttribute(at, v).sub(stick.uGrip.value);
+        if (_v.length() > far) stick.uShaft.value.copy(_v).normalize();
+        far = Math.max(far, _v.length());
+      }
+      const mat = makeFlexible(createLeatherMaterial(gear.bridle?.accentColor ?? jockey.silkSecondary, bridleHex, u), stick);
+      state.meshes[`whip${side}`] = add(`whip${side}`, mat, true);
+    }
+    state.meshes.whipL!.visible = false;
   };
   state.attach = attach;
   attach();
@@ -802,8 +859,8 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   s.whipCount = count;
   if (s.whipT < 1) {
     const before = s.whipT;
-    s.whipT = Math.min(1, s.whipT + dt / 0.58);
-    if (before < 0.55 && s.whipT >= 0.55) s.whipKick = 1;
+    s.whipT = Math.min(1, s.whipT + dt / WHIP_SEC);
+    if (before < CONTACT && s.whipT >= CONTACT) s.whipKick = 1;
   } else if (s.taunt < 0.05) {
     const side = p.whipSide === 'left' ? -1 : 1;
     if (side !== s.whipSide && s.swapT >= 1) s.swapT = 0;
@@ -944,7 +1001,9 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     const wave = Math.sin(TAU * p.stridePhase - i * 0.85) * 0.10 * i * 0.6 * stream;
     const idle = Math.sin(time * 1.1 + s.seed - i * 0.5) * 0.05 * i * (1 - stream);
     pitch[b] = -stream * (0.42 + 0.17 * i) + wave + pitch[ix.pelvis] * 0.4 - prance * 0.5 + shiver * 0.12 * Math.sin(time * 20 + i);
-    yaw[b] = s.sway * (0.4 + 0.25 * i) + idle * 2 + Math.sin(time * 3.1 + i) * 0.03 * i * stream;
+    // A swish of the tail answers the stick
+    pitch[b] -= 0.1 * i * s.whipKick * Math.sin(s.whipKick * 9);
+    yaw[b] = s.whipKick * 0.16 * i * Math.sin(s.whipKick * 11) + s.sway * (0.4 + 0.25 * i) + idle * 2 + Math.sin(time * 3.1 + i) * 0.03 * i * stream;
   }
 
   const setRot = (i: number) => {
@@ -1028,7 +1087,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   const jp = ix.jpel;
   const greet = Math.abs(s.greet);
   const greetSide = s.greet < 0 ? -1 : 1;
-  const upright = clamp(0.52 - s.lean + s.habit.crouch * s.move, -0.42, 0.5) * (1 - cel) * (1 - stand);
+  const upright = clamp(0.52 - 0.26 * s.move * (1 - s.rein) - s.lean + s.habit.crouch * s.move, -0.42, 0.5) * (1 - cel) * (1 - stand);
   s.pos[jp].copy(t.bind[jp]);
   s.pos[jp].y += s.seatY + 0.03 * cel + upright * 0.05 - s.sprint * 0.05 - 0.024 * drive * beat - s.rein * 0.03 * (1 - stand) + stand * 0.045;
   s.pos[jp].x += saddleDx * 0.6 - s.rein * 0.05 * (1 - stand) - upright * 0.03 + 0.042 * drive * beat - cel * 0.02 + stand * 0.03;
@@ -1044,7 +1103,8 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   const back = rider === 'lookback' ? act * Math.sin(Math.PI * clamp((s.sinceHome - 2) / 4, 0, 1)) * (s.seed % 2 < 1 ? 1 : -1) : 0;
   const torso =
     upright + horsePitch * 0.25 + cel * 0.34 - hug * 1.3 - slump * 0.3 + 0.12 * drive * beat + s.rein * 0.2 * (1 - stand) - 0.08 * s.sprint * (1 - cel) + stand * 0.5 + breath - greet * 0.06;
-  const twist = s.whipT < 1 ? s.whipSide * Math.sin(Math.min(1, s.whipT * 1.7) * Math.PI) * 0.44 : 0;
+  // The shoulders open with the arm and close through the stroke
+  const twist = s.whipT < 1 ? s.whipSide * (0.5 * smooth(0.04, 0.28, s.whipT) * (1 - smooth(0.36, CONTACT + 0.02, s.whipT)) - 0.16 * smooth(0.4, 0.52, s.whipT) * (1 - smooth(0.6, 0.95, s.whipT))) : 0;
   const tauntTwist = s.taunt * s.tauntSide * 0.32 + glance * 0.3 + s.greet * 0.34 + back * 0.5;
   const setJ = (name: string, pz: number, yw: number, rx = 0) => {
     const i = ix[name];
@@ -1109,7 +1169,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     const hd = ix[`jha${side}`];
     placeChild(s, ua);
     _target.subVectors(t.bind[hd], t.bind[neck]).applyQuaternion(s.rot[neck]).add(s.pos[neck]);
-    _target.x += -0.075 + 0.125 * drive * beat + 0.045 * s.sprint * (1 - stand) - s.rein * 0.14 * (1 - stand) - stand * 0.13;
+    _target.x += -0.075 + 0.14 * drive * beat + 0.022 * s.move * Math.sin(swing) + 0.045 * s.sprint * (1 - stand) - s.rein * 0.14 * (1 - stand) - stand * 0.13;
     _target.y += 0.062 + 0.012 * drive * beat + s.rein * 0.05 * (1 - stand) + upright * 0.03 + stand * 0.05;
     if (s.swapT < 1) _target.z -= sd * 0.06 * Math.sin(Math.PI * s.swapT);
     // Hands close together and well up the neck: a short rein
@@ -1129,20 +1189,15 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     }
     let handZ = 0;
     let handX = 0;
+    let high = 0;
     let free = 0;
     const active = s.whipT < 1 && s.whipSide === sd;
     if (active) {
-      // wind-up → crack on the quarter → follow through back to the reins
       const w = s.whipT;
-      const up = smooth(0, 0.34, w) * (1 - smooth(0.40, 0.56, w));
-      const hit = smooth(0.40, 0.56, w) * (1 - smooth(0.66, 1, w));
-      _v2.set(s.pos[jp].x + 0.16 - 0.1 * s.habit.whip, s.pos[jp].y + 0.5 + 0.14 * s.habit.whip, (0.46 + 0.1 * s.habit.whip) * sd);
-      _target.lerp(_v2, up);
-      _v2.set(s.pos[jp].x - 0.24, s.pos[jp].y - 0.08, 0.42 * sd);
-      _target.lerp(_v2, hit);
-      handZ = -1.35 * up + 0.72 * hit;
-      handX = sd * 0.15 * hit;
-      free = Math.min(1, (up + hit) * 1.6);
+      free = smooth(0, 0.12, w) * (1 - smooth(0.7, 1, w));
+      strokeAt(w, sd, s.habit.whip, _hand, _stick);
+      _target.lerp(_hand.add(_v2.set(s.pos[jp].x, s.pos[jp].y, 0)), free);
+      high = smooth(0.08, 0.28, w) * (1 - smooth(0.38, 0.6, w));
     } else if (s.taunt > 0.02 && s.tauntSide === sd) {
       const wag = Math.sin(time * 12) * 0.05;
       _v2.set(s.pos[ix.jch].x + 0.10, s.pos[ix.jch].y + 0.10 + wag, 0.60 * sd);
@@ -1202,13 +1257,34 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     }
     s.free[at] = free;
     const spread = s.taunt + greet + cel;
-    solveLimb(s, ua, ix[`jfa${side}`], hd, _target, _pole.set(-0.42, -0.72, (0.46 + s.habit.elbow * (1 - free) * s.move + 0.3 * free * Math.min(1, spread)) * sd).clone());
+    solveLimb(s, ua, ix[`jfa${side}`], hd, _target, _pole.set(-0.42 - 0.5 * high, -0.72 + 0.75 * high, (0.46 + 0.4 * high + s.habit.elbow * (1 - free) * s.move + 0.3 * free * Math.min(1, spread)) * sd).clone());
     // The fist lines up with the rein, not with the forearm
     _q.setFromAxisAngle(Z_AXIS, clamp(pitch[neck] * 0.7 + 0.05 * drive * beat - stand * 0.12, -0.5, 0.5));
     s.rot[hd].copy(s.rot[ix[`jfa${side}`]]).slerp(_q, 0.72 * (1 - free));
     if (handZ !== 0 || handX !== 0) {
       _q2.setFromEuler(_e.set(handX, 0, handZ, 'XYZ'));
       s.rot[hd].slerp(_q2, 0.75);
+    }
+    if (active) {
+      // The wrist turns the stick, whatever the forearm does
+      const stick = s.sticks[at];
+      s.rot[hd].slerp(_q2.setFromUnitVectors(stick.uShaft.value, _stick), free);
+      // A light shaft lags behind a quick hand, whips past it when the hand stops, and quivers out
+      const now = _stick.copy(stick.uShaft.value).applyQuaternion(s.rot[hd]);
+      const h = clamp(dt, 0.001, 0.034);
+      if (dt > 0) s.flexV.addScaledVector(_v2.subVectors(now, s.stickAim), -9 * free);
+      s.stickAim.copy(now);
+      for (let n = 0; n < 4; n++) {
+        s.flexV.addScaledVector(s.flex, (-2600 * h) / 4).multiplyScalar(Math.exp((-22 * h) / 4));
+        s.flex.addScaledVector(s.flexV, h / 4);
+      }
+      s.flex.clampLength(0, 0.17);
+      stick.uFlex.value.copy(s.flex).applyQuaternion(_q2.copy(s.rot[hd]).invert());
+    } else if (s.whipSide === sd) {
+      s.stickAim.copy(s.sticks[at].uShaft.value).applyQuaternion(s.rot[hd]);
+      s.flex.multiplyScalar(0.8);
+      s.flexV.set(0, 0, 0);
+      s.sticks[at].uFlex.value.copy(s.flex);
     }
   }
   poseReins(s, dt);

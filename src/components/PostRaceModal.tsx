@@ -12,6 +12,7 @@ import { OnBack } from '../utils/backStack';
 import { shareFile } from '../utils/platform';
 import { formatRaceTime, formatTurfMargin } from '../utils/timeFormat';
 import { NewspaperTab } from './NewspaperTab';
+import { RidingSkillsCard } from './RidingSkillsCard';
 import { FilmMaker, ShareClip } from './ShareClip';
 import './postRace.css';
 
@@ -287,6 +288,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                   <Fact label="Omuz teması" value={summary.contactCount} />
                 </dl>
               </section>
+              {drive?.skills && <RidingSkillsCard skills={drive.skills} />}
               {drive && (
                 <section className="prz-card">
                   <h2>Jokey puanın</h2>
