@@ -31,7 +31,8 @@ const CAMERA_ICONS: Record<string, LucideIcon> = { director: Clapperboard, follo
 const LIVE_CAMERAS = ['director', 'follow', 'jockey', 'tv', 'drone'] as const;
 
 /** What the tempo gauge is telling the rider, in a few words. */
-function tempoText(p: NonNullable<HudSnapshot['pace']>, driveReady: boolean, short: number): { text: string; tone: string } {
+function tempoText(p: NonNullable<HudSnapshot['pace']>, driveReady: boolean, short: number, waiting: boolean): { text: string; tone: string } {
+  if (p.stretch && waiting) return { text: 'Nefesin kalan metreye yetince Sür’ü basılı tut: atak!', tone: 'low' };
   if (p.stretch && short > 25) return { text: `Bu hızla nefes ${Math.round(short / 10) * 10} m kala biter`, tone: 'warn' };
   if (p.stretch) return driveReady ? { text: 'Nefesin bitişe yeter, kamçıla!', tone: 'go' } : { text: 'Ritimle sür! Kamçıyı beklet', tone: 'warn' };
   if (p.revolution) return { text: 'Akıştasın! Nefes korunuyor', tone: 'go' };
@@ -69,10 +70,11 @@ function adviceText(hud: HudSnapshot): { text: string; tone: string } {
 
 /** The window says how much; the words say why. */
 function barText(hud: HudSnapshot): { text: string; tone: string } {
+  if (ownMoment(hud) || (hud.plan!.advice.why === 'save' && !hud.ride?.launch)) return { text: 'Nefesin kalan metreye yetince çubuğu ağzına kadar doldur: atak!', tone: 'low' };
   switch (hud.plan!.advice.why) {
     case 'spent': return { text: 'Nefesi bitti: kısa tut, dinlendir', tone: 'warn' };
     case 'breath': return { text: 'Nefes aldır: kısa tut', tone: 'warn' };
-    case 'home': return { text: 'Nefesin yeter: altına kadar doldur!', tone: 'go' };
+    case 'home': return { text: hud.ride?.launch ? 'Nefesin yeter, kamçıla!' : 'Nefesin yeter: ağzına kadar doldur!', tone: 'go' };
     case 'save': return { text: `Diri tut, atağı son ${Math.round((hud.allOutFrom ?? 0) / 10) * 10} metreye sakla`, tone: 'low' };
     case 'behind': return { text: 'Yerin daha önde: uzun tut', tone: 'low' };
     case 'ahead': return { text: 'Yerinden öndesin, rahat git', tone: 'low' };
@@ -236,6 +238,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
           <div className="lrh-title">
             <strong>{hud.introTitle}</strong>
             <span>{hud.distanceMeters} metre, {hud.totalRunners} at</span>
+            {hud.townNote && <small>{hud.townNote}</small>}
           </div>
         )}
         <button type="button" className="lrh-skip" onClick={() => ctl()?.skipIntro()}>Geç</button>
@@ -271,7 +274,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
             <img src={hud.photo.url} alt="Fotofiniş karesi" />
             {hud.photo.noses.map((n, i) => (
               <i key={n.place} className={`lrh-nose ${n.isPlayer ? 'me' : ''}`} style={{ left: `${n.x}%`, animationDelay: `${1.1 + i * 0.35}s` }}>
-                <b style={{ top: `${Math.max(4, n.y - 24 + i * 9)}%` }}>{n.number}</b>
+                <b style={{ top: `${Math.max(4, n.y - 24 + i * 9)}%` }}>{n.name}<small>{n.number}</small></b>
               </i>
             ))}
           </div>
@@ -323,7 +326,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   const steerBy = (side: number) => press(() => ctl()?.setJoystickSteer(side));
   const buttons = settings.tempoControl === 'buttons';
   const gauge = settings.tempoControl === 'gauge';
-  const tempo = !pace || !racing ? null : gauge && hud.plan ? barText(hud) : buttons && hud.plan ? adviceText(hud) : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false, hud.breathShort ?? 0);
+  const tempo = !pace || !racing ? null : gauge && hud.plan ? barText(hud) : buttons && hud.plan ? adviceText(hud) : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false, hud.breathShort ?? 0, !hud.ride?.launch);
   const ride = hud.ride;
   // Which way the breath is going, and how fast.
   const flowing = pulling ? 'fill' : pace && racing && (pace.stretch || pace.effort > pace.high || hud.isSprinting) ? 'burn' : 'hold';

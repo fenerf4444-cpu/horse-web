@@ -7,6 +7,8 @@ pip install bpy scikit-image libigl trimesh fast-simplification opencv-python-he
 cd tools/models
 # At ve jokey: src/assets/thoroughbred.bin
 for s in legs hd asm mouth jockey tack export; do python3 $s.py; done
+# Göz kapakları ve başlığın son hali (bitmiş dosyanın üzerinden)
+python3 refine.py
 # Hikaye kişileri: src/assets/people/ (--draft hızlı deneme)
 python3 people.py
 # Çevre: src/assets/race/

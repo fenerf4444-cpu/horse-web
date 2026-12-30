@@ -5,7 +5,7 @@ import dirtUrl from '../assets/audio/hoof_dirt.mp3?url';
 import turfUrl from '../assets/audio/hoof_turf.mp3?url';
 import wetUrl from '../assets/audio/hoof_wet.mp3?url';
 import packUrl from '../assets/audio/pack.mp3?url';
-import blowUrl from '../assets/audio/blow.mp3?url';
+import startUrl from '../assets/audio/start.mp3?url';
 import neighUrl from '../assets/audio/neigh.mp3?url';
 import snortUrl from '../assets/audio/snort.mp3?url';
 import whinnyUrl from '../assets/audio/whinny.mp3?url';
@@ -22,7 +22,7 @@ export const LOOP_PAD = 0.25;
 
 /** Single sounds; those with a slot length hold four takes in a row. Cut by tools/audio/recorded.py. */
 const SHOTS = {
-  blow: { url: blowUrl, slot: 0.5 },
+  start: { url: startUrl, slot: 0 },
   whip: { url: whipUrl, slot: 0.4 },
   snort: { url: snortUrl, slot: 0 },
   neigh: { url: neighUrl, slot: 0 },
@@ -32,7 +32,9 @@ export type ShotName = keyof typeof SHOTS;
 
 /** Footfalls of a transverse gallop within one stride; the gap after the last is the moment of suspension. */
 export const FOOTFALLS = [0.02, 0.16, 0.34, 0.5] as const;
-const FOOT_WEIGHT = [0.86, 0.94, 0.9, 1.12];
+/** The leading hind leg catches the whole horse and is heard above the rest, which run away from it: that makes the beat. */
+const FOOT_WEIGHT = [1.38, 0.95, 0.68, 0.84];
+const FOOT_PITCH = [0.88, 0.98, 1.05, 1];
 const LOOKAHEAD_SEC = 0.12;
 const AUDIBLE_METERS = 34;
 const MAX_CLOSE_HORSES = 4;
@@ -72,6 +74,19 @@ export function loadAudio(ctx: AudioContext, url: string): Promise<AudioBuffer |
   return p;
 }
 
+export function loopOf(ctx: AudioContext, buffer: AudioBuffer | null, to: AudioNode, rate = 1): AudioBufferSourceNode | null {
+  if (!buffer) return null;
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.loop = true;
+  src.loopStart = LOOP_PAD / 2;
+  src.loopEnd = LOOP_PAD / 2 + LOOP_SEC;
+  src.playbackRate.value = rate;
+  src.connect(to);
+  src.start(0, LOOP_PAD / 2 + Math.random() * LOOP_SEC);
+  return src;
+}
+
 /** Some decoders keep the MP3 encoder's silence; measure how far the first strike moved. */
 function findShift(buffer: AudioBuffer): number {
   const d = buffer.getChannelData(0);
@@ -91,6 +106,8 @@ export class RaceSamples {
   private readonly strides = new Map<string, Stride>();
   private readonly near: { r: GallopRunner; d: number }[] = [];
   private lastVariant = 0;
+  /** How heavy each horse lands today: 1 is the middle, lower is heavier. */
+  weight: (id: string) => number = () => 1;
 
   constructor(
     private readonly ctx: AudioContext,
@@ -109,23 +126,11 @@ export class RaceSamples {
     for (const [key, url] of [['turf', turfUrl], ['dirt', dirtUrl], ['wet', wetUrl]] as const) {
       void loadAudio(ctx, url).then((buffer) => buffer && this.hoof.set(key, { buffer, shift: findShift(buffer) }));
     }
-    void loadAudio(ctx, packUrl).then((b) => (this.packSource = this.loop(b, this.packGain)));
-    void loadAudio(ctx, murmurUrl).then((b) => this.loop(b, this.murmurGain));
-    void loadAudio(ctx, roarUrl).then((b) => this.loop(b, this.roarGain));
+    void loadAudio(ctx, packUrl).then((b) => (this.packSource = loopOf(ctx, b, this.packGain)));
+    void loadAudio(ctx, murmurUrl).then((b) => loopOf(ctx, b, this.murmurGain));
+    void loadAudio(ctx, roarUrl).then((b) => loopOf(ctx, b, this.roarGain));
     for (const name of Object.keys(SHOTS) as ShotName[]) void loadAudio(ctx, SHOTS[name].url).then((b) => b && this.shots.set(name, b));
     void loadAudio(ctx, surgeUrl).then((b) => (this.surge = b));
-  }
-
-  private loop(buffer: AudioBuffer | null, to: AudioNode): AudioBufferSourceNode | null {
-    if (!buffer) return null;
-    const src = this.ctx.createBufferSource();
-    src.buffer = buffer;
-    src.loop = true;
-    src.loopStart = LOOP_PAD / 2;
-    src.loopEnd = LOOP_PAD / 2 + LOOP_SEC;
-    src.connect(to);
-    src.start(0, LOOP_PAD / 2 + Math.random() * LOOP_SEC);
-    return src;
   }
 
   setCrowd(murmur: number, roar: number) {
@@ -229,7 +234,7 @@ export class RaceSamples {
         if (wait > LOOKAHEAD_SEC || next < s.played[k] + 0.5) continue;
         s.played[k] = next;
         const slow = Math.min(1, s.rate / 1.9);
-        this.strike(bank, k < 2, now + Math.max(0, wait + (Math.random() - 0.5) * 0.009), level * FOOT_WEIGHT[k], pan, (surface === 'synthetic' ? 1.12 : 1) * (0.72 + 0.28 * slow), d);
+        this.strike(bank, k < 2, now + Math.max(0, wait + (Math.random() - 0.5) * 0.009), level * FOOT_WEIGHT[k], pan, (surface === 'synthetic' ? 1.12 : 1) * this.weight(r.id) * FOOT_PITCH[k] * (0.72 + 0.28 * slow), d);
         if (r.isPlayer && d < 6) this.thud(now + Math.max(0, wait), (0.08 + effort * 0.2) * FOOT_WEIGHT[k]);
       }
     }

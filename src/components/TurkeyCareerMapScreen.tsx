@@ -46,6 +46,7 @@ import {
 import { findHorse, stableHorses } from '../data/stable';
 import { renderHippodromeMenuIcon } from '../engine/HippodromeMenuIcon';
 import { evaluatePerformanceScore } from '../engine/PerformanceScoring';
+import { horsePoints } from '../engine/raceRating';
 import { getHorseUpgrades, getRegionalProgress } from '../engine/SaveGameManager';
 import {
   CareerSaveData,
@@ -1098,7 +1099,7 @@ export const TurkeyCareerMapScreen: React.FC<TurkeyCareerMapScreenProps> = ({
                       >
                         {stableHorses().map((h) => (
                           <option key={h.id} value={h.id}>
-                            {h.name} ({h.stats.speed}H/{h.stats.stamina}D)
+                            {h.name} ({horsePoints(h)} puan)
                           </option>
                         ))}
                       </select>

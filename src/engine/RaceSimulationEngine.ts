@@ -1,3 +1,4 @@
+import { WALK_STRIDE_METERS } from './walkGait';
 import { isDark, isPouring, isRaining } from '../data/weather';
 import { CAREER_STAGES, HORSES, JOCKEYS } from '../data/roster';
 import { SignatureContext, signatureOf } from '../data/signatures';
@@ -30,7 +31,7 @@ import {
   WeatherType,
   XpBreakdownItem,
 } from '../types/game';
-import { courseFor, tightTurns } from '../data/tracks';
+import { courseFor, type TownTest, townTest, tightTurns } from '../data/tracks';
 import { REPLAY_HZ } from './ReplayPlayer';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 import { calculateTjkReward, DEFAULT_TJK_SAVE } from './TjkAlgoEngine';
@@ -213,6 +214,8 @@ export class RaceSimulationEngine {
   public readonly rng: SeededRandom;
   /** Everything that differs from one running of this race to the next follows from this number. */
   public readonly seed: number;
+  /** What this town asks of all of them. */
+  public readonly town: TownTest;
   /** Metres from the post where the home straight, and the whip, begin. */
   public readonly stretchMeters: number;
   /** Metres from the post at which a horse that has been waiting makes its run. */
@@ -415,6 +418,7 @@ export class RaceSimulationEngine {
     const step = config.story?.rivals ?? config.careerStageLevel ?? config.stage?.level ?? 4;
     this.fieldKmh = config.online ? 0 : FIELD_KMH * Math.max(0.1, Math.min(1, step / 5));
     this.bendMeters = Math.max(this.stretchMeters + 60, Math.min(this.stretchMeters + 260, this.track.lastBendMeters));
+    this.town = townTest(config.hippodrome.id, config.weather);
     this.seed = config.seed ?? Math.floor(Date.now() % 1000000) + 1337;
     this.rng = new SeededRandom(this.seed);
     this.dynamicWeather = this.createInitialWeatherState(config.weather);
@@ -1374,10 +1378,10 @@ export class RaceSimulationEngine {
     if (bar && !input.easePaceHeld) followGauge(h, dt);
     else if (input.tempo && h.ride.rein < 0.25) {
       rideStep(h.pace, dt, input.tempo);
-      // Practised hands: every stride is driven, but none as well as by a thumb that hits the beat
-      const driving = input.tempo === 'push' || input.tempo === 'all';
-      if (driving && h.ride.beat < 0.12) h.ride.lift = Math.max(h.ride.lift, 0.6);
     } else rideEffort(h.pace, dt, input.pushHeld ?? false, h.ride.rein);
+    // Asked for more, every stride is driven, whichever way the rider asks for it
+    const driven = input.tempo ? (input.tempo === 'push' || input.tempo === 'all') && h.ride.rein < 0.25 : h.pace.effort > (h.pace.stretch ? 62 : h.pace.center + h.pace.half);
+    if (driven && h.ride.beat < 0.12) h.ride.lift = Math.max(h.ride.lift, 0.6);
     const asked = h.ride.advice.step;
     const following = bar ? bar.since < 2 && (bar.last === 'perfect' || bar.last === 'good') : input.tempo ? input.tempo === asked : asked === 'hold' ? h.ride.rein > 0.3 : h.pace.stretch ? h.pace.effort > 62 : Math.abs(h.pace.effort - effortOf(asked, h.pace)) <= h.pace.half;
     if (this.phase === 'racing') guide(h, dt, this.horses, this.track.config.laneCount, this.config.distanceMeters, this.stretchMeters, following);
@@ -1388,7 +1392,7 @@ export class RaceSimulationEngine {
       if (q === 'perfect') this.playerPerfectStrokes += 1;
       if (this.phase === 'racing') {
         const full = h.ride.deepBreaths;
-        this.countBreath(breatheWith(h, q, 0.6));
+        this.countBreath(breatheWith(h, q));
         if (h.ride.deepBreaths > full) this.events.rideEvents.push('deep_breath');
       }
       this.events.rideEvents.push(q);
@@ -1405,10 +1409,12 @@ export class RaceSimulationEngine {
       this.events.rideEvents.push(`gauge_${stroke}`);
       if (h.ride.deepBreaths > full) this.events.rideEvents.push('deep_breath');
     }
-    this.driving = bar ? bar.aim > h.pace.center + h.pace.half : input.tempo ? input.tempo === 'push' || input.tempo === 'all' : (input.pushHeld ?? false) || h.ride.lift > 0;
-    const attack = bar ? asked === 'all' && (stroke === 'perfect' || stroke === 'good') : input.tempo ? input.tempo === 'all' : input.sprintJustPressed && h.sprint.charges >= 1;
+    this.driving = driven;
+    // The one attack is the rider's own decision: the top button, the bar filled to the brim, or Sür held down
+    this.pushSec = input.pushHeld ? this.pushSec + dt : 0;
+    const attack = bar ? bar.spilled : input.tempo ? input.tempo === 'all' : this.pushSec > 0.45;
     if (!h.ride.launch) watchMoment(h, this.config.distanceMeters - h.distance, dt);
-    if (attack && !h.ride.launch && h.pace.stretch && this.phase === 'racing') this.events.rideEvents.push(launch(h, this.config.distanceMeters - h.distance, !bar || stroke === 'perfect'));
+    if (attack && !h.ride.launch && h.pace.stretch && this.phase === 'racing') this.events.rideEvents.push(launch(h, this.config.distanceMeters - h.distance));
 
     // Sprint trigger (edge-triggered, auto-alternating single-button whip)
     if (input.sprintJustPressed) {
@@ -1443,6 +1449,7 @@ export class RaceSimulationEngine {
 
   /** The player is asking for more right now. */
   private driving = false;
+  private pushSec = 0;
   private breathTouches = 0;
   private breathTimed = 0;
   private settledSec = 0;
@@ -1493,7 +1500,7 @@ export class RaceSimulationEngine {
       const q = judgeBeat(h.ride);
       strike(h.ride, q, h.sprint.activeBoostRemaining > 0.25, !h.pace.stretch);
       this.playerStrikePower = strikePower(q);
-      if (q === 'perfect') h.ride.combo += 1;
+      if (q === 'perfect') h.ride.whipRun += 1;
       const strikes = this.playerStrikes;
       this.events.rideEvents.push(foulsOf(strikes) > foulsOf(strikes - 1) ? 'foul' : q === 'miss' ? 'whip_off' : 'whip_perfect');
 
@@ -2236,7 +2243,8 @@ export class RaceSimulationEngine {
       Math.max(0.6, 1.42 - (stats.stamina / 100) * 0.48) *
       jockey.energyManagement *
       (1.07 - (h.harmony / 100) * 0.12) *
-      (1 - h.ride.cover * 0.3) *
+      this.town.drain *
+      (1 - h.ride.cover * 0.3 * this.town.shelter) *
       (1 + Math.abs(h.ride.tactic) * 0.32) *
       (h.isPlayer && !h.pace.stretch ? 1 - h.ride.trust * TRUST_BREATH : 1) *
       (h.onRail ? 0.84 : 1) *
@@ -2394,7 +2402,9 @@ export class RaceSimulationEngine {
     h.curvature = sample.curvature;
 
     // Advance stride phase proportional to speed & stride frequency bias (~2.1 to 2.75 strides/sec)
-    const freq = (1.1 + (h.speedKmh / 65) * 1.6) * h.profile.morphology.strideFrequencyBias;
+    const canter = (1.1 + (h.speedKmh / 65) * 1.6) * h.profile.morphology.strideFrequencyBias;
+    // Pulled up to a walk after the post, the feet keep to the ground they cover
+    const freq = h.finished && h.speedKmh < 12 ? h.speedMs / WALK_STRIDE_METERS : canter;
     const prevPhase = h.stridePhase;
     const nextPhase = (prevPhase + freq * dt) % 1;
     h.stridePhase = nextPhase;

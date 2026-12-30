@@ -1,4 +1,4 @@
-import { RaceFoley } from './RaceFoley';
+import { type HorseVoice, RaceFoley, voiceOf } from './RaceFoley';
 import { isPouring, isRaining } from '../data/weather';
 import {
   CameraMode,
@@ -518,6 +518,8 @@ export class SpatialAudioEngine {
       // Initialize CrowdAtmosphere Subsystem on crowdBus
       this.samples = new RaceSamples(this.ctx, this.hoofBus, this.crowdBus);
       this.crowdAtmosphere.init(this.ctx, this.samples);
+      // The sound may only start once the screen has been touched, in the middle of a race
+      if (this.venue) this.openRace(this.race, this.venue.id, this.venue.weather);
 
       this.nextSnortAtSec = this.ctx.currentTime + 4.5 + Math.random() * 3.5;
 
@@ -768,6 +770,8 @@ export class SpatialAudioEngine {
       this.jockeyBus.gain.setTargetAtTime(camJockeyScale, now, 0.15);
     }
 
+    this.foley?.blowAir(speedFactor, this.muted || this.pausedSilenced ? 0 : 1);
+
     // An occasional snort, only when the camera is close enough to hear one.
     const close = this.currentCameraMode === 'jockey' || this.currentCameraMode === 'follow';
     if ((params.isRacing ?? true) && !this.muted && !this.pausedSilenced && close && params.playerSpeedKmh > 22 && now >= this.nextSnortAtSec) {
@@ -787,14 +791,31 @@ export class SpatialAudioEngine {
     return !!this.ctx && this.ctx.state === 'running' && !this.muted && !this.pausedSilenced;
   }
 
+  private race = 0;
+  private readonly voices = new Map<string, HorseVoice>();
+  private voice(id: string): HorseVoice {
+    let v = this.voices.get(id);
+    if (!v) this.voices.set(id, (v = voiceOf(id, this.race)));
+    return v;
+  }
+
+  /** Every race sounds its own way: whose horses these are, and which town this is. */
+  public openRace(seed: number, hippoId: string, weather: WeatherType) {
+    this.race = seed;
+    this.voices.clear();
+    this.venue = { id: hippoId, weather };
+    if (this.crowdBus) this.foley?.town(hippoId, weather, this.crowdBus);
+    if (this.samples) this.samples.weight = (id) => 0.35 + 0.65 * this.voice(id).pitch;
+  }
+  private venue: { id: string; weather: WeatherType } | null = null;
+
   /** One breath with the stride. `metres` is 0 for the horse underneath, otherwise how far off the other one is. */
-  public breathe(o: { effort: number; spent: number; pan?: number; strideSec: number; metres?: number }) {
+  public breathe(o: { id: string; effort: number; spent: number; pan?: number; strideSec: number; metres?: number }) {
     if (!this.audible || !this.foley) return;
-    const seat = this.currentCameraMode === 'jockey' ? 1 : this.currentCameraMode === 'follow' ? 0.72 : 0.42;
-    const gain = o.metres ? 0.42 / (1 + (o.metres / 3) ** 2) : 0.62 * seat;
-    this.foley.breathe({ ...o, gain: gain * this.duckLevel });
-    // The recorded blow lies under every deep one and gives it a body
-    if (!o.metres && this.breathBus) this.samples?.playShot('blow', this.breathBus, (0.05 + o.effort * 0.16) * seat * this.duckLevel, 0, 1.02 - o.effort * 0.1);
+    const seat = this.currentCameraMode === 'jockey' ? 1 : this.currentCameraMode === 'follow' ? 0.8 : 0.45;
+    const gain = o.metres ? 0.5 / (1 + (o.metres / 3) ** 2) : 0.95 * seat;
+    // The caller talks most of the time, and the horse is still heard under him
+    this.foley.breathe({ ...o, voice: this.voice(o.id), gain: gain * (0.55 + 0.45 * this.duckLevel) });
   }
 
   /** Sand or mud on the goggles. */
@@ -810,52 +831,6 @@ export class SpatialAudioEngine {
   public setRain(amount: number) {
     if (!this.foley) return;
     this.foley.rain(this.audible ? amount * this.duckLevel : 0, this.currentCameraMode === 'jockey');
-  }
-
-  /**
-   * Stride-synced equine nostril breath exhale/snort ("pff-hhh") during high-speed gallop or sprint.
-   */
-  public playHorseBreath(effort: number, pan = 0) {
-    const outBus = this.breathBus ?? this.sfxMasterGain;
-    if (!this.ctx || !outBus || !this.noiseBuffer || this.muted || this.pausedSilenced) return;
-    if (this.ctx.state !== 'running') return;
-    const e = Math.max(0.15, Math.min(1.0, effort));
-    if (this.samples?.playShot('blow', outBus, (0.05 + e * e * 0.3) * this.duckLevel, pan, 1.08 - e * 0.14)) return;
-    const t = this.ctx.currentTime + 0.01;
-    const dur = 0.13 + e * 0.05;
-
-    const src = this.ctx.createBufferSource();
-    src.buffer = this.noiseBuffer;
-    const bp = this.ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(480 + e * 220, t);
-    bp.frequency.exponentialRampToValueAtTime(290, t + dur);
-    bp.Q.value = 1.9;
-
-    const g = this.ctx.createGain();
-    const peak = (0.02 + e * 0.025) * this.duckLevel;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(peak, t + 0.018);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-
-    let panner: StereoPannerNode | null = null;
-    src.connect(bp);
-    bp.connect(g);
-    if (typeof this.ctx.createStereoPanner === 'function') {
-      panner = this.ctx.createStereoPanner();
-      panner.pan.value = Math.max(-0.5, Math.min(0.5, pan));
-      g.connect(panner);
-      panner.connect(outBus);
-    } else {
-      g.connect(outBus);
-    }
-    src.onended = () => {
-      src.disconnect();
-      bp.disconnect();
-      g.disconnect();
-      panner?.disconnect();
-    };
-    src.start(t, Math.random() * 1.2, dur + 0.02);
   }
 
   /**
@@ -1154,6 +1129,8 @@ export class SpatialAudioEngine {
   public playGateBell() {
     this.runWithRunningCtx(() => {
       if (!this.ctx || !this.sfxMasterGain) return;
+      // Steel flung open all along the row, the bell, and ten horses digging in
+      if (this.samples?.playShot('start', this.sfxMasterGain, 0.95)) return;
       const t = this.ctx.currentTime + 0.015;
 
       // Authentic mechanical starting-gate steel latch clank & spring snap

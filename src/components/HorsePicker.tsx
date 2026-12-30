@@ -8,6 +8,7 @@ import { distanceMisfit, LEG_TYPES } from '../engine/pacing';
 import { dayForm, dayPoints, MOOD_WORDS } from '../engine/raceDay';
 import { planFor, rememberPlan } from '../engine/racePlans';
 import { PLANS, plansFor } from '../engine/tactics';
+import { horsePoints, outOf100 } from '../engine/raceRating';
 import { applyUpgradesToStats } from '../engine/RaceSimulationEngine';
 import { getHorseUpgrades } from '../engine/SaveGameManager';
 import { CareerSaveData, HorseBaseStats, HorseProfile, RunningStyle, SurfaceType } from '../types/game';
@@ -147,7 +148,7 @@ export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
               {horse.morphology.breed === 'arap' ? 'Safkan Arap' : 'Safkan İngiliz'}, {COATS[horse.visuals.coat].toLocaleLowerCase('tr')}
             </p>
           </div>
-          {verdict && <span className={`hp-verdict ${verdict.tone}`}>{verdict.label}</span>}
+          <div className="hp-points"><b>{horsePoints(horse, stats)}<small>/100</small></b>{verdict && <span className={`hp-verdict ${verdict.tone}`}>{verdict.label}</span>}</div>
         </div>
 
         {day && (
@@ -205,8 +206,8 @@ export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
           {STATS.map(([key, label]) => (
             <div key={key} className="hp-stat">
               <span>{label}</span>
-              <i style={{ '--v': Math.max(0.06, Math.min(1, (stats[key] - 60) / 40)) } as React.CSSProperties} />
-              <b>{Math.round(stats[key])}</b>
+              <i style={{ '--v': Math.max(0.04, outOf100(stats[key]) / 100) } as React.CSSProperties} />
+              <b>{outOf100(stats[key])}</b>
             </div>
           ))}
         </div>

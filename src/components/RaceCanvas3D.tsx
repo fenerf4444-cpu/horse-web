@@ -30,7 +30,7 @@ import type { Announcer } from '../engine/announcer/Announcer';
 import { ENTRY_SECONDS, GateEntry } from '../engine/GateEntry';
 import { Parade, ParadeCard } from '../engine/Parade';
 import { ReplayCut, ReplayScope } from '../engine/ReplayPlayer';
-import { savedField } from '../engine/savedField';
+import { onCourse, savedField } from '../engine/savedField';
 import { BanterBubbles } from './BanterBubbles';
 import { NameTags } from './NameTags';
 import {
@@ -62,7 +62,7 @@ import {
 export interface PhotoReveal {
   url: string;
   /** Noses in the picture, in hundredths of its width and height. */
-  noses: { place: number; number: number; x: number; y: number; isPlayer: boolean }[];
+  noses: { place: number; name: string; number: number; x: number; y: number; isPlayer: boolean }[];
   rows: { place: number; name: string; silk: string; isPlayer: boolean; gap: string }[];
 }
 
@@ -70,6 +70,8 @@ export interface HudSnapshot {
   /** Opening flyover before the stalls; the simulation is not running yet. */
   intro: boolean;
   introTitle?: string;
+  /** What is special about riding in this town. */
+  townNote?: string;
   /** The horse being presented before the race. */
   parade?: ParadeCard | null;
   /** Directed shot on screen, used for letterbox bars. */
@@ -425,7 +427,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const rigs = new FieldRigs(sceneBundle.scene, horses, renderer.capabilities.getMaxAnisotropy(), (h) => h.equippedGear ?? h.profile.defaultGear, mirrored);
       const isWet = isRaining(savedReplay.weather);
       const stage = new ReplayStage({
-        frames: savedReplay.frames, horses, view: new RaceView(horses), rigs, scene: sceneBundle, director: camDirector, camera, track,
+        frames: isOldCourse ? savedReplay.frames : onCourse(savedReplay.frames, track), horses, view: new RaceView(horses), rigs, scene: sceneBundle, director: camDirector, camera, track,
         distanceMeters: savedReplay.distanceMeters, wetness: isWet ? 0.85 : 0, surface: savedReplay.surface,
       });
       stage.start('full');
@@ -1021,12 +1023,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const character = ((speaker.index * 37) % 11) / 10;
       audio.playBanterVoice(line.voice, character, line.text);
     };
-    // Online the people among the riders, otherwise the jockeys of the horses close by
+    // Online the people among the riders, otherwise the horses close by
     const names = nameLayerRef.current
       ? new NameTags(
           nameLayerRef.current,
           sim.horses.filter((h) => !h.isPlayer && (!raceConfig.online || raceConfig.online.isRidden(h.index)))
-            .map((h) => ({ id: h.id, name: raceConfig.online ? h.profile.name : h.jockey.name, colour: h.jockey.silkPrimary })),
+            .map((h) => ({ id: h.id, name: h.profile.name, number: raceConfig.online ? undefined : h.saddleNumber ?? h.gateNumber + 1, colour: h.jockey.silkPrimary })),
           raceConfig.online ? 9 : 4
         )
       : null;
@@ -1610,7 +1612,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               noses = field.flatMap((h) => {
                 const at = rigMap.get(h.id)?.noseAnchor.getWorldPosition(_markPos).project(camera);
                 if (!at || Math.abs(at.x) > 0.97 || Math.abs(at.y) > 1 || at.z > 1) return [];
-                return [{ place: h.rank, number: h.saddleNumber ?? h.gateNumber + 1, x: 50 + (mirrored ? -50 : 50) * at.x, y: 50 - 50 * at.y, isPlayer: h.isPlayer }];
+                return [{ place: h.rank, name: h.profile.name, number: h.saddleNumber ?? h.gateNumber + 1, x: 50 + (mirrored ? -50 : 50) * at.x, y: 50 - 50 * at.y, isPlayer: h.isPlayer }];
               }).sort((a, b) => a.place - b.place).slice(0, 4);
             });
 
@@ -1812,6 +1814,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         const snap: HudSnapshot = {
           intro: introRef.current,
           introTitle: raceConfig.raceName,
+          townNote: sim.town.note,
           parade: parade?.card() ?? null,
           cinematic:
             replayRef.current || !shotKind

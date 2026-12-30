@@ -108,6 +108,8 @@ export interface HorseVisuals {
 }
 
 export interface HorseProfile {
+  /** Points out of 100 from the real programme; the game's own horses are judged by their figures. */
+  points?: number;
   id: string;
   /** The short name shown on screen. */
   name: string;
@@ -563,6 +565,8 @@ export interface GameSettings {
   nameTags: boolean;
   /** The words of the race caller on the screen. */
   callerText?: boolean;
+  /** Shown before the first race of every visit unless switched off. */
+  rideGuide?: boolean;
   /** Short slow-motion cut when the player passes a rival. */
   cinematicOvertakes: boolean;
   colorBlindPalette?: ColorBlindPalette;
@@ -625,6 +629,8 @@ export interface RideState {
   beatSec: number;
   /** Perfect strokes in a row. */
   combo: number;
+  /** Whip strokes in time in a row. */
+  whipRun: number;
   /** Seconds left of the last well-timed stroke. */
   lift: number;
   /** 0-1: how annoyed the horse is; at 1 it sulks. */

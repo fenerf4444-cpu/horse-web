@@ -3,7 +3,7 @@
  * different quality and prints how often the better ones come home first against the worse ones, on another horse from another gate.
  */
 import { FIXED_DT, RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
-import { whipWorthIt } from '../../src/engine/pacing';
+import { driveReserve, whipWorthIt } from '../../src/engine/pacing';
 import { COURSES, HORSE_IDS, RaceCard } from '../../src/online/protocol';
 import { RaceLink } from '../../src/online/RaceLink';
 import { onlineRaceConfig } from '../../src/online/raceConfig';
@@ -20,7 +20,7 @@ function input(p: HorseSimState, rem: number, hand: Hand): PlayerInputState {
   return {
     steer: steers ? p.ride.way * 0.8 : 0, rhythmJustPressed: false, easePaceHeld: false, lookYaw: 0,
     sprintJustPressed: p.sprint.charges >= 1 && p.sprint.activeBoostRemaining <= 0 && p.pace.stretch && whipWorthIt(p.stamina, rem),
-    gaugeHeld: !g ? false : g.held ? g.fill < g.middle + 2.6 + luck(p.index * 0.13) * slip * 87 : !g.spilled && g.since > 0.28,
+    gaugeHeld: !g ? false : g.held ? (p.pace.stretch && !p.ride.launch && driveReserve(p.stamina, rem) > 1) || g.fill < g.middle + 2 + luck(p.index * 0.13) * slip * 66.7 : !g.spilled && g.since > 0.28,
   };
 }
 

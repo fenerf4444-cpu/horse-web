@@ -1,0 +1,33 @@
+/* Settings: one look for every card, in the settings screen, in the quick settings and in the pause menu. */
+.st-card { width: 100%; padding: 14px; border-radius: 20px; display: flex; flex-direction: column; gap: 14px; text-align: left; color: #14213d; font-family: var(--font-sans); }
+.st-card h2 { margin: 0; font: italic 900 22px/1 var(--font-display); }
+.st-card button { font-family: inherit; color: inherit; cursor: pointer; }
+.st-card button:focus-visible, .st-tabs button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.st-card p { margin: 0; font-size: 14px; line-height: 1.4; font-weight: 500; color: #43526f; }
+.st-choice { display: flex; flex-direction: column; gap: 6px; } .st-choice > span { font-size: 15px; font-weight: 700; }
+.st-choice > div { display: grid; gap: 3px; padding: 3px; border-radius: 14px; background: #d9e5f5; }
+.st-choice button { min-height: 44px; padding: 4px; border: 0; border-radius: 11px; background: none; font-size: 15px; line-height: 1.15; font-weight: 700; }
+.st-choice button[aria-checked='true'] { background: #ffbf1f; box-shadow: 0 1px 4px rgba(20, 33, 61, 0.25); }
+.st-switch { min-height: 44px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; font-size: 15px; font-weight: 700; }
+.st-switch small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.35; font-weight: 500; color: #43526f; }
+.st-switch i { position: relative; flex: none; width: 50px; height: 30px; border-radius: 15px; background: #8b99b2; transition: background-color 0.16s; }
+.st-switch i::after { content: ''; position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.16s; }
+.st-switch[aria-checked='true'] i { background: #0b8f5a; } .st-switch[aria-checked='true'] i::after { transform: translateX(20px); }
+.st-slider { min-height: 44px; display: grid; grid-template-columns: 104px minmax(0, 1fr) 40px; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; } .st-slider.off { opacity: 0.45; }
+.st-slider input { width: 100%; height: 44px; accent-color: #f59e0b; } .st-slider b { text-align: right; font-variant-numeric: tabular-nums; }
+.st-plain { min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #d9e5f5; font-size: 15px; font-weight: 700; text-align: left; }
+
+.st { height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); color: #14213d; font-family: var(--font-sans); }
+.st-top { width: 100%; max-width: 960px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) 12px 8px; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 10px 12px; }
+.st-top > button { width: 44px; height: 44px; display: grid; place-items: center; }
+.st-top h1 { margin: 0; font: italic 900 30px/1 var(--font-display); }
+.st-tabs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; padding: 4px; border-radius: 16px; background: rgba(255, 255, 255, 0.75); }
+.st-tabs button { min-height: 46px; padding: 0 2px; border: 0; border-radius: 12px; background: none; color: inherit; font: 800 15px/1 var(--font-sans); cursor: pointer; }
+.st-tabs button[aria-selected='true'] { background: #14213d; color: #fff; }
+.st-body { overflow: hidden auto; overscroll-behavior: contain; padding: 4px 12px max(20px, env(safe-area-inset-bottom)); }
+.st-body > div { width: 100%; max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.st-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.st-keys button { min-height: 46px; padding: 0 8px 0 13px; border: 0; border-radius: 13px; background: #e7eef9; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700; } .st-keys button[aria-pressed='true'] { background: #ffbf1f; }
+.st-keys b { padding: 5px 9px; border-radius: 8px; background: #fff; font: 800 13px/1 var(--font-mono); }
+@media (min-width: 760px) { .st-body > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } .st-wide { grid-column: 1 / -1; } }
+@media (orientation: landscape) and (max-height: 520px) { .st-top { grid-template-columns: 44px auto minmax(0, 1fr); } .st-tabs { grid-column: auto; } }

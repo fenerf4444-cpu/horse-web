@@ -1,3 +1,4 @@
+import { WALK_STRIDE_METERS } from './walkGait';
 import { HorseSimState } from '../types/game';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 
@@ -71,7 +72,7 @@ export class GateEntry {
       h.speedMs = WALK;
       h.speedKmh = WALK_KMH;
       h.jockeyLean = 0.08;
-      h.stridePhase = (((-back / 1.75 + h.gateNumber * 0.37) % 1) + 1) % 1;
+      h.stridePhase = (((-back / WALK_STRIDE_METERS + h.gateNumber * 0.37) % 1) + 1) % 1;
       h.animState = 'cooldown';
     }
   }

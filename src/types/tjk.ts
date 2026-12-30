@@ -51,6 +51,8 @@ export interface TjkHorseEntry {
 export interface TjkComputedRunner {
   horse: TjkHorseEntry;
   power: number; // 0..100
+  /** Out of 100 and comparable between races, for the screen. */
+  points: number;
   pModel: number; // 0..1
   pMarket: number; // 0..1
   pFinal: number; // 0..1 blended win probability

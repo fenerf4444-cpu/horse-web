@@ -1,6 +1,6 @@
 import { HorseSimState, LaunchQuality, RideState, RunningStyle } from '../types/game';
 import type { GaugeQuality } from './gauge';
-import { driveReserve } from './pacing';
+import { driveReserve, effortOf } from './pacing';
 
 /**
  * What the jockey's hands do to the horse: drive in time with the stride, hold it together to get
@@ -8,10 +8,10 @@ import { driveReserve } from './pacing';
  */
 
 /** Seconds either side of the beat that still count, for a thumb on a phone. */
-const PERFECT_SEC = 0.1;
-const GOOD_SEC = 0.19;
+export const PERFECT_SEC = 0.1;
+export const GOOD_SEC = 0.19;
 /** Fingers and screens are late rather than early. */
-const LATENCY_SEC = 0.03;
+export const LATENCY_SEC = 0.03;
 /** Strikes the stewards allow in one race. A rule of this game, not of any real racing authority. */
 export const WHIP_LIMIT = 8;
 /** Share of the prize lost for every strike over the limit. */
@@ -38,7 +38,7 @@ export type RideEvent =
 
 export function createRide(plan: RunningStyle): RideState {
   return {
-    beat: 0, beatSec: 0.85, combo: 0, lift: 0, temper: 0, balk: 0, burnout: false, emptySec: 0, rein: 0, cover: 0, tactic: 0,
+    beat: 0, beatSec: 0.85, combo: 0, whipRun: 0, lift: 0, temper: 0, balk: 0, burnout: false, emptySec: 0, rein: 0, cover: 0, tactic: 0,
     plan, advice: { step: 'cruise', why: 'there' }, adviceFor: 0, way: 0, trust: 0,
     wind: 0, sinceTouch: 9, windWon: 0, ring: 0, ringQuality: 0, deep: 0, deepWon: 0, deepBreaths: 0, underdog: 0, shelter: 0, launch: null, readySec: 0, surge: 0, surgeKmh: 0,
   };
@@ -51,47 +51,30 @@ export function judgeBeat(r: RideState): BeatQuality {
   return off <= PERFECT_SEC ? 'perfect' : off <= GOOD_SEC ? 'good' : 'miss';
 }
 
-/** One drive with the hands. In time it carries the horse forward inside its tempo; out of time it only hurries it. */
+/**
+ * One drive with the hands: it takes the horse on towards its tempo. What good timing is worth is the breath of `breatheWith`,
+ * the same for every way of riding, so that nobody wins by the choice of the control.
+ */
 export function driveStroke(h: HorseSimState): BeatQuality {
   const r = h.ride;
   const p = h.pace;
   const q = judgeBeat(r);
-  if (q === 'miss') {
-    r.combo = 0;
-    p.effort = Math.min(100, p.effort + 7);
-    // Clumsy hands annoy a horse, but only the whip makes it sulk
-    if (r.temper < 0.55) r.temper += 0.03;
-    return q;
-  }
-  const top = p.stretch ? 100 : p.center + p.half * 0.45;
+  const top = p.stretch ? effortOf(r.launch && r.advice.step === 'all' ? 'all' : 'push', p) : p.center;
   if (p.effort < top) p.effort = Math.min(top, p.effort + 7);
-  if (q === 'perfect') {
-    r.combo += 1;
-    r.temper = Math.max(0, r.temper - 0.04);
-    p.flow = Math.min(1, p.flow + 0.05);
-  }
-  r.lift = Math.max(r.lift, q === 'perfect' ? 1 : 0.6);
+  r.combo = q === 'miss' ? 0 : r.combo + (q === 'perfect' ? 1 : 0);
   return q;
 }
 
-/** A stroke on the bar: in the window it carries the horse forward and helps it breathe, beside it the horse only gets annoyed. */
+/** A stroke on the bar is one touch in time, or one out of time. */
 export function gaugeStroke(h: HorseSimState, q: GaugeQuality) {
   const r = h.ride;
   const hit = q === 'perfect' || q === 'good';
+  r.combo = hit ? r.combo + (q === 'perfect' ? 1 : 0) : 0;
   r.sinceTouch = 9;
-  if (hit) {
-    r.lift = Math.max(r.lift, q === 'perfect' ? 1.1 : 0.65);
-    r.combo = q === 'perfect' ? r.combo + 1 : Math.max(0, r.combo - 1);
-    if (q === 'perfect') {
-      r.temper = Math.max(0, r.temper - 0.04);
-      h.pace.flow = Math.min(1, h.pace.flow + 0.05);
-    }
-  } else {
-    r.combo = 0;
-    if (r.temper < 0.55) r.temper += q === 'late' ? 0.05 : 0.02;
-  }
-  return breatheWith(h, q === 'perfect' || q === 'good' ? q : 'miss', 0.8);
+  return breatheWith(h, hit ? q : 'miss', GAUGE_SHARE);
 }
+/** Filling the bar takes longer than waiting for the next stride, so one stroke is worth a little more than one touch. */
+const GAUGE_SHARE = 1.2;
 
 /** Breath won by one touch in time, growing with every further one in a row, and lost by one out of time. */
 const BREATH_GOOD = 0.03;
@@ -173,9 +156,8 @@ function judgeLaunch(h: HorseSimState, remaining: number): LaunchQuality {
 }
 
 /** The first all-out move in the straight. There is only one: whoever goes too soon cannot take it back. */
-export function launch(h: HorseSimState, remaining: number, /** Asked for without a slip of the hand. */ clean = true): RideEvent {
-  const judged = judgeLaunch(h, remaining);
-  const q = judged === 'perfect' && !clean ? 'good' : judged;
+export function launch(h: HorseSimState, remaining: number): RideEvent {
+  const q = judgeLaunch(h, remaining);
   h.ride.launch = q;
   if (q === 'perfect' || q === 'good') {
     // An attack on top of a deep breath carries both
@@ -191,9 +173,9 @@ export const SHELTERED_SEC = 3;
 /** Share of the slingshot the player gets on pulling out: more for having waited, and for going on at once. */
 export const slingPower = (shelter: number, driving: boolean) => Math.min(1, shelter / SHELTERED_SEC) * (driving ? 1.3 : 0.6);
 
-/** Extra km/h from strokes in time; a longer run of them is worth more, and so is a rival alongside to fight. */
+/** Extra km/h from a horse that is being driven; whip strokes in time make it more, and so does a rival alongside to fight. */
 export function liftKmh(r: RideState, fighting: boolean): number {
-  return r.lift > 0 ? Math.min(1, r.lift / 0.35) * (0.22 + Math.min(5, r.combo) * 0.05) * (fighting ? 1.35 : 1) : 0;
+  return r.lift > 0 ? Math.min(1, r.lift / 0.35) * (0.22 + Math.min(5, r.whipRun) * 0.05) * (fighting ? 1.35 : 1) : 0;
 }
 
 /** Annoyance of one strike: more when it breaks the stride or follows the last one too closely. */
@@ -222,6 +204,7 @@ export function updateRide(h: HorseSimState, dt: number): RideEvent | null {
   if (!r.burnout && r.emptySec > BURNOUT_AFTER_SEC) {
     r.burnout = true;
     r.combo = 0;
+    r.whipRun = 0;
     return 'burnout';
   }
   if (r.burnout && h.stamina >= RECOVERED) {
@@ -232,6 +215,7 @@ export function updateRide(h: HorseSimState, dt: number): RideEvent | null {
     r.temper = 0.3;
     r.balk = BALK_SEC;
     r.combo = 0;
+    r.whipRun = 0;
     r.lift = 0;
     h.pace.flow = 0;
     h.pace.revolution = false;
