@@ -62,7 +62,7 @@ import {
 export interface PhotoReveal {
   url: string;
   /** Noses in the picture, in hundredths of its width and height. */
-  noses: { place: number; number: number; x: number; y: number; isPlayer: boolean }[];
+  noses: { place: number; name: string; number: number; x: number; y: number; isPlayer: boolean }[];
   rows: { place: number; name: string; silk: string; isPlayer: boolean; gap: string }[];
 }
 
@@ -1023,12 +1023,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       const character = ((speaker.index * 37) % 11) / 10;
       audio.playBanterVoice(line.voice, character, line.text);
     };
-    // Online the people among the riders, otherwise the jockeys of the horses close by
+    // Online the people among the riders, otherwise the horses close by
     const names = nameLayerRef.current
       ? new NameTags(
           nameLayerRef.current,
           sim.horses.filter((h) => !h.isPlayer && (!raceConfig.online || raceConfig.online.isRidden(h.index)))
-            .map((h) => ({ id: h.id, name: raceConfig.online ? h.profile.name : h.jockey.name, colour: h.jockey.silkPrimary })),
+            .map((h) => ({ id: h.id, name: h.profile.name, number: raceConfig.online ? undefined : h.saddleNumber ?? h.gateNumber + 1, colour: h.jockey.silkPrimary })),
           raceConfig.online ? 9 : 4
         )
       : null;
@@ -1612,7 +1612,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               noses = field.flatMap((h) => {
                 const at = rigMap.get(h.id)?.noseAnchor.getWorldPosition(_markPos).project(camera);
                 if (!at || Math.abs(at.x) > 0.97 || Math.abs(at.y) > 1 || at.z > 1) return [];
-                return [{ place: h.rank, number: h.saddleNumber ?? h.gateNumber + 1, x: 50 + (mirrored ? -50 : 50) * at.x, y: 50 - 50 * at.y, isPlayer: h.isPlayer }];
+                return [{ place: h.rank, name: h.profile.name, number: h.saddleNumber ?? h.gateNumber + 1, x: 50 + (mirrored ? -50 : 50) * at.x, y: 50 - 50 * at.y, isPlayer: h.isPlayer }];
               }).sort((a, b) => a.place - b.place).slice(0, 4);
             });
 

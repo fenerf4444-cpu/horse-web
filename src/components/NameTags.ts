@@ -3,6 +3,8 @@ import * as THREE from 'three';
 export interface Rider {
   id: string;
   name: string;
+  /** Saddle number, small beside the name; left out for people. */
+  number?: number;
   colour: string;
 }
 
@@ -29,6 +31,11 @@ export class NameTags {
       el.className = 'name-tag';
       el.style.setProperty('--silk', r.colour);
       el.textContent = r.name;
+      if (r.number !== undefined) {
+        const small = document.createElement('small');
+        small.textContent = String(r.number);
+        el.append(small);
+      }
       layer.append(el);
       return { ...r, el, width: el.offsetWidth, shown: false };
     });
@@ -40,7 +47,7 @@ export class NameTags {
     const floor = height * (height > width ? 0.62 : 0.68);
     // Clear of the running order on the right and, on a phone held sideways, of the buttons on both sides
     const left = height > width ? 4 : 170;
-    const right = width - (height > width ? 52 : 170);
+    const right = width - (height > width ? 108 : 214);
     let ownX = -Infinity;
     let ownY = 0;
     if (own) {

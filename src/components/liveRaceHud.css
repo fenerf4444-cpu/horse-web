@@ -31,10 +31,12 @@
 .lrh-icon svg { animation: lrh-swap 0.25s cubic-bezier(0.2, 1.4, 0.4, 1); } @keyframes lrh-swap { from { transform: scale(0.4) rotate(-40deg); opacity: 0; } }
 
 /* Running order: a thin upright strip, the leader on top */
-.lrh-strip { position: absolute; right: calc(var(--right) + 10px); top: calc(var(--top) + 66px); width: 26px; height: min(34%, 290px); margin: 0; padding: 0; list-style: none; border-radius: 13px; background: linear-gradient(90deg, transparent 12px, rgba(255, 255, 255, 0.5) 12px 14px, transparent 14px), rgba(9, 20, 33, 0.4); box-shadow: 0 0 0 9px rgba(9, 20, 33, 0.4); border-radius: 1px; transition: opacity 0.2s; }
-.lrh-strip li { position: absolute; left: 2px; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; color: #fff; font: 800 13px/20px var(--font-display); text-align: center; text-shadow: 0 0 3px #000, 0 1px 2px #000; border: 1px solid rgba(255, 255, 255, 0.75); transition: top 0.35s linear; }
-.lrh-strip li.me { left: -2px; width: 30px; height: 30px; margin-top: -15px; line-height: 25px; font-size: 16px; border: 3px solid var(--gold); }
-.lrh-strip li.dare { border: 2px solid #ff8a3c; }
+.lrh-strip { position: absolute; right: calc(var(--right) + 6px); top: calc(var(--top) + 58px); width: 92px; height: min(36%, 290px); margin: 0; padding: 0; list-style: none; border-radius: 10px; background: rgba(9, 20, 33, 0.42); box-shadow: 0 0 0 4px rgba(9, 20, 33, 0.42); transition: opacity 0.2s; container-type: size; }
+.lrh-strip li { position: absolute; left: 0; right: 0; box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 2px 0 5px; border-left: 4px solid; border-radius: 3px; color: #fff; font: 700 clamp(11px, 6cqh, 14px)/1 var(--font-display); text-shadow: 0 1px 2px #000; transition: top 0.35s linear; }
+.lrh-strip b { flex: 1; min-width: 0; font-weight: inherit; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrh-strip small { font-size: 0.78em; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.lrh-strip li.me { background: var(--gold); color: #14181d; font-weight: 800; text-shadow: none; }
+.lrh-strip li.dare { background: rgba(255, 138, 60, 0.42); }
 .lrh-plan { position: relative; display: block; width: max-content; max-width: 160px; min-height: 44px; margin-bottom: 6px; padding: 5px 12px 9px; border: 0; border-radius: 12px; background: rgba(9, 20, 33, 0.6); color: #fff; text-align: left; font-family: var(--font-display); overflow: hidden; cursor: pointer; }
 .lrh-plan b { display: block; font-size: 16px; line-height: 1.1; font-weight: 800; } .lrh-plan span { font-size: 13px; font-weight: 600; opacity: 0.85; }
 .lrh-plan::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--go); transform: scaleX(var(--trust, 0)); transform-origin: 0 50%; transition: transform 0.3s linear; }
@@ -274,6 +276,7 @@
 }
 
 /* Names over the other riders' heads: quiet enough to look past */
+.name-tag small { margin-left: 3px; font-size: 0.75em; opacity: 0.8; }
 .name-tag { position: absolute; left: 0; top: 0; padding: 0 1px 1px; border-bottom: 2px solid var(--silk, #fff); color: #fff; font: 700 13px/1.15 var(--font-display); letter-spacing: 0.01em; white-space: nowrap; text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8); opacity: 0; transition: opacity 0.25s; will-change: transform; }
 
 /* Breath ring round the tempo button that is down: closes with the stride, a touch in time helps the horse breathe */

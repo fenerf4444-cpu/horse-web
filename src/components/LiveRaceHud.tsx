@@ -274,7 +274,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
             <img src={hud.photo.url} alt="Fotofiniş karesi" />
             {hud.photo.noses.map((n, i) => (
               <i key={n.place} className={`lrh-nose ${n.isPlayer ? 'me' : ''}`} style={{ left: `${n.x}%`, animationDelay: `${1.1 + i * 0.35}s` }}>
-                <b style={{ top: `${Math.max(4, n.y - 24 + i * 9)}%` }}>{n.number}</b>
+                <b style={{ top: `${Math.max(4, n.y - 24 + i * 9)}%` }}>{n.name}<small>{n.number}</small></b>
               </i>
             ))}
           </div>
