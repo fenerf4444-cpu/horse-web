@@ -12,6 +12,7 @@ import {
   Shield,
   Trophy,
 } from 'lucide-react';
+import { wearing } from '../data/legends';
 import { HORSES, JOCKEYS } from '../data/roster';
 import { findHorse } from '../data/stable';
 import { playUiSound } from '../engine/AudioEngine';
@@ -115,7 +116,7 @@ export const SelectionStudioScreen: React.FC<SelectionStudioScreenProps> = ({
         <Showcase3DCanvas
           mode={mode}
           horse={activeHorse}
-          jockey={activeJockey}
+          jockey={wearing(activeJockey, activeHorse)}
           equippedGear={save.equippedGear}
           autoRotate
         />

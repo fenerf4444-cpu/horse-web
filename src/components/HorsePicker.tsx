@@ -145,7 +145,8 @@ export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
           <div>
             <h2>{horse.name}</h2>
             <p>
-              {horse.morphology.breed === 'arap' ? 'Safkan Arap' : 'Safkan İngiliz'}, {COATS[horse.visuals.coat].toLocaleLowerCase('tr')}
+              {horse.morphology.breed === 'arap' ? 'Safkan Arap' : 'Safkan İngiliz'}, {horse.coatUnknown ? 'donu bilinmiyor' : COATS[horse.visuals.coat].toLocaleLowerCase('tr')}
+              {horse.estimated && ', puanlar tahmini'}
             </p>
           </div>
           <div className="hp-points"><b>{horsePoints(horse, stats)}<small>/100</small></b>{verdict && <span className={`hp-verdict ${verdict.tone}`}>{verdict.label}</span>}</div>

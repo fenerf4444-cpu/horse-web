@@ -1,5 +1,6 @@
 import { WEATHER_NAMES } from './weather';
 import type { HorseLook } from './look';
+import { withLegends } from './legends';
 import { shortHorse, shortPerson } from './names';
 import {
   AchievementDef,
@@ -216,7 +217,7 @@ const STABLE: HorseProfile[] = [
       sprintRecovery: 95,
       speedRetention: 96,
     },
-    morphology: { breed: 'arap', bodyLength: 0.96, neckLength: 0.95, muscleBulk: 1.09, legLength: 0.96, strideFrequencyBias: 0.99 },
+    morphology: { breed: 'ingiliz', bodyLength: 0.96, neckLength: 0.95, muscleBulk: 1.09, legLength: 0.96, strideFrequencyBias: 0.99 },
     visuals: {
       coat: 'al',
       coatHex: '#8d3616',
@@ -266,14 +267,14 @@ const STABLE: HorseProfile[] = [
   {
     id: 'ayabakan',
     name: 'Ayabakan',
-    title: 'Islak Pistin Beyaz Gölgesi',
+    title: 'Islak Pistin Kızıl Gölgesi',
     style: 'stalker',
     idealRankRange: [2, 5],
     preferredDistances: [1400, 2200],
     preferredSurfaces: ['dirt', 'turf'],
     strengths: ['Zirve ıslak pist performansı (96)', 'Keskin viraj dengesi', 'Yüksek dayanıklılık'],
     weaknesses: ['Orta düzey ilk çıkış ivmesi'],
-    bio: 'Yağmur altında çamur ve çim tanecikleri arasında dahi adım dengesini milim şaşırmayan asil kır safkan.',
+    bio: 'Yağmur altında çamur ve çim tanecikleri arasında dahi adım dengesini milim şaşırmayan asil al safkan.',
     careerHighlights: ['Yağmurlu Pist Büyük Ödülü', 'Karadeniz Kupası', 'Üst Düzey Ritim Skoru'],
     stats: { speed: 87, stamina: 95, sprint: 88, acceleration: 86, cornering: 93, wetTrack: 96 },
     traits: {
@@ -449,7 +450,7 @@ const TURNED_OUT: Record<string, HorseLook> = {
   piano_sonata: { mane: 'wavy', forelock: 'long', tie: 0 },
   bosphorus_star: { mane: 'parted', forelock: 'parted', tie: 0 },
 };
-export const HORSES: HorseProfile[] = STABLE.map((h) => ({ ...h, name: shortHorse(h.name), fullName: h.name, look: TURNED_OUT[h.id] }));
+export const HORSES: HorseProfile[] = withLegends(STABLE).map((h) => ({ ...h, name: shortHorse(h.name), fullName: h.name, look: TURNED_OUT[h.id] }));
 
 const RIDERS: JockeyProfile[] = [
   {

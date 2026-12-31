@@ -1,5 +1,6 @@
 import { WALK_STRIDE_METERS } from './walkGait';
 import { isDark, isPouring, isRaining } from '../data/weather';
+import { wearing } from '../data/legends';
 import { CAREER_STAGES, HORSES, JOCKEYS } from '../data/roster';
 import { SignatureContext, signatureOf } from '../data/signatures';
 import {
@@ -804,7 +805,7 @@ export class RaceSimulationEngine {
         index: idx,
         isPlayer: r.isPlayer,
         profile: r.horse,
-        jockey: r.jockey,
+        jockey: wearing(r.jockey, r.horse),
         effectiveStats,
         gateNumber: r.gate,
         equippedGear: r.isPlayer

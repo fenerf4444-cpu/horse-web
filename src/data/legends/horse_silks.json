@@ -1,0 +1,357 @@
+{
+ "bold_pilot": {
+  "historical_silks": {
+   "body": "#172B52",
+   "sleeves": "#172B52",
+   "pattern": "black_blue",
+   "cap": "#172B52"
+  },
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "grand_ekinoks": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#702D42",
+   "sleeves": "#D4AF37",
+   "pattern": "gold_star",
+   "cap": "#702D42"
+  }
+ },
+ "dinyeper": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "trapper": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "karayel": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "nadas": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "popular_demand": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "ribella": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "yavuzstar": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "win_river_win": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "sabirli": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "inspector": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "devir": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "johny_guitar": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "airman": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "call_to_victory": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#F2D229",
+   "sleeves": "#171717",
+   "pattern": "diamond",
+   "cap": "#171717"
+  }
+ },
+ "burgas": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#FFFFFF",
+   "sleeves": "#C62828",
+   "pattern": "red_sash",
+   "cap": "#C62828"
+  }
+ },
+ "long_runner": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#142B50",
+   "sleeves": "#D5B24A",
+   "pattern": "gold_stars",
+   "cap": "#142B50"
+  }
+ },
+ "finesse": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#174A91",
+   "sleeves": "#FFFFFF",
+   "pattern": "horizontal_stripes",
+   "cap": "#174A91"
+  }
+ },
+ "hasafet": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#176B43",
+   "sleeves": "#FFFFFF",
+   "pattern": "star",
+   "cap": "#176B43"
+  }
+ },
+ "kurtiniadis": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "fly_by_me": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#21A6A6",
+   "sleeves": "#152C52",
+   "pattern": "solid",
+   "cap": "#21A6A6"
+  }
+ },
+ "graystorm": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "piano_sonata": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "hep_beraber": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "powerman": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#572A7B",
+   "sleeves": "#FFFFFF",
+   "pattern": "cross_sash",
+   "cap": "#572A7B"
+  }
+ },
+ "zafer_atesi": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#A92323",
+   "sleeves": "#F5F5F5",
+   "pattern": "vertical_stripes",
+   "cap": "#A92323"
+  }
+ },
+ "ulan_bator": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#D98C21",
+   "sleeves": "#FFFFFF",
+   "pattern": "diagonal",
+   "cap": "#D98C21"
+  }
+ },
+ "distant_shining": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#273D73",
+   "sleeves": "#D6D6D6",
+   "pattern": "stars",
+   "cap": "#273D73"
+  }
+ },
+ "turbo": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#B72B2B",
+   "sleeves": "#D9B348",
+   "pattern": "gold_star",
+   "cap": "#B72B2B"
+  }
+ },
+ "kafkasli": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "yavuzhan": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "cas": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "ayabakan": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#FFFFFF",
+   "sleeves": "#C62D32",
+   "pattern": "red_diamond",
+   "cap": "#C62D32"
+  }
+ },
+ "haberbatur": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "devirhan": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "yilmabasar": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#702D42",
+   "sleeves": "#F0F0F0",
+   "pattern": "white_sleeves",
+   "cap": "#702D42"
+  }
+ },
+ "asemez": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "ucanoglu": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "ozgunhan": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "odin": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "toraman": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "minimo": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "volga_2": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "tunca": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "yelhan": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "timurhan": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "mirhat": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "tansel": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "bozdag": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "kardescan": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#172B52",
+   "sleeves": "#C52B32",
+   "pattern": "white_star",
+   "cap": "#172B52"
+  }
+ },
+ "deniz_efe": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": {
+   "body": "#21A6A6",
+   "sleeves": "#172B52",
+   "pattern": "vertical_stripes",
+   "cap": "#21A6A6"
+  }
+ },
+ "ozmen_bey": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ },
+ "oguzboylu": {
+  "historical_silks": null,
+  "historical_silks_verified": false,
+  "game_silks": null
+ }
+}

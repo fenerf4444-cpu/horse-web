@@ -1,0 +1,474 @@
+{
+ "bold_pilot": {
+  "data_confidence": "high",
+  "source_references": [
+   "https://en.wikipedia.org/wiki/Bold_Pilot",
+   "https://www.sporx.com/futbol/ekstra/turk-atciliginin-23-buyuk-efsanesiSXGLQ21216SXQ",
+   "https://www.pegadrom.com/gazi-kosusu"
+  ],
+  "user_given_sources": [
+   "TJK historical archive"
+  ],
+  "conflicts": []
+ },
+ "grand_ekinoks": {
+  "data_confidence": "high",
+  "source_references": [
+   "https://www.sporx.com/futbol/ekstra/turk-atciliginin-23-buyuk-efsanesiSXGLQ21216SXQ",
+   "https://onedio.com/haber/6-li-ganyani-neredeyse-5-liye-cevirmis-23-efsane-yaris-ati-614012",
+   "https://www.pegadrom.com/gazi-kosusu",
+   "https://www.pedigreeall.com/grand-ekinoks-1998-tur-50-18-12-6-1/1676425/-1/5"
+  ],
+  "user_given_sources": [
+   "TJK",
+   "Anadolu Ajansı",
+   "Socrates"
+  ],
+  "conflicts": [
+   "Koşu sayısı: 45 koşu 18 birincilik (Sporx, Onedio) / 50 koşu 18 birincilik (PedigreeAll).",
+   "Sahip: verdiğin metinde Yasin Kadri Ekinci, Gazi kayıt listesinde Volkan R. Ekinci."
+  ]
+ },
+ "dinyeper": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "trapper": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.sporx.com/futbol/ekstra/turk-atciliginin-23-buyuk-efsanesiSXGLQ21216SXQ",
+   "https://onedio.com/haber/6-li-ganyani-neredeyse-5-liye-cevirmis-23-efsane-yaris-ati-614012"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "karayel": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.sporx.com/futbol/ekstra/turk-atciliginin-23-buyuk-efsanesiSXGLQ21216SXQ",
+   "https://onedio.com/haber/6-li-ganyani-neredeyse-5-liye-cevirmis-23-efsane-yaris-ati-614012",
+   "https://www.pegadrom.com/gazi-kosusu"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "nadas": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.sporx.com/futbol/ekstra/turk-atciliginin-23-buyuk-efsanesiSXGLQ21216SXQ",
+   "https://www.pegadrom.com/gazi-kosusu"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "popular_demand": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.pegadrom.com/gazi-kosusu"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "ribella": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://en.wikipedia.org/wiki/Ribella",
+   "https://onedio.com/haber/6-li-ganyani-neredeyse-5-liye-cevirmis-23-efsane-yaris-ati-614012"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "yavuzstar": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.pegadrom.com/gazi-kosusu",
+   "https://onedio.com/haber/6-li-ganyani-neredeyse-5-liye-cevirmis-23-efsane-yaris-ati-614012"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "win_river_win": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.fanatik.com.tr/at-yarisi/sampiyon-win-river-wini-kaybettik-2126051"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "sabirli": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://en.wikipedia.org/wiki/Sabirli_(horse)"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "inspector": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.pegadrom.com/gazi-kosusu"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "devir": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "johny_guitar": {
+  "data_confidence": "medium",
+  "source_references": [
+   "http://vliegendenederlander.blogspot.com/2008/08/veliefendinin-efsaneleri-110-johnny.html",
+   "https://socratesdergi.com/yazi/bir-efsaneydi"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "airman": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "call_to_victory": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.pegadrom.com/gazi-kosusu"
+  ],
+  "user_given_sources": [
+   "TJK 2021"
+  ],
+  "conflicts": []
+ },
+ "burgas": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.pegadrom.com/gazi-kosusu"
+  ],
+  "user_given_sources": [
+   "TJK 2022 Marmara Koşusu"
+  ],
+  "conflicts": []
+ },
+ "long_runner": {
+  "data_confidence": "high",
+  "source_references": [],
+  "user_given_sources": [
+   "TJK 2020",
+   "TJK 2021"
+  ],
+  "conflicts": []
+ },
+ "finesse": {
+  "data_confidence": "medium",
+  "source_references": [],
+  "user_given_sources": [
+   "TJK 2019 Marmara",
+   "TJK 2020 Avrasya"
+  ],
+  "conflicts": []
+ },
+ "hasafet": {
+  "data_confidence": "medium",
+  "source_references": [],
+  "user_given_sources": [
+   "TJK 2018 Marmara"
+  ],
+  "conflicts": []
+ },
+ "kurtiniadis": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "fly_by_me": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.aa.com.tr/tr/spor/basbakanlik-kupasi-kosusunu-fly-by-me-kazandi/614801"
+  ],
+  "user_given_sources": [
+   "TJK 2016 Marmara"
+  ],
+  "conflicts": [
+   "2000 m çimde Başbakanlık Kupası kazanmış; verilen ideal mesafe 1400-1800 m."
+  ]
+ },
+ "graystorm": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.pegadrom.com/gazi-kosusu"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "piano_sonata": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.pegadrom.com/gazi-kosusu"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "hep_beraber": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.pegadrom.com/gazi-kosusu"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "powerman": {
+  "data_confidence": "medium",
+  "source_references": [],
+  "user_given_sources": [
+   "TJK 2021 Marmara"
+  ],
+  "conflicts": []
+ },
+ "zafer_atesi": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.fanatik.com.tr/at-yarisi/sampiyon-win-river-wini-kaybettik-2126051"
+  ],
+  "user_given_sources": [
+   "TJK 2021"
+  ],
+  "conflicts": []
+ },
+ "ulan_bator": {
+  "data_confidence": "medium",
+  "source_references": [],
+  "user_given_sources": [
+   "TJK 2020"
+  ],
+  "conflicts": []
+ },
+ "distant_shining": {
+  "data_confidence": "medium",
+  "source_references": [],
+  "user_given_sources": [
+   "TJK 2020"
+  ],
+  "conflicts": []
+ },
+ "turbo": {
+  "data_confidence": "high",
+  "source_references": [
+   "https://www.tigem.gov.tr/Folder/GosterimDetayDosyasi/f4f07e1b-ce5b-4bca-a939-933661eec346.pdf",
+   "https://www.fanatik.com.tr/at-yarisi/sampiyon-turbo-kazandirmaya-devam-ediyor-2137255",
+   "https://journo.com.tr/efsane-at-turbo",
+   "https://www.aa.com.tr/tr/turkiye/sampiyon-diger-efsaneleri-de-hatirlatti-/1340960"
+  ],
+  "user_given_sources": [
+   "Anadolu Ajansı",
+   "TJK"
+  ],
+  "conflicts": [
+   "Kariyer: 31 koşu 28 birincilik (TİGEM) / 31-27 (Sporx) / 32-27 (AA, Journo)."
+  ]
+ },
+ "kafkasli": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.aa.com.tr/tr/turkiye/sampiyon-diger-efsaneleri-de-hatirlatti-/1340960",
+   "https://onedio.com/haber/6-li-ganyani-neredeyse-5-liye-cevirmis-23-efsane-yaris-ati-614012",
+   "https://www.sporx.com/futbol/ekstra/turk-atciliginin-23-buyuk-efsanesiSXGLQ21216SXQ"
+  ],
+  "user_given_sources": [],
+  "conflicts": [
+   "Birincilik: 127 koşu 64 (AA) / 65 (Onedio)."
+  ]
+ },
+ "yavuzhan": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.yarisdergisi.com/ruzgar-gibi-gecenler-2-yavuzhan/",
+   "https://www.sporx.com/pistlerde-iz-birakan-atlar-SXHBQ168240SXQ"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "cas": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.aa.com.tr/tr/turkiye/sampiyon-diger-efsaneleri-de-hatirlatti-/1340960"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "ayabakan": {
+  "data_confidence": "high",
+  "source_references": [
+   "https://www.tigem.gov.tr/Folder/GosterimDetayDosyasi/f4f07e1b-ce5b-4bca-a939-933661eec346.pdf",
+   "https://onedio.com/haber/6-li-ganyani-neredeyse-5-liye-cevirmis-23-efsane-yaris-ati-614012"
+  ],
+  "user_given_sources": [
+   "TJK race records"
+  ],
+  "conflicts": []
+ },
+ "haberbatur": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "devirhan": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "yilmabasar": {
+  "data_confidence": "high",
+  "source_references": [],
+  "user_given_sources": [
+   "TJK race records"
+  ],
+  "conflicts": []
+ },
+ "asemez": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.yarisdergisi.com/babalar-gunu-kupasi-baba-karakterli-asemezin/"
+  ],
+  "user_given_sources": [],
+  "conflicts": [
+   "Sayılar Haziran 2019 itibarıyladır, kariyer sonu değildir."
+  ]
+ },
+ "ucanoglu": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "ozgunhan": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.busabahmalatya.com/malatyanin-ve-pistlerin-efsanesi-veda-etti-100-yilin-en-iyi-arap-aygiri-ozgunhan-oldu",
+   "https://www.tigem.gov.tr/Folder/GosterimDetayDosyasi/f4f07e1b-ce5b-4bca-a939-933661eec346.pdf",
+   "https://onedio.com/haber/6-li-ganyani-neredeyse-5-liye-cevirmis-23-efsane-yaris-ati-614012"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "odin": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": [
+   "Onedio listesinde \"Odinhan\" (23 koşu, 13 birincilik) geçiyor; aynı at olduğu doğrulanamadı."
+  ]
+ },
+ "toraman": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.sporx.com/futbol/ekstra/turk-atciliginin-23-buyuk-efsanesiSXGLQ21216SXQ",
+   "https://onedio.com/haber/6-li-ganyani-neredeyse-5-liye-cevirmis-23-efsane-yaris-ati-614012",
+   "https://www.pegadrom.com/gazi-kosusu"
+  ],
+  "user_given_sources": [],
+  "conflicts": [
+   "Arap listende, ama kaynaklar İngiliz diyor ve 1982 Gazi Koşusu’nu (yalnız İngiliz tayları koşar) kazanmış."
+  ]
+ },
+ "minimo": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://onedio.com/haber/6-li-ganyani-neredeyse-5-liye-cevirmis-23-efsane-yaris-ati-614012",
+   "https://www.pegadrom.com/gazi-kosusu"
+  ],
+  "user_given_sources": [],
+  "conflicts": [
+   "Arap listende, ama 1971 Gazi Koşusu’nu (yalnız İngiliz tayları koşar) kazanmış."
+  ]
+ },
+ "volga_2": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.yarisdergisi.com/ruzgar-gibi-gecenler-18-tunasavavolga-ve-tunca/",
+   "https://onedio.com/haber/6-li-ganyani-neredeyse-5-liye-cevirmis-23-efsane-yaris-ati-614012"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "tunca": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.yarisdergisi.com/ruzgar-gibi-gecenler-18-tunasavavolga-ve-tunca/",
+   "https://www.sporx.com/futbol/ekstra/turk-atciliginin-23-buyuk-efsanesiSXGLQ21216SXQ"
+  ],
+  "user_given_sources": [],
+  "conflicts": [
+   "Kariyer: 18 koşu 18 birincilik (Sporx, Onedio) / Yarış Dergisi 20 koşudan söz ediyor."
+  ]
+ },
+ "yelhan": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "timurhan": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "mirhat": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://yenibeygir.com/at/53406/mirhat"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "tansel": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "bozdag": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "kardescan": {
+  "data_confidence": "low",
+  "source_references": [
+   "https://www.nilufer.bel.tr/haber/nilufer-belediye-baskanligi-kosusunun-galibi-kardescan"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "deniz_efe": {
+  "data_confidence": "medium",
+  "source_references": [],
+  "user_given_sources": [
+   "TJK 2022 Hatay"
+  ],
+  "conflicts": []
+ },
+ "ozmen_bey": {
+  "data_confidence": "medium",
+  "source_references": [
+   "https://www.yarisdergisi.com/tbmm-kosusunda-yeni-yildiz-ozmen-beyden-ilk-g1-zaferi/"
+  ],
+  "user_given_sources": [],
+  "conflicts": []
+ },
+ "oguzboylu": {
+  "data_confidence": "none",
+  "source_references": [],
+  "user_given_sources": [],
+  "conflicts": []
+ }
+}

@@ -12,7 +12,7 @@ import { LEG_TYPES } from '../engine/pacing';
 import { CardContent, clock } from '../engine/shareCard';
 import { IS_APP } from '../utils/platform';
 import { useBack } from '../utils/backStack';
-import { cleanCode, COURSES, FIELD_SIZE, isCode, News, ROOM_CODE_LENGTH, TITLE_LENGTH } from './protocol';
+import { cleanCode, COURSES, FIELD_SIZE, HORSE_IDS, isCode, News, ROOM_CODE_LENGTH, TITLE_LENGTH } from './protocol';
 import { ChatBox } from './ChatBox';
 import { ago, courseLine, featCard, inviteLink, SURFACES } from './courses';
 import { CallBanner, CallsCard, FriendsScreen, HallWord, ReportsScreen } from './FriendsScreen';
@@ -427,7 +427,8 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; view: RoomView
   const course = COURSES[room.course];
   const hippodrome = HIPPODROMES.find((h) => h.id === course.hippodrome);
   const horse = findHorse(me?.horse) ?? HORSES[0];
-  const horses = stableHorses();
+  // The room server only takes the horses it knows by name; the legends stay out of online races for now
+  const horses = stableHorses().filter((h) => isOwn(h.id) || (HORSE_IDS as readonly string[]).includes(h.id));
   const record = book?.members.filter((m) => m.bests[room.course] !== undefined).sort((a, b) => a.bests[room.course] - b.bests[room.course])[0];
   const left = room.leavesAt === null ? 0 : Math.max(0, Math.ceil((room.leavesAt - now) / 1000));
   const spare = FIELD_SIZE - room.players.length;

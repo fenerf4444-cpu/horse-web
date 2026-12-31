@@ -2,6 +2,7 @@ import { setHaptics } from './utils/haptics';
 import { breakBetweenRaces, countRace, startAds, useAds, watchForReward } from './utils/ads';
 import { connectPhone, IS_APP, leaveApp, onSignedIn } from './utils/platform';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { wearing } from './data/legends';
 import { inOwnColours } from './engine/silkImage';
 import { OnBack, useRootBack } from './utils/backStack';
 import {
@@ -1357,7 +1358,7 @@ function Game() {
           <Showcase3DCanvas
             mode={pickingHorse ? 'horse' : 'hub'}
             horse={currentHorse}
-            jockey={currentJockey}
+            jockey={wearing(currentJockey, currentHorse)}
             equippedGear={save.equippedGear}
             autoRotate
             onHorseTap={handleShowcaseHorseTap}
@@ -2184,7 +2185,7 @@ function Game() {
     return (
       <div className="relative w-full h-[100dvh] overflow-hidden bg-[#5690dc]">
         <div className="absolute inset-0">
-          <Showcase3DCanvas mode="horse" horse={currentHorse} jockey={currentJockey} equippedGear={save.equippedGear} autoRotate />
+          <Showcase3DCanvas mode="horse" horse={currentHorse} jockey={wearing(currentJockey, currentHorse)} equippedGear={save.equippedGear} autoRotate />
         </div>
         <HorsePicker
           save={save}

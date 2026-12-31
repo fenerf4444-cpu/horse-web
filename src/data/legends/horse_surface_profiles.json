@@ -1,0 +1,196 @@
+{
+ "estimated": true,
+ "conditions_note": "Fast/Good/Soft/Heavy/Wet için veri yok.",
+ "horses": {
+  "bold_pilot": {
+   "surface_adaptation": {
+    "turf": 100,
+    "dirt": 0,
+    "synthetic": 0
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "grand_ekinoks": {
+   "surface_adaptation": {
+    "turf": 100,
+    "dirt": 40,
+    "synthetic": 0
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "dinyeper": null,
+  "trapper": null,
+  "karayel": null,
+  "nadas": null,
+  "popular_demand": null,
+  "ribella": null,
+  "yavuzstar": null,
+  "win_river_win": null,
+  "sabirli": null,
+  "inspector": null,
+  "devir": null,
+  "johny_guitar": null,
+  "airman": null,
+  "call_to_victory": {
+   "surface_adaptation": {
+    "turf": 95,
+    "dirt": 78,
+    "synthetic": 75
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "burgas": {
+   "surface_adaptation": {
+    "turf": 98,
+    "dirt": 72,
+    "synthetic": 70
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "long_runner": {
+   "surface_adaptation": {
+    "turf": 98,
+    "dirt": 96,
+    "synthetic": 84
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "finesse": {
+   "surface_adaptation": {
+    "turf": 99,
+    "dirt": 65,
+    "synthetic": 60
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "hasafet": {
+   "surface_adaptation": {
+    "turf": 96,
+    "dirt": 70,
+    "synthetic": 65
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "kurtiniadis": null,
+  "fly_by_me": {
+   "surface_adaptation": {
+    "turf": 96,
+    "dirt": 75,
+    "synthetic": 72
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "graystorm": null,
+  "piano_sonata": null,
+  "hep_beraber": null,
+  "powerman": {
+   "surface_adaptation": {
+    "turf": 96,
+    "dirt": 75,
+    "synthetic": 70
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "zafer_atesi": {
+   "surface_adaptation": {
+    "turf": 97,
+    "dirt": 78,
+    "synthetic": 72
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "ulan_bator": {
+   "surface_adaptation": {
+    "turf": 91,
+    "dirt": 78,
+    "synthetic": 97
+   },
+   "preferred_surface": "synthetic",
+   "conditions": null
+  },
+  "distant_shining": {
+   "surface_adaptation": {
+    "turf": 98,
+    "dirt": 70,
+    "synthetic": 68
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "turbo": {
+   "surface_adaptation": {
+    "turf": 98,
+    "dirt": 96,
+    "synthetic": 65
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "kafkasli": null,
+  "yavuzhan": null,
+  "cas": null,
+  "ayabakan": {
+   "surface_adaptation": {
+    "turf": 99,
+    "dirt": 75,
+    "synthetic": 55
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "haberbatur": null,
+  "devirhan": null,
+  "yilmabasar": {
+   "surface_adaptation": {
+    "turf": 75,
+    "dirt": 99,
+    "synthetic": 60
+   },
+   "preferred_surface": "dirt",
+   "conditions": null
+  },
+  "asemez": null,
+  "ucanoglu": null,
+  "ozgunhan": null,
+  "odin": null,
+  "toraman": null,
+  "minimo": null,
+  "volga_2": null,
+  "tunca": null,
+  "yelhan": null,
+  "timurhan": null,
+  "mirhat": null,
+  "tansel": null,
+  "bozdag": null,
+  "kardescan": {
+   "surface_adaptation": {
+    "turf": 75,
+    "dirt": 96,
+    "synthetic": 60
+   },
+   "preferred_surface": "dirt",
+   "conditions": null
+  },
+  "deniz_efe": {
+   "surface_adaptation": {
+    "turf": 98,
+    "dirt": 70,
+    "synthetic": 60
+   },
+   "preferred_surface": "turf",
+   "conditions": null
+  },
+  "ozmen_bey": null,
+  "oguzboylu": null
+ }
+}
