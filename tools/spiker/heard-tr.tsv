@@ -238,6 +238,426 @@ h-bosphorus_star/wins~1	1.00	2.17s	seed 3	Ve Bosphorus Star! Yarış onun!	Ve Bo
 h-bosphorus_star/wins~2	1.00	4.24s	seed 3	Bosphorus Star! Bosphorus Star! Çizgiye ilk o gidiyor!	Bosphorus Star, Bosphorus Star  Çizgiye ilk o gidiyor
 h-bosphorus_star/won	1.00	1.92s	seed 2	Kazanan Bosphorus Star!	Kazanan Bosphorus Star
 h-bosphorus_star/won~1	1.00	2.16s	seed 1	Günün galibi Bosphorus Star!	Günün galibi Bosphorus Star
+h-burgas/alone	1.00	2.56s	seed 1	Burgas uçuyor! Kimse yetişemiyor!	Burgas uçuyor. Kimse yetişemiyor.
+h-burgas/ask	0.88	0.73s	seed 1	Burgas mı?	Burgasmo
+h-burgas/back	0.95	2.25s	seed 3	Burgas arkalarda, acele etmiyor.	Burgas arkalarda acele etmiyor.
+h-burgas/back~1	1.00	2.10s	seed 1	Burgas geride, gücünü saklıyor.	Burgas Geri de gücünü saklıyor.
+h-burgas/boxed	1.00	1.94s	seed 1	Burgas sıkıştı, kendine yer arıyor.	Burgas sıkıştı kendine yer arıyor.
+h-burgas/clear	0.91	1.58s	seed 1	Burgas farkı açıyor!	Burgas Park açıyor
+h-burgas/comes	1.00	2.08s	seed 1	Burgas geliyor! Burgas geliyor!	Burgas geliyor! Burgas geliyor!
+h-burgas/comes~1	1.00	1.91s	seed 1	Burgas fırtına gibi geliyor!	Burgas fırtına gibi geliyor
+h-burgas/comes~2	0.70	2.32s	seed 1	Ve Burgas! Burgas yetişiyor!	Burgas! Burgas yetişiyor!
+h-burgas/danger	1.00	2.92s	seed 1	Burgas sessizce sokuldu, gözünüz onda olsun!	Burgas sessizce sokuldu gözünüz onda olsun
+h-burgas/digs_in	1.00	2.70s	seed 1	Burgas yeniden toparlandı, pes etmiyor!	Burgas yeniden toparlandı, pes etmiyor.
+h-burgas/easy	1.00	3.45s	seed 1	Burgas önde ve çok rahat, dizginler gevşek.	Burgas önde ve çok rahat dizginler gevşek.
+h-burgas/fades	1.00	2.03s	seed 1	Burgas yoruldu, geriliyor!	Burgas yoruldu, geriliyor!
+h-burgas/fourth	0.89	1.61s	seed 1	Onları Burgas izliyor.	Onları Burgas izliyor
+h-burgas/gains	0.98	2.56s	seed 1	Burgas lidere yaklaşıyor, adım adım!	Burgas Lider'e yaklaşıyor. Adım adım!
+h-burgas/holds	0.96	1.95s	seed 1	Burgas direniyor, bırakmıyor!	Burgas direniniyor bırakmıyor
+h-burgas/holds~1	0.96	1.88s	seed 1	Burgas yerini kimseye vermiyor!	Burgas yerini kimseye vermiyor.
+h-burgas/inside	0.95	1.67s	seed 2	İçeriden Burgas sokuldu!	İçeriden Burgaz Sokuldu
+h-burgas/last_furlong	1.00	2.54s	seed 1	Burgas önde, bitişe iki yüz metre!	Burgas önde, bitişe 200 metre
+h-burgas/lead	1.00	1.00s	seed 4	Önde Burgas var.	Ön de Burgas var.
+h-burgas/lead~1	1.00	2.53s	seed 1	Burgas en önde, grubu o çekiyor.	Burga sen önde, grubu o çekiyor.
+h-burgas/lead~2	0.92	1.83s	seed 1	Liderlik şu an Burgas üzerinde.	Lidlilik şuan Burgas üzerinde
+h-burgas/meet	1.00	1.38s	seed 2	Karşınızda Burgas!	Karşınızda Burgas
+h-burgas/meet~1	0.67	1.19s	seed 3	Sırada Burgas.	Surada Burgas
+h-burgas/meet~2	0.87	1.57s	seed 1	Ve işte Burgas!	Veşte Burgas
+h-burgas/moves	0.91	1.35s	seed 1	Burgas atağa kalktı!	Burgas hata kalktı
+h-burgas/moves~1	0.94	1.52s	seed 1	Burgas vites büyüttü!	Burgasvites büttü
+h-burgas/moves~2	1.00	2.29s	seed 1	Bakın bakın, Burgas harekete geçti!	Bakın bakın, Burgas harekete geçti
+h-burgas/or	1.00	1.30s	seed 1	Yoksa Burgas mı?	Yoksa Burgas mı?
+h-burgas/outside	1.00	1.61s	seed 2	Dıştan Burgas geliyor!	Dıştan Burgas geliyor
+h-burgas/outside~1	1.00	2.56s	seed 1	Burgas dış kulvardan uçarak geliyor!	Burgas dış kulvardan uçarak geliyor
+h-burgas/pace	1.00	1.53s	seed 3	Tempoyu Burgas belirliyor.	Tempoyu Burgas belirliyor
+h-burgas/patient	0.98	2.54s	seed 1	Burgas sabırlı, hamlesini sona saklıyor.	Burgas sabırlı hamlesini sona saklıyor.
+h-burgas/place2	0.86	1.06s	seed 2	İkinci Burgas.	2. Burgas
+h-burgas/place3	0.93	1.66s	seed 1	Üçüncü Burgas.	Üçüncü Burgas
+h-burgas/place4	0.75	1.03s	seed 3	Dördüncü Burgas.	4. Burgas
+h-burgas/pressed	1.00	2.77s	seed 1	Burgas önde, ama ensesinde nefes var!	Burgas önde ama ensesinde nefes var.
+h-burgas/rail	1.00	2.65s	seed 1	Burgas içeride, en kısa yoldan gidiyor.	Burgas içeride en kısa yoldan gidiyor.
+h-burgas/second	0.84	1.64s	seed 1	Hemen arkasında Burgas.	Hemen arkasında, Burgas
+h-burgas/second_up	1.00	1.63s	seed 1	Burgas ikinciliğe yükseldi!	Burgas ikinciliğe yükseldi.
+h-burgas/second~1	1.00	1.83s	seed 2	İkinci sırayı Burgas tutuyor.	İkinci sırayı Burgas tutuyor
+h-burgas/second~2	1.00	3.16s	seed 1	Burgas liderin gölgesi gibi, hemen peşinde.	Burgas liderin gölgesi gibi hemen peşinde
+h-burgas/shelter	0.92	4.00s	seed 1	Burgas öndekinin arkasına saklandı, nefesini koruyor.	Burgas öndekinin arkasına saklandığı nefesini koruyor.
+h-burgas/spent	1.00	2.50s	seed 1	Burgas erken harcadı, nefesi daralıyor!	Burgas erken harcadı, nefesi daralıyor
+h-burgas/storms	1.00	1.12s	seed 1	Burgas öne fırladı!	Burgas öne fırladı.
+h-burgas/stumbles	1.00	2.12s	seed 1	Burgas çıkışta tökezledi!	Burgas Çıkışta Tökezledi
+h-burgas/takes	1.00	1.18s	seed 1	Burgas öne geçti!	Burgas öne geçti.
+h-burgas/takes~1	0.97	3.02s	seed 1	Liderlik el değiştirdi, Burgas en önde!	Liderlik eldeştirdi, Burgas en önde.
+h-burgas/takes~2	0.97	2.16s	seed 1	Ve Burgas dizginleri ele aldı!	Ve Burgas dizginleri ele aldı!
+h-burgas/third	0.97	1.90s	seed 1	Üçüncü sırada Burgas.	Üçüncü sırada Burgas
+h-burgas/third_up	0.90	1.77s	seed 1	Burgas üçüncü sıraya çıktı!	Burgas 3. sıraya çıktı.
+h-burgas/third~1	0.88	1.81s	seed 2	Burgas üçüncü sırada bekliyor.	Burgas üçüncü sırada bekliyor.
+h-burgas/turns_first	0.94	2.49s	seed 1	Düzlüğe Burgas önde giriyor!	Düzle Burgas önde giriyor
+h-burgas/whip	1.00	2.12s	seed 1	Burgas kamçıya cevap verdi, uçuyor!	Burgas kamçıya cevap verdi uçuyor
+h-burgas/wide	1.00	2.33s	seed 1	Burgas dıştan dönüyor, yolu uzadı.	Burgas dıştan dönüyor yolu uzadı.
+h-burgas/wins	1.00	1.68s	seed 1	Burgas kazanıyor! Burgas!	Burgas Kazanıyor! Burgas!
+h-burgas/wins~1	0.91	2.46s	seed 1	Ve Burgas! Yarış onun!	Ve Burgas yarış olun
+h-burgas/wins~2	0.97	3.03s	seed 1	Burgas! Burgas! Çizgiye ilk o gidiyor!	Burgas! Burgas! Çizgi İlko gidiyor!
+h-burgas/won	1.00	1.99s	seed 3	Kazanan Burgas!	Kazanan Burgas
+h-burgas/won~1	0.86	1.56s	seed 1	Günün galibi Burgas!	Günümdali bir Burgas
+h-call_to_victory/alone	1.00	2.94s	seed 1	Call To Victory uçuyor! Kimse yetişemiyor!	Call To Victory uçuyor. Kimse yetişemiyor.
+h-call_to_victory/ask	0.88	1.22s	seed 1	Call To Victory mu?	Call To Victory Move
+h-call_to_victory/back	0.97	2.97s	seed 1	Call To Victory arkalarda, acele etmiyor.	Call To Victory arkalarda asele etmiyor.
+h-call_to_victory/back~1	1.00	2.82s	seed 1	Call To Victory geride, gücünü saklıyor.	Call To Victory geride gücünü saklıyor.
+h-call_to_victory/boxed	1.00	3.10s	seed 1	Call To Victory sıkıştı, kendine yer arıyor.	Call To Victory sıkıştı, kendine yer arıyor.
+h-call_to_victory/clear	0.91	2.02s	seed 2	Call To Victory farkı açıyor!	Call To Victory Farkatçor
+h-call_to_victory/comes	1.00	3.46s	seed 1	Call To Victory geliyor! Call To Victory geliyor!	Call To Victory geliyor!  Call To Victory geliyor!
+h-call_to_victory/comes~1	0.95	2.19s	seed 1	Call To Victory fırtına gibi geliyor!	Call To Victory Fırtına Gibi Geliyor
+h-call_to_victory/comes~2	1.00	3.33s	seed 1	Ve Call To Victory! Call To Victory yetişiyor!	Ve Call To Victory! Call To Victory Yetişiyor!
+h-call_to_victory/danger	0.87	3.20s	seed 1	Call To Victory sessizce sokuldu, gözünüz onda olsun!	Call To Victory sesle sakıldı gözünüz onda olsun
+h-call_to_victory/digs_in	1.00	3.49s	seed 1	Call To Victory yeniden toparlandı, pes etmiyor!	Call To Victory yeniden toparlandı, pes etmiyor.
+h-call_to_victory/easy	0.86	3.39s	seed 1	Call To Victory önde ve çok rahat, dizginler gevşek.	Call To Victory döndü ve çok rahat dizginler gevşik.
+h-call_to_victory/fades	0.90	2.42s	seed 1	Call To Victory yoruldu, geriliyor!	Call To Victory yarıldı, geriliyor!
+h-call_to_victory/fourth	1.00	1.93s	seed 1	Onları Call To Victory izliyor.	Onları Call To Victory izliyor.
+h-call_to_victory/gains	0.99	3.00s	seed 2	Call To Victory lidere yaklaşıyor, adım adım!	Call To Victory Lidre yaklaşıyor. Adım adım.
+h-call_to_victory/holds	1.00	2.51s	seed 1	Call To Victory direniyor, bırakmıyor!	Call To Victory direniyor, bırakmıyor!
+h-call_to_victory/holds~1	1.00	2.47s	seed 1	Call To Victory yerini kimseye vermiyor!	Call To Victory yerini kimseye vermiyor.
+h-call_to_victory/inside	0.93	2.65s	seed 1	İçeriden Call To Victory sokuldu!	İçeriden Call To Victory sokuldu
+h-call_to_victory/last_furlong	0.99	2.94s	seed 1	Call To Victory önde, bitişe iki yüz metre!	Call To Victory Tönd'e bitişe 200 metre
+h-call_to_victory/lead	1.00	1.34s	seed 4	Önde Call To Victory var.	Ön de Call To Victory var
+h-call_to_victory/lead~1	0.88	2.53s	seed 1	Call To Victory en önde, grubu o çekiyor.	Call To Victory. Anında grubao çekiyor.
+h-call_to_victory/lead~2	1.00	2.51s	seed 2	Liderlik şu an Call To Victory üzerinde.	Liderlik şu an Call To Victory üzerinde
+h-call_to_victory/meet	0.85	1.81s	seed 1	Karşınızda Call To Victory!	Karşınızda Call To Victory
+h-call_to_victory/meet~1	0.86	2.07s	seed 4	Sırada Call To Victory.	Sırıl, Call To Victory
+h-call_to_victory/meet~2	0.95	2.34s	seed 1	Ve işte Call To Victory!	Veyste Call To Victory
+h-call_to_victory/moves	1.00	2.31s	seed 2	Call To Victory atağa kalktı!	Call To Victory Atağa Kalktı
+h-call_to_victory/moves~1	0.87	1.96s	seed 2	Call To Victory vites büyüttü!	Call To Victory bitbüttü
+h-call_to_victory/moves~2	1.00	3.46s	seed 1	Bakın bakın, Call To Victory harekete geçti!	Bakın Bakın! Call To Victory Harekete Geçti!
+h-call_to_victory/or	1.00	2.00s	seed 1	Yoksa Call To Victory mu?	Yoksa Call To Victory mu?
+h-call_to_victory/outside	1.00	1.90s	seed 2	Dıştan Call To Victory geliyor!	Dıştan Call To Victory geliyor
+h-call_to_victory/outside~1	1.00	2.84s	seed 1	Call To Victory dış kulvardan uçarak geliyor!	Call To Victory Dış Kulvardan Uçarak Geliyor
+h-call_to_victory/pace	0.98	1.94s	seed 3	Tempoyu Call To Victory belirliyor.	Tempo you call to victory belirliyor.
+h-call_to_victory/patient	0.95	3.49s	seed 1	Call To Victory sabırlı, hamlesini sona saklıyor.	Call To Victory Sabırlı Hamlesini Sona Saklıyor
+h-call_to_victory/place2	0.91	1.59s	seed 3	İkinci Call To Victory.	2. Call To Victory
+h-call_to_victory/place3	1.00	1.72s	seed 1	Üçüncü Call To Victory.	Üçüncü Call To Victory
+h-call_to_victory/place4	0.98	1.69s	seed 1	Dördüncü Call To Victory.	Dördüncü Call To Victory
+h-call_to_victory/pressed	0.95	3.15s	seed 1	Call To Victory önde, ama ensesinde nefes var!	Call To Victory döndü ama ensesinden nefes var.
+h-call_to_victory/rail	1.00	2.72s	seed 1	Call To Victory içeride, en kısa yoldan gidiyor.	Call To Victory içeride en kısa yoldan gidiyor.
+h-call_to_victory/second	0.83	2.81s	seed 1	Hemen arkasında Call To Victory.	Hemen arkasında Call To Victory
+h-call_to_victory/second_up	1.00	2.19s	seed 2	Call To Victory ikinciliğe yükseldi!	Call To Victory ikinciliğe yükseldi.
+h-call_to_victory/second~1	0.96	2.25s	seed 2	İkinci sırayı Call To Victory tutuyor.	İkinci sırayı Call To Victory tutuyor.
+h-call_to_victory/second~2	1.00	3.81s	seed 1	Call To Victory liderin gölgesi gibi, hemen peşinde.	Call To Victory liderin gölgesi gibi hemen peşinde.
+h-call_to_victory/shelter	1.00	3.85s	seed 1	Call To Victory öndekinin arkasına saklandı, nefesini koruyor.	Call To Victory öndekinin arkasına saklandı, nefesini koruyor.
+h-call_to_victory/spent	1.00	3.04s	seed 1	Call To Victory erken harcadı, nefesi daralıyor!	Call To Victory erken harcadı. Nefesi daralıyor.
+h-call_to_victory/storms	0.87	2.06s	seed 2	Call To Victory öne fırladı!	Call To Victory! Öne fullade!
+h-call_to_victory/stumbles	1.00	2.57s	seed 2	Call To Victory çıkışta tökezledi!	Call To Victory Çıkışta Tökezledi
+h-call_to_victory/takes	1.00	2.08s	seed 2	Call To Victory öne geçti!	Call To Victory öne geçti.
+h-call_to_victory/takes~1	1.00	3.74s	seed 1	Liderlik el değiştirdi, Call To Victory en önde!	Liderlik el değiştirdi, Call To Victory en önde.
+h-call_to_victory/takes~2	0.74	2.54s	seed 1	Ve Call To Victory dizginleri ele aldı!	Ve Call To Victory dizginleri ele aldı
+h-call_to_victory/third	1.00	2.45s	seed 1	Üçüncü sırada Call To Victory.	Üçüncü sırada Call To Victory
+h-call_to_victory/third_up	0.93	2.41s	seed 2	Call To Victory üçüncü sıraya çıktı!	Call To Victory 3. sıraya çıktı.
+h-call_to_victory/third~1	0.94	2.38s	seed 1	Call To Victory üçüncü sırada bekliyor.	Call To Victory 3. sırada bekliyor
+h-call_to_victory/turns_first	1.00	2.87s	seed 1	Düzlüğe Call To Victory önde giriyor!	Düzlüğe Call To Victory önde giriyor
+h-call_to_victory/whip	1.00	3.06s	seed 1	Call To Victory kamçıya cevap verdi, uçuyor!	Call To Victory kamçıya cevap verdi. Uçuyor!
+h-call_to_victory/wide	1.00	3.06s	seed 1	Call To Victory dıştan dönüyor, yolu uzadı.	Call To Victory Dıştan Dönüyor, Yolu Uzadı
+h-call_to_victory/wins	1.00	3.02s	seed 1	Call To Victory kazanıyor! Call To Victory!	Call To Victory Kazanıyor  Call To Victory
+h-call_to_victory/wins~1	1.00	2.72s	seed 1	Ve Call To Victory! Yarış onun!	Ve Call To Victory Yarışonun
+h-call_to_victory/wins~2	0.83	3.48s	seed 1	Call To Victory! Call To Victory! Çizgiye ilk o gidiyor!	Call To Victory  Çizgiye İlko Gidiyor
+h-call_to_victory/won	1.00	1.89s	seed 3	Kazanan Call To Victory!	Kazanan Call To Victory
+h-call_to_victory/won~1	1.00	2.36s	seed 1	Günün galibi Call To Victory!	Günün galibi, Call To Victory
+h-deniz_efe/alone	0.97	2.30s	seed 1	Deniz Efe uçuyor! Kimse yetişemiyor!	Deniz Efe'ye uçuyor, kimse yetişemiyor.
+h-deniz_efe/ask	1.00	1.28s	seed 1	Deniz Efe mi?	Deniz Efe mi?
+h-deniz_efe/back	1.00	2.10s	seed 1	Deniz Efe arkalarda, acele etmiyor.	Deniz Efe arkalarda acele etmiyor.
+h-deniz_efe/back~1	0.89	2.02s	seed 2	Deniz Efe geride, gücünü saklıyor.	Deniz Efe Geride Gücünü Saklıyor
+h-deniz_efe/boxed	0.97	2.32s	seed 1	Deniz Efe sıkıştı, kendine yer arıyor.	Deniz Efe sıkıştı kendine yararıyor
+h-deniz_efe/clear	0.89	1.28s	seed 1	Deniz Efe farkı açıyor!	Deniz Efe Farkı açıyor.
+h-deniz_efe/comes	1.00	1.73s	seed 1	Deniz Efe geliyor! Deniz Efe geliyor!	Deniz Efe geliyor. Deniz Efe geliyor.
+h-deniz_efe/comes~1	1.00	1.62s	seed 1	Deniz Efe fırtına gibi geliyor!	Deniz Efe fırtına gibi geliyor
+h-deniz_efe/comes~2	1.00	3.45s	seed 1	Ve Deniz Efe! Deniz Efe yetişiyor!	Ve Deniz Efe  Deniz Efe yetişiyor
+h-deniz_efe/danger	1.00	2.88s	seed 1	Deniz Efe sessizce sokuldu, gözünüz onda olsun!	Deniz Efe, sessizce sokuldu. Gözünüz onda olsun.
+h-deniz_efe/digs_in	1.00	2.28s	seed 1	Deniz Efe yeniden toparlandı, pes etmiyor!	Deniz Efe yeniden toparlandı, pes etmiyor!
+h-deniz_efe/easy	0.93	3.41s	seed 1	Deniz Efe önde ve çok rahat, dizginler gevşek.	Deniz Efe önde ve çok rahat dizginler gevşek
+h-deniz_efe/fades	0.89	1.62s	seed 1	Deniz Efe yoruldu, geriliyor!	Deniz Efe yoruldu, girin yor!
+h-deniz_efe/fourth	0.95	1.83s	seed 1	Onları Deniz Efe izliyor.	Onları Deniz Efe izliyor
+h-deniz_efe/gains	0.87	2.78s	seed 1	Deniz Efe lidere yaklaşıyor, adım adım!	Deniz Efe lideri yaklaşıyor. Adım adım.
+h-deniz_efe/holds	1.00	1.62s	seed 1	Deniz Efe direniyor, bırakmıyor!	Deniz Efe direniyor, bırakmıyor!
+h-deniz_efe/holds~1	0.97	1.65s	seed 1	Deniz Efe yerini kimseye vermiyor!	Deniz Efe yerini kimseyi vermiyor
+h-deniz_efe/inside	1.00	2.02s	seed 2	İçeriden Deniz Efe sokuldu!	İçeriden Deniz Efe sokuldu
+h-deniz_efe/last_furlong	0.98	2.37s	seed 1	Deniz Efe önde, bitişe iki yüz metre!	Deniz Efe yönde, bitişe 200 metre
+h-deniz_efe/lead	1.00	1.64s	seed 2	Önde Deniz Efe var.	Ön de Deniz Efe var.
+h-deniz_efe/lead~1	1.00	3.14s	seed 4	Deniz Efe en önde, grubu o çekiyor.	Deniz Efe en önde grubu o çekiyor.
+h-deniz_efe/lead~2	0.93	2.25s	seed 1	Liderlik şu an Deniz Efe üzerinde.	Lidlilik şuan Deniz Efe üzerinde
+h-deniz_efe/meet	1.00	1.51s	seed 2	Karşınızda Deniz Efe!	Karşınızda Deniz Efe
+h-deniz_efe/meet~1	1.00	1.52s	seed 4	Sırada Deniz Efe.	Sırada Deniz Efe
+h-deniz_efe/meet~2	1.00	1.90s	seed 1	Ve işte Deniz Efe!	Ve işte Deniz Efe
+h-deniz_efe/moves	1.00	1.79s	seed 3	Deniz Efe atağa kalktı!	Deniz Efe atağa kalktı
+h-deniz_efe/moves~1	0.90	1.84s	seed 3	Deniz Efe vites büyüttü!	Deniz Efe Yides büyüttü
+h-deniz_efe/moves~2	1.00	2.15s	seed 1	Bakın bakın, Deniz Efe harekete geçti!	Bakın bakın Deniz Efe harekete geçti
+h-deniz_efe/or	1.00	1.60s	seed 1	Yoksa Deniz Efe mi?	Yoksa Deniz Efe mi?
+h-deniz_efe/outside	1.00	1.36s	seed 2	Dıştan Deniz Efe geliyor!	Dıştan Deniz Efe geliyor
+h-deniz_efe/outside~1	1.00	2.21s	seed 1	Deniz Efe dış kulvardan uçarak geliyor!	Deniz Efe Dış Kulvardan Uçarak Geliyor
+h-deniz_efe/pace	0.99	1.89s	seed 1	Tempoyu Deniz Efe belirliyor.	Tempoyu Deniz Efe belirliyor.
+h-deniz_efe/patient	1.00	2.54s	seed 1	Deniz Efe sabırlı, hamlesini sona saklıyor.	Deniz Efe Sabırlı. Hamlesini sona saklıyor.
+h-deniz_efe/place2	1.00	1.93s	seed 1	İkinci Deniz Efe.	İkinci Deniz Efe
+h-deniz_efe/place3	0.83	1.27s	seed 2	Üçüncü Deniz Efe.	3. Deniz Efe
+h-deniz_efe/place4	0.79	1.52s	seed 3	Dördüncü Deniz Efe.	4. Deniz Efe
+h-deniz_efe/pressed	0.97	2.46s	seed 1	Deniz Efe önde, ama ensesinde nefes var!	Deniz Efe'ye önde ama en sesinde nefes var.
+h-deniz_efe/rail	0.93	2.37s	seed 1	Deniz Efe içeride, en kısa yoldan gidiyor.	Deniz Efe içeride en kısa yoldan gidiyor.
+h-deniz_efe/second	0.86	1.69s	seed 1	Hemen arkasında Deniz Efe.	Hemen arkasında Deniz Efe
+h-deniz_efe/second_up	1.00	1.44s	seed 2	Deniz Efe ikinciliğe yükseldi!	Deniz Efe ikinciliğe yükseldi
+h-deniz_efe/second~1	0.92	1.92s	seed 2	İkinci sırayı Deniz Efe tutuyor.	2. Sırayı Deniz Efe Tutuyor
+h-deniz_efe/second~2	1.00	2.78s	seed 1	Deniz Efe liderin gölgesi gibi, hemen peşinde.	Deniz Efe liderin gölgesi gibi hemen peşinde.
+h-deniz_efe/shelter	0.81	3.09s	seed 2	Deniz Efe öndekinin arkasına saklandı, nefesini koruyor.	Deniz Efe öndekinin arkasına saklandı nefesini koruyor.
+h-deniz_efe/spent	0.89	2.27s	seed 2	Deniz Efe erken harcadı, nefesi daralıyor!	Deniz Efe erken harcadın nefesi daralıyor
+h-deniz_efe/storms	0.89	1.55s	seed 1	Deniz Efe öne fırladı!	Deniz Efe öne fulladı
+h-deniz_efe/stumbles	1.00	1.92s	seed 3	Deniz Efe çıkışta tökezledi!	Deniz Efe çıkışta tök ezledi
+h-deniz_efe/takes	0.89	1.26s	seed 2	Deniz Efe öne geçti!	Deniz Efe öne geçti
+h-deniz_efe/takes~1	0.96	3.66s	seed 1	Liderlik el değiştirdi, Deniz Efe en önde!	Liderlik elde içtirdi. Deniz Efe, en önde.
+h-deniz_efe/takes~2	0.96	3.27s	seed 1	Ve Deniz Efe dizginleri ele aldı!	Ve Deniz Efe dizginleri ele aldı
+h-deniz_efe/third	1.00	2.36s	seed 1	Üçüncü sırada Deniz Efe.	Üçüncü sırada Deniz Efe
+h-deniz_efe/third_up	0.91	1.97s	seed 3	Deniz Efe üçüncü sıraya çıktı!	Deniz Efe 3. sıraya çıktı
+h-deniz_efe/third~1	0.92	2.08s	seed 3	Deniz Efe üçüncü sırada bekliyor.	Deniz Efe 3. sırada bekliyor.
+h-deniz_efe/turns_first	0.96	2.40s	seed 1	Düzlüğe Deniz Efe önde giriyor!	Düzlü Deniz Efe önde giriyor
+h-deniz_efe/whip	1.00	2.72s	seed 1	Deniz Efe kamçıya cevap verdi, uçuyor!	Deniz Efe kamçıya cevap verdi uçuyor
+h-deniz_efe/wide	1.00	2.71s	seed 1	Deniz Efe dıştan dönüyor, yolu uzadı.	Deniz Efe dıştan dönüyor. Yolu uzadı.
+h-deniz_efe/wins	1.00	1.69s	seed 1	Deniz Efe kazanıyor! Deniz Efe!	Deniz Efe Kazanıyor! Deniz Efe!
+h-deniz_efe/wins~1	1.00	2.72s	seed 1	Ve Deniz Efe! Yarış onun!	Ve Deniz Efe yarış onun
+h-deniz_efe/wins~2	1.00	3.42s	seed 1	Deniz Efe! Deniz Efe! Çizgiye ilk o gidiyor!	Deniz Efe Deniz Efe  Çizgiye ilk o gidiyor
+h-deniz_efe/won	1.00	1.64s	seed 1	Kazanan Deniz Efe!	Kazanan Deniz Efe
+h-deniz_efe/won~1	1.00	1.72s	seed 3	Günün galibi Deniz Efe!	Günün galibi Deniz Efe
+h-distant_shining/alone	1.00	2.74s	seed 2	Distant Shining uçuyor! Kimse yetişemiyor!	Distant Shining uçuyor, kimse yetişemiyor
+h-distant_shining/ask	0.94	1.57s	seed 2	Distant Shining mi?	Distant Shining Me
+h-distant_shining/back	0.97	2.87s	seed 2	Distant Shining arkalarda, acele etmiyor.	Distant Shining arkalarda asele etmiyor.
+h-distant_shining/back~1	0.97	3.30s	seed 1	Distant Shining geride, gücünü saklıyor.	Distant Shining'in geride gücünü saklıyor.
+h-distant_shining/boxed	1.00	2.84s	seed 1	Distant Shining sıkıştı, kendine yer arıyor.	Distant Shining sıkıştı, kendine yer arıyor.
+h-distant_shining/clear	0.85	2.04s	seed 2	Distant Shining farkı açıyor!	Distant Shining Farkatür
+h-distant_shining/comes	1.00	4.66s	seed 2	Distant Shining geliyor! Distant Shining geliyor!	Distant Shining Geliyor  Distant Shining Geliyor
+h-distant_shining/comes~1	1.00	2.20s	seed 1	Distant Shining fırtına gibi geliyor!	Distant Shining Fırtına Gibi Geliyor
+h-distant_shining/comes~2	1.00	3.71s	seed 1	Ve Distant Shining! Distant Shining yetişiyor!	Ve Distant Shining Distant Shining Yetişiyor
+h-distant_shining/danger	1.00	3.46s	seed 2	Distant Shining sessizce sokuldu, gözünüz onda olsun!	Distant Shining sessizce sokuldu, gözünüz onda olsun.
+h-distant_shining/digs_in	1.00	3.07s	seed 2	Distant Shining yeniden toparlandı, pes etmiyor!	Distant Shining yeniden toparlandı, pes etmiyor.
+h-distant_shining/easy	1.00	4.32s	seed 1	Distant Shining önde ve çok rahat, dizginler gevşek.	Distant Shining önde ve çok rahat dizginler gevşek.
+h-distant_shining/fades	1.00	2.18s	seed 2	Distant Shining yoruldu, geriliyor!	Distant Shining yoruldu, geriliyor!
+h-distant_shining/fourth	1.00	2.25s	seed 1	Onları Distant Shining izliyor.	Onları Distant Shining izliyor.
+h-distant_shining/gains	0.88	3.78s	seed 1	Distant Shining lidere yaklaşıyor, adım adım!	Distant Shining, Lidere Yaklaşıyor, Adım Adım
+h-distant_shining/holds	0.88	2.06s	seed 2	Distant Shining direniyor, bırakmıyor!	Distant Shining then you bırakmıyor
+h-distant_shining/holds~1	1.00	2.22s	seed 2	Distant Shining yerini kimseye vermiyor!	Distant Shining yerini kimseye vermiyor.
+h-distant_shining/inside	1.00	2.25s	seed 2	İçeriden Distant Shining sokuldu!	İçeriden Distant Shining sokuldu.
+h-distant_shining/last_furlong	1.00	3.28s	seed 2	Distant Shining önde, bitişe iki yüz metre!	Distant Shining Önde  Bitişe 200 metre
+h-distant_shining/lead	1.00	1.39s	seed 4	Önde Distant Shining var.	Önde Distant Shining var.
+h-distant_shining/lead~1	1.00	4.48s	seed 1	Distant Shining en önde, grubu o çekiyor.	Distant Shining en önde  grubu o çekiyor
+h-distant_shining/lead~2	0.94	2.46s	seed 1	Liderlik şu an Distant Shining üzerinde.	Lidlilik şu an Distant Shining üzerinde
+h-distant_shining/meet	0.84	1.76s	seed 1	Karşınızda Distant Shining!	Karşınızda Distant Shining
+h-distant_shining/meet~1	1.00	2.23s	seed 2	Sırada Distant Shining.	Sırada Distant Shining
+h-distant_shining/meet~2	0.69	1.36s	seed 2	Ve işte Distant Shining!	Elişte Distant Shining
+h-distant_shining/moves	0.92	2.07s	seed 2	Distant Shining atağa kalktı!	Distant Shining Atar Kaktı
+h-distant_shining/moves~1	0.80	1.76s	seed 2	Distant Shining vites büyüttü!	Distant Shining Veets Bütçü
+h-distant_shining/moves~2	1.00	2.75s	seed 1	Bakın bakın, Distant Shining harekete geçti!	Bakın bakın Distant Shining harekete geçti
+h-distant_shining/or	0.95	2.08s	seed 1	Yoksa Distant Shining mi?	Yoksa Distant Shining Me
+h-distant_shining/outside	1.00	1.65s	seed 2	Dıştan Distant Shining geliyor!	Dıştan Distant Shining geliyor
+h-distant_shining/outside~1	1.00	2.39s	seed 2	Distant Shining dış kulvardan uçarak geliyor!	Distant Shining Dış Kulvardan Uçarak Geliyor
+h-distant_shining/pace	0.69	2.21s	seed 3	Tempoyu Distant Shining belirliyor.	Demboyu Distant Shining belirliyor.
+h-distant_shining/patient	1.00	3.05s	seed 2	Distant Shining sabırlı, hamlesini sona saklıyor.	Distant Shining Sabırlı hamlesini sona saklıyor.
+h-distant_shining/place2	0.92	1.38s	seed 2	İkinci Distant Shining.	2. Distant Shining
+h-distant_shining/place3	1.00	1.99s	seed 2	Üçüncü Distant Shining.	Üçüncü Distant Shining
+h-distant_shining/place4	1.00	1.76s	seed 1	Dördüncü Distant Shining.	Dördüncü Distant Shining
+h-distant_shining/pressed	0.97	2.84s	seed 2	Distant Shining önde, ama ensesinde nefes var!	Distant Shining önde ama in sesinde nefes var.
+h-distant_shining/rail	1.00	3.43s	seed 1	Distant Shining içeride, en kısa yoldan gidiyor.	Distant Shining içeride en kısa yoldan gidiyor.
+h-distant_shining/second	1.00	2.21s	seed 2	Hemen arkasında Distant Shining.	Hemen arkasında Distant Shining
+h-distant_shining/second_up	0.92	2.22s	seed 2	Distant Shining ikinciliğe yükseldi!	Distant Shining 2.Li'ye yükseldi.
+h-distant_shining/second~1	0.92	2.36s	seed 2	İkinci sırayı Distant Shining tutuyor.	2. sıraya Distant Shining tutuyor
+h-distant_shining/second~2	1.00	3.26s	seed 1	Distant Shining liderin gölgesi gibi, hemen peşinde.	Distant Shining Liderin Gölgesi gibi hemen peşinde.
+h-distant_shining/shelter	0.98	4.62s	seed 1	Distant Shining öndekinin arkasına saklandı, nefesini koruyor.	Distant Shining öndekinin arkasına saklandığı nefesini koruyor.
+h-distant_shining/spent	0.96	2.82s	seed 2	Distant Shining erken harcadı, nefesi daralıyor!	Distant Shining erken arkadı. Nefesi daralıyor.
+h-distant_shining/storms	1.00	2.40s	seed 2	Distant Shining öne fırladı!	Distant Shining Öne Fırladı
+h-distant_shining/stumbles	0.93	2.18s	seed 1	Distant Shining çıkışta tökezledi!	Distant Shining çıkışta tök ezdede
+h-distant_shining/takes	1.00	2.22s	seed 2	Distant Shining öne geçti!	Distant Shining Öne Geçti
+h-distant_shining/takes~1	0.97	3.45s	seed 3	Liderlik el değiştirdi, Distant Shining en önde!	Lidirlik el değiştirdi. Distant Shining en önde.
+h-distant_shining/takes~2	1.00	2.85s	seed 1	Ve Distant Shining dizginleri ele aldı!	ve Distant Shining dizginleri ele aldı
+h-distant_shining/third	0.88	2.37s	seed 1	Üçüncü sırada Distant Shining.	Üçüncü sırada Distant Shining
+h-distant_shining/third_up	0.93	2.09s	seed 2	Distant Shining üçüncü sıraya çıktı!	Distant Shining 3. sıraya çıktı
+h-distant_shining/third~1	0.94	2.37s	seed 1	Distant Shining üçüncü sırada bekliyor.	Distant Shining 3. Sırada Bekliyor
+h-distant_shining/turns_first	1.00	2.79s	seed 1	Düzlüğe Distant Shining önde giriyor!	Düzlüğe Distant Shining önde giriyor
+h-distant_shining/whip	1.00	2.80s	seed 1	Distant Shining kamçıya cevap verdi, uçuyor!	Distant Shining kamçıya cevap verdi. Uçuyor.
+h-distant_shining/wide	1.00	2.94s	seed 1	Distant Shining dıştan dönüyor, yolu uzadı.	Distant Shining Dıştan Dönüyor, Yolu Uzadı
+h-distant_shining/wins	1.00	3.91s	seed 2	Distant Shining kazanıyor! Distant Shining!	Distant Shining kazanıyor. Distant Shining
+h-distant_shining/wins~1	1.00	3.19s	seed 1	Ve Distant Shining! Yarış onun!	ve Distant Shining  Yarışonun
+h-distant_shining/wins~2	0.97	4.05s	seed 2	Distant Shining! Distant Shining! Çizgiye ilk o gidiyor!	Distant Shining, Distant Shining, çizgi eylko gidiyor.
+h-distant_shining/won	0.95	2.08s	seed 1	Kazanan Distant Shining!	Kazanan Distant Shining
+h-distant_shining/won~1	1.00	2.20s	seed 3	Günün galibi Distant Shining!	Günün galibi Distant Shining
+h-finesse/alone	0.92	2.49s	seed 1	Finesse uçuyor! Kimse yetişemiyor!	Finesse yutuyor. Kimseyi yetişemiyor.
+h-finesse/ask	0.88	0.62s	seed 1	Finesse mi?	Finesse!
+h-finesse/back	0.86	2.33s	seed 1	Finesse arkalarda, acele etmiyor.	Finesse arkalar da acele etmiyor.
+h-finesse/back~1	0.96	2.50s	seed 2	Finesse geride, gücünü saklıyor.	Finesse ceride gücünü saklıyor.
+h-finesse/boxed	0.97	1.92s	seed 1	Finesse sıkıştı, kendine yer arıyor.	Fines sıkıştı, kendine yer arıyor.
+h-finesse/clear	0.82	1.35s	seed 3	Finesse farkı açıyor!	Finesse Farkaccio
+h-finesse/comes	1.00	1.71s	seed 1	Finesse geliyor! Finesse geliyor!	Finesse geliyor, Finesse geliyor
+h-finesse/comes~1	0.90	2.24s	seed 1	Finesse fırtına gibi geliyor!	Finesse, tarttına gibi geliyor.
+h-finesse/comes~2	0.66	2.60s	seed 1	Ve Finesse! Finesse yetişiyor!	Ve Finesse! Finesse yetişiyor!
+h-finesse/danger	0.92	3.50s	seed 1	Finesse sessizce sokuldu, gözünüz onda olsun!	Finesse ses Seric'e sokuldu gözünüz onda olsun
+h-finesse/digs_in	0.97	2.72s	seed 1	Finesse yeniden toparlandı, pes etmiyor!	Fines yeniden toparlandı, pes etmiyor.
+h-finesse/easy	0.87	3.44s	seed 1	Finesse önde ve çok rahat, dizginler gevşek.	Finesse önde ve çok rahat dizginler gevşek
+h-finesse/fades	0.96	1.64s	seed 1	Finesse yoruldu, geriliyor!	Finesse yoruldu. Giriliyor.
+h-finesse/fourth	1.00	1.58s	seed 3	Onları Finesse izliyor.	Onları Finesse izliyor.
+h-finesse/gains	1.00	2.97s	seed 4	Finesse lidere yaklaşıyor, adım adım!	Finesse Lider'e yaklaşıyor. Adım adım.
+h-finesse/holds	0.94	1.55s	seed 1	Finesse direniyor, bırakmıyor!	Finesse direnim yok, bırakmıyor
+h-finesse/holds~1	0.93	2.01s	seed 1	Finesse yerini kimseye vermiyor!	Finesyerini kimseyi vermiyor.
+h-finesse/inside	1.00	1.88s	seed 2	İçeriden Finesse sokuldu!	İçeriden Finesse sokuldu.
+h-finesse/last_furlong	0.93	1.62s	seed 1	Finesse önde, bitişe iki yüz metre!	Finesse önde bir dişey 200 metre
+h-finesse/lead	0.93	1.24s	seed 3	Önde Finesse var.	Öndü Finesse Var
+h-finesse/lead~1	1.00	2.50s	seed 3	Finesse en önde, grubu o çekiyor.	Finesse en önde grubu o çekiyor.
+h-finesse/lead~2	1.00	2.03s	seed 2	Liderlik şu an Finesse üzerinde.	Liderlik şu an Finesse üzerinde.
+h-finesse/meet	1.00	1.39s	seed 2	Karşınızda Finesse!	Karşınızda Finesse
+h-finesse/meet~1	1.00	1.79s	seed 2	Sırada Finesse.	Sırada Finesse
+h-finesse/meet~2	0.68	2.32s	seed 1	Ve işte Finesse!	Ve işte Finesse
+h-finesse/moves	0.81	1.56s	seed 2	Finesse atağa kalktı!	Finesse Atakakt
+h-finesse/moves~1	1.00	2.06s	seed 2	Finesse vites büyüttü!	Finesse vites büyüttü
+h-finesse/moves~2	1.00	1.94s	seed 1	Bakın bakın, Finesse harekete geçti!	Bakın bakın Finesse harekete geçti
+h-finesse/or	0.95	1.92s	seed 2	Yoksa Finesse mi?	Yoksa Finessemi!
+h-finesse/outside	1.00	1.80s	seed 3	Dıştan Finesse geliyor!	Dıştan Finesse geliyor
+h-finesse/outside~1	0.94	2.00s	seed 1	Finesse dış kulvardan uçarak geliyor!	Finesse Taş Kulvardan Uçarak Geliyor
+h-finesse/pace	0.67	1.62s	seed 3	Tempoyu Finesse belirliyor.	Demboyu Finesse belirliyor.
+h-finesse/patient	0.80	2.71s	seed 1	Finesse sabırlı, hamlesini sona saklıyor.	Finesse'ye burla hamlesini sona saklıyor.
+h-finesse/place2	0.87	1.31s	seed 2	İkinci Finesse.	2. Finesse
+h-finesse/place3	1.00	1.24s	seed 2	Üçüncü Finesse.	Üçüncü Finesse
+h-finesse/place4	0.77	1.36s	seed 3	Dördüncü Finesse.	4. Finesse
+h-finesse/pressed	1.00	2.77s	seed 1	Finesse önde, ama ensesinde nefes var!	Finesse önde, ama en sesinde nefes var.
+h-finesse/rail	1.00	2.28s	seed 1	Finesse içeride, en kısa yoldan gidiyor.	Finesse içeride en kısa yoldan gidiyor.
+h-finesse/second	0.80	1.62s	seed 1	Hemen arkasında Finesse.	Hemen arkasında Finesse
+h-finesse/second_up	1.00	1.79s	seed 3	Finesse ikinciliğe yükseldi!	Finesse ikinciliğe yükseldi.
+h-finesse/second~1	1.00	1.86s	seed 2	İkinci sırayı Finesse tutuyor.	İkinci sırayı Finesse tutuyor
+h-finesse/second~2	1.00	2.99s	seed 1	Finesse liderin gölgesi gibi, hemen peşinde.	Finesse liderin gölgesi gibi hemen peşinde
+h-finesse/shelter	0.83	3.84s	seed 1	Finesse öndekinin arkasına saklandı, nefesini koruyor.	Finesse öndekinin arkasına saklandı, nefesini koruyor.
+h-finesse/spent	0.81	2.92s	seed 1	Finesse erken harcadı, nefesi daralıyor!	Finesse erken harcadı, nefesit aralıyor.
+h-finesse/storms	1.00	1.55s	seed 2	Finesse öne fırladı!	Finesse öne fırladı.
+h-finesse/stumbles	0.93	1.50s	seed 1	Finesse çıkışta tökezledi!	Fines çıkışta tök ezledi
+h-finesse/takes	0.95	1.82s	seed 4	Finesse öne geçti!	Finesse öne geçti
+h-finesse/takes~1	1.00	3.68s	seed 1	Liderlik el değiştirdi, Finesse en önde!	Liderlik el değiştirdi. Finesse en önde!
+h-finesse/takes~2	0.82	2.56s	seed 1	Ve Finesse dizginleri ele aldı!	Vefinesse dizginleri ele aldı
+h-finesse/third	1.00	1.23s	seed 2	Üçüncü sırada Finesse.	Üçüncü sırada Finesse
+h-finesse/third_up	0.60	1.72s	seed 4	Finesse üçüncü sıraya çıktı!	Finesse 3. sıraya çıktı
+h-finesse/third~1	0.92	2.04s	seed 2	Finesse üçüncü sırada bekliyor.	Finesse 3. sırada bekliyor.
+h-finesse/turns_first	0.88	2.05s	seed 1	Düzlüğe Finesse önde giriyor!	Düzlü hepine sen önde giriyor
+h-finesse/whip	0.90	2.44s	seed 1	Finesse kamçıya cevap verdi, uçuyor!	Finesse gamçiye cevap verdi, uçuyor.
+h-finesse/wide	1.00	2.80s	seed 1	Finesse dıştan dönüyor, yolu uzadı.	Finesse dıştan dönüyor. Yolu uzadı.
+h-finesse/wins	0.90	1.50s	seed 1	Finesse kazanıyor! Finesse!	Fines kazanıyor! Fines!
+h-finesse/wins~1	1.00	1.69s	seed 3	Ve Finesse! Yarış onun!	Ve Finesse yarış onun
+h-finesse/wins~2	1.00	2.47s	seed 1	Finesse! Finesse! Çizgiye ilk o gidiyor!	Finesse! Finesse! Çizgi'ye ilk o gidiyor!
+h-finesse/won	1.00	2.00s	seed 3	Kazanan Finesse!	Kazanan Finesse
+h-finesse/won~1	1.00	1.59s	seed 4	Günün galibi Finesse!	Günün galibi Finesse
+h-fly_by_me/alone	0.97	3.16s	seed 1	Fly By Me uçuyor! Kimse yetişemiyor!	Fly By Me uçuyor, kimseyi yetişemiyor
+h-fly_by_me/ask	0.89	1.57s	seed 1	Fly By Me mi?	Fly By Me Me
+h-fly_by_me/back	0.95	2.99s	seed 1	Fly By Me arkalarda, acele etmiyor.	Fly By Me'yi arkalarda aç hele etmiyor.
+h-fly_by_me/back~1	1.00	3.24s	seed 2	Fly By Me geride, gücünü saklıyor.	Fly By Me geride gücünü saklıyor.
+h-fly_by_me/boxed	0.92	2.20s	seed 1	Fly By Me sıkıştı, kendine yer arıyor.	Fly By Me'yi sıkıştık kendine yararıyor.
+h-fly_by_me/clear	0.91	1.55s	seed 1	Fly By Me farkı açıyor!	Fly By Me Farkacor
+h-fly_by_me/comes	1.00	2.37s	seed 1	Fly By Me geliyor! Fly By Me geliyor!	Fly By Me Geliyor! Fly By Me Geliyor!
+h-fly_by_me/comes~1	1.00	1.56s	seed 1	Fly By Me fırtına gibi geliyor!	Fly By Me fırtına gibi geliyor.
+h-fly_by_me/comes~2	0.71	3.01s	seed 1	Ve Fly By Me! Fly By Me yetişiyor!	Fly By Me, Fly By Me Yetişiyor
+h-fly_by_me/danger	0.81	4.14s	seed 1	Fly By Me sessizce sokuldu, gözünüz onda olsun!	Fly By Me, sessizce sokuldu, gözünüz onda olsun.
+h-fly_by_me/digs_in	1.00	2.72s	seed 1	Fly By Me yeniden toparlandı, pes etmiyor!	Fly By Me yeniden toparlandı, pes etmiyor.
+h-fly_by_me/easy	0.97	3.31s	seed 1	Fly By Me önde ve çok rahat, dizginler gevşek.	Fly By Me'yi önde ve çok rahat dizginler gevşek.
+h-fly_by_me/fades	0.96	2.03s	seed 1	Fly By Me yoruldu, geriliyor!	Fly By Me'yi yoruldu, geriliyor.
+h-fly_by_me/fourth	0.84	2.43s	seed 1	Onları Fly By Me izliyor.	Onları Fly By Me izliyor
+h-fly_by_me/gains	1.00	2.78s	seed 2	Fly By Me lidere yaklaşıyor, adım adım!	Fly By Me lidere yaklaşıyor, adım adım
+h-fly_by_me/holds	1.00	1.90s	seed 1	Fly By Me direniyor, bırakmıyor!	Fly By Me direniyor, bırakmıyor.
+h-fly_by_me/holds~1	1.00	2.02s	seed 1	Fly By Me yerini kimseye vermiyor!	Fly By Me yerini kimseye vermiyor.
+h-fly_by_me/inside	1.00	2.28s	seed 2	İçeriden Fly By Me sokuldu!	İçeriden Fly By Me sokuldu
+h-fly_by_me/last_furlong	0.97	2.79s	seed 1	Fly By Me önde, bitişe iki yüz metre!	Fly By Me'yi önde. Bitişe 200 metre.
+h-fly_by_me/lead	1.00	1.64s	seed 3	Önde Fly By Me var.	Onde Fly By Me Var
+h-fly_by_me/lead~1	0.99	2.32s	seed 1	Fly By Me en önde, grubu o çekiyor.	Fly By Me en önde, grubu o çekiyor.
+h-fly_by_me/lead~2	0.93	2.07s	seed 1	Liderlik şu an Fly By Me üzerinde.	Lidlilik şu an Fly By Me üzerinde
+h-fly_by_me/meet	0.85	2.14s	seed 2	Karşınızda Fly By Me!	Karşınızda Fly By Me
+h-fly_by_me/meet~1	1.00	2.03s	seed 2	Sırada Fly By Me.	Sırada Fly By Me
+h-fly_by_me/meet~2	1.00	1.92s	seed 1	Ve işte Fly By Me!	Ve işte Fly By Me
+h-fly_by_me/moves	0.91	1.55s	seed 1	Fly By Me atağa kalktı!	Fly By Me Atakaktı
+h-fly_by_me/moves~1	0.85	1.54s	seed 1	Fly By Me vites büyüttü!	Fly By Me Vit Bütü
+h-fly_by_me/moves~2	0.97	2.15s	seed 1	Bakın bakın, Fly By Me harekete geçti!	Bakın bakın Fly By Me'yi harekete geçti
+h-fly_by_me/or	0.93	1.86s	seed 1	Yoksa Fly By Me mi?	Yoksa Fly By Mimi
+h-fly_by_me/outside	1.00	1.89s	seed 2	Dıştan Fly By Me geliyor!	Dıştan Fly By Me geliyor.
+h-fly_by_me/outside~1	1.00	2.34s	seed 1	Fly By Me dış kulvardan uçarak geliyor!	Fly By Me Dış Kulvardan Uçarak Geliyor
+h-fly_by_me/pace	1.00	1.76s	seed 3	Tempoyu Fly By Me belirliyor.	Tempo'yu Fly By Me belirliyor.
+h-fly_by_me/patient	0.81	2.60s	seed 1	Fly By Me sabırlı, hamlesini sona saklıyor.	Fly By Me hesabırlı hamlesini sona saklıyor
+h-fly_by_me/place2	1.00	1.38s	seed 3	İkinci Fly By Me.	ikinci fly by me
+h-fly_by_me/place3	0.86	1.90s	seed 1	Üçüncü Fly By Me.	Üçüncü Fly By Me
+h-fly_by_me/place4	0.93	1.53s	seed 1	Dördüncü Fly By Me.	Dördünce Fly By Me
+h-fly_by_me/pressed	0.97	2.97s	seed 1	Fly By Me önde, ama ensesinde nefes var!	Fly By Me önde mal en sesinde nefes var.
+h-fly_by_me/rail	1.00	2.48s	seed 1	Fly By Me içeride, en kısa yoldan gidiyor.	Fly By Me içeride en kısa yoldan gidiyor.
+h-fly_by_me/second	0.89	1.75s	seed 1	Hemen arkasında Fly By Me.	Hemen arkasında Fly By Me
+h-fly_by_me/second_up	0.89	1.90s	seed 1	Fly By Me ikinciliğe yükseldi!	Fly By Me'yi ikinciliğe yükseldi.
+h-fly_by_me/second~1	1.00	2.07s	seed 2	İkinci sırayı Fly By Me tutuyor.	İkinci sırayı Fly By Me tutuyor
+h-fly_by_me/second~2	1.00	3.03s	seed 1	Fly By Me liderin gölgesi gibi, hemen peşinde.	Fly By Me liderin gölgesi gibi hemen peşinde.
+h-fly_by_me/shelter	0.91	3.47s	seed 1	Fly By Me öndekinin arkasına saklandı, nefesini koruyor.	Fly By Me öndekinin arkasına saklandı, nefesini koruyor.
+h-fly_by_me/spent	0.97	2.84s	seed 1	Fly By Me erken harcadı, nefesi daralıyor!	Fly By Me'yi erken harcadı, nefesi daralıyor.
+h-fly_by_me/storms	0.97	1.77s	seed 1	Fly By Me öne fırladı!	Fly By Me yöne fırladı
+h-fly_by_me/stumbles	0.98	2.42s	seed 2	Fly By Me çıkışta tökezledi!	Fly By Me'i çıkışta tökezledi
+h-fly_by_me/takes	0.94	1.70s	seed 1	Fly By Me öne geçti!	Fly By Me'yi öne geçti
+h-fly_by_me/takes~1	0.97	3.27s	seed 3	Liderlik el değiştirdi, Fly By Me en önde!	Lidirlik el değiştirdi. Fly By Me en önde.
+h-fly_by_me/takes~2	0.71	2.13s	seed 2	Ve Fly By Me dizginleri ele aldı!	Fly By Me dizginleri ele aldı
+h-fly_by_me/third	1.00	2.70s	seed 1	Üçüncü sırada Fly By Me.	Üçüncü sırada Fly By Me
+h-fly_by_me/third_up	0.91	2.22s	seed 2	Fly By Me üçüncü sıraya çıktı!	Fly By Me 3. sıraya çıktı
+h-fly_by_me/third~1	0.92	2.59s	seed 2	Fly By Me üçüncü sırada bekliyor.	Fly By Me 3. sırada bekliyor
+h-fly_by_me/turns_first	0.96	2.28s	seed 1	Düzlüğe Fly By Me önde giriyor!	Düzlü Fly By Me önde giriyor
+h-fly_by_me/whip	1.00	2.72s	seed 1	Fly By Me kamçıya cevap verdi, uçuyor!	Fly By Me kamçıya cevap verdi, uçuyor!
+h-fly_by_me/wide	1.00	2.44s	seed 1	Fly By Me dıştan dönüyor, yolu uzadı.	Fly By Me dıştan dönüyor, yolu uzadı.
+h-fly_by_me/wins	1.00	2.06s	seed 1	Fly By Me kazanıyor! Fly By Me!	Fly By Me kazanıyor. Fly By Me
+h-fly_by_me/wins~1	0.91	2.20s	seed 1	Ve Fly By Me! Yarış onun!	Ve Fly By Me yarış olun
+h-fly_by_me/wins~2	0.98	3.27s	seed 1	Fly By Me! Fly By Me! Çizgiye ilk o gidiyor!	Fly By Me! Fly By Me! Çizgye İlko Gidiyor!
+h-fly_by_me/won	1.00	2.17s	seed 3	Kazanan Fly By Me!	Kazanan Fly By Me
+h-fly_by_me/won~1	0.81	1.91s	seed 1	Günün galibi Fly By Me!	Günümdeli bir Fly By Me
+h-grand_ekinoks/alone	1.00	3.29s	seed 1	Grand Ekinoks uçuyor! Kimse yetişemiyor!	Grand Ekinoks uçuyor. Kimse yetişemiyor.
+h-grand_ekinoks/ask	0.87	1.32s	seed 1	Grand Ekinoks mu?	Grand Ekinoks Move
+h-grand_ekinoks/back	0.99	2.88s	seed 1	Grand Ekinoks arkalarda, acele etmiyor.	Grand Ekinoks arkalarda acele etmiyor.
+h-grand_ekinoks/back~1	1.00	2.84s	seed 1	Grand Ekinoks geride, gücünü saklıyor.	Grand Ekinoks geride gücünü saklıyor.
+h-grand_ekinoks/boxed	1.00	3.20s	seed 1	Grand Ekinoks sıkıştı, kendine yer arıyor.	Grand Ekinoks sıkıştı. Kendine yer arıyor.
+h-grand_ekinoks/clear	1.00	1.93s	seed 1	Grand Ekinoks farkı açıyor!	Grand Ekinoks Farkı açıyor.
+h-grand_ekinoks/comes	1.00	3.32s	seed 1	Grand Ekinoks geliyor! Grand Ekinoks geliyor!	Grand Ekinoks geliyor, Grand Ekinoks geliyor.
+h-grand_ekinoks/comes~1	1.00	2.13s	seed 1	Grand Ekinoks fırtına gibi geliyor!	Grand Ekinoks Fırtına Gibi Geliyor
+h-grand_ekinoks/comes~2	0.90	4.74s	seed 3	Ve Grand Ekinoks! Grand Ekinoks yetişiyor!	Ve Grand Ekinoks  Grand Ekinoks Yetişiyor!
+h-grand_ekinoks/danger	0.99	3.51s	seed 1	Grand Ekinoks sessizce sokuldu, gözünüz onda olsun!	Grand Ekinoks ses size sokuldu. Gözünüz onda olsun.
+h-grand_ekinoks/digs_in	1.00	3.37s	seed 1	Grand Ekinoks yeniden toparlandı, pes etmiyor!	Grand Ekinoks yeniden toparlandı, pes etmiyor.
+h-grand_ekinoks/easy	1.00	3.75s	seed 1	Grand Ekinoks önde ve çok rahat, dizginler gevşek.	Grand Ekinoks önde ve çok rahat dizginler gevşek.
+h-grand_ekinoks/fades	1.00	2.77s	seed 1	Grand Ekinoks yoruldu, geriliyor!	Grand Ekinoks yoruldu. Geriliyor.
+h-grand_ekinoks/fourth	1.00	1.86s	seed 3	Onları Grand Ekinoks izliyor.	Onları Grand Ekinoks izliyor.
+h-grand_ekinoks/gains	0.82	2.98s	seed 2	Grand Ekinoks lidere yaklaşıyor, adım adım!	Grand Ekinoks lideri yaklaşıyor.  Adım adım!
+h-grand_ekinoks/holds	1.00	2.57s	seed 1	Grand Ekinoks direniyor, bırakmıyor!	Grand Ekinoks direniyor, bırakmıyor.
+h-grand_ekinoks/holds~1	1.00	2.56s	seed 1	Grand Ekinoks yerini kimseye vermiyor!	Grand Ekinoks yerini kimseye vermiyor.
+h-grand_ekinoks/inside	1.00	2.05s	seed 2	İçeriden Grand Ekinoks sokuldu!	İçeriden Grand Ekinoks sokuldu.
+h-grand_ekinoks/last_furlong	1.00	3.16s	seed 1	Grand Ekinoks önde, bitişe iki yüz metre!	Grand Ekinoks Önde  Bitişe 200 metre
+h-grand_ekinoks/lead	0.84	1.41s	seed 2	Önde Grand Ekinoks var.	Önde Grand Ekinoks var.
+h-grand_ekinoks/lead~1	1.00	3.16s	seed 1	Grand Ekinoks en önde, grubu o çekiyor.	Grand Ekinoks en önde grubu o çekiyor.
+h-grand_ekinoks/lead~2	0.94	2.46s	seed 1	Liderlik şu an Grand Ekinoks üzerinde.	Lidlilik şu an Grand Ekinoks üzerinde
+h-grand_ekinoks/meet	1.00	1.91s	seed 2	Karşınızda Grand Ekinoks!	Karşınızda Grand Ekinoks
+h-grand_ekinoks/meet~1	0.94	1.47s	seed 4	Sırada Grand Ekinoks.	Sıroda Grand Ekinoks
+h-grand_ekinoks/meet~2	0.95	2.27s	seed 1	Ve işte Grand Ekinoks!	Veşte Grand Ekinoks
+h-grand_ekinoks/moves	0.93	1.98s	seed 1	Grand Ekinoks atağa kalktı!	Grand Ekinoks Atakaltı
+h-grand_ekinoks/moves~1	0.93	2.05s	seed 1	Grand Ekinoks vites büyüttü!	Grand Ekinoks vitebüttü
+h-grand_ekinoks/moves~2	1.00	2.39s	seed 1	Bakın bakın, Grand Ekinoks harekete geçti!	Bakın bakın Grand Ekinoks harekete geçti
+h-grand_ekinoks/or	1.00	2.14s	seed 1	Yoksa Grand Ekinoks mu?	Yoksa Grand Ekinoksmu
+h-grand_ekinoks/outside	1.00	1.66s	seed 2	Dıştan Grand Ekinoks geliyor!	Dıştan Grand Ekinoks geliyor.
+h-grand_ekinoks/outside~1	1.00	3.28s	seed 1	Grand Ekinoks dış kulvardan uçarak geliyor!	Grand Ekinoks dış kulvardan uçarak geliyor.
+h-grand_ekinoks/pace	0.87	2.01s	seed 1	Tempoyu Grand Ekinoks belirliyor.	Tempoyu Grand Ekinoks belirliyor.
+h-grand_ekinoks/patient	1.00	3.46s	seed 1	Grand Ekinoks sabırlı, hamlesini sona saklıyor.	Grand Ekinoks sabırlı hamlesini sona saklıyor.
+h-grand_ekinoks/place2	1.00	1.61s	seed 3	İkinci Grand Ekinoks.	İkinci Grand Ekinoks
+h-grand_ekinoks/place3	1.00	1.76s	seed 2	Üçüncü Grand Ekinoks.	Üçüncü Grand Ekinoks
+h-grand_ekinoks/place4	0.83	1.70s	seed 1	Dördüncü Grand Ekinoks.	4. Grand Ekinoks
+h-grand_ekinoks/pressed	1.00	3.73s	seed 1	Grand Ekinoks önde, ama ensesinde nefes var!	Grand Ekinoks önde ama en sesinde nefes var.
+h-grand_ekinoks/rail	0.93	3.32s	seed 1	Grand Ekinoks içeride, en kısa yoldan gidiyor.	Grand Ekinoks içeride en kısa yoldan gidiyor.
+h-grand_ekinoks/second	1.00	2.02s	seed 3	Hemen arkasında Grand Ekinoks.	Hemen arkasında Grand Ekinoks
+h-grand_ekinoks/second_up	0.91	2.53s	seed 1	Grand Ekinoks ikinciliğe yükseldi!	Grand Ekinoks 2.Li'ye yükseldi
+h-grand_ekinoks/second~1	1.00	2.06s	seed 2	İkinci sırayı Grand Ekinoks tutuyor.	İkinci sırayı Grand Ekinoks tutuyor.
+h-grand_ekinoks/second~2	1.00	3.07s	seed 1	Grand Ekinoks liderin gölgesi gibi, hemen peşinde.	Grand Ekinoks liderin gölgesi gibi hemen peşinde.
+h-grand_ekinoks/shelter	0.98	4.48s	seed 1	Grand Ekinoks öndekinin arkasına saklandı, nefesini koruyor.	Grand Ekinoks öndekinin arkasına saklandığı nefesini koruyor.
+h-grand_ekinoks/spent	0.95	3.38s	seed 1	Grand Ekinoks erken harcadı, nefesi daralıyor!	Grand Ekinoks erken harcadı. Nefesi daralıyor.
+h-grand_ekinoks/storms	1.00	2.15s	seed 1	Grand Ekinoks öne fırladı!	Grand Ekinoks öne fırladı
+h-grand_ekinoks/stumbles	0.81	2.71s	seed 3	Grand Ekinoks çıkışta tökezledi!	Grand Ekinoks çıkışta tök ezledi!
+h-grand_ekinoks/takes	1.00	1.87s	seed 1	Grand Ekinoks öne geçti!	Grand Ekinoks öne geçti.
+h-grand_ekinoks/takes~1	0.97	3.73s	seed 1	Liderlik el değiştirdi, Grand Ekinoks en önde!	Liderlik eldeştirdi. Grand Ekinoks en önde!
+h-grand_ekinoks/takes~2	0.70	2.70s	seed 1	Ve Grand Ekinoks dizginleri ele aldı!	Ve Grand Ekinoks dizginleri ele aldı
+h-grand_ekinoks/third	1.00	2.72s	seed 1	Üçüncü sırada Grand Ekinoks.	Üçüncü sırada Grand Ekinoks
+h-grand_ekinoks/third_up	0.93	2.77s	seed 1	Grand Ekinoks üçüncü sıraya çıktı!	Grand Ekinoks 3. sıraya çıktı
+h-grand_ekinoks/third~1	0.93	2.56s	seed 1	Grand Ekinoks üçüncü sırada bekliyor.	Grand Ekinoks 3. sırada bekliyor
+h-grand_ekinoks/turns_first	0.95	2.84s	seed 1	Düzlüğe Grand Ekinoks önde giriyor!	Düzlüğe giren Dekinoks, ön de giriyor.
+h-grand_ekinoks/whip	1.00	3.46s	seed 1	Grand Ekinoks kamçıya cevap verdi, uçuyor!	Grand Ekinoks kamçıya cevap verdi, uçuyor.
+h-grand_ekinoks/wide	1.00	3.03s	seed 1	Grand Ekinoks dıştan dönüyor, yolu uzadı.	Grand Ekinoks dıştan dönüyor. Yolu uzadı.
+h-grand_ekinoks/wins	1.00	3.81s	seed 1	Grand Ekinoks kazanıyor! Grand Ekinoks!	Grand Ekinoks kazanıyor! Grand Ekinoks!
+h-grand_ekinoks/wins~1	1.00	2.57s	seed 1	Ve Grand Ekinoks! Yarış onun!	Ve Grand Ekinoks Yarışon'un
+h-grand_ekinoks/wins~2	1.00	3.99s	seed 1	Grand Ekinoks! Grand Ekinoks! Çizgiye ilk o gidiyor!	Grand Ekinoks! Grand Ekinoks! Çizgiye ilk o gidiyor!
+h-grand_ekinoks/won	1.00	2.28s	seed 3	Kazanan Grand Ekinoks!	Kazanan Grand Ekinoks
+h-grand_ekinoks/won~1	1.00	2.27s	seed 1	Günün galibi Grand Ekinoks!	Günün galibi Grand Ekinoks
 h-h-131-zl-131-batur/alone	1.00	3.26s	seed 1	Hızlıbatur uçuyor! Kimse yetişemiyor!	Hızlıbatur uçuyor, kimse yetişemiyor.
 h-h-131-zl-131-batur/ask	1.00	1.23s	seed 1	Hızlıbatur mu?	Hızlıbaturmu
 h-h-131-zl-131-batur/back	0.82	3.74s	seed 1	Hızlıbatur arkalarda, acele etmiyor.	Hızlıbatur arkalarda acele etmiyor.
@@ -298,6 +718,66 @@ h-h-131-zl-131-batur/wins~1	1.00	2.17s	seed 3	Ve Hızlıbatur! Yarış onun!	Ve 
 h-h-131-zl-131-batur/wins~2	0.97	4.07s	seed 1	Hızlıbatur! Hızlıbatur! Çizgiye ilk o gidiyor!	Hızlıbatur, hızlıbatur, çizgi ilk o gidiyor
 h-h-131-zl-131-batur/won	1.00	1.53s	seed 1	Kazanan Hızlıbatur!	Kazanan Hızlıbatur
 h-h-131-zl-131-batur/won~1	1.00	1.64s	seed 3	Günün galibi Hızlıbatur!	Günün galibi Hızlıbatur
+h-hasafet/alone	1.00	3.11s	seed 1	Hasafet uçuyor! Kimse yetişemiyor!	Hasafet uçuyor. Kimse yetişemiyor.
+h-hasafet/ask	1.00	0.98s	seed 1	Hasafet mi?	Hasafetmi!
+h-hasafet/back	1.00	2.27s	seed 2	Hasafet arkalarda, acele etmiyor.	Hasafet arkalarda acele etmiyor.
+h-hasafet/back~1	1.00	2.24s	seed 2	Hasafet geride, gücünü saklıyor.	Hasafet Geride Gücünü Saklıyor
+h-hasafet/boxed	1.00	2.49s	seed 2	Hasafet sıkıştı, kendine yer arıyor.	Hasafet sıkıştı, kendine yer arıyor.
+h-hasafet/clear	0.79	2.15s	seed 3	Hasafet farkı açıyor!	Hasafet Fargatçı
+h-hasafet/comes	1.00	2.69s	seed 1	Hasafet geliyor! Hasafet geliyor!	Hasafet geliyor! Hasafet geliyor!
+h-hasafet/comes~1	1.00	2.05s	seed 1	Hasafet fırtına gibi geliyor!	Hasafet Fırtına Gibi Geliyor
+h-hasafet/comes~2	1.00	2.56s	seed 1	Ve Hasafet! Hasafet yetişiyor!	Ve Hasafet! Hasafet yetişiyor!
+h-hasafet/danger	0.85	3.20s	seed 1	Hasafet sessizce sokuldu, gözünüz onda olsun!	Hasafet sessizce sokuldu. Gözünüz onda olsun.
+h-hasafet/digs_in	1.00	2.47s	seed 1	Hasafet yeniden toparlandı, pes etmiyor!	Hasafet yeniden toparlandı, pes etmiyor.
+h-hasafet/easy	1.00	2.99s	seed 2	Hasafet önde ve çok rahat, dizginler gevşek.	Hasafet önde ve çok rahat dizginler gevşek.
+h-hasafet/fades	1.00	2.56s	seed 1	Hasafet yoruldu, geriliyor!	Hasafet yoruldu, geriliyor
+h-hasafet/fourth	0.82	1.25s	seed 2	Onları Hasafet izliyor.	Onlara Hasafet izliyor
+h-hasafet/gains	0.97	2.22s	seed 2	Hasafet lidere yaklaşıyor, adım adım!	Hasafet lideri yaklaşıyor, adım adım.
+h-hasafet/holds	1.00	2.17s	seed 1	Hasafet direniyor, bırakmıyor!	Hasafet direniyor bırakmıyor
+h-hasafet/holds~1	1.00	2.33s	seed 1	Hasafet yerini kimseye vermiyor!	Hasafet yerini kimseye vermiyor.
+h-hasafet/inside	0.96	2.40s	seed 1	İçeriden Hasafet sokuldu!	İçeriden hasafet sokuldu.
+h-hasafet/last_furlong	0.97	2.86s	seed 1	Hasafet önde, bitişe iki yüz metre!	Hasafet önde bir tişey 200 metre
+h-hasafet/lead	1.00	1.28s	seed 3	Önde Hasafet var.	Onde hasafet var.
+h-hasafet/lead~1	0.98	2.71s	seed 2	Hasafet en önde, grubu o çekiyor.	Hasafet en önde, grubu o çekiyor.
+h-hasafet/lead~2	0.98	2.22s	seed 2	Liderlik şu an Hasafet üzerinde.	Liderlik şu an Hasafet üzerinde
+h-hasafet/meet	1.00	1.48s	seed 2	Karşınızda Hasafet!	Karşınızda Hasafet
+h-hasafet/meet~1	0.68	1.18s	seed 1	Sırada Hasafet.	Sırada Hasafet
+h-hasafet/meet~2	0.96	1.42s	seed 3	Ve işte Hasafet!	Veşte Hasafet
+h-hasafet/moves	0.94	2.46s	seed 3	Hasafet atağa kalktı!	Hasafet ata kalktı.
+h-hasafet/moves~1	0.89	2.52s	seed 3	Hasafet vites büyüttü!	Hasafet vite spüttü
+h-hasafet/moves~2	1.00	2.32s	seed 1	Bakın bakın, Hasafet harekete geçti!	Bakın bakın hasafet harekete geçti.
+h-hasafet/or	1.00	1.49s	seed 1	Yoksa Hasafet mi?	Yoksa hasafet mi?
+h-hasafet/outside	1.00	1.64s	seed 2	Dıştan Hasafet geliyor!	Dıştan hasafet geliyor
+h-hasafet/outside~1	1.00	2.80s	seed 1	Hasafet dış kulvardan uçarak geliyor!	Hasafet Dış Kulvardan Uçarak Geliyor
+h-hasafet/pace	1.00	1.77s	seed 3	Tempoyu Hasafet belirliyor.	Tempoyu Hasafet belirliyor.
+h-hasafet/patient	1.00	2.42s	seed 2	Hasafet sabırlı, hamlesini sona saklıyor.	Hasafet sabırlı hamlesini sona saklıyor.
+h-hasafet/place2	0.87	1.14s	seed 2	İkinci Hasafet.	2. Hasafet
+h-hasafet/place3	0.94	1.69s	seed 1	Üçüncü Hasafet.	Üçüncü Hasafet
+h-hasafet/place4	0.77	1.57s	seed 1	Dördüncü Hasafet.	4. Hasafet
+h-hasafet/pressed	1.00	2.75s	seed 1	Hasafet önde, ama ensesinde nefes var!	Hasafet önde. Ama ensesinde nefes var.
+h-hasafet/rail	1.00	2.36s	seed 2	Hasafet içeride, en kısa yoldan gidiyor.	Hasafet içeride en kısa yoldan gidiyor.
+h-hasafet/second	0.91	1.44s	seed 1	Hemen arkasında Hasafet.	Hemen arkasında Hasafet
+h-hasafet/second_up	1.00	2.24s	seed 3	Hasafet ikinciliğe yükseldi!	Hasafet ikinciliğe yükseldi.
+h-hasafet/second~1	1.00	1.96s	seed 2	İkinci sırayı Hasafet tutuyor.	İkinci sırayı Hasafet tutuyor
+h-hasafet/second~2	1.00	2.98s	seed 1	Hasafet liderin gölgesi gibi, hemen peşinde.	Hasafet liderin gölgesi gibi hemen peşinde.
+h-hasafet/shelter	1.00	3.38s	seed 2	Hasafet öndekinin arkasına saklandı, nefesini koruyor.	Hasafet öndekinin arkasına saklandı, nefesini koruyor.
+h-hasafet/spent	1.00	3.55s	seed 3	Hasafet erken harcadı, nefesi daralıyor!	Hasafet, erken harcadı, nefesi daralıyor.
+h-hasafet/storms	1.00	2.15s	seed 1	Hasafet öne fırladı!	Hasafet öne fırladı
+h-hasafet/stumbles	0.84	1.83s	seed 2	Hasafet çıkışta tökezledi!	Hasafet çıkışta tök ezledi
+h-hasafet/takes	1.00	2.26s	seed 3	Hasafet öne geçti!	Hasafet öne geçti.
+h-hasafet/takes~1	0.95	3.20s	seed 1	Liderlik el değiştirdi, Hasafet en önde!	Liderlik elde içtirdi. Hasafet en önde.
+h-hasafet/takes~2	0.93	2.40s	seed 1	Ve Hasafet dizginleri ele aldı!	Ve Hasafet dizginleri ele aldı
+h-hasafet/third	1.00	1.34s	seed 2	Üçüncü sırada Hasafet.	Üçüncü sırada Hasafet
+h-hasafet/third_up	0.91	2.20s	seed 3	Hasafet üçüncü sıraya çıktı!	Hasafet 3. sıraya çıktı.
+h-hasafet/third~1	0.91	2.14s	seed 1	Hasafet üçüncü sırada bekliyor.	Hasafet üçüncü sırada bekliyor.
+h-hasafet/turns_first	0.92	2.46s	seed 1	Düzlüğe Hasafet önde giriyor!	Düzlüğü hasafet önde giriyor
+h-hasafet/whip	1.00	2.69s	seed 1	Hasafet kamçıya cevap verdi, uçuyor!	Hasafet kamçıya cevap verdi uçuyor
+h-hasafet/wide	1.00	2.94s	seed 1	Hasafet dıştan dönüyor, yolu uzadı.	Hasafet dıştan dönüyor, yolu uzadı.
+h-hasafet/wins	1.00	2.76s	seed 1	Hasafet kazanıyor! Hasafet!	Hasafet kazanıyor!  Hasafet!
+h-hasafet/wins~1	1.00	2.06s	seed 1	Ve Hasafet! Yarış onun!	Ve Hasafet, yarış onun!
+h-hasafet/wins~2	1.00	4.00s	seed 1	Hasafet! Hasafet! Çizgiye ilk o gidiyor!	Hasafet, hasafet, çizgiye ilk o gidiyor.
+h-hasafet/won	1.00	2.17s	seed 3	Kazanan Hasafet!	Kazanan hasafet
+h-hasafet/won~1	1.00	1.55s	seed 1	Günün galibi Hasafet!	Günün galibi Hasafet
 h-kafkasl-131-/alone	0.93	3.36s	seed 1	Kafkaslı uçuyor! Kimse yetişemiyor!	Kafkaslı uçuyor! Kimse yetişemiyor!
 h-kafkasl-131-/ask	0.90	1.05s	seed 1	Kafkaslı mı?	Kafkaslı'ma
 h-kafkasl-131-/back	1.00	2.31s	seed 2	Kafkaslı arkalarda, acele etmiyor.	Kafkaslı arkalarda acele etmiyor.
@@ -418,6 +898,66 @@ h-karayel/wins~1	1.00	2.03s	seed 2	Ve Karayel! Yarış onun!	Ve Karayel, yarış
 h-karayel/wins~2	1.00	3.26s	seed 1	Karayel! Karayel! Çizgiye ilk o gidiyor!	Karayel! Karayel! Çizgiye ilk o gidiyor!
 h-karayel/won	1.00	1.57s	seed 3	Kazanan Karayel!	Kazanan Karayel
 h-karayel/won~1	0.93	1.42s	seed 1	Günün galibi Karayel!	Günün galibi Karayel
+h-karde-15f-can/alone	1.00	2.53s	seed 1	Kardeşcan uçuyor! Kimse yetişemiyor!	Kardeşcan uçuyor, kimse yetişemiyor.
+h-karde-15f-can/ask	1.00	0.99s	seed 1	Kardeşcan mı?	Kardeşcan mı?
+h-karde-15f-can/back	1.00	2.23s	seed 1	Kardeşcan arkalarda, acele etmiyor.	Kardeşcan arkalarda acele etmiyor.
+h-karde-15f-can/back~1	1.00	2.31s	seed 1	Kardeşcan geride, gücünü saklıyor.	Kardeşcan geride gücünü saklıyor.
+h-karde-15f-can/boxed	1.00	2.36s	seed 1	Kardeşcan sıkıştı, kendine yer arıyor.	Kardeşcan sıkıştı, kendine yer arıyor.
+h-karde-15f-can/clear	1.00	1.53s	seed 3	Kardeşcan farkı açıyor!	Kardeşcan farkı açıyor
+h-karde-15f-can/comes	1.00	2.53s	seed 1	Kardeşcan geliyor! Kardeşcan geliyor!	Kardeşcan geliyor! Kardeşcan geliyor!
+h-karde-15f-can/comes~1	1.00	1.68s	seed 1	Kardeşcan fırtına gibi geliyor!	Kardeşcan fırtına gibi geliyor.
+h-karde-15f-can/comes~2	1.00	3.37s	seed 1	Ve Kardeşcan! Kardeşcan yetişiyor!	ve Kardeşcan  Kardeşcan yetişiyor
+h-karde-15f-can/danger	1.00	3.12s	seed 2	Kardeşcan sessizce sokuldu, gözünüz onda olsun!	Kardeşcan sessizce sokuldu gözünüz onda olsun
+h-karde-15f-can/digs_in	1.00	2.70s	seed 1	Kardeşcan yeniden toparlandı, pes etmiyor!	Kardeşcan yeniden toparlandı, pes etmiyor.
+h-karde-15f-can/easy	1.00	3.55s	seed 1	Kardeşcan önde ve çok rahat, dizginler gevşek.	Kardeşcan, önde ve çok rahat dizginler gevşek.
+h-karde-15f-can/fades	1.00	1.76s	seed 1	Kardeşcan yoruldu, geriliyor!	Kardeşcan yoruldu geriliyor
+h-karde-15f-can/fourth	0.95	1.93s	seed 1	Onları Kardeşcan izliyor.	Onları Kardeşcan izliyor.
+h-karde-15f-can/gains	1.00	2.37s	seed 3	Kardeşcan lidere yaklaşıyor, adım adım!	Kardeşcan Lider'e yaklaşıyor. Adım adım!
+h-karde-15f-can/holds	1.00	2.15s	seed 1	Kardeşcan direniyor, bırakmıyor!	Kardeşcan direniyor, bırakmıyor!
+h-karde-15f-can/holds~1	1.00	1.89s	seed 1	Kardeşcan yerini kimseye vermiyor!	Kardeşcan yerini kimseye vermiyor.
+h-karde-15f-can/inside	1.00	2.29s	seed 2	İçeriden Kardeşcan sokuldu!	İçeriden Kardeşcan Sokuldu
+h-karde-15f-can/last_furlong	0.94	2.33s	seed 1	Kardeşcan önde, bitişe iki yüz metre!	Kardeşcanın önünde, bitişe iki yüz metre.
+h-karde-15f-can/lead	0.89	1.76s	seed 1	Önde Kardeşcan var.	Önde Kardeşcan Var
+h-karde-15f-can/lead~1	1.00	2.82s	seed 1	Kardeşcan en önde, grubu o çekiyor.	Kardeşcan en önde grubu o çekiyor.
+h-karde-15f-can/lead~2	0.93	2.24s	seed 2	Liderlik şu an Kardeşcan üzerinde.	Lidlilik şuan Kardeşcan üzerinde.
+h-karde-15f-can/meet	1.00	1.32s	seed 3	Karşınızda Kardeşcan!	Karşınızda Kardeşcan
+h-karde-15f-can/meet~1	1.00	1.25s	seed 2	Sırada Kardeşcan.	Sırada Kardeşcan
+h-karde-15f-can/meet~2	1.00	1.35s	seed 3	Ve işte Kardeşcan!	Ve işte Kardeşcan!
+h-karde-15f-can/moves	0.95	1.66s	seed 2	Kardeşcan atağa kalktı!	Kardeşcanata kalktı
+h-karde-15f-can/moves~1	1.00	1.74s	seed 2	Kardeşcan vites büyüttü!	Kardeşcan vites büyüttü
+h-karde-15f-can/moves~2	1.00	2.43s	seed 1	Bakın bakın, Kardeşcan harekete geçti!	Bakın bakın Kardeşcan harekete geçti.
+h-karde-15f-can/or	1.00	1.75s	seed 1	Yoksa Kardeşcan mı?	Yoksa Kardeşcan mı?
+h-karde-15f-can/outside	1.00	1.60s	seed 2	Dıştan Kardeşcan geliyor!	Dıştan Kardeşcan geliyor
+h-karde-15f-can/outside~1	1.00	2.22s	seed 1	Kardeşcan dış kulvardan uçarak geliyor!	Kardeşcan dış kulvardan uçarak geliyor.
+h-karde-15f-can/pace	0.71	1.74s	seed 4	Tempoyu Kardeşcan belirliyor.	Timpo'yu Kardeşcan belirliyor.
+h-karde-15f-can/patient	1.00	2.57s	seed 1	Kardeşcan sabırlı, hamlesini sona saklıyor.	Kardeşcan sabırlı hamlesini sona saklıyor.
+h-karde-15f-can/place2	1.00	1.24s	seed 2	İkinci Kardeşcan.	İkinci Kardeşcan
+h-karde-15f-can/place3	0.81	1.84s	seed 1	Üçüncü Kardeşcan.	Üçüncü Kardeşcan
+h-karde-15f-can/place4	0.80	1.44s	seed 1	Dördüncü Kardeşcan.	4. Kardeşcan
+h-karde-15f-can/pressed	0.99	2.77s	seed 1	Kardeşcan önde, ama ensesinde nefes var!	Kardeşcan önde ama ensesinde nefes var
+h-karde-15f-can/rail	1.00	2.72s	seed 1	Kardeşcan içeride, en kısa yoldan gidiyor.	Kardeşcan içeride en kısa yoldan gidiyor.
+h-karde-15f-can/second	0.90	1.56s	seed 1	Hemen arkasında Kardeşcan.	Hemen arkasında Kardeşcan
+h-karde-15f-can/second_up	1.00	2.22s	seed 2	Kardeşcan ikinciliğe yükseldi!	Kardeşcan ikinciliğe yükseldi
+h-karde-15f-can/second~1	0.97	1.94s	seed 2	İkinci sırayı Kardeşcan tutuyor.	İkinci sırayı Kardeşcan tutuyor.
+h-karde-15f-can/second~2	1.00	2.88s	seed 1	Kardeşcan liderin gölgesi gibi, hemen peşinde.	Kardeşcan liderin gölgesi gibi hemen peşinde
+h-karde-15f-can/shelter	0.98	3.51s	seed 1	Kardeşcan öndekinin arkasına saklandı, nefesini koruyor.	Kardeşcan öndekinin arkasına saklandığı nefesini koruyor.
+h-karde-15f-can/spent	1.00	2.93s	seed 2	Kardeşcan erken harcadı, nefesi daralıyor!	Kardeşcan erken harcadı. Nefesi daralıyor.
+h-karde-15f-can/storms	1.00	1.70s	seed 1	Kardeşcan öne fırladı!	Kardeşcan öne fırladı.
+h-karde-15f-can/stumbles	1.00	2.07s	seed 2	Kardeşcan çıkışta tökezledi!	Kardeşcan çıkışta tök ezledi.
+h-karde-15f-can/takes	1.00	1.59s	seed 2	Kardeşcan öne geçti!	Kardeşcan öne geçti
+h-karde-15f-can/takes~1	0.97	3.24s	seed 1	Liderlik el değiştirdi, Kardeşcan en önde!	Liderlik eldeştirdi. Kardeşcan en önde!
+h-karde-15f-can/takes~2	1.00	2.64s	seed 3	Ve Kardeşcan dizginleri ele aldı!	Ve Kardeşcan dizginleri ele aldı.
+h-karde-15f-can/third	1.00	1.38s	seed 2	Üçüncü sırada Kardeşcan.	Üçüncü sırada Kardeşcan
+h-karde-15f-can/third_up	0.92	1.96s	seed 2	Kardeşcan üçüncü sıraya çıktı!	Kardeşcan 3. sıraya çıktı.
+h-karde-15f-can/third~1	1.00	2.38s	seed 1	Kardeşcan üçüncü sırada bekliyor.	Kardeşcan üçüncü sırada bekliyor.
+h-karde-15f-can/turns_first	1.00	2.38s	seed 1	Düzlüğe Kardeşcan önde giriyor!	Düzlüğe Kardeşcan Önde Giriyor
+h-karde-15f-can/whip	1.00	2.30s	seed 1	Kardeşcan kamçıya cevap verdi, uçuyor!	Kardeşcan kamçıya cevap verdi, uçuyor!
+h-karde-15f-can/wide	0.98	2.33s	seed 1	Kardeşcan dıştan dönüyor, yolu uzadı.	Kardeşcan dıştan dönüyor o yolu uzadı.
+h-karde-15f-can/wins	1.00	2.07s	seed 1	Kardeşcan kazanıyor! Kardeşcan!	Kardeşcan kazanıyor! Kardeşcan!
+h-karde-15f-can/wins~1	1.00	2.37s	seed 3	Ve Kardeşcan! Yarış onun!	Ve Kardeşcan yarışonun!
+h-karde-15f-can/wins~2	1.00	3.20s	seed 1	Kardeşcan! Kardeşcan! Çizgiye ilk o gidiyor!	Kardeşcan! Kardeşcan! Çizgiye ilk o gidiyor!
+h-karde-15f-can/won	1.00	1.70s	seed 1	Kazanan Kardeşcan!	Kazanan Kardeşcan
+h-karde-15f-can/won~1	1.00	1.82s	seed 3	Günün galibi Kardeşcan!	Günün galibi Kardeşcan
 h-long_runner/alone	1.00	2.93s	seed 1	Long Runner uçuyor! Kimse yetişemiyor!	Long Runner uçuyor, kimse yetişemiyor
 h-long_runner/ask	0.92	1.72s	seed 1	Long Runner mi?	Long Runner Me
 h-long_runner/back	0.92	2.37s	seed 1	Long Runner arkalarda, acele etmiyor.	Long Runner arkalarda o seletmiyor.
@@ -538,6 +1078,66 @@ h-piano_sonata/wins~1	1.00	2.72s	seed 1	Ve Piano Sonata! Yarış onun!	Ve Piano 
 h-piano_sonata/wins~2	0.99	3.74s	seed 1	Piano Sonata! Piano Sonata! Çizgiye ilk o gidiyor!	Piano Sonata, Piano Sonata, çizgiye ilk o gidiyor.
 h-piano_sonata/won	0.88	1.75s	seed 1	Kazanan Piano Sonata!	Kazanan Piano Sonata
 h-piano_sonata/won~1	0.99	1.97s	seed 4	Günün galibi Piano Sonata!	Günün galibi Piano Sonata
+h-powerman/alone	1.00	2.48s	seed 1	Powerman uçuyor! Kimse yetişemiyor!	Powerman uçuyor, kimse yetişemiyor
+h-powerman/ask	1.00	0.94s	seed 1	Powerman mı?	Powerman mı?
+h-powerman/back	1.00	2.32s	seed 1	Powerman arkalarda, acele etmiyor.	Powerman arkalar da acele etmiyor
+h-powerman/back~1	0.97	2.18s	seed 1	Powerman geride, gücünü saklıyor.	Powerman Geri'yi de gücünü saklıyor.
+h-powerman/boxed	0.97	1.82s	seed 1	Powerman sıkıştı, kendine yer arıyor.	Powerman sıkıştı, kendine yararıyor.
+h-powerman/clear	0.83	1.44s	seed 1	Powerman farkı açıyor!	Powerman Farkaccio
+h-powerman/comes	1.00	2.08s	seed 1	Powerman geliyor! Powerman geliyor!	Powerman geliyor! Powerman geliyor!
+h-powerman/comes~1	1.00	1.96s	seed 1	Powerman fırtına gibi geliyor!	Powerman Fırtına Gibi Geliyor
+h-powerman/comes~2	1.00	2.01s	seed 3	Ve Powerman! Powerman yetişiyor!	Ve Powerman! Powerman yetişiyor!
+h-powerman/danger	1.00	2.96s	seed 1	Powerman sessizce sokuldu, gözünüz onda olsun!	Powerman sessizce sokuldu, gözünüz onda olsun!
+h-powerman/digs_in	1.00	2.75s	seed 1	Powerman yeniden toparlandı, pes etmiyor!	Powerman yeniden toparlandı. Pes etmiyor.
+h-powerman/easy	1.00	3.43s	seed 1	Powerman önde ve çok rahat, dizginler gevşek.	Powerman önde ve çok rahat dizginler gevşek.
+h-powerman/fades	0.89	1.53s	seed 1	Powerman yoruldu, geriliyor!	Powerman yoruldu, gelin o!
+h-powerman/fourth	1.00	1.69s	seed 3	Onları Powerman izliyor.	Onları Powerman izliyor.
+h-powerman/gains	1.00	2.24s	seed 1	Powerman lidere yaklaşıyor, adım adım!	Powerman Lider'e yaklaşıyor adım adım.
+h-powerman/holds	1.00	1.62s	seed 1	Powerman direniyor, bırakmıyor!	Powerman direniyor, bırakmıyor.
+h-powerman/holds~1	1.00	1.60s	seed 1	Powerman yerini kimseye vermiyor!	Powerman yerini kimseye vermiyor.
+h-powerman/inside	1.00	1.94s	seed 2	İçeriden Powerman sokuldu!	İçeriden Powerman sokuldu.
+h-powerman/last_furlong	1.00	2.62s	seed 1	Powerman önde, bitişe iki yüz metre!	Powerman önde, bitişe 200 metre
+h-powerman/lead	0.98	1.33s	seed 2	Önde Powerman var.	Önde, Powerman var.
+h-powerman/lead~1	0.91	2.02s	seed 1	Powerman en önde, grubu o çekiyor.	Powerman önünde grubu çekiyor.
+h-powerman/lead~2	0.93	1.91s	seed 1	Liderlik şu an Powerman üzerinde.	Lidlilik şuan Powerman üzerinde
+h-powerman/meet	1.00	1.32s	seed 1	Karşınızda Powerman!	Karşınızda Powerman
+h-powerman/meet~1	1.00	2.08s	seed 2	Sırada Powerman.	Sırada Powerman
+h-powerman/meet~2	1.00	1.65s	seed 1	Ve işte Powerman!	Ve işte Powerman
+h-powerman/moves	1.00	1.24s	seed 1	Powerman atağa kalktı!	Powerman atağa kalktı.
+h-powerman/moves~1	1.00	1.56s	seed 1	Powerman vites büyüttü!	Powerman vites büyüttü
+h-powerman/moves~2	1.00	2.17s	seed 1	Bakın bakın, Powerman harekete geçti!	Bakın bakın, Powerman harekete geçti
+h-powerman/or	1.00	1.75s	seed 1	Yoksa Powerman mı?	Yoksa Powerman mı?
+h-powerman/outside	1.00	1.50s	seed 2	Dıştan Powerman geliyor!	Dıştan Powerman geliyor
+h-powerman/outside~1	1.00	2.53s	seed 1	Powerman dış kulvardan uçarak geliyor!	Powerman dış kulvardan uçarak geliyor
+h-powerman/pace	0.67	1.44s	seed 4	Tempoyu Powerman belirliyor.	Rimpoyu powerman belirliyor.
+h-powerman/patient	1.00	2.64s	seed 1	Powerman sabırlı, hamlesini sona saklıyor.	Powerman Sabırlı. Hamlesini sona saklıyor.
+h-powerman/place2	1.00	1.01s	seed 2	İkinci Powerman.	İkinci Powerman
+h-powerman/place3	0.86	1.67s	seed 1	Üçüncü Powerman.	Üçüncü Powerman
+h-powerman/place4	0.79	1.22s	seed 3	Dördüncü Powerman.	4. Powerman
+h-powerman/pressed	0.97	2.34s	seed 1	Powerman önde, ama ensesinde nefes var!	Powerman önde ama insesinde nefes var
+h-powerman/rail	1.00	2.24s	seed 1	Powerman içeride, en kısa yoldan gidiyor.	Powerman içeri de en kısa yoldan gidiyor.
+h-powerman/second	0.82	1.54s	seed 1	Hemen arkasında Powerman.	Hemen arkasında, Powerman!
+h-powerman/second_up	0.92	3.09s	seed 3	Powerman ikinciliğe yükseldi!	Powermani 2.liğe yükseldi.
+h-powerman/second~1	0.93	1.72s	seed 2	İkinci sırayı Powerman tutuyor.	İkinci sırayı Powerman tutuyor
+h-powerman/second~2	1.00	2.91s	seed 1	Powerman liderin gölgesi gibi, hemen peşinde.	Powerman Lider'in gölgesi gibi hemen peşinde.
+h-powerman/shelter	1.00	3.59s	seed 1	Powerman öndekinin arkasına saklandı, nefesini koruyor.	Powerman öndekinin arkasına saklandı, nefesini koruyor.
+h-powerman/spent	1.00	3.16s	seed 1	Powerman erken harcadı, nefesi daralıyor!	Powerman erken harcadı, nefesi dar alıyor.
+h-powerman/storms	0.86	1.10s	seed 1	Powerman öne fırladı!	Powerman Ünlü Fırladı
+h-powerman/stumbles	1.00	2.00s	seed 1	Powerman çıkışta tökezledi!	Powerman çıkışta tök ezledi
+h-powerman/takes	1.00	1.18s	seed 1	Powerman öne geçti!	Powerman öne geçti
+h-powerman/takes~1	0.97	3.20s	seed 1	Liderlik el değiştirdi, Powerman en önde!	Liderlik eldeştirdi.  Powerman en önde!
+h-powerman/takes~2	0.89	2.17s	seed 3	Ve Powerman dizginleri ele aldı!	Ve Powerman dizginleri ele aldı!
+h-powerman/third	1.00	1.83s	seed 1	Üçüncü sırada Powerman.	Üçüncü sırada Powerman
+h-powerman/third_up	0.91	2.88s	seed 3	Powerman üçüncü sıraya çıktı!	Powerman 3. sıraya çıktı.
+h-powerman/third~1	0.92	2.00s	seed 1	Powerman üçüncü sırada bekliyor.	Powerman 3. sırada bekliyor.
+h-powerman/turns_first	1.00	1.86s	seed 1	Düzlüğe Powerman önde giriyor!	Düzlüğe Powerman önde giriyor
+h-powerman/whip	0.92	2.71s	seed 1	Powerman kamçıya cevap verdi, uçuyor!	Powerman Kamchi'ye cevap verdi. Uçuyor!
+h-powerman/wide	1.00	1.82s	seed 1	Powerman dıştan dönüyor, yolu uzadı.	Powerman dıştan dönüyor, yolu uzadı.
+h-powerman/wins	1.00	1.52s	seed 1	Powerman kazanıyor! Powerman!	Powerman kazanıyor, Powerman
+h-powerman/wins~1	1.00	1.66s	seed 3	Ve Powerman! Yarış onun!	Ve Powerman Yarış Onun
+h-powerman/wins~2	0.99	3.04s	seed 1	Powerman! Powerman! Çizgiye ilk o gidiyor!	POWERMAN! POWERMAN!  Çizgi'ye IKO gidiyor!
+h-powerman/won	1.00	1.57s	seed 3	Kazanan Powerman!	Kazanan Powerman
+h-powerman/won~1	1.00	1.65s	seed 4	Günün galibi Powerman!	Günün galibi Powerman
 h-ribella/alone	1.00	3.04s	seed 1	Ribella uçuyor! Kimse yetişemiyor!	Ribella uçuyor, kimse yetişemiyor
 h-ribella/ask	0.94	1.02s	seed 1	Ribella mı?	Ribellam
 h-ribella/back	1.00	2.32s	seed 3	Ribella arkalarda, acele etmiyor.	Ribella arkalarda açele etmiyor.
@@ -658,6 +1258,126 @@ h-turbo/wins~1	1.00	2.16s	seed 1	Ve Turbo! Yarış onun!	Ve Turbo yarış onun!
 h-turbo/wins~2	1.00	3.30s	seed 1	Turbo! Turbo! Çizgiye ilk o gidiyor!	Turbo! Turbo!  Çizgiye ilk o gidiyor!
 h-turbo/won	1.00	2.21s	seed 3	Kazanan Turbo!	Kazanan Turbo
 h-turbo/won~1	0.82	1.39s	seed 1	Günün galibi Turbo!	Günün galibi Turbo
+h-ulan_bator/alone	1.00	1.98s	seed 1	Ulan Bator uçuyor! Kimse yetişemiyor!	Ulan Bator uçuyor, kimse yetişemiyor.
+h-ulan_bator/ask	0.91	0.80s	seed 1	Ulan Bator mu?	Ulan Baturmu!
+h-ulan_bator/back	1.00	2.05s	seed 1	Ulan Bator arkalarda, acele etmiyor.	Ulan Bator arkalarda acele etmiyor.
+h-ulan_bator/back~1	0.89	1.93s	seed 1	Ulan Bator geride, gücünü saklıyor.	Ulan Bator geride gücünü saklıyor.
+h-ulan_bator/boxed	1.00	2.22s	seed 1	Ulan Bator sıkıştı, kendine yer arıyor.	Ulan Bator sıkıştı, kendine yer arıyor.
+h-ulan_bator/clear	0.90	1.44s	seed 1	Ulan Bator farkı açıyor!	Ulan Bator parka açıyor!
+h-ulan_bator/comes	1.00	2.80s	seed 1	Ulan Bator geliyor! Ulan Bator geliyor!	Ulan Bator geliyor! Ulan Bator geliyor!
+h-ulan_bator/comes~1	0.96	1.92s	seed 1	Ulan Bator fırtına gibi geliyor!	Ulan Bator pırtına gibi geliyor.
+h-ulan_bator/comes~2	1.00	2.91s	seed 1	Ve Ulan Bator! Ulan Bator yetişiyor!	Ve Ulan Bator, Ulan Bator yetişiyor
+h-ulan_bator/danger	1.00	2.86s	seed 1	Ulan Bator sessizce sokuldu, gözünüz onda olsun!	Ulan Bator sessizce sokuldu. Gözünüz onda olsun.
+h-ulan_bator/digs_in	1.00	2.20s	seed 1	Ulan Bator yeniden toparlandı, pes etmiyor!	Ulan Bator yeniden toparlandı, pes etmiyor
+h-ulan_bator/easy	0.97	2.90s	seed 3	Ulan Bator önde ve çok rahat, dizginler gevşek.	Ulan Bator önde ve çok rahat dizginler gevşekli.
+h-ulan_bator/fades	1.00	1.76s	seed 1	Ulan Bator yoruldu, geriliyor!	Ulan Bator yoruldu geriliyor
+h-ulan_bator/fourth	0.94	1.92s	seed 1	Onları Ulan Bator izliyor.	Onları Ulan Batoru izliyor.
+h-ulan_bator/gains	1.00	2.52s	seed 1	Ulan Bator lidere yaklaşıyor, adım adım!	Ulan Bator lidere yaklaşıyor. Adım adım!
+h-ulan_bator/holds	1.00	1.90s	seed 1	Ulan Bator direniyor, bırakmıyor!	Ulan Bator direniyor, bırakmıyor.
+h-ulan_bator/holds~1	1.00	2.30s	seed 1	Ulan Bator yerini kimseye vermiyor!	Ulan Bator yerini kimseye vermiyor.
+h-ulan_bator/inside	1.00	2.06s	seed 2	İçeriden Ulan Bator sokuldu!	İçeriden Ulan Bator Sokuldu
+h-ulan_bator/last_furlong	1.00	2.48s	seed 1	Ulan Bator önde, bitişe iki yüz metre!	Ulan Bator önde, bitişe 200 metre.
+h-ulan_bator/lead	1.00	1.63s	seed 2	Önde Ulan Bator var.	Önde Ulan Bator var?
+h-ulan_bator/lead~1	0.95	2.16s	seed 1	Ulan Bator en önde, grubu o çekiyor.	Ulan Bator en önde, grubu o çekiyor.
+h-ulan_bator/lead~2	1.00	2.30s	seed 2	Liderlik şu an Ulan Bator üzerinde.	Liderlik şu an Ulan Bator üzerinde
+h-ulan_bator/meet	1.00	1.76s	seed 2	Karşınızda Ulan Bator!	Karşınızda Ulan Bator
+h-ulan_bator/meet~1	1.00	1.98s	seed 2	Sırada Ulan Bator.	Sırada Ulan Bator
+h-ulan_bator/meet~2	1.00	1.79s	seed 1	Ve işte Ulan Bator!	Ve işte Ulan Bator!
+h-ulan_bator/moves	0.92	1.26s	seed 1	Ulan Bator atağa kalktı!	Ulan Bator hata kalktı
+h-ulan_bator/moves~1	1.00	1.52s	seed 1	Ulan Bator vites büyüttü!	Ulan Bator vites büyüttü
+h-ulan_bator/moves~2	1.00	2.77s	seed 1	Bakın bakın, Ulan Bator harekete geçti!	Bakın bakın Ulan Bator harekete geçti
+h-ulan_bator/or	0.97	1.75s	seed 1	Yoksa Ulan Bator mu?	Yoksa ulan Batorumu
+h-ulan_bator/outside	1.00	1.60s	seed 2	Dıştan Ulan Bator geliyor!	Dıştan ulan Bator geliyor.
+h-ulan_bator/outside~1	0.97	2.56s	seed 1	Ulan Bator dış kulvardan uçarak geliyor!	Ulan Batorduş Kulvardan Uçarak Geliyor
+h-ulan_bator/pace	0.85	2.12s	seed 1	Tempoyu Ulan Bator belirliyor.	Tempoyu Ulan Bator belirliyor.
+h-ulan_bator/patient	1.00	2.54s	seed 1	Ulan Bator sabırlı, hamlesini sona saklıyor.	Ulan Bator sabırlı, hamlesini sona saklıyor.
+h-ulan_bator/place2	0.89	1.19s	seed 3	İkinci Ulan Bator.	2. Ulan Bator
+h-ulan_bator/place3	1.00	1.89s	seed 1	Üçüncü Ulan Bator.	Üçüncü Ulan Bator
+h-ulan_bator/place4	0.80	1.35s	seed 1	Dördüncü Ulan Bator.	4. Ulan Bator
+h-ulan_bator/pressed	1.00	2.57s	seed 1	Ulan Bator önde, ama ensesinde nefes var!	Ulan Bator önde ama ensesinde nefes var.
+h-ulan_bator/rail	1.00	2.67s	seed 1	Ulan Bator içeride, en kısa yoldan gidiyor.	Ulan Bator içeride en kısa yoldan gidiyor.
+h-ulan_bator/second	0.80	1.67s	seed 2	Hemen arkasında Ulan Bator.	Hemen arkasında Ulan Bator
+h-ulan_bator/second_up	1.00	1.71s	seed 1	Ulan Bator ikinciliğe yükseldi!	Ulan Bator ikinciliğe yükseldi
+h-ulan_bator/second~1	0.92	2.04s	seed 2	İkinci sırayı Ulan Bator tutuyor.	İkinci sırayı Ulan Bator tutuyor.
+h-ulan_bator/second~2	1.00	2.80s	seed 1	Ulan Bator liderin gölgesi gibi, hemen peşinde.	Ulan Bator liderin gölgesi gibi hemen peşinde.
+h-ulan_bator/shelter	1.00	3.45s	seed 1	Ulan Bator öndekinin arkasına saklandı, nefesini koruyor.	Ulan Bator öndekinin arkasına saklandı, nefesini koruyor.
+h-ulan_bator/spent	1.00	2.87s	seed 3	Ulan Bator erken harcadı, nefesi daralıyor!	Ulan Bator erken harcadı, nefesi daralıyor.
+h-ulan_bator/storms	0.90	1.53s	seed 1	Ulan Bator öne fırladı!	Ulan Bator oyuna fırladı
+h-ulan_bator/stumbles	1.00	1.49s	seed 1	Ulan Bator çıkışta tökezledi!	Ulan Bator çıkışta tökezledi!
+h-ulan_bator/takes	1.00	1.29s	seed 1	Ulan Bator öne geçti!	Ulan Bator öne geçti.
+h-ulan_bator/takes~1	0.97	3.41s	seed 1	Liderlik el değiştirdi, Ulan Bator en önde!	Liderlik eldeştirdi. Ulan Bator en önde.
+h-ulan_bator/takes~2	0.74	2.34s	seed 1	Ve Ulan Bator dizginleri ele aldı!	Ve Ulan Bator dizginleri ele aldı
+h-ulan_bator/third	1.00	1.96s	seed 2	Üçüncü sırada Ulan Bator.	Üçüncü sırada Ulan Bator
+h-ulan_bator/third_up	0.92	1.90s	seed 3	Ulan Bator üçüncü sıraya çıktı!	Ulan Bator 3. sıraya çıktı
+h-ulan_bator/third~1	0.85	1.88s	seed 2	Ulan Bator üçüncü sırada bekliyor.	Ulan Bator 3. sırada bekliyor
+h-ulan_bator/turns_first	1.00	2.29s	seed 1	Düzlüğe Ulan Bator önde giriyor!	Düzlüğe ulan Bator önde giriyor
+h-ulan_bator/whip	1.00	2.51s	seed 1	Ulan Bator kamçıya cevap verdi, uçuyor!	Ulan Bator kamçıya cevap verdi uçuyor
+h-ulan_bator/wide	1.00	2.32s	seed 1	Ulan Bator dıştan dönüyor, yolu uzadı.	Ulan Bator dıştan dönüyor. Yolu uzadı.
+h-ulan_bator/wins	1.00	1.98s	seed 1	Ulan Bator kazanıyor! Ulan Bator!	Ulan Bator kazanıyor! Ulan Bator!
+h-ulan_bator/wins~1	1.00	2.54s	seed 1	Ve Ulan Bator! Yarış onun!	Ve Ulan Bator yarış onun
+h-ulan_bator/wins~2	1.00	3.24s	seed 1	Ulan Bator! Ulan Bator! Çizgiye ilk o gidiyor!	Ulan Bator, Ulan Bator, çizgiye ilk o gidiyor.
+h-ulan_bator/won	1.00	1.69s	seed 1	Kazanan Ulan Bator!	Kazanan Ulan Bator
+h-ulan_bator/won~1	1.00	1.79s	seed 1	Günün galibi Ulan Bator!	Günün galibi Ulan Bator
+h-y-131-lmaba-15f-ar/alone	1.00	2.43s	seed 1	Yılmabaşar uçuyor! Kimse yetişemiyor!	Yılmabaşar uçuyor, kimse yetişemiyor.
+h-y-131-lmaba-15f-ar/ask	1.00	1.10s	seed 1	Yılmabaşar mı?	Yılmabaşar mı?
+h-y-131-lmaba-15f-ar/back	1.00	2.43s	seed 1	Yılmabaşar arkalarda, acele etmiyor.	Yılmabaşar arkalarda acele etmiyor.
+h-y-131-lmaba-15f-ar/back~1	0.98	2.33s	seed 1	Yılmabaşar geride, gücünü saklıyor.	Yılmabaşar geridek gücünü saklıyor.
+h-y-131-lmaba-15f-ar/boxed	1.00	3.28s	seed 1	Yılmabaşar sıkıştı, kendine yer arıyor.	Yılmabaşar sıkıştı kendine yer arıyor.
+h-y-131-lmaba-15f-ar/clear	1.00	1.59s	seed 1	Yılmabaşar farkı açıyor!	Yılmabaşar farkı açıyor
+h-y-131-lmaba-15f-ar/comes	0.99	1.92s	seed 2	Yılmabaşar geliyor! Yılmabaşar geliyor!	Yılmabaşar geliyor, Yılmabaşar geliyor!
+h-y-131-lmaba-15f-ar/comes~1	1.00	1.83s	seed 1	Yılmabaşar fırtına gibi geliyor!	Yılmabaşar fırtına gibi geliyor
+h-y-131-lmaba-15f-ar/comes~2	0.92	3.13s	seed 1	Ve Yılmabaşar! Yılmabaşar yetişiyor!	Ve Yılmabaşar Yılmabaşar yetişiyor
+h-y-131-lmaba-15f-ar/danger	1.00	3.46s	seed 1	Yılmabaşar sessizce sokuldu, gözünüz onda olsun!	Yılmabaşar sessizce sokuldu, gözünüz onda olsun.
+h-y-131-lmaba-15f-ar/digs_in	1.00	2.68s	seed 1	Yılmabaşar yeniden toparlandı, pes etmiyor!	Yılmabaşar yeniden toparlandı, pes etmiyor.
+h-y-131-lmaba-15f-ar/easy	1.00	4.13s	seed 1	Yılmabaşar önde ve çok rahat, dizginler gevşek.	Yılmabaşar önde ve çok rahat dizginler gevşek.
+h-y-131-lmaba-15f-ar/fades	1.00	1.79s	seed 1	Yılmabaşar yoruldu, geriliyor!	Yılmabaşar yoruldu, geriliyor.
+h-y-131-lmaba-15f-ar/fourth	1.00	1.54s	seed 3	Onları Yılmabaşar izliyor.	Onları Yılmabaşar izliyor.
+h-y-131-lmaba-15f-ar/gains	0.97	2.88s	seed 1	Yılmabaşar lidere yaklaşıyor, adım adım!	Yılmabaşar lideri yaklaşıyor, adım adım.
+h-y-131-lmaba-15f-ar/holds	1.00	1.90s	seed 1	Yılmabaşar direniyor, bırakmıyor!	Yılmabaşar direniyor bırakmıyor.
+h-y-131-lmaba-15f-ar/holds~1	1.00	2.07s	seed 1	Yılmabaşar yerini kimseye vermiyor!	Yılmabaşar yerini kimseye vermiyor.
+h-y-131-lmaba-15f-ar/inside	1.00	2.47s	seed 1	İçeriden Yılmabaşar sokuldu!	İçeriden Yılmabaşar Sokuldu
+h-y-131-lmaba-15f-ar/last_furlong	1.00	2.67s	seed 1	Yılmabaşar önde, bitişe iki yüz metre!	Yılmabaşar Önde. Bitişe 200 metre.
+h-y-131-lmaba-15f-ar/lead	0.81	1.35s	seed 2	Önde Yılmabaşar var.	Önde Yılmabaşar var!
+h-y-131-lmaba-15f-ar/lead~1	0.97	2.33s	seed 3	Yılmabaşar en önde, grubu o çekiyor.	Yılmabaşar en önde, grubu o çekiyor.
+h-y-131-lmaba-15f-ar/lead~2	0.93	1.96s	seed 1	Liderlik şu an Yılmabaşar üzerinde.	Lidlilik şuan Yılmabaşar üzerinde
+h-y-131-lmaba-15f-ar/meet	1.00	1.60s	seed 2	Karşınızda Yılmabaşar!	Karşınızda Yılmabaşar
+h-y-131-lmaba-15f-ar/meet~1	1.00	1.33s	seed 2	Sırada Yılmabaşar.	Sırada Yılmabaşar
+h-y-131-lmaba-15f-ar/meet~2	1.00	1.87s	seed 1	Ve işte Yılmabaşar!	Ve işte Yılmabaşar
+h-y-131-lmaba-15f-ar/moves	1.00	1.69s	seed 1	Yılmabaşar atağa kalktı!	Yılma başaratağa kalktı
+h-y-131-lmaba-15f-ar/moves~1	0.94	1.75s	seed 1	Yılmabaşar vites büyüttü!	Yılmabaşar vites büyüttü
+h-y-131-lmaba-15f-ar/moves~2	1.00	2.77s	seed 1	Bakın bakın, Yılmabaşar harekete geçti!	Bakın bakın Yılmabaşar harekete geçti
+h-y-131-lmaba-15f-ar/or	1.00	1.44s	seed 1	Yoksa Yılmabaşar mı?	Yoksa Yılma Başar mı?
+h-y-131-lmaba-15f-ar/outside	1.00	1.53s	seed 2	Dıştan Yılmabaşar geliyor!	dıştan Yılmabaşar geliyor
+h-y-131-lmaba-15f-ar/outside~1	1.00	2.75s	seed 1	Yılmabaşar dış kulvardan uçarak geliyor!	Yılmabaşar Dış Kulvardan Uçarak Geliyor
+h-y-131-lmaba-15f-ar/pace	1.00	1.89s	seed 3	Tempoyu Yılmabaşar belirliyor.	Tempoyu Yılmabaşar belirliyor.
+h-y-131-lmaba-15f-ar/patient	0.91	2.77s	seed 1	Yılmabaşar sabırlı, hamlesini sona saklıyor.	Yılmabaşar Sabırlı hamlesini sona saklıyor.
+h-y-131-lmaba-15f-ar/place2	0.90	1.19s	seed 2	İkinci Yılmabaşar.	2. Yılmabaşar
+h-y-131-lmaba-15f-ar/place3	1.00	1.26s	seed 2	Üçüncü Yılmabaşar.	Üçüncü Yılma Başar
+h-y-131-lmaba-15f-ar/place4	0.81	1.37s	seed 3	Dördüncü Yılmabaşar.	4. Yılma Başar
+h-y-131-lmaba-15f-ar/pressed	0.99	3.16s	seed 1	Yılmabaşar önde, ama ensesinde nefes var!	Yılma başar önde ama en sesinden nefes var.
+h-y-131-lmaba-15f-ar/rail	1.00	3.23s	seed 1	Yılmabaşar içeride, en kısa yoldan gidiyor.	Yılmabaşar içeride en kısa yoldan gidiyor.
+h-y-131-lmaba-15f-ar/second	1.00	1.92s	seed 3	Hemen arkasında Yılmabaşar.	Hemen arkasında Yılmabaşar
+h-y-131-lmaba-15f-ar/second_up	1.00	1.90s	seed 1	Yılmabaşar ikinciliğe yükseldi!	Yılmabaşar ikinciliğe yükseldi.
+h-y-131-lmaba-15f-ar/second~1	1.00	1.93s	seed 2	İkinci sırayı Yılmabaşar tutuyor.	İkinci sırayı Yılmabaşar tutuyor.
+h-y-131-lmaba-15f-ar/second~2	1.00	3.31s	seed 1	Yılmabaşar liderin gölgesi gibi, hemen peşinde.	Yılmabaşar liderin gölgesi gibi hemen peşinde.
+h-y-131-lmaba-15f-ar/shelter	1.00	4.07s	seed 1	Yılmabaşar öndekinin arkasına saklandı, nefesini koruyor.	Yılmabaşar öndekinin arkasına saklandı, nefesini koruyor.
+h-y-131-lmaba-15f-ar/spent	1.00	3.04s	seed 1	Yılmabaşar erken harcadı, nefesi daralıyor!	Yılmabaşar erken harcadı. Nefesi dar alıyor.
+h-y-131-lmaba-15f-ar/storms	1.00	1.92s	seed 1	Yılmabaşar öne fırladı!	Yılmabaşar öne fırladı
+h-y-131-lmaba-15f-ar/stumbles	0.83	2.02s	seed 3	Yılmabaşar çıkışta tökezledi!	Yılmabaşar çıkışta tök ezledi!
+h-y-131-lmaba-15f-ar/takes	1.00	1.25s	seed 2	Yılmabaşar öne geçti!	Yılmabaşar öne geçti
+h-y-131-lmaba-15f-ar/takes~1	0.97	3.98s	seed 1	Liderlik el değiştirdi, Yılmabaşar en önde!	Liderlik eldeştirdi. Yılmabaşar en önde.
+h-y-131-lmaba-15f-ar/takes~2	0.71	2.31s	seed 4	Ve Yılmabaşar dizginleri ele aldı!	Yılmabaşar dizginleri ele aldı.
+h-y-131-lmaba-15f-ar/third	1.00	1.49s	seed 2	Üçüncü sırada Yılmabaşar.	Üçüncü sırada Yılmabaşar
+h-y-131-lmaba-15f-ar/third_up	0.92	2.24s	seed 4	Yılmabaşar üçüncü sıraya çıktı!	Yılmabaşar 3. sıraya çıktı
+h-y-131-lmaba-15f-ar/third~1	0.86	2.19s	seed 1	Yılmabaşar üçüncü sırada bekliyor.	Yılmabaşar 3. sırada bekliyor.
+h-y-131-lmaba-15f-ar/turns_first	1.00	2.14s	seed 1	Düzlüğe Yılmabaşar önde giriyor!	Düzlüğe Yılmabaşar önde giriyor.
+h-y-131-lmaba-15f-ar/whip	1.00	2.77s	seed 1	Yılmabaşar kamçıya cevap verdi, uçuyor!	Yılmabaşar Kamçı'ya cevap verdi. Uçuyor!
+h-y-131-lmaba-15f-ar/wide	1.00	2.68s	seed 1	Yılmabaşar dıştan dönüyor, yolu uzadı.	Yılmabaşar dıştan dönüyor, yolu uzadı.
+h-y-131-lmaba-15f-ar/wins	1.00	2.45s	seed 1	Yılmabaşar kazanıyor! Yılmabaşar!	Yılmabaşar kazanıyor, Yılmabaşar
+h-y-131-lmaba-15f-ar/wins~1	1.00	2.32s	seed 1	Ve Yılmabaşar! Yarış onun!	Ve Yılmabaşar yarış onun
+h-y-131-lmaba-15f-ar/wins~2	0.98	3.36s	seed 1	Yılmabaşar! Yılmabaşar! Çizgiye ilk o gidiyor!	Yılmabaşar, Yılmabaşar  Çizgiye ilk o gidiyor
+h-y-131-lmaba-15f-ar/won	0.87	1.39s	seed 1	Kazanan Yılmabaşar!	Kazanan Yılmabaşar
+h-y-131-lmaba-15f-ar/won~1	0.92	1.53s	seed 1	Günün galibi Yılmabaşar!	Günün galibi Yılmabaşar
 h-yavuzstar/alone	1.00	3.07s	seed 1	Yavuzstar uçuyor! Kimse yetişemiyor!	Yavuzstar uçuyor, kimse yetişemiyor
 h-yavuzstar/ask	0.95	1.35s	seed 1	Yavuzstar mı?	Yavuz tarmı
 h-yavuzstar/back	1.00	2.73s	seed 3	Yavuzstar arkalarda, acele etmiyor.	Yavuzstar arkalarda acele etmiyor.
@@ -718,6 +1438,66 @@ h-yavuzstar/wins~1	1.00	1.92s	seed 1	Ve Yavuzstar! Yarış onun!	Ve Yavuzstar Ya
 h-yavuzstar/wins~2	0.90	3.40s	seed 1	Yavuzstar! Yavuzstar! Çizgiye ilk o gidiyor!	Yavuzstar! Yavuzstar!  Çizgi Eiko gidiyor!
 h-yavuzstar/won	1.00	1.43s	seed 4	Kazanan Yavuzstar!	Kazanan Yavuzstar
 h-yavuzstar/won~1	1.00	1.57s	seed 3	Günün galibi Yavuzstar!	Günün galibi Yavuzstar
+h-zafer_ate-15f-i/alone	1.00	2.98s	seed 1	Zafer Ateşi uçuyor! Kimse yetişemiyor!	Zafer Ateşi Uçuyor, Kimse Yetişemiyor
+h-zafer_ate-15f-i/ask	1.00	1.00s	seed 1	Zafer Ateşi mi?	Zafer Ateşimi
+h-zafer_ate-15f-i/back	1.00	2.86s	seed 1	Zafer Ateşi arkalarda, acele etmiyor.	Zafer Ateşi arkalarda acele etmiyor.
+h-zafer_ate-15f-i/back~1	1.00	2.15s	seed 1	Zafer Ateşi geride, gücünü saklıyor.	Zafer Ateşi Geride Gücünü Saklıyor
+h-zafer_ate-15f-i/boxed	1.00	3.45s	seed 1	Zafer Ateşi sıkıştı, kendine yer arıyor.	Zafer Ateşi sıkıştı kendine yer arıyor.
+h-zafer_ate-15f-i/clear	0.85	1.40s	seed 1	Zafer Ateşi farkı açıyor!	Zafer Ateşi Farkaccio
+h-zafer_ate-15f-i/comes	1.00	3.00s	seed 1	Zafer Ateşi geliyor! Zafer Ateşi geliyor!	Zafer Ateşi Geliyor! Zafer Ateşi Geliyor!
+h-zafer_ate-15f-i/comes~1	1.00	2.08s	seed 1	Zafer Ateşi fırtına gibi geliyor!	Zafer Ateşi Fırtına Gibi Geliyor
+h-zafer_ate-15f-i/comes~2	1.00	3.73s	seed 1	Ve Zafer Ateşi! Zafer Ateşi yetişiyor!	Ve Zafer Ateşi  Zafer Ateşi yetişiyor
+h-zafer_ate-15f-i/danger	0.97	3.40s	seed 1	Zafer Ateşi sessizce sokuldu, gözünüz onda olsun!	Zafer Ateşi sessizce sokulduğu gözünüz onda olsun.
+h-zafer_ate-15f-i/digs_in	1.00	2.71s	seed 1	Zafer Ateşi yeniden toparlandı, pes etmiyor!	Zafer Ateşi yeniden toparlandı, pes etmiyor.
+h-zafer_ate-15f-i/easy	1.00	3.42s	seed 1	Zafer Ateşi önde ve çok rahat, dizginler gevşek.	Zafer Ateşi önde ve çok rahat dizginler gevşek.
+h-zafer_ate-15f-i/fades	1.00	1.96s	seed 1	Zafer Ateşi yoruldu, geriliyor!	Zafer Ateşi yoruldu geriliyor
+h-zafer_ate-15f-i/fourth	0.90	2.03s	seed 1	Onları Zafer Ateşi izliyor.	Onları Zafer Ateşi İzliyor
+h-zafer_ate-15f-i/gains	1.00	2.98s	seed 1	Zafer Ateşi lidere yaklaşıyor, adım adım!	Zafer Ateşi Lidere Yaklaşıyor. Adım Adım
+h-zafer_ate-15f-i/holds	1.00	2.21s	seed 1	Zafer Ateşi direniyor, bırakmıyor!	Zafer Ateşi direniyor, bırakmıyor
+h-zafer_ate-15f-i/holds~1	1.00	2.20s	seed 1	Zafer Ateşi yerini kimseye vermiyor!	Zafer Ateşi yerini kimseye vermiyor
+h-zafer_ate-15f-i/inside	1.00	2.16s	seed 2	İçeriden Zafer Ateşi sokuldu!	İçeriden Zafer Ateşi Sokuldu
+h-zafer_ate-15f-i/last_furlong	0.94	2.66s	seed 1	Zafer Ateşi önde, bitişe iki yüz metre!	Zafer Ateşi Önde. Bir şey 200 metre.
+h-zafer_ate-15f-i/lead	0.86	1.76s	seed 2	Önde Zafer Ateşi var.	Ön de Zafer Ateşi var.
+h-zafer_ate-15f-i/lead~1	0.95	2.27s	seed 2	Zafer Ateşi en önde, grubu o çekiyor.	Zafer Ateşi el önde, grubu o çekiyor
+h-zafer_ate-15f-i/lead~2	0.93	2.19s	seed 1	Liderlik şu an Zafer Ateşi üzerinde.	Lidlilik şu an Zafer Ateşi üzerinde
+h-zafer_ate-15f-i/meet	0.82	2.04s	seed 1	Karşınızda Zafer Ateşi!	Karşınızda Zafer Ateşi
+h-zafer_ate-15f-i/meet~1	0.87	1.50s	seed 2	Sırada Zafer Ateşi.	Sırada Zafer Ateşi
+h-zafer_ate-15f-i/meet~2	0.97	1.85s	seed 1	Ve işte Zafer Ateşi!	Vey işte Zafer Ateşi
+h-zafer_ate-15f-i/moves	1.00	2.32s	seed 3	Zafer Ateşi atağa kalktı!	Zafer Ateşi Atağa Kalktı
+h-zafer_ate-15f-i/moves~1	0.91	1.92s	seed 2	Zafer Ateşi vites büyüttü!	Zafer Ateşi vites müdüttü
+h-zafer_ate-15f-i/moves~2	1.00	2.77s	seed 1	Bakın bakın, Zafer Ateşi harekete geçti!	Bakın bakın! Zafer Ateşi harekete geçti!
+h-zafer_ate-15f-i/or	1.00	1.91s	seed 1	Yoksa Zafer Ateşi mi?	Yoksa Zafer Ateşi mi?
+h-zafer_ate-15f-i/outside	1.00	1.67s	seed 2	Dıştan Zafer Ateşi geliyor!	Dıştan Zafer Ateşi Geliyor
+h-zafer_ate-15f-i/outside~1	1.00	2.72s	seed 1	Zafer Ateşi dış kulvardan uçarak geliyor!	Zafer Ateşi Dış Kulvardan Uçarak Geliyor
+h-zafer_ate-15f-i/pace	1.00	2.69s	seed 3	Tempoyu Zafer Ateşi belirliyor.	Tempoyu Zafer Ateşi Belirliyor
+h-zafer_ate-15f-i/patient	1.00	4.47s	seed 1	Zafer Ateşi sabırlı, hamlesini sona saklıyor.	Zafer Ateşi sabırlı hamlesini sona saklıyor.
+h-zafer_ate-15f-i/place2	1.00	1.30s	seed 2	İkinci Zafer Ateşi.	İkinci Zafer Ateşi
+h-zafer_ate-15f-i/place3	1.00	1.65s	seed 1	Üçüncü Zafer Ateşi.	Üçüncü Zafer Ateşi
+h-zafer_ate-15f-i/place4	0.81	1.62s	seed 1	Dördüncü Zafer Ateşi.	4. Zafer Ateşi
+h-zafer_ate-15f-i/pressed	1.00	2.76s	seed 1	Zafer Ateşi önde, ama ensesinde nefes var!	Zafer Ateşi Önde ama en sesinde nefes var
+h-zafer_ate-15f-i/rail	1.00	3.04s	seed 1	Zafer Ateşi içeride, en kısa yoldan gidiyor.	Zafer Ateşi içeride en kısa yoldan gidiyor.
+h-zafer_ate-15f-i/second	0.81	1.83s	seed 1	Hemen arkasında Zafer Ateşi.	Hemen arkasında Zafer Ateşi
+h-zafer_ate-15f-i/second_up	0.86	2.09s	seed 2	Zafer Ateşi ikinciliğe yükseldi!	Zafer Ateşi ikinciliğe yükseldi.
+h-zafer_ate-15f-i/second~1	1.00	2.22s	seed 2	İkinci sırayı Zafer Ateşi tutuyor.	İkinci sırayı Zafer Ateşi tutuyor.
+h-zafer_ate-15f-i/second~2	1.00	3.07s	seed 1	Zafer Ateşi liderin gölgesi gibi, hemen peşinde.	Zafer Ateşi liderin gölgesi gibi hemen peşinde
+h-zafer_ate-15f-i/shelter	0.98	4.02s	seed 1	Zafer Ateşi öndekinin arkasına saklandı, nefesini koruyor.	Zafer Ateşi öndekinin arkasına saklandığı nefesini koruyor.
+h-zafer_ate-15f-i/spent	1.00	3.15s	seed 1	Zafer Ateşi erken harcadı, nefesi daralıyor!	Zafer Ateşi erken harcadı. Nefesi daralıyor.
+h-zafer_ate-15f-i/storms	1.00	1.55s	seed 1	Zafer Ateşi öne fırladı!	Zafer Ateşi öne fırladı.
+h-zafer_ate-15f-i/stumbles	0.90	2.02s	seed 1	Zafer Ateşi çıkışta tökezledi!	Zafer Ateşi çıkışta tök ezledi
+h-zafer_ate-15f-i/takes	0.80	1.64s	seed 1	Zafer Ateşi öne geçti!	Zafer Ateşi öne geçti
+h-zafer_ate-15f-i/takes~1	1.00	3.74s	seed 1	Liderlik el değiştirdi, Zafer Ateşi en önde!	Liderlik el değiştirdi Zafer Ateşi en önde.
+h-zafer_ate-15f-i/takes~2	0.85	3.20s	seed 1	Ve Zafer Ateşi dizginleri ele aldı!	Ve Zafer Ateşi dizginleri ele aldı
+h-zafer_ate-15f-i/third	1.00	2.41s	seed 1	Üçüncü sırada Zafer Ateşi.	Üçüncü sırada Zafer Ateşi
+h-zafer_ate-15f-i/third_up	1.00	2.89s	seed 3	Zafer Ateşi üçüncü sıraya çıktı!	Zafer Ateşi Üçüncü Sıraya Çıktı
+h-zafer_ate-15f-i/third~1	0.93	2.43s	seed 1	Zafer Ateşi üçüncü sırada bekliyor.	Zafer Ateşi 3. Sırada Bekliyor
+h-zafer_ate-15f-i/turns_first	1.00	2.40s	seed 1	Düzlüğe Zafer Ateşi önde giriyor!	Düzlüğe Zafer Ateşi Önde Giriyor
+h-zafer_ate-15f-i/whip	1.00	2.48s	seed 1	Zafer Ateşi kamçıya cevap verdi, uçuyor!	Zafer Ateşi kamçıya cevap verdi uçuyor
+h-zafer_ate-15f-i/wide	1.00	3.07s	seed 1	Zafer Ateşi dıştan dönüyor, yolu uzadı.	Zafer Ateşi Dıştan Dönüyor. Yolu Uzadı
+h-zafer_ate-15f-i/wins	1.00	2.44s	seed 1	Zafer Ateşi kazanıyor! Zafer Ateşi!	Zafer Ateşi kazanıyor Zafer Ateşi
+h-zafer_ate-15f-i/wins~1	1.00	2.79s	seed 1	Ve Zafer Ateşi! Yarış onun!	Ve Zafer Ateşi  Yarış Onun
+h-zafer_ate-15f-i/wins~2	1.00	3.31s	seed 1	Zafer Ateşi! Zafer Ateşi! Çizgiye ilk o gidiyor!	Zafer Ateşi, Zafer Ateşi çizgiye ilk o gidiyor!
+h-zafer_ate-15f-i/won	1.00	1.80s	seed 1	Kazanan Zafer Ateşi!	Kazanan Zafer Ateşi
+h-zafer_ate-15f-i/won~1	1.00	2.16s	seed 3	Günün galibi Zafer Ateşi!	Günün galibi Zafer Ateşi
 n1/alone	1.00	2.94s	seed 1	Bir numara uçuyor! Kimse yetişemiyor!	Bir numara uçuyor, kimse yetişemiyor.
 n1/ask	1.00	0.96s	seed 1	Bir numara mı?	Bir numaramı.
 n1/back	1.00	2.06s	seed 3	Bir numara arkalarda, acele etmiyor.	Bir numara arkalar da acele etmiyor.
@@ -1462,7 +2242,7 @@ n20/takes	0.91	1.73s	seed 3	Yirmi numara öne geçti!	20 numara öne geçti.
 n20/takes~1	1.00	3.24s	seed 1	Liderlik el değiştirdi, yirmi numara en önde!	Liderlik el değiştirdi, yirmi numara en önde!
 n20/takes~2	1.00	2.63s	seed 3	Ve yirmi numara dizginleri ele aldı!	ve 20 numara dizginleri ele aldı.
 n20/third	0.90	1.38s	seed 2	Üçüncü sırada yirmi numara.	3. sırada 20 numara
-n20/third_up	0.68	2.88s	seed 4	Yirmi numara üçüncü sıraya çıktı!	Yırmı numara üçüncü sıraya çıktı.
+n20/third_up	0.66	2.39s	seed 1	Yirmi numara üçüncü sıraya çıktı!	Yirmi numara üçüncü sıraya çıktı.
 n20/third~1	0.93	2.70s	seed 3	Yirmi numara üçüncü sırada bekliyor.	20 numara 3. sırada bekliyor.
 n20/turns_first	1.00	2.53s	seed 1	Düzlüğe yirmi numara önde giriyor!	Düzlüğe 20 numara ön de giriyor.
 n20/whip	1.00	2.48s	seed 1	Yirmi numara kamçıya cevap verdi, uçuyor!	20 numara kamçıya cevap verdi uçuyor

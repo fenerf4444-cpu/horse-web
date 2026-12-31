@@ -238,6 +238,426 @@ h-bosphorus_star/wins~1	1.00	3.16s	seed 1	Û Bosphorus Star! Pêşbazî ya wî y
 h-bosphorus_star/wins~2	1.00	4.11s	seed 1	Bosphorus Star! Bosphorus Star! Yekem ew diçe ser xetê!	
 h-bosphorus_star/won	1.00	1.79s	seed 1	Serketî Bosphorus Star!	
 h-bosphorus_star/won~1	1.00	2.65s	seed 1	Serketiyê îro Bosphorus Star!	
+h-burgas/alone	1.00	2.79s	seed 1	Burgas difire! Kes nikare bigihêjê!	
+h-burgas/ask	1.00	1.06s	seed 1	Gelo Burgas?	
+h-burgas/back	1.00	2.21s	seed 1	Burgas li paş e, lez nake.	
+h-burgas/back~1	0.81	3.02s	seed 1	Burgas li paş e, hêza xwe diparêze.	
+h-burgas/boxed	1.00	2.54s	seed 1	Burgas asê ma, li rêyekê digere.	
+h-burgas/clear	1.00	1.89s	seed 1	Burgas ferqê zêde dike!	
+h-burgas/comes	1.00	1.86s	seed 1	Burgas tê! Burgas tê!	
+h-burgas/comes~1	1.00	1.57s	seed 1	Burgas wek bahozê tê!	
+h-burgas/comes~2	1.00	2.25s	seed 1	Û Burgas! Burgas digihîje!	
+h-burgas/danger	1.00	3.22s	seed 1	Burgas bêdeng nêzîk bû, çavê we lê be!	
+h-burgas/digs_in	1.00	3.08s	seed 1	Burgas dîsa hêz girt, dev jê bernade!	
+h-burgas/easy	1.00	2.13s	seed 1	Burgas li pêş e û pir rehet e.	
+h-burgas/fades	1.00	1.91s	seed 1	Burgas westiya, li paş dimîne!	
+h-burgas/fourth	1.00	1.75s	seed 1	Burgas li dû wan e.	
+h-burgas/gains	1.00	2.75s	seed 1	Burgas nêzîkî pêşeng dibe, gav bi gav!	
+h-burgas/holds	1.00	2.34s	seed 1	Burgas li ber xwe dide, bernade!	
+h-burgas/holds~1	1.00	1.90s	seed 1	Burgas cihê xwe nade kesî!	
+h-burgas/inside	1.00	1.20s	seed 1	Ji hundir Burgas tê!	
+h-burgas/last_furlong	1.00	2.54s	seed 1	Burgas li pêş e, du sed metre ma!	
+h-burgas/lead	1.00	1.40s	seed 1	Li pêş Burgas heye.	
+h-burgas/lead~1	1.00	2.72s	seed 1	Burgas li pêş e, komê ew dikişîne.	
+h-burgas/lead~2	1.00	1.94s	seed 1	Niha pêşengî ya Burgas e.	
+h-burgas/meet	1.00	1.76s	seed 1	Li pêşberî we Burgas!	
+h-burgas/meet~1	0.96	1.13s	seed 1	Niha jî Burgas.	
+h-burgas/meet~2	0.87	1.08s	seed 1	Va ye Burgas!	
+h-burgas/moves	1.00	1.27s	seed 1	Burgas êrîş kir!	
+h-burgas/moves~1	0.94	2.28s	seed 1	Burgas leza xwe zêde kir!	
+h-burgas/moves~2	1.00	1.73s	seed 1	Binêrin, Burgas liviya!	
+h-burgas/or	1.00	1.46s	seed 1	An jî Burgas?	
+h-burgas/outside	1.00	1.97s	seed 1	Ji derve Burgas tê!	
+h-burgas/outside~1	1.00	1.91s	seed 1	Burgas ji derve difire tê!	
+h-burgas/pace	0.95	1.67s	seed 1	Burgas lezê diyar dike.	
+h-burgas/patient	1.00	3.84s	seed 1	Burgas bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-burgas/place2	0.85	0.89s	seed 1	Duyem Burgas.	
+h-burgas/place3	1.00	1.19s	seed 2	Sêyem Burgas.	
+h-burgas/place4	1.00	1.13s	seed 1	Çarem Burgas.	
+h-burgas/pressed	1.00	2.75s	seed 1	Burgas li pêş e, lê yên din li pey in!	
+h-burgas/rail	0.80	2.93s	seed 1	Burgas li hundir e, ji rêya herî kurt diçe.	
+h-burgas/second	1.00	1.81s	seed 1	Li pey wî Burgas.	
+h-burgas/second_up	1.00	1.89s	seed 1	Burgas derket rêza duyem!	
+h-burgas/second~1	1.00	2.11s	seed 1	Rêza duyem Burgas digire.	
+h-burgas/second~2	1.00	2.49s	seed 1	Burgas wek siyê li pey pêşeng e.	
+h-burgas/shelter	1.00	3.72s	seed 1	Burgas li pişt yê pêş e, bêhna xwe diparêze.	
+h-burgas/spent	1.00	2.75s	seed 1	Burgas zû xerc kir, bêhna wî teng dibe!	
+h-burgas/storms	1.00	1.49s	seed 1	Burgas derket pêş!	
+h-burgas/stumbles	1.00	2.05s	seed 1	Burgas di destpêkê de terpilî!	
+h-burgas/takes	1.00	1.22s	seed 1	Burgas ket pêş!	
+h-burgas/takes~1	1.00	2.18s	seed 1	Pêşeng guherî, Burgas li pêş e!	
+h-burgas/takes~2	1.00	1.80s	seed 1	Û Burgas dizgîn girt dest!	
+h-burgas/third	0.80	1.79s	seed 1	Di rêza sêyem de Burgas.	
+h-burgas/third_up	1.00	2.03s	seed 1	Burgas derket rêza sêyem!	
+h-burgas/third~1	1.00	2.77s	seed 1	Burgas di rêza sêyem de li bendê ye.	
+h-burgas/turns_first	1.00	2.29s	seed 1	Burgas li pêş dikeve rêya dawî!	
+h-burgas/whip	1.00	2.73s	seed 1	Burgas bersiva qamçiyê da, difire!	
+h-burgas/wide	1.00	3.03s	seed 1	Burgas ji derve dizivire, rêya wî dirêj bû.	
+h-burgas/wins	1.00	2.65s	seed 1	Burgas bi ser dikeve! Burgas!	
+h-burgas/wins~1	1.00	2.78s	seed 1	Û Burgas! Pêşbazî ya wî ye!	
+h-burgas/wins~2	1.00	3.51s	seed 1	Burgas! Burgas! Yekem ew diçe ser xetê!	
+h-burgas/won	1.00	1.46s	seed 1	Serketî Burgas!	
+h-burgas/won~1	1.00	1.92s	seed 1	Serketiyê îro Burgas!	
+h-call_to_victory/alone	1.00	3.22s	seed 1	Call To Victory difire! Kes nikare bigihêjê!	
+h-call_to_victory/ask	1.00	1.26s	seed 1	Gelo Call To Victory?	
+h-call_to_victory/back	1.00	2.26s	seed 1	Call To Victory li paş e, lez nake.	
+h-call_to_victory/back~1	1.00	2.75s	seed 1	Call To Victory li paş e, hêza xwe diparêze.	
+h-call_to_victory/boxed	1.00	2.60s	seed 1	Call To Victory asê ma, li rêyekê digere.	
+h-call_to_victory/clear	1.00	2.22s	seed 1	Call To Victory ferqê zêde dike!	
+h-call_to_victory/comes	1.00	2.61s	seed 1	Call To Victory tê! Call To Victory tê!	
+h-call_to_victory/comes~1	1.00	2.11s	seed 1	Call To Victory wek bahozê tê!	
+h-call_to_victory/comes~2	1.00	3.92s	seed 1	Û Call To Victory! Call To Victory digihîje!	
+h-call_to_victory/danger	1.00	3.46s	seed 1	Call To Victory bêdeng nêzîk bû, çavê we lê be!	
+h-call_to_victory/digs_in	1.00	3.35s	seed 1	Call To Victory dîsa hêz girt, dev jê bernade!	
+h-call_to_victory/easy	1.00	2.94s	seed 1	Call To Victory li pêş e û pir rehet e.	
+h-call_to_victory/fades	1.00	2.48s	seed 1	Call To Victory westiya, li paş dimîne!	
+h-call_to_victory/fourth	1.00	1.76s	seed 1	Call To Victory li dû wan e.	
+h-call_to_victory/gains	1.00	3.17s	seed 1	Call To Victory nêzîkî pêşeng dibe, gav bi gav!	
+h-call_to_victory/holds	1.00	2.97s	seed 1	Call To Victory li ber xwe dide, bernade!	
+h-call_to_victory/holds~1	1.00	2.11s	seed 1	Call To Victory cihê xwe nade kesî!	
+h-call_to_victory/inside	1.00	1.65s	seed 1	Ji hundir Call To Victory tê!	
+h-call_to_victory/last_furlong	1.00	3.16s	seed 1	Call To Victory li pêş e, du sed metre ma!	
+h-call_to_victory/lead	1.00	1.96s	seed 1	Li pêş Call To Victory heye.	
+h-call_to_victory/lead~1	1.00	3.09s	seed 1	Call To Victory li pêş e, komê ew dikişîne.	
+h-call_to_victory/lead~2	1.00	2.24s	seed 1	Niha pêşengî ya Call To Victory e.	
+h-call_to_victory/meet	1.00	2.24s	seed 1	Li pêşberî we Call To Victory!	
+h-call_to_victory/meet~1	1.00	1.76s	seed 2	Niha jî Call To Victory.	
+h-call_to_victory/meet~2	1.00	1.48s	seed 1	Va ye Call To Victory!	
+h-call_to_victory/moves	1.00	1.65s	seed 1	Call To Victory êrîş kir!	
+h-call_to_victory/moves~1	1.00	2.39s	seed 1	Call To Victory leza xwe zêde kir!	
+h-call_to_victory/moves~2	1.00	2.11s	seed 1	Binêrin, Call To Victory liviya!	
+h-call_to_victory/or	1.00	1.65s	seed 1	An jî Call To Victory?	
+h-call_to_victory/outside	1.00	2.57s	seed 1	Ji derve Call To Victory tê!	
+h-call_to_victory/outside~1	1.00	2.25s	seed 1	Call To Victory ji derve difire tê!	
+h-call_to_victory/pace	1.00	2.34s	seed 1	Call To Victory lezê diyar dike.	
+h-call_to_victory/patient	1.00	4.47s	seed 1	Call To Victory bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-call_to_victory/place2	1.00	1.56s	seed 1	Duyem Call To Victory.	
+h-call_to_victory/place3	1.00	1.49s	seed 1	Sêyem Call To Victory.	
+h-call_to_victory/place4	1.00	1.63s	seed 1	Çarem Call To Victory.	
+h-call_to_victory/pressed	1.00	3.52s	seed 1	Call To Victory li pêş e, lê yên din li pey in!	
+h-call_to_victory/rail	1.00	3.73s	seed 1	Call To Victory li hundir e, ji rêya herî kurt diçe.	
+h-call_to_victory/second	1.00	2.13s	seed 1	Li pey wî Call To Victory.	
+h-call_to_victory/second_up	1.00	2.19s	seed 1	Call To Victory derket rêza duyem!	
+h-call_to_victory/second~1	1.00	2.56s	seed 1	Rêza duyem Call To Victory digire.	
+h-call_to_victory/second~2	1.00	2.78s	seed 1	Call To Victory wek siyê li pey pêşeng e.	
+h-call_to_victory/shelter	1.00	3.73s	seed 1	Call To Victory li pişt yê pêş e, bêhna xwe diparêze.	
+h-call_to_victory/spent	1.00	3.07s	seed 1	Call To Victory zû xerc kir, bêhna wî teng dibe!	
+h-call_to_victory/storms	1.00	2.14s	seed 1	Call To Victory derket pêş!	
+h-call_to_victory/stumbles	1.00	2.26s	seed 1	Call To Victory di destpêkê de terpilî!	
+h-call_to_victory/takes	1.00	1.73s	seed 1	Call To Victory ket pêş!	
+h-call_to_victory/takes~1	1.00	3.12s	seed 1	Pêşeng guherî, Call To Victory li pêş e!	
+h-call_to_victory/takes~2	1.00	2.75s	seed 1	Û Call To Victory dizgîn girt dest!	
+h-call_to_victory/third	1.00	2.22s	seed 1	Di rêza sêyem de Call To Victory.	
+h-call_to_victory/third_up	1.00	2.14s	seed 1	Call To Victory derket rêza sêyem!	
+h-call_to_victory/third~1	1.00	2.86s	seed 1	Call To Victory di rêza sêyem de li bendê ye.	
+h-call_to_victory/turns_first	1.00	2.75s	seed 1	Call To Victory li pêş dikeve rêya dawî!	
+h-call_to_victory/whip	1.00	3.02s	seed 1	Call To Victory bersiva qamçiyê da, difire!	
+h-call_to_victory/wide	1.00	3.66s	seed 1	Call To Victory ji derve dizivire, rêya wî dirêj bû.	
+h-call_to_victory/wins	1.00	3.24s	seed 1	Call To Victory bi ser dikeve! Call To Victory!	
+h-call_to_victory/wins~1	1.00	3.74s	seed 1	Û Call To Victory! Pêşbazî ya wî ye!	
+h-call_to_victory/wins~2	1.00	4.16s	seed 1	Call To Victory! Call To Victory! Yekem ew diçe ser xetê!	
+h-call_to_victory/won	1.00	1.69s	seed 1	Serketî Call To Victory!	
+h-call_to_victory/won~1	1.00	2.81s	seed 1	Serketiyê îro Call To Victory!	
+h-deniz_efe/alone	1.00	2.75s	seed 1	Deniz Efe difire! Kes nikare bigihêjê!	
+h-deniz_efe/ask	1.00	0.99s	seed 1	Gelo Deniz Efe?	
+h-deniz_efe/back	0.92	1.64s	seed 1	Deniz Efe li paş e, lez nake.	
+h-deniz_efe/back~1	1.00	2.57s	seed 1	Deniz Efe li paş e, hêza xwe diparêze.	
+h-deniz_efe/boxed	1.00	2.03s	seed 1	Deniz Efe asê ma, li rêyekê digere.	
+h-deniz_efe/clear	1.00	1.79s	seed 1	Deniz Efe ferqê zêde dike!	
+h-deniz_efe/comes	1.00	1.96s	seed 1	Deniz Efe tê! Deniz Efe tê!	
+h-deniz_efe/comes~1	1.00	1.39s	seed 1	Deniz Efe wek bahozê tê!	
+h-deniz_efe/comes~2	1.00	2.76s	seed 1	Û Deniz Efe! Deniz Efe digihîje!	
+h-deniz_efe/danger	1.00	2.92s	seed 1	Deniz Efe bêdeng nêzîk bû, çavê we lê be!	
+h-deniz_efe/digs_in	1.00	3.18s	seed 1	Deniz Efe dîsa hêz girt, dev jê bernade!	
+h-deniz_efe/easy	0.92	1.95s	seed 1	Deniz Efe li pêş e û pir rehet e.	
+h-deniz_efe/fades	1.00	1.88s	seed 1	Deniz Efe westiya, li paş dimîne!	
+h-deniz_efe/fourth	1.00	1.18s	seed 1	Deniz Efe li dû wan e.	
+h-deniz_efe/gains	1.00	2.77s	seed 1	Deniz Efe nêzîkî pêşeng dibe, gav bi gav!	
+h-deniz_efe/holds	1.00	2.21s	seed 1	Deniz Efe li ber xwe dide, bernade!	
+h-deniz_efe/holds~1	1.00	1.86s	seed 1	Deniz Efe cihê xwe nade kesî!	
+h-deniz_efe/inside	1.00	1.22s	seed 1	Ji hundir Deniz Efe tê!	
+h-deniz_efe/last_furlong	1.00	2.06s	seed 1	Deniz Efe li pêş e, du sed metre ma!	
+h-deniz_efe/lead	1.00	1.64s	seed 1	Li pêş Deniz Efe heye.	
+h-deniz_efe/lead~1	1.00	2.31s	seed 2	Deniz Efe li pêş e, komê ew dikişîne.	
+h-deniz_efe/lead~2	1.00	1.99s	seed 1	Niha pêşengî ya Deniz Efe e.	
+h-deniz_efe/meet	1.00	1.92s	seed 1	Li pêşberî we Deniz Efe!	
+h-deniz_efe/meet~1	1.00	1.80s	seed 2	Niha jî Deniz Efe.	
+h-deniz_efe/meet~2	0.89	1.18s	seed 1	Va ye Deniz Efe!	
+h-deniz_efe/moves	0.89	0.99s	seed 1	Deniz Efe êrîş kir!	
+h-deniz_efe/moves~1	1.00	1.71s	seed 1	Deniz Efe leza xwe zêde kir!	
+h-deniz_efe/moves~2	1.00	1.79s	seed 1	Binêrin, Deniz Efe liviya!	
+h-deniz_efe/or	1.00	1.23s	seed 1	An jî Deniz Efe?	
+h-deniz_efe/outside	1.00	1.73s	seed 1	Ji derve Deniz Efe tê!	
+h-deniz_efe/outside~1	1.00	1.75s	seed 1	Deniz Efe ji derve difire tê!	
+h-deniz_efe/pace	1.00	1.53s	seed 1	Deniz Efe lezê diyar dike.	
+h-deniz_efe/patient	1.00	2.84s	seed 1	Deniz Efe bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-deniz_efe/place2	0.91	1.00s	seed 1	Duyem Deniz Efe.	
+h-deniz_efe/place3	1.00	1.18s	seed 1	Sêyem Deniz Efe.	
+h-deniz_efe/place4	1.00	1.41s	seed 1	Çarem Deniz Efe.	
+h-deniz_efe/pressed	1.00	2.15s	seed 1	Deniz Efe li pêş e, lê yên din li pey in!	
+h-deniz_efe/rail	0.91	2.85s	seed 1	Deniz Efe li hundir e, ji rêya herî kurt diçe.	
+h-deniz_efe/second	1.00	1.73s	seed 1	Li pey wî Deniz Efe.	
+h-deniz_efe/second_up	0.91	1.75s	seed 1	Deniz Efe derket rêza duyem!	
+h-deniz_efe/second~1	1.00	2.19s	seed 1	Rêza duyem Deniz Efe digire.	
+h-deniz_efe/second~2	1.00	2.32s	seed 1	Deniz Efe wek siyê li pey pêşeng e.	
+h-deniz_efe/shelter	1.00	3.04s	seed 1	Deniz Efe li pişt yê pêş e, bêhna xwe diparêze.	
+h-deniz_efe/spent	1.00	2.72s	seed 1	Deniz Efe zû xerc kir, bêhna wî teng dibe!	
+h-deniz_efe/storms	1.00	1.54s	seed 1	Deniz Efe derket pêş!	
+h-deniz_efe/stumbles	1.00	2.00s	seed 1	Deniz Efe di destpêkê de terpilî!	
+h-deniz_efe/takes	1.00	1.65s	seed 2	Deniz Efe ket pêş!	
+h-deniz_efe/takes~1	1.00	2.31s	seed 1	Pêşeng guherî, Deniz Efe li pêş e!	
+h-deniz_efe/takes~2	1.00	2.42s	seed 1	Û Deniz Efe dizgîn girt dest!	
+h-deniz_efe/third	0.85	1.97s	seed 1	Di rêza sêyem de Deniz Efe.	
+h-deniz_efe/third_up	0.92	1.99s	seed 1	Deniz Efe derket rêza sêyem!	
+h-deniz_efe/third~1	1.00	2.69s	seed 1	Deniz Efe di rêza sêyem de li bendê ye.	
+h-deniz_efe/turns_first	1.00	2.11s	seed 1	Deniz Efe li pêş dikeve rêya dawî!	
+h-deniz_efe/whip	1.00	2.36s	seed 1	Deniz Efe bersiva qamçiyê da, difire!	
+h-deniz_efe/wide	1.00	3.02s	seed 1	Deniz Efe ji derve dizivire, rêya wî dirêj bû.	
+h-deniz_efe/wins	1.00	2.61s	seed 1	Deniz Efe bi ser dikeve! Deniz Efe!	
+h-deniz_efe/wins~1	1.00	2.54s	seed 1	Û Deniz Efe! Pêşbazî ya wî ye!	
+h-deniz_efe/wins~2	1.00	3.16s	seed 1	Deniz Efe! Deniz Efe! Yekem ew diçe ser xetê!	
+h-deniz_efe/won	1.00	1.62s	seed 1	Serketî Deniz Efe!	
+h-deniz_efe/won~1	1.00	1.98s	seed 1	Serketiyê îro Deniz Efe!	
+h-distant_shining/alone	1.00	3.53s	seed 1	Distant Shining difire! Kes nikare bigihêjê!	
+h-distant_shining/ask	1.00	1.40s	seed 1	Gelo Distant Shining?	
+h-distant_shining/back	1.00	2.89s	seed 1	Distant Shining li paş e, lez nake.	
+h-distant_shining/back~1	1.00	4.00s	seed 1	Distant Shining li paş e, hêza xwe diparêze.	
+h-distant_shining/boxed	1.00	3.35s	seed 1	Distant Shining asê ma, li rêyekê digere.	
+h-distant_shining/clear	1.00	2.37s	seed 1	Distant Shining ferqê zêde dike!	
+h-distant_shining/comes	1.00	2.92s	seed 1	Distant Shining tê! Distant Shining tê!	
+h-distant_shining/comes~1	1.00	2.00s	seed 1	Distant Shining wek bahozê tê!	
+h-distant_shining/comes~2	1.00	3.54s	seed 1	Û Distant Shining! Distant Shining digihîje!	
+h-distant_shining/danger	1.00	3.41s	seed 1	Distant Shining bêdeng nêzîk bû, çavê we lê be!	
+h-distant_shining/digs_in	1.00	3.60s	seed 1	Distant Shining dîsa hêz girt, dev jê bernade!	
+h-distant_shining/easy	1.00	3.16s	seed 1	Distant Shining li pêş e û pir rehet e.	
+h-distant_shining/fades	1.00	2.92s	seed 1	Distant Shining westiya, li paş dimîne!	
+h-distant_shining/fourth	1.00	1.79s	seed 1	Distant Shining li dû wan e.	
+h-distant_shining/gains	1.00	3.71s	seed 1	Distant Shining nêzîkî pêşeng dibe, gav bi gav!	
+h-distant_shining/holds	1.00	2.97s	seed 1	Distant Shining li ber xwe dide, bernade!	
+h-distant_shining/holds~1	1.00	2.34s	seed 1	Distant Shining cihê xwe nade kesî!	
+h-distant_shining/inside	1.00	1.52s	seed 1	Ji hundir Distant Shining tê!	
+h-distant_shining/last_furlong	1.00	2.92s	seed 1	Distant Shining li pêş e, du sed metre ma!	
+h-distant_shining/lead	1.00	2.18s	seed 1	Li pêş Distant Shining heye.	
+h-distant_shining/lead~1	1.00	3.28s	seed 1	Distant Shining li pêş e, komê ew dikişîne.	
+h-distant_shining/lead~2	1.00	2.50s	seed 1	Niha pêşengî ya Distant Shining e.	
+h-distant_shining/meet	1.00	2.43s	seed 1	Li pêşberî we Distant Shining!	
+h-distant_shining/meet~1	1.00	1.69s	seed 1	Niha jî Distant Shining.	
+h-distant_shining/meet~2	0.84	1.65s	seed 1	Va ye Distant Shining!	
+h-distant_shining/moves	1.00	1.98s	seed 1	Distant Shining êrîş kir!	
+h-distant_shining/moves~1	1.00	2.84s	seed 1	Distant Shining leza xwe zêde kir!	
+h-distant_shining/moves~2	1.00	2.38s	seed 1	Binêrin, Distant Shining liviya!	
+h-distant_shining/or	1.00	1.49s	seed 1	An jî Distant Shining?	
+h-distant_shining/outside	1.00	1.98s	seed 1	Ji derve Distant Shining tê!	
+h-distant_shining/outside~1	1.00	2.33s	seed 1	Distant Shining ji derve difire tê!	
+h-distant_shining/pace	1.00	2.66s	seed 1	Distant Shining lezê diyar dike.	
+h-distant_shining/patient	1.00	4.60s	seed 1	Distant Shining bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-distant_shining/place2	1.00	1.38s	seed 1	Duyem Distant Shining.	
+h-distant_shining/place3	1.00	1.40s	seed 1	Sêyem Distant Shining.	
+h-distant_shining/place4	1.00	1.67s	seed 1	Çarem Distant Shining.	
+h-distant_shining/pressed	1.00	3.60s	seed 1	Distant Shining li pêş e, lê yên din li pey in!	
+h-distant_shining/rail	1.00	4.11s	seed 1	Distant Shining li hundir e, ji rêya herî kurt diçe.	
+h-distant_shining/second	1.00	2.23s	seed 1	Li pey wî Distant Shining.	
+h-distant_shining/second_up	1.00	2.50s	seed 1	Distant Shining derket rêza duyem!	
+h-distant_shining/second~1	1.00	2.75s	seed 1	Rêza duyem Distant Shining digire.	
+h-distant_shining/second~2	1.00	2.98s	seed 1	Distant Shining wek siyê li pey pêşeng e.	
+h-distant_shining/shelter	1.00	3.92s	seed 1	Distant Shining li pişt yê pêş e, bêhna xwe diparêze.	
+h-distant_shining/spent	1.00	3.95s	seed 1	Distant Shining zû xerc kir, bêhna wî teng dibe!	
+h-distant_shining/storms	1.00	1.99s	seed 1	Distant Shining derket pêş!	
+h-distant_shining/stumbles	1.00	3.03s	seed 1	Distant Shining di destpêkê de terpilî!	
+h-distant_shining/takes	1.00	2.10s	seed 1	Distant Shining ket pêş!	
+h-distant_shining/takes~1	1.00	2.59s	seed 1	Pêşeng guherî, Distant Shining li pêş e!	
+h-distant_shining/takes~2	1.00	2.80s	seed 1	Û Distant Shining dizgîn girt dest!	
+h-distant_shining/third	0.98	2.32s	seed 1	Di rêza sêyem de Distant Shining.	
+h-distant_shining/third_up	1.00	2.55s	seed 1	Distant Shining derket rêza sêyem!	
+h-distant_shining/third~1	1.00	3.20s	seed 1	Distant Shining di rêza sêyem de li bendê ye.	
+h-distant_shining/turns_first	1.00	2.76s	seed 1	Distant Shining li pêş dikeve rêya dawî!	
+h-distant_shining/whip	1.00	3.20s	seed 1	Distant Shining bersiva qamçiyê da, difire!	
+h-distant_shining/wide	1.00	4.43s	seed 1	Distant Shining ji derve dizivire, rêya wî dirêj bû.	
+h-distant_shining/wins	1.00	3.53s	seed 1	Distant Shining bi ser dikeve! Distant Shining!	
+h-distant_shining/wins~1	1.00	3.16s	seed 1	Û Distant Shining! Pêşbazî ya wî ye!	
+h-distant_shining/wins~2	1.00	4.35s	seed 1	Distant Shining! Distant Shining! Yekem ew diçe ser xetê!	
+h-distant_shining/won	0.96	1.99s	seed 1	Serketî Distant Shining!	
+h-distant_shining/won~1	1.00	2.22s	seed 1	Serketiyê îro Distant Shining!	
+h-finesse/alone	1.00	3.39s	seed 1	Finesse difire! Kes nikare bigihêjê!	
+h-finesse/ask	1.00	0.92s	seed 1	Gelo Finesse?	
+h-finesse/back	1.00	1.99s	seed 1	Finesse li paş e, lez nake.	
+h-finesse/back~1	1.00	2.53s	seed 1	Finesse li paş e, hêza xwe diparêze.	
+h-finesse/boxed	0.96	2.43s	seed 1	Finesse asê ma, li rêyekê digere.	
+h-finesse/clear	0.95	1.71s	seed 1	Finesse ferqê zêde dike!	
+h-finesse/comes	1.00	2.10s	seed 1	Finesse tê! Finesse tê!	
+h-finesse/comes~1	1.00	1.55s	seed 1	Finesse wek bahozê tê!	
+h-finesse/comes~2	1.00	2.39s	seed 1	Û Finesse! Finesse digihîje!	
+h-finesse/danger	1.00	2.98s	seed 1	Finesse bêdeng nêzîk bû, çavê we lê be!	
+h-finesse/digs_in	1.00	3.65s	seed 1	Finesse dîsa hêz girt, dev jê bernade!	
+h-finesse/easy	1.00	3.08s	seed 2	Finesse li pêş e û pir rehet e.	
+h-finesse/fades	1.00	2.03s	seed 1	Finesse westiya, li paş dimîne!	
+h-finesse/fourth	1.00	1.33s	seed 1	Finesse li dû wan e.	
+h-finesse/gains	0.99	2.67s	seed 1	Finesse nêzîkî pêşeng dibe, gav bi gav!	
+h-finesse/holds	1.00	2.21s	seed 1	Finesse li ber xwe dide, bernade!	
+h-finesse/holds~1	1.00	1.91s	seed 1	Finesse cihê xwe nade kesî!	
+h-finesse/inside	1.00	1.10s	seed 1	Ji hundir Finesse tê!	
+h-finesse/last_furlong	1.00	2.29s	seed 1	Finesse li pêş e, du sed metre ma!	
+h-finesse/lead	0.98	1.44s	seed 1	Li pêş Finesse heye.	
+h-finesse/lead~1	0.82	2.72s	seed 1	Finesse li pêş e, komê ew dikişîne.	
+h-finesse/lead~2	1.00	1.92s	seed 1	Niha pêşengî ya Finesse e.	
+h-finesse/meet	1.00	1.75s	seed 1	Li pêşberî we Finesse!	
+h-finesse/meet~1	1.00	1.20s	seed 1	Niha jî Finesse.	
+h-finesse/meet~2	1.00	0.98s	seed 1	Va ye Finesse!	
+h-finesse/moves	0.89	1.33s	seed 1	Finesse êrîş kir!	
+h-finesse/moves~1	0.92	1.76s	seed 1	Finesse leza xwe zêde kir!	
+h-finesse/moves~2	1.00	1.94s	seed 1	Binêrin, Finesse liviya!	
+h-finesse/or	1.00	1.11s	seed 1	An jî Finesse?	
+h-finesse/outside	1.00	1.74s	seed 1	Ji derve Finesse tê!	
+h-finesse/outside~1	1.00	1.80s	seed 1	Finesse ji derve difire tê!	
+h-finesse/pace	0.85	1.73s	seed 1	Finesse lezê diyar dike.	
+h-finesse/patient	1.00	3.35s	seed 2	Finesse bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-finesse/place2	0.97	0.93s	seed 1	Duyem Finesse.	
+h-finesse/place3	1.00	0.97s	seed 1	Sêyem Finesse.	
+h-finesse/place4	1.00	1.18s	seed 1	Çarem Finesse.	
+h-finesse/pressed	1.00	2.71s	seed 1	Finesse li pêş e, lê yên din li pey in!	
+h-finesse/rail	1.00	3.60s	seed 1	Finesse li hundir e, ji rêya herî kurt diçe.	
+h-finesse/second	1.00	1.59s	seed 1	Li pey wî Finesse.	
+h-finesse/second_up	1.00	1.84s	seed 1	Finesse derket rêza duyem!	
+h-finesse/second~1	1.00	1.90s	seed 1	Rêza duyem Finesse digire.	
+h-finesse/second~2	1.00	2.11s	seed 1	Finesse wek siyê li pey pêşeng e.	
+h-finesse/shelter	1.00	3.58s	seed 2	Finesse li pişt yê pêş e, bêhna xwe diparêze.	
+h-finesse/spent	1.00	2.48s	seed 1	Finesse zû xerc kir, bêhna wî teng dibe!	
+h-finesse/storms	1.00	1.76s	seed 1	Finesse derket pêş!	
+h-finesse/stumbles	1.00	1.94s	seed 1	Finesse di destpêkê de terpilî!	
+h-finesse/takes	1.00	1.53s	seed 2	Finesse ket pêş!	
+h-finesse/takes~1	1.00	2.44s	seed 1	Pêşeng guherî, Finesse li pêş e!	
+h-finesse/takes~2	1.00	2.11s	seed 1	Û Finesse dizgîn girt dest!	
+h-finesse/third	1.00	1.46s	seed 1	Di rêza sêyem de Finesse.	
+h-finesse/third_up	1.00	1.96s	seed 1	Finesse derket rêza sêyem!	
+h-finesse/third~1	1.00	2.75s	seed 1	Finesse di rêza sêyem de li bendê ye.	
+h-finesse/turns_first	1.00	2.15s	seed 1	Finesse li pêş dikeve rêya dawî!	
+h-finesse/whip	1.00	2.77s	seed 1	Finesse bersiva qamçiyê da, difire!	
+h-finesse/wide	1.00	3.23s	seed 1	Finesse ji derve dizivire, rêya wî dirêj bû.	
+h-finesse/wins	1.00	2.53s	seed 1	Finesse bi ser dikeve! Finesse!	
+h-finesse/wins~1	1.00	2.66s	seed 1	Û Finesse! Pêşbazî ya wî ye!	
+h-finesse/wins~2	1.00	3.45s	seed 1	Finesse! Finesse! Yekem ew diçe ser xetê!	
+h-finesse/won	1.00	1.64s	seed 1	Serketî Finesse!	
+h-finesse/won~1	1.00	1.89s	seed 1	Serketiyê îro Finesse!	
+h-fly_by_me/alone	1.00	2.59s	seed 1	Fly By Me difire! Kes nikare bigihêjê!	
+h-fly_by_me/ask	1.00	1.07s	seed 1	Gelo Fly By Me?	
+h-fly_by_me/back	1.00	1.90s	seed 1	Fly By Me li paş e, lez nake.	
+h-fly_by_me/back~1	0.98	3.04s	seed 1	Fly By Me li paş e, hêza xwe diparêze.	
+h-fly_by_me/boxed	1.00	2.48s	seed 1	Fly By Me asê ma, li rêyekê digere.	
+h-fly_by_me/clear	1.00	1.81s	seed 1	Fly By Me ferqê zêde dike!	
+h-fly_by_me/comes	1.00	2.00s	seed 1	Fly By Me tê! Fly By Me tê!	
+h-fly_by_me/comes~1	1.00	1.88s	seed 1	Fly By Me wek bahozê tê!	
+h-fly_by_me/comes~2	1.00	3.24s	seed 1	Û Fly By Me! Fly By Me digihîje!	
+h-fly_by_me/danger	1.00	2.78s	seed 1	Fly By Me bêdeng nêzîk bû, çavê we lê be!	
+h-fly_by_me/digs_in	1.00	3.06s	seed 1	Fly By Me dîsa hêz girt, dev jê bernade!	
+h-fly_by_me/easy	0.83	2.52s	seed 1	Fly By Me li pêş e û pir rehet e.	
+h-fly_by_me/fades	1.00	2.33s	seed 1	Fly By Me westiya, li paş dimîne!	
+h-fly_by_me/fourth	1.00	1.70s	seed 1	Fly By Me li dû wan e.	
+h-fly_by_me/gains	1.00	3.16s	seed 1	Fly By Me nêzîkî pêşeng dibe, gav bi gav!	
+h-fly_by_me/holds	1.00	2.34s	seed 1	Fly By Me li ber xwe dide, bernade!	
+h-fly_by_me/holds~1	1.00	1.81s	seed 1	Fly By Me cihê xwe nade kesî!	
+h-fly_by_me/inside	1.00	1.22s	seed 1	Ji hundir Fly By Me tê!	
+h-fly_by_me/last_furlong	1.00	3.15s	seed 1	Fly By Me li pêş e, du sed metre ma!	
+h-fly_by_me/lead	1.00	1.59s	seed 1	Li pêş Fly By Me heye.	
+h-fly_by_me/lead~1	0.81	2.79s	seed 1	Fly By Me li pêş e, komê ew dikişîne.	
+h-fly_by_me/lead~2	1.00	1.95s	seed 1	Niha pêşengî ya Fly By Me e.	
+h-fly_by_me/meet	1.00	2.05s	seed 1	Li pêşberî we Fly By Me!	
+h-fly_by_me/meet~1	1.00	1.35s	seed 1	Niha jî Fly By Me.	
+h-fly_by_me/meet~2	0.93	1.04s	seed 1	Va ye Fly By Me!	
+h-fly_by_me/moves	1.00	1.36s	seed 1	Fly By Me êrîş kir!	
+h-fly_by_me/moves~1	1.00	2.02s	seed 1	Fly By Me leza xwe zêde kir!	
+h-fly_by_me/moves~2	1.00	2.36s	seed 1	Binêrin, Fly By Me liviya!	
+h-fly_by_me/or	1.00	1.33s	seed 1	An jî Fly By Me?	
+h-fly_by_me/outside	1.00	2.13s	seed 1	Ji derve Fly By Me tê!	
+h-fly_by_me/outside~1	1.00	1.90s	seed 1	Fly By Me ji derve difire tê!	
+h-fly_by_me/pace	1.00	1.79s	seed 1	Fly By Me lezê diyar dike.	
+h-fly_by_me/patient	0.99	3.86s	seed 1	Fly By Me bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-fly_by_me/place2	0.86	1.12s	seed 1	Duyem Fly By Me.	
+h-fly_by_me/place3	1.00	1.22s	seed 2	Sêyem Fly By Me.	
+h-fly_by_me/place4	1.00	1.52s	seed 1	Çarem Fly By Me.	
+h-fly_by_me/pressed	1.00	2.52s	seed 1	Fly By Me li pêş e, lê yên din li pey in!	
+h-fly_by_me/rail	1.00	3.18s	seed 1	Fly By Me li hundir e, ji rêya herî kurt diçe.	
+h-fly_by_me/second	1.00	1.88s	seed 1	Li pey wî Fly By Me.	
+h-fly_by_me/second_up	1.00	1.97s	seed 1	Fly By Me derket rêza duyem!	
+h-fly_by_me/second~1	1.00	2.40s	seed 1	Rêza duyem Fly By Me digire.	
+h-fly_by_me/second~2	1.00	2.63s	seed 1	Fly By Me wek siyê li pey pêşeng e.	
+h-fly_by_me/shelter	1.00	3.92s	seed 1	Fly By Me li pişt yê pêş e, bêhna xwe diparêze.	
+h-fly_by_me/spent	1.00	3.12s	seed 1	Fly By Me zû xerc kir, bêhna wî teng dibe!	
+h-fly_by_me/storms	1.00	1.59s	seed 1	Fly By Me derket pêş!	
+h-fly_by_me/stumbles	1.00	2.13s	seed 1	Fly By Me di destpêkê de terpilî!	
+h-fly_by_me/takes	1.00	1.45s	seed 1	Fly By Me ket pêş!	
+h-fly_by_me/takes~1	1.00	2.54s	seed 1	Pêşeng guherî, Fly By Me li pêş e!	
+h-fly_by_me/takes~2	1.00	2.56s	seed 1	Û Fly By Me dizgîn girt dest!	
+h-fly_by_me/third	0.99	1.92s	seed 1	Di rêza sêyem de Fly By Me.	
+h-fly_by_me/third_up	1.00	2.11s	seed 1	Fly By Me derket rêza sêyem!	
+h-fly_by_me/third~1	0.89	2.48s	seed 1	Fly By Me di rêza sêyem de li bendê ye.	
+h-fly_by_me/turns_first	1.00	2.14s	seed 1	Fly By Me li pêş dikeve rêya dawî!	
+h-fly_by_me/whip	1.00	2.65s	seed 1	Fly By Me bersiva qamçiyê da, difire!	
+h-fly_by_me/wide	1.00	3.91s	seed 1	Fly By Me ji derve dizivire, rêya wî dirêj bû.	
+h-fly_by_me/wins	1.00	2.77s	seed 1	Fly By Me bi ser dikeve! Fly By Me!	
+h-fly_by_me/wins~1	1.00	2.64s	seed 2	Û Fly By Me! Pêşbazî ya wî ye!	
+h-fly_by_me/wins~2	1.00	4.12s	seed 1	Fly By Me! Fly By Me! Yekem ew diçe ser xetê!	
+h-fly_by_me/won	1.00	1.92s	seed 1	Serketî Fly By Me!	
+h-fly_by_me/won~1	1.00	2.07s	seed 1	Serketiyê îro Fly By Me!	
+h-grand_ekinoks/alone	1.00	3.55s	seed 1	Grand Ekinoks difire! Kes nikare bigihêjê!	
+h-grand_ekinoks/ask	1.00	1.46s	seed 1	Gelo Grand Ekinoks?	
+h-grand_ekinoks/back	1.00	2.67s	seed 1	Grand Ekinoks li paş e, lez nake.	
+h-grand_ekinoks/back~1	1.00	3.44s	seed 1	Grand Ekinoks li paş e, hêza xwe diparêze.	
+h-grand_ekinoks/boxed	1.00	3.10s	seed 1	Grand Ekinoks asê ma, li rêyekê digere.	
+h-grand_ekinoks/clear	0.83	2.30s	seed 1	Grand Ekinoks ferqê zêde dike!	
+h-grand_ekinoks/comes	1.00	3.32s	seed 1	Grand Ekinoks tê! Grand Ekinoks tê!	
+h-grand_ekinoks/comes~1	1.00	2.07s	seed 1	Grand Ekinoks wek bahozê tê!	
+h-grand_ekinoks/comes~2	1.00	3.60s	seed 1	Û Grand Ekinoks! Grand Ekinoks digihîje!	
+h-grand_ekinoks/danger	1.00	3.41s	seed 1	Grand Ekinoks bêdeng nêzîk bû, çavê we lê be!	
+h-grand_ekinoks/digs_in	1.00	3.35s	seed 1	Grand Ekinoks dîsa hêz girt, dev jê bernade!	
+h-grand_ekinoks/easy	1.00	2.78s	seed 1	Grand Ekinoks li pêş e û pir rehet e.	
+h-grand_ekinoks/fades	1.00	2.93s	seed 1	Grand Ekinoks westiya, li paş dimîne!	
+h-grand_ekinoks/fourth	1.00	1.91s	seed 1	Grand Ekinoks li dû wan e.	
+h-grand_ekinoks/gains	1.00	3.19s	seed 1	Grand Ekinoks nêzîkî pêşeng dibe, gav bi gav!	
+h-grand_ekinoks/holds	1.00	2.48s	seed 1	Grand Ekinoks li ber xwe dide, bernade!	
+h-grand_ekinoks/holds~1	1.00	2.33s	seed 1	Grand Ekinoks cihê xwe nade kesî!	
+h-grand_ekinoks/inside	1.00	1.62s	seed 1	Ji hundir Grand Ekinoks tê!	
+h-grand_ekinoks/last_furlong	1.00	3.01s	seed 1	Grand Ekinoks li pêş e, du sed metre ma!	
+h-grand_ekinoks/lead	1.00	1.70s	seed 1	Li pêş Grand Ekinoks heye.	
+h-grand_ekinoks/lead~1	1.00	3.26s	seed 1	Grand Ekinoks li pêş e, komê ew dikişîne.	
+h-grand_ekinoks/lead~2	1.00	2.43s	seed 1	Niha pêşengî ya Grand Ekinoks e.	
+h-grand_ekinoks/meet	1.00	2.24s	seed 1	Li pêşberî we Grand Ekinoks!	
+h-grand_ekinoks/meet~1	1.00	1.71s	seed 1	Niha jî Grand Ekinoks.	
+h-grand_ekinoks/meet~2	1.00	1.47s	seed 1	Va ye Grand Ekinoks!	
+h-grand_ekinoks/moves	1.00	1.96s	seed 1	Grand Ekinoks êrîş kir!	
+h-grand_ekinoks/moves~1	1.00	2.62s	seed 1	Grand Ekinoks leza xwe zêde kir!	
+h-grand_ekinoks/moves~2	1.00	2.11s	seed 1	Binêrin, Grand Ekinoks liviya!	
+h-grand_ekinoks/or	1.00	1.49s	seed 1	An jî Grand Ekinoks?	
+h-grand_ekinoks/outside	1.00	1.75s	seed 1	Ji derve Grand Ekinoks tê!	
+h-grand_ekinoks/outside~1	1.00	2.25s	seed 1	Grand Ekinoks ji derve difire tê!	
+h-grand_ekinoks/pace	1.00	2.12s	seed 1	Grand Ekinoks lezê diyar dike.	
+h-grand_ekinoks/patient	1.00	4.77s	seed 1	Grand Ekinoks bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-grand_ekinoks/place2	1.00	1.47s	seed 1	Duyem Grand Ekinoks.	
+h-grand_ekinoks/place3	1.00	1.46s	seed 1	Sêyem Grand Ekinoks.	
+h-grand_ekinoks/place4	1.00	1.47s	seed 1	Çarem Grand Ekinoks.	
+h-grand_ekinoks/pressed	1.00	3.74s	seed 1	Grand Ekinoks li pêş e, lê yên din li pey in!	
+h-grand_ekinoks/rail	1.00	3.72s	seed 1	Grand Ekinoks li hundir e, ji rêya herî kurt diçe.	
+h-grand_ekinoks/second	1.00	2.42s	seed 1	Li pey wî Grand Ekinoks.	
+h-grand_ekinoks/second_up	1.00	2.48s	seed 1	Grand Ekinoks derket rêza duyem!	
+h-grand_ekinoks/second~1	1.00	2.32s	seed 1	Rêza duyem Grand Ekinoks digire.	
+h-grand_ekinoks/second~2	1.00	2.77s	seed 1	Grand Ekinoks wek siyê li pey pêşeng e.	
+h-grand_ekinoks/shelter	1.00	3.75s	seed 1	Grand Ekinoks li pişt yê pêş e, bêhna xwe diparêze.	
+h-grand_ekinoks/spent	1.00	3.28s	seed 1	Grand Ekinoks zû xerc kir, bêhna wî teng dibe!	
+h-grand_ekinoks/storms	1.00	1.90s	seed 1	Grand Ekinoks derket pêş!	
+h-grand_ekinoks/stumbles	1.00	2.78s	seed 1	Grand Ekinoks di destpêkê de terpilî!	
+h-grand_ekinoks/takes	1.00	1.79s	seed 1	Grand Ekinoks ket pêş!	
+h-grand_ekinoks/takes~1	1.00	2.75s	seed 1	Pêşeng guherî, Grand Ekinoks li pêş e!	
+h-grand_ekinoks/takes~2	1.00	2.89s	seed 1	Û Grand Ekinoks dizgîn girt dest!	
+h-grand_ekinoks/third	1.00	2.20s	seed 1	Di rêza sêyem de Grand Ekinoks.	
+h-grand_ekinoks/third_up	1.00	2.54s	seed 1	Grand Ekinoks derket rêza sêyem!	
+h-grand_ekinoks/third~1	1.00	2.93s	seed 1	Grand Ekinoks di rêza sêyem de li bendê ye.	
+h-grand_ekinoks/turns_first	1.00	2.87s	seed 1	Grand Ekinoks li pêş dikeve rêya dawî!	
+h-grand_ekinoks/whip	1.00	3.15s	seed 1	Grand Ekinoks bersiva qamçiyê da, difire!	
+h-grand_ekinoks/wide	1.00	3.61s	seed 1	Grand Ekinoks ji derve dizivire, rêya wî dirêj bû.	
+h-grand_ekinoks/wins	1.00	3.41s	seed 1	Grand Ekinoks bi ser dikeve! Grand Ekinoks!	
+h-grand_ekinoks/wins~1	1.00	3.25s	seed 1	Û Grand Ekinoks! Pêşbazî ya wî ye!	
+h-grand_ekinoks/wins~2	1.00	4.48s	seed 1	Grand Ekinoks! Grand Ekinoks! Yekem ew diçe ser xetê!	
+h-grand_ekinoks/won	1.00	1.76s	seed 1	Serketî Grand Ekinoks!	
+h-grand_ekinoks/won~1	1.00	2.91s	seed 1	Serketiyê îro Grand Ekinoks!	
 h-h-131-zl-131-batur/alone	1.00	3.40s	seed 1	Hızlıbatur difire! Kes nikare bigihêjê!	
 h-h-131-zl-131-batur/ask	1.00	1.01s	seed 1	Gelo Hızlıbatur?	
 h-h-131-zl-131-batur/back	1.00	2.43s	seed 1	Hızlıbatur li paş e, lez nake.	
@@ -298,6 +718,66 @@ h-h-131-zl-131-batur/wins~1	1.00	3.25s	seed 1	Û Hızlıbatur! Pêşbazî ya wî
 h-h-131-zl-131-batur/wins~2	1.00	4.52s	seed 1	Hızlıbatur! Hızlıbatur! Yekem ew diçe ser xetê!	
 h-h-131-zl-131-batur/won	1.00	1.76s	seed 1	Serketî Hızlıbatur!	
 h-h-131-zl-131-batur/won~1	1.00	2.00s	seed 1	Serketiyê îro Hızlıbatur!	
+h-hasafet/alone	1.00	3.39s	seed 1	Hasafet difire! Kes nikare bigihêjê!	
+h-hasafet/ask	1.00	1.03s	seed 1	Gelo Hasafet?	
+h-hasafet/back	1.00	2.12s	seed 1	Hasafet li paş e, lez nake.	
+h-hasafet/back~1	1.00	2.80s	seed 1	Hasafet li paş e, hêza xwe diparêze.	
+h-hasafet/boxed	1.00	2.60s	seed 1	Hasafet asê ma, li rêyekê digere.	
+h-hasafet/clear	1.00	1.82s	seed 1	Hasafet ferqê zêde dike!	
+h-hasafet/comes	1.00	2.03s	seed 1	Hasafet tê! Hasafet tê!	
+h-hasafet/comes~1	1.00	1.90s	seed 1	Hasafet wek bahozê tê!	
+h-hasafet/comes~2	1.00	2.37s	seed 1	Û Hasafet! Hasafet digihîje!	
+h-hasafet/danger	1.00	3.18s	seed 1	Hasafet bêdeng nêzîk bû, çavê we lê be!	
+h-hasafet/digs_in	1.00	3.16s	seed 1	Hasafet dîsa hêz girt, dev jê bernade!	
+h-hasafet/easy	1.00	2.35s	seed 1	Hasafet li pêş e û pir rehet e.	
+h-hasafet/fades	1.00	2.62s	seed 1	Hasafet westiya, li paş dimîne!	
+h-hasafet/fourth	1.00	1.70s	seed 1	Hasafet li dû wan e.	
+h-hasafet/gains	1.00	3.26s	seed 1	Hasafet nêzîkî pêşeng dibe, gav bi gav!	
+h-hasafet/holds	1.00	2.21s	seed 1	Hasafet li ber xwe dide, bernade!	
+h-hasafet/holds~1	1.00	1.92s	seed 1	Hasafet cihê xwe nade kesî!	
+h-hasafet/inside	1.00	1.24s	seed 1	Ji hundir Hasafet tê!	
+h-hasafet/last_furlong	1.00	2.47s	seed 1	Hasafet li pêş e, du sed metre ma!	
+h-hasafet/lead	1.00	1.58s	seed 1	Li pêş Hasafet heye.	
+h-hasafet/lead~1	1.00	2.79s	seed 1	Hasafet li pêş e, komê ew dikişîne.	
+h-hasafet/lead~2	1.00	1.93s	seed 1	Niha pêşengî ya Hasafet e.	
+h-hasafet/meet	1.00	1.69s	seed 1	Li pêşberî we Hasafet!	
+h-hasafet/meet~1	1.00	1.54s	seed 1	Niha jî Hasafet.	
+h-hasafet/meet~2	1.00	1.01s	seed 1	Va ye Hasafet!	
+h-hasafet/moves	1.00	1.43s	seed 1	Hasafet êrîş kir!	
+h-hasafet/moves~1	1.00	2.10s	seed 1	Hasafet leza xwe zêde kir!	
+h-hasafet/moves~2	1.00	2.01s	seed 1	Binêrin, Hasafet liviya!	
+h-hasafet/or	1.00	1.43s	seed 1	An jî Hasafet?	
+h-hasafet/outside	1.00	1.75s	seed 1	Ji derve Hasafet tê!	
+h-hasafet/outside~1	1.00	1.92s	seed 1	Hasafet ji derve difire tê!	
+h-hasafet/pace	1.00	1.88s	seed 1	Hasafet lezê diyar dike.	
+h-hasafet/patient	1.00	3.28s	seed 1	Hasafet bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-hasafet/place2	1.00	0.98s	seed 1	Duyem Hasafet.	
+h-hasafet/place3	1.00	1.22s	seed 1	Sêyem Hasafet.	
+h-hasafet/place4	1.00	1.13s	seed 1	Çarem Hasafet.	
+h-hasafet/pressed	1.00	2.65s	seed 1	Hasafet li pêş e, lê yên din li pey in!	
+h-hasafet/rail	1.00	3.17s	seed 1	Hasafet li hundir e, ji rêya herî kurt diçe.	
+h-hasafet/second	1.00	1.61s	seed 1	Li pey wî Hasafet.	
+h-hasafet/second_up	1.00	1.93s	seed 1	Hasafet derket rêza duyem!	
+h-hasafet/second~1	1.00	2.00s	seed 1	Rêza duyem Hasafet digire.	
+h-hasafet/second~2	1.00	2.35s	seed 1	Hasafet wek siyê li pey pêşeng e.	
+h-hasafet/shelter	1.00	3.94s	seed 1	Hasafet li pişt yê pêş e, bêhna xwe diparêze.	
+h-hasafet/spent	1.00	3.07s	seed 1	Hasafet zû xerc kir, bêhna wî teng dibe!	
+h-hasafet/storms	1.00	1.52s	seed 1	Hasafet derket pêş!	
+h-hasafet/stumbles	1.00	2.36s	seed 1	Hasafet di destpêkê de terpilî!	
+h-hasafet/takes	1.00	1.47s	seed 1	Hasafet ket pêş!	
+h-hasafet/takes~1	1.00	2.37s	seed 1	Pêşeng guherî, Hasafet li pêş e!	
+h-hasafet/takes~2	1.00	1.80s	seed 1	Û Hasafet dizgîn girt dest!	
+h-hasafet/third	0.98	1.89s	seed 1	Di rêza sêyem de Hasafet.	
+h-hasafet/third_up	1.00	1.96s	seed 1	Hasafet derket rêza sêyem!	
+h-hasafet/third~1	1.00	2.70s	seed 1	Hasafet di rêza sêyem de li bendê ye.	
+h-hasafet/turns_first	1.00	2.54s	seed 1	Hasafet li pêş dikeve rêya dawî!	
+h-hasafet/whip	1.00	2.64s	seed 1	Hasafet bersiva qamçiyê da, difire!	
+h-hasafet/wide	1.00	3.86s	seed 1	Hasafet ji derve dizivire, rêya wî dirêj bû.	
+h-hasafet/wins	1.00	2.54s	seed 1	Hasafet bi ser dikeve! Hasafet!	
+h-hasafet/wins~1	1.00	2.77s	seed 1	Û Hasafet! Pêşbazî ya wî ye!	
+h-hasafet/wins~2	1.00	3.45s	seed 1	Hasafet! Hasafet! Yekem ew diçe ser xetê!	
+h-hasafet/won	1.00	1.63s	seed 1	Serketî Hasafet!	
+h-hasafet/won~1	1.00	1.91s	seed 1	Serketiyê îro Hasafet!	
 h-kafkasl-131-/alone	1.00	3.22s	seed 1	Kafkaslı difire! Kes nikare bigihêjê!	
 h-kafkasl-131-/ask	1.00	1.12s	seed 1	Gelo Kafkaslı?	
 h-kafkasl-131-/back	1.00	2.37s	seed 1	Kafkaslı li paş e, lez nake.	
@@ -418,6 +898,66 @@ h-karayel/wins~1	1.00	2.75s	seed 1	Û Karayel! Pêşbazî ya wî ye!
 h-karayel/wins~2	1.00	3.41s	seed 1	Karayel! Karayel! Yekem ew diçe ser xetê!	
 h-karayel/won	1.00	1.04s	seed 1	Serketî Karayel!	
 h-karayel/won~1	1.00	2.33s	seed 1	Serketiyê îro Karayel!	
+h-karde-15f-can/alone	1.00	2.53s	seed 1	Kardeşcan difire! Kes nikare bigihêjê!	
+h-karde-15f-can/ask	1.00	1.08s	seed 1	Gelo Kardeşcan?	
+h-karde-15f-can/back	1.00	2.14s	seed 1	Kardeşcan li paş e, lez nake.	
+h-karde-15f-can/back~1	1.00	2.81s	seed 1	Kardeşcan li paş e, hêza xwe diparêze.	
+h-karde-15f-can/boxed	1.00	2.49s	seed 1	Kardeşcan asê ma, li rêyekê digere.	
+h-karde-15f-can/clear	1.00	1.89s	seed 1	Kardeşcan ferqê zêde dike!	
+h-karde-15f-can/comes	1.00	2.34s	seed 1	Kardeşcan tê! Kardeşcan tê!	
+h-karde-15f-can/comes~1	1.00	1.81s	seed 1	Kardeşcan wek bahozê tê!	
+h-karde-15f-can/comes~2	1.00	3.86s	seed 1	Û Kardeşcan! Kardeşcan digihîje!	
+h-karde-15f-can/danger	1.00	3.12s	seed 1	Kardeşcan bêdeng nêzîk bû, çavê we lê be!	
+h-karde-15f-can/digs_in	1.00	3.62s	seed 1	Kardeşcan dîsa hêz girt, dev jê bernade!	
+h-karde-15f-can/easy	1.00	2.52s	seed 1	Kardeşcan li pêş e û pir rehet e.	
+h-karde-15f-can/fades	1.00	2.63s	seed 1	Kardeşcan westiya, li paş dimîne!	
+h-karde-15f-can/fourth	1.00	1.41s	seed 1	Kardeşcan li dû wan e.	
+h-karde-15f-can/gains	1.00	3.15s	seed 1	Kardeşcan nêzîkî pêşeng dibe, gav bi gav!	
+h-karde-15f-can/holds	1.00	2.11s	seed 1	Kardeşcan li ber xwe dide, bernade!	
+h-karde-15f-can/holds~1	1.00	1.89s	seed 1	Kardeşcan cihê xwe nade kesî!	
+h-karde-15f-can/inside	1.00	1.40s	seed 1	Ji hundir Kardeşcan tê!	
+h-karde-15f-can/last_furlong	1.00	3.23s	seed 1	Kardeşcan li pêş e, du sed metre ma!	
+h-karde-15f-can/lead	1.00	1.60s	seed 1	Li pêş Kardeşcan heye.	
+h-karde-15f-can/lead~1	1.00	3.07s	seed 1	Kardeşcan li pêş e, komê ew dikişîne.	
+h-karde-15f-can/lead~2	1.00	2.14s	seed 1	Niha pêşengî ya Kardeşcan e.	
+h-karde-15f-can/meet	1.00	2.12s	seed 1	Li pêşberî we Kardeşcan!	
+h-karde-15f-can/meet~1	1.00	1.75s	seed 2	Niha jî Kardeşcan.	
+h-karde-15f-can/meet~2	1.00	1.11s	seed 1	Va ye Kardeşcan!	
+h-karde-15f-can/moves	1.00	1.42s	seed 1	Kardeşcan êrîş kir!	
+h-karde-15f-can/moves~1	1.00	1.75s	seed 1	Kardeşcan leza xwe zêde kir!	
+h-karde-15f-can/moves~2	1.00	2.12s	seed 1	Binêrin, Kardeşcan liviya!	
+h-karde-15f-can/or	1.00	1.35s	seed 1	An jî Kardeşcan?	
+h-karde-15f-can/outside	1.00	2.22s	seed 1	Ji derve Kardeşcan tê!	
+h-karde-15f-can/outside~1	1.00	2.11s	seed 1	Kardeşcan ji derve difire tê!	
+h-karde-15f-can/pace	1.00	1.69s	seed 1	Kardeşcan lezê diyar dike.	
+h-karde-15f-can/patient	1.00	4.45s	seed 1	Kardeşcan bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-karde-15f-can/place2	0.88	1.08s	seed 1	Duyem Kardeşcan.	
+h-karde-15f-can/place3	1.00	1.32s	seed 1	Sêyem Kardeşcan.	
+h-karde-15f-can/place4	1.00	1.27s	seed 1	Çarem Kardeşcan.	
+h-karde-15f-can/pressed	1.00	2.83s	seed 1	Kardeşcan li pêş e, lê yên din li pey in!	
+h-karde-15f-can/rail	1.00	3.25s	seed 1	Kardeşcan li hundir e, ji rêya herî kurt diçe.	
+h-karde-15f-can/second	1.00	1.81s	seed 1	Li pey wî Kardeşcan.	
+h-karde-15f-can/second_up	1.00	1.96s	seed 1	Kardeşcan derket rêza duyem!	
+h-karde-15f-can/second~1	1.00	2.16s	seed 1	Rêza duyem Kardeşcan digire.	
+h-karde-15f-can/second~2	1.00	2.99s	seed 1	Kardeşcan wek siyê li pey pêşeng e.	
+h-karde-15f-can/shelter	1.00	3.94s	seed 1	Kardeşcan li pişt yê pêş e, bêhna xwe diparêze.	
+h-karde-15f-can/spent	1.00	3.07s	seed 1	Kardeşcan zû xerc kir, bêhna wî teng dibe!	
+h-karde-15f-can/storms	1.00	1.61s	seed 1	Kardeşcan derket pêş!	
+h-karde-15f-can/stumbles	1.00	2.01s	seed 1	Kardeşcan di destpêkê de terpilî!	
+h-karde-15f-can/takes	1.00	1.36s	seed 1	Kardeşcan ket pêş!	
+h-karde-15f-can/takes~1	1.00	2.43s	seed 1	Pêşeng guherî, Kardeşcan li pêş e!	
+h-karde-15f-can/takes~2	1.00	2.39s	seed 1	Û Kardeşcan dizgîn girt dest!	
+h-karde-15f-can/third	1.00	1.72s	seed 1	Di rêza sêyem de Kardeşcan.	
+h-karde-15f-can/third_up	1.00	1.98s	seed 1	Kardeşcan derket rêza sêyem!	
+h-karde-15f-can/third~1	1.00	2.47s	seed 1	Kardeşcan di rêza sêyem de li bendê ye.	
+h-karde-15f-can/turns_first	1.00	2.20s	seed 1	Kardeşcan li pêş dikeve rêya dawî!	
+h-karde-15f-can/whip	1.00	2.89s	seed 1	Kardeşcan bersiva qamçiyê da, difire!	
+h-karde-15f-can/wide	1.00	3.80s	seed 1	Kardeşcan ji derve dizivire, rêya wî dirêj bû.	
+h-karde-15f-can/wins	1.00	2.66s	seed 1	Kardeşcan bi ser dikeve! Kardeşcan!	
+h-karde-15f-can/wins~1	1.00	2.52s	seed 2	Û Kardeşcan! Pêşbazî ya wî ye!	
+h-karde-15f-can/wins~2	1.00	3.79s	seed 1	Kardeşcan! Kardeşcan! Yekem ew diçe ser xetê!	
+h-karde-15f-can/won	1.00	1.19s	seed 1	Serketî Kardeşcan!	
+h-karde-15f-can/won~1	1.00	2.04s	seed 1	Serketiyê îro Kardeşcan!	
 h-long_runner/alone	1.00	2.79s	seed 1	Long Runner difire! Kes nikare bigihêjê!	
 h-long_runner/ask	1.00	1.15s	seed 1	Gelo Long Runner?	
 h-long_runner/back	1.00	2.07s	seed 1	Long Runner li paş e, lez nake.	
@@ -538,6 +1078,66 @@ h-piano_sonata/wins~1	1.00	3.19s	seed 1	Û Piano Sonata! Pêşbazî ya wî ye!
 h-piano_sonata/wins~2	1.00	4.99s	seed 1	Piano Sonata! Piano Sonata! Yekem ew diçe ser xetê!	
 h-piano_sonata/won	1.00	1.59s	seed 1	Serketî Piano Sonata!	
 h-piano_sonata/won~1	1.00	2.28s	seed 1	Serketiyê îro Piano Sonata!	
+h-powerman/alone	1.00	2.82s	seed 1	Powerman difire! Kes nikare bigihêjê!	
+h-powerman/ask	1.00	1.01s	seed 1	Gelo Powerman?	
+h-powerman/back	0.99	2.05s	seed 1	Powerman li paş e, lez nake.	
+h-powerman/back~1	0.90	2.53s	seed 1	Powerman li paş e, hêza xwe diparêze.	
+h-powerman/boxed	1.00	2.60s	seed 1	Powerman asê ma, li rêyekê digere.	
+h-powerman/clear	1.00	1.79s	seed 1	Powerman ferqê zêde dike!	
+h-powerman/comes	1.00	2.12s	seed 1	Powerman tê! Powerman tê!	
+h-powerman/comes~1	1.00	1.90s	seed 1	Powerman wek bahozê tê!	
+h-powerman/comes~2	1.00	2.54s	seed 1	Û Powerman! Powerman digihîje!	
+h-powerman/danger	1.00	2.94s	seed 1	Powerman bêdeng nêzîk bû, çavê we lê be!	
+h-powerman/digs_in	1.00	3.20s	seed 1	Powerman dîsa hêz girt, dev jê bernade!	
+h-powerman/easy	0.98	2.36s	seed 1	Powerman li pêş e û pir rehet e.	
+h-powerman/fades	1.00	2.80s	seed 1	Powerman westiya, li paş dimîne!	
+h-powerman/fourth	1.00	1.69s	seed 1	Powerman li dû wan e.	
+h-powerman/gains	1.00	2.75s	seed 1	Powerman nêzîkî pêşeng dibe, gav bi gav!	
+h-powerman/holds	1.00	2.23s	seed 1	Powerman li ber xwe dide, bernade!	
+h-powerman/holds~1	1.00	1.94s	seed 1	Powerman cihê xwe nade kesî!	
+h-powerman/inside	1.00	1.36s	seed 1	Ji hundir Powerman tê!	
+h-powerman/last_furlong	1.00	2.54s	seed 1	Powerman li pêş e, du sed metre ma!	
+h-powerman/lead	1.00	1.46s	seed 1	Li pêş Powerman heye.	
+h-powerman/lead~1	1.00	2.66s	seed 1	Powerman li pêş e, komê ew dikişîne.	
+h-powerman/lead~2	1.00	2.25s	seed 1	Niha pêşengî ya Powerman e.	
+h-powerman/meet	1.00	1.83s	seed 1	Li pêşberî we Powerman!	
+h-powerman/meet~1	1.00	1.22s	seed 1	Niha jî Powerman.	
+h-powerman/meet~2	1.00	1.05s	seed 1	Va ye Powerman!	
+h-powerman/moves	1.00	1.25s	seed 1	Powerman êrîş kir!	
+h-powerman/moves~1	1.00	1.79s	seed 1	Powerman leza xwe zêde kir!	
+h-powerman/moves~2	1.00	1.83s	seed 1	Binêrin, Powerman liviya!	
+h-powerman/or	1.00	1.28s	seed 1	An jî Powerman?	
+h-powerman/outside	1.00	1.68s	seed 1	Ji derve Powerman tê!	
+h-powerman/outside~1	1.00	1.75s	seed 1	Powerman ji derve difire tê!	
+h-powerman/pace	1.00	1.70s	seed 1	Powerman lezê diyar dike.	
+h-powerman/patient	1.00	3.83s	seed 1	Powerman bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-powerman/place2	1.00	1.05s	seed 1	Duyem Powerman.	
+h-powerman/place3	1.00	1.12s	seed 1	Sêyem Powerman.	
+h-powerman/place4	1.00	1.18s	seed 1	Çarem Powerman.	
+h-powerman/pressed	1.00	2.77s	seed 1	Powerman li pêş e, lê yên din li pey in!	
+h-powerman/rail	1.00	2.68s	seed 1	Powerman li hundir e, ji rêya herî kurt diçe.	
+h-powerman/second	1.00	1.69s	seed 1	Li pey wî Powerman.	
+h-powerman/second_up	1.00	1.87s	seed 1	Powerman derket rêza duyem!	
+h-powerman/second~1	1.00	2.01s	seed 1	Rêza duyem Powerman digire.	
+h-powerman/second~2	1.00	2.32s	seed 1	Powerman wek siyê li pey pêşeng e.	
+h-powerman/shelter	0.95	3.03s	seed 1	Powerman li pişt yê pêş e, bêhna xwe diparêze.	
+h-powerman/spent	1.00	2.36s	seed 1	Powerman zû xerc kir, bêhna wî teng dibe!	
+h-powerman/storms	1.00	1.76s	seed 1	Powerman derket pêş!	
+h-powerman/stumbles	1.00	2.00s	seed 1	Powerman di destpêkê de terpilî!	
+h-powerman/takes	1.00	1.23s	seed 1	Powerman ket pêş!	
+h-powerman/takes~1	1.00	2.33s	seed 1	Pêşeng guherî, Powerman li pêş e!	
+h-powerman/takes~2	1.00	2.10s	seed 1	Û Powerman dizgîn girt dest!	
+h-powerman/third	1.00	1.63s	seed 1	Di rêza sêyem de Powerman.	
+h-powerman/third_up	1.00	2.12s	seed 1	Powerman derket rêza sêyem!	
+h-powerman/third~1	1.00	2.77s	seed 1	Powerman di rêza sêyem de li bendê ye.	
+h-powerman/turns_first	1.00	2.75s	seed 1	Powerman li pêş dikeve rêya dawî!	
+h-powerman/whip	1.00	2.81s	seed 1	Powerman bersiva qamçiyê da, difire!	
+h-powerman/wide	1.00	3.01s	seed 1	Powerman ji derve dizivire, rêya wî dirêj bû.	
+h-powerman/wins	1.00	2.46s	seed 1	Powerman bi ser dikeve! Powerman!	
+h-powerman/wins~1	1.00	2.64s	seed 1	Û Powerman! Pêşbazî ya wî ye!	
+h-powerman/wins~2	1.00	4.11s	seed 1	Powerman! Powerman! Yekem ew diçe ser xetê!	
+h-powerman/won	1.00	1.28s	seed 1	Serketî Powerman!	
+h-powerman/won~1	1.00	1.81s	seed 1	Serketiyê îro Powerman!	
 h-ribella/alone	1.00	2.78s	seed 1	Ribella difire! Kes nikare bigihêjê!	
 h-ribella/ask	1.00	0.91s	seed 1	Gelo Ribella?	
 h-ribella/back	0.94	1.74s	seed 1	Ribella li paş e, lez nake.	
@@ -658,6 +1258,126 @@ h-turbo/wins~1	1.00	2.63s	seed 1	Û Turbo! Pêşbazî ya wî ye!
 h-turbo/wins~2	1.00	3.46s	seed 1	Turbo! Turbo! Yekem ew diçe ser xetê!	
 h-turbo/won	1.00	1.24s	seed 1	Serketî Turbo!	
 h-turbo/won~1	1.00	2.18s	seed 1	Serketiyê îro Turbo!	
+h-ulan_bator/alone	1.00	3.12s	seed 1	Ulan Bator difire! Kes nikare bigihêjê!	
+h-ulan_bator/ask	1.00	1.13s	seed 1	Gelo Ulan Bator?	
+h-ulan_bator/back	0.99	2.22s	seed 1	Ulan Bator li paş e, lez nake.	
+h-ulan_bator/back~1	1.00	3.04s	seed 1	Ulan Bator li paş e, hêza xwe diparêze.	
+h-ulan_bator/boxed	1.00	2.60s	seed 1	Ulan Bator asê ma, li rêyekê digere.	
+h-ulan_bator/clear	1.00	1.97s	seed 1	Ulan Bator ferqê zêde dike!	
+h-ulan_bator/comes	1.00	2.13s	seed 1	Ulan Bator tê! Ulan Bator tê!	
+h-ulan_bator/comes~1	1.00	1.57s	seed 1	Ulan Bator wek bahozê tê!	
+h-ulan_bator/comes~2	1.00	2.40s	seed 1	Û Ulan Bator! Ulan Bator digihîje!	
+h-ulan_bator/danger	1.00	3.16s	seed 1	Ulan Bator bêdeng nêzîk bû, çavê we lê be!	
+h-ulan_bator/digs_in	1.00	3.08s	seed 1	Ulan Bator dîsa hêz girt, dev jê bernade!	
+h-ulan_bator/easy	1.00	2.36s	seed 1	Ulan Bator li pêş e û pir rehet e.	
+h-ulan_bator/fades	1.00	2.19s	seed 1	Ulan Bator westiya, li paş dimîne!	
+h-ulan_bator/fourth	1.00	1.40s	seed 1	Ulan Bator li dû wan e.	
+h-ulan_bator/gains	1.00	2.56s	seed 1	Ulan Bator nêzîkî pêşeng dibe, gav bi gav!	
+h-ulan_bator/holds	1.00	2.48s	seed 1	Ulan Bator li ber xwe dide, bernade!	
+h-ulan_bator/holds~1	1.00	2.04s	seed 1	Ulan Bator cihê xwe nade kesî!	
+h-ulan_bator/inside	1.00	1.29s	seed 1	Ji hundir Ulan Bator tê!	
+h-ulan_bator/last_furlong	1.00	2.43s	seed 1	Ulan Bator li pêş e, du sed metre ma!	
+h-ulan_bator/lead	1.00	1.75s	seed 1	Li pêş Ulan Bator heye.	
+h-ulan_bator/lead~1	1.00	3.00s	seed 1	Ulan Bator li pêş e, komê ew dikişîne.	
+h-ulan_bator/lead~2	1.00	2.13s	seed 1	Niha pêşengî ya Ulan Bator e.	
+h-ulan_bator/meet	1.00	2.02s	seed 1	Li pêşberî we Ulan Bator!	
+h-ulan_bator/meet~1	1.00	1.43s	seed 1	Niha jî Ulan Bator.	
+h-ulan_bator/meet~2	1.00	1.34s	seed 1	Va ye Ulan Bator!	
+h-ulan_bator/moves	1.00	1.43s	seed 1	Ulan Bator êrîş kir!	
+h-ulan_bator/moves~1	1.00	1.96s	seed 1	Ulan Bator leza xwe zêde kir!	
+h-ulan_bator/moves~2	1.00	2.67s	seed 1	Binêrin, Ulan Bator liviya!	
+h-ulan_bator/or	1.00	1.55s	seed 1	An jî Ulan Bator?	
+h-ulan_bator/outside	1.00	1.98s	seed 1	Ji derve Ulan Bator tê!	
+h-ulan_bator/outside~1	1.00	1.90s	seed 1	Ulan Bator ji derve difire tê!	
+h-ulan_bator/pace	1.00	2.20s	seed 1	Ulan Bator lezê diyar dike.	
+h-ulan_bator/patient	0.97	3.55s	seed 1	Ulan Bator bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-ulan_bator/place2	1.00	1.05s	seed 1	Duyem Ulan Bator.	
+h-ulan_bator/place3	1.00	1.25s	seed 1	Sêyem Ulan Bator.	
+h-ulan_bator/place4	1.00	1.51s	seed 1	Çarem Ulan Bator.	
+h-ulan_bator/pressed	1.00	2.81s	seed 1	Ulan Bator li pêş e, lê yên din li pey in!	
+h-ulan_bator/rail	1.00	2.87s	seed 1	Ulan Bator li hundir e, ji rêya herî kurt diçe.	
+h-ulan_bator/second	1.00	1.89s	seed 1	Li pey wî Ulan Bator.	
+h-ulan_bator/second_up	1.00	1.80s	seed 1	Ulan Bator derket rêza duyem!	
+h-ulan_bator/second~1	1.00	2.16s	seed 1	Rêza duyem Ulan Bator digire.	
+h-ulan_bator/second~2	1.00	2.22s	seed 1	Ulan Bator wek siyê li pey pêşeng e.	
+h-ulan_bator/shelter	1.00	3.95s	seed 1	Ulan Bator li pişt yê pêş e, bêhna xwe diparêze.	
+h-ulan_bator/spent	1.00	3.21s	seed 1	Ulan Bator zû xerc kir, bêhna wî teng dibe!	
+h-ulan_bator/storms	1.00	1.48s	seed 1	Ulan Bator derket pêş!	
+h-ulan_bator/stumbles	1.00	2.14s	seed 1	Ulan Bator di destpêkê de terpilî!	
+h-ulan_bator/takes	1.00	1.42s	seed 1	Ulan Bator ket pêş!	
+h-ulan_bator/takes~1	1.00	2.56s	seed 1	Pêşeng guherî, Ulan Bator li pêş e!	
+h-ulan_bator/takes~2	1.00	2.10s	seed 1	Û Ulan Bator dizgîn girt dest!	
+h-ulan_bator/third	1.00	1.96s	seed 1	Di rêza sêyem de Ulan Bator.	
+h-ulan_bator/third_up	1.00	1.96s	seed 1	Ulan Bator derket rêza sêyem!	
+h-ulan_bator/third~1	1.00	2.88s	seed 1	Ulan Bator di rêza sêyem de li bendê ye.	
+h-ulan_bator/turns_first	1.00	2.81s	seed 1	Ulan Bator li pêş dikeve rêya dawî!	
+h-ulan_bator/whip	1.00	2.78s	seed 1	Ulan Bator bersiva qamçiyê da, difire!	
+h-ulan_bator/wide	1.00	3.06s	seed 1	Ulan Bator ji derve dizivire, rêya wî dirêj bû.	
+h-ulan_bator/wins	1.00	2.00s	seed 1	Ulan Bator bi ser dikeve! Ulan Bator!	
+h-ulan_bator/wins~1	1.00	2.34s	seed 1	Û Ulan Bator! Pêşbazî ya wî ye!	
+h-ulan_bator/wins~2	1.00	3.91s	seed 1	Ulan Bator! Ulan Bator! Yekem ew diçe ser xetê!	
+h-ulan_bator/won	1.00	1.86s	seed 1	Serketî Ulan Bator!	
+h-ulan_bator/won~1	1.00	1.95s	seed 1	Serketiyê îro Ulan Bator!	
+h-y-131-lmaba-15f-ar/alone	1.00	3.26s	seed 1	Yılmabaşar difire! Kes nikare bigihêjê!	
+h-y-131-lmaba-15f-ar/ask	1.00	1.22s	seed 1	Gelo Yılmabaşar?	
+h-y-131-lmaba-15f-ar/back	0.84	2.23s	seed 1	Yılmabaşar li paş e, lez nake.	
+h-y-131-lmaba-15f-ar/back~1	1.00	3.01s	seed 2	Yılmabaşar li paş e, hêza xwe diparêze.	
+h-y-131-lmaba-15f-ar/boxed	1.00	2.77s	seed 1	Yılmabaşar asê ma, li rêyekê digere.	
+h-y-131-lmaba-15f-ar/clear	0.83	2.11s	seed 1	Yılmabaşar ferqê zêde dike!	
+h-y-131-lmaba-15f-ar/comes	1.00	2.53s	seed 1	Yılmabaşar tê! Yılmabaşar tê!	
+h-y-131-lmaba-15f-ar/comes~1	1.00	2.05s	seed 1	Yılmabaşar wek bahozê tê!	
+h-y-131-lmaba-15f-ar/comes~2	1.00	2.81s	seed 1	Û Yılmabaşar! Yılmabaşar digihîje!	
+h-y-131-lmaba-15f-ar/danger	1.00	3.83s	seed 1	Yılmabaşar bêdeng nêzîk bû, çavê we lê be!	
+h-y-131-lmaba-15f-ar/digs_in	1.00	3.68s	seed 1	Yılmabaşar dîsa hêz girt, dev jê bernade!	
+h-y-131-lmaba-15f-ar/easy	1.00	2.48s	seed 2	Yılmabaşar li pêş e û pir rehet e.	
+h-y-131-lmaba-15f-ar/fades	1.00	2.63s	seed 1	Yılmabaşar westiya, li paş dimîne!	
+h-y-131-lmaba-15f-ar/fourth	1.00	1.75s	seed 1	Yılmabaşar li dû wan e.	
+h-y-131-lmaba-15f-ar/gains	1.00	3.26s	seed 1	Yılmabaşar nêzîkî pêşeng dibe, gav bi gav!	
+h-y-131-lmaba-15f-ar/holds	1.00	2.96s	seed 1	Yılmabaşar li ber xwe dide, bernade!	
+h-y-131-lmaba-15f-ar/holds~1	1.00	2.55s	seed 1	Yılmabaşar cihê xwe nade kesî!	
+h-y-131-lmaba-15f-ar/inside	1.00	1.43s	seed 1	Ji hundir Yılmabaşar tê!	
+h-y-131-lmaba-15f-ar/last_furlong	1.00	2.98s	seed 1	Yılmabaşar li pêş e, du sed metre ma!	
+h-y-131-lmaba-15f-ar/lead	0.90	1.53s	seed 1	Li pêş Yılmabaşar heye.	
+h-y-131-lmaba-15f-ar/lead~1	1.00	3.29s	seed 1	Yılmabaşar li pêş e, komê ew dikişîne.	
+h-y-131-lmaba-15f-ar/lead~2	1.00	1.95s	seed 1	Niha pêşengî ya Yılmabaşar e.	
+h-y-131-lmaba-15f-ar/meet	1.00	1.95s	seed 1	Li pêşberî we Yılmabaşar!	
+h-y-131-lmaba-15f-ar/meet~1	0.93	1.44s	seed 1	Niha jî Yılmabaşar.	
+h-y-131-lmaba-15f-ar/meet~2	1.00	1.22s	seed 1	Va ye Yılmabaşar!	
+h-y-131-lmaba-15f-ar/moves	1.00	1.65s	seed 1	Yılmabaşar êrîş kir!	
+h-y-131-lmaba-15f-ar/moves~1	1.00	2.27s	seed 1	Yılmabaşar leza xwe zêde kir!	
+h-y-131-lmaba-15f-ar/moves~2	1.00	1.96s	seed 1	Binêrin, Yılmabaşar liviya!	
+h-y-131-lmaba-15f-ar/or	1.00	1.57s	seed 1	An jî Yılmabaşar?	
+h-y-131-lmaba-15f-ar/outside	1.00	1.86s	seed 1	Ji derve Yılmabaşar tê!	
+h-y-131-lmaba-15f-ar/outside~1	1.00	2.25s	seed 1	Yılmabaşar ji derve difire tê!	
+h-y-131-lmaba-15f-ar/pace	1.00	2.33s	seed 1	Yılmabaşar lezê diyar dike.	
+h-y-131-lmaba-15f-ar/patient	0.87	4.02s	seed 1	Yılmabaşar bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-y-131-lmaba-15f-ar/place2	0.91	1.24s	seed 1	Duyem Yılmabaşar.	
+h-y-131-lmaba-15f-ar/place3	1.00	1.24s	seed 1	Sêyem Yılmabaşar.	
+h-y-131-lmaba-15f-ar/place4	1.00	1.20s	seed 1	Çarem Yılmabaşar.	
+h-y-131-lmaba-15f-ar/pressed	1.00	3.22s	seed 1	Yılmabaşar li pêş e, lê yên din li pey in!	
+h-y-131-lmaba-15f-ar/rail	0.83	2.85s	seed 1	Yılmabaşar li hundir e, ji rêya herî kurt diçe.	
+h-y-131-lmaba-15f-ar/second	1.00	1.75s	seed 1	Li pey wî Yılmabaşar.	
+h-y-131-lmaba-15f-ar/second_up	1.00	2.23s	seed 1	Yılmabaşar derket rêza duyem!	
+h-y-131-lmaba-15f-ar/second~1	1.00	2.31s	seed 1	Rêza duyem Yılmabaşar digire.	
+h-y-131-lmaba-15f-ar/second~2	1.00	2.78s	seed 1	Yılmabaşar wek siyê li pey pêşeng e.	
+h-y-131-lmaba-15f-ar/shelter	1.00	3.73s	seed 1	Yılmabaşar li pişt yê pêş e, bêhna xwe diparêze.	
+h-y-131-lmaba-15f-ar/spent	1.00	3.55s	seed 1	Yılmabaşar zû xerc kir, bêhna wî teng dibe!	
+h-y-131-lmaba-15f-ar/storms	1.00	1.90s	seed 1	Yılmabaşar derket pêş!	
+h-y-131-lmaba-15f-ar/stumbles	1.00	2.81s	seed 1	Yılmabaşar di destpêkê de terpilî!	
+h-y-131-lmaba-15f-ar/takes	1.00	1.80s	seed 1	Yılmabaşar ket pêş!	
+h-y-131-lmaba-15f-ar/takes~1	1.00	2.40s	seed 1	Pêşeng guherî, Yılmabaşar li pêş e!	
+h-y-131-lmaba-15f-ar/takes~2	1.00	2.10s	seed 1	Û Yılmabaşar dizgîn girt dest!	
+h-y-131-lmaba-15f-ar/third	1.00	2.00s	seed 1	Di rêza sêyem de Yılmabaşar.	
+h-y-131-lmaba-15f-ar/third_up	1.00	2.23s	seed 1	Yılmabaşar derket rêza sêyem!	
+h-y-131-lmaba-15f-ar/third~1	1.00	3.29s	seed 1	Yılmabaşar di rêza sêyem de li bendê ye.	
+h-y-131-lmaba-15f-ar/turns_first	1.00	2.32s	seed 1	Yılmabaşar li pêş dikeve rêya dawî!	
+h-y-131-lmaba-15f-ar/whip	1.00	2.96s	seed 1	Yılmabaşar bersiva qamçiyê da, difire!	
+h-y-131-lmaba-15f-ar/wide	1.00	3.54s	seed 1	Yılmabaşar ji derve dizivire, rêya wî dirêj bû.	
+h-y-131-lmaba-15f-ar/wins	1.00	2.72s	seed 1	Yılmabaşar bi ser dikeve! Yılmabaşar!	
+h-y-131-lmaba-15f-ar/wins~1	1.00	2.78s	seed 1	Û Yılmabaşar! Pêşbazî ya wî ye!	
+h-y-131-lmaba-15f-ar/wins~2	1.00	3.94s	seed 1	Yılmabaşar! Yılmabaşar! Yekem ew diçe ser xetê!	
+h-y-131-lmaba-15f-ar/won	1.00	1.63s	seed 1	Serketî Yılmabaşar!	
+h-y-131-lmaba-15f-ar/won~1	1.00	2.02s	seed 1	Serketiyê îro Yılmabaşar!	
 h-yavuzstar/alone	1.00	4.07s	seed 1	Yavuzstar difire! Kes nikare bigihêjê!	
 h-yavuzstar/ask	1.00	1.13s	seed 1	Gelo Yavuzstar?	
 h-yavuzstar/back	1.00	2.62s	seed 1	Yavuzstar li paş e, lez nake.	
@@ -718,6 +1438,66 @@ h-yavuzstar/wins~1	1.00	2.75s	seed 1	Û Yavuzstar! Pêşbazî ya wî ye!
 h-yavuzstar/wins~2	1.00	4.10s	seed 1	Yavuzstar! Yavuzstar! Yekem ew diçe ser xetê!	
 h-yavuzstar/won	0.99	1.38s	seed 1	Serketî Yavuzstar!	
 h-yavuzstar/won~1	1.00	1.85s	seed 1	Serketiyê îro Yavuzstar!	
+h-zafer_ate-15f-i/alone	1.00	3.40s	seed 1	Zafer Ateşi difire! Kes nikare bigihêjê!	
+h-zafer_ate-15f-i/ask	1.00	1.29s	seed 1	Gelo Zafer Ateşi?	
+h-zafer_ate-15f-i/back	1.00	2.19s	seed 1	Zafer Ateşi li paş e, lez nake.	
+h-zafer_ate-15f-i/back~1	1.00	2.84s	seed 1	Zafer Ateşi li paş e, hêza xwe diparêze.	
+h-zafer_ate-15f-i/boxed	1.00	2.56s	seed 1	Zafer Ateşi asê ma, li rêyekê digere.	
+h-zafer_ate-15f-i/clear	1.00	1.89s	seed 1	Zafer Ateşi ferqê zêde dike!	
+h-zafer_ate-15f-i/comes	1.00	2.46s	seed 1	Zafer Ateşi tê! Zafer Ateşi tê!	
+h-zafer_ate-15f-i/comes~1	1.00	1.97s	seed 1	Zafer Ateşi wek bahozê tê!	
+h-zafer_ate-15f-i/comes~2	1.00	3.08s	seed 1	Û Zafer Ateşi! Zafer Ateşi digihîje!	
+h-zafer_ate-15f-i/danger	1.00	3.16s	seed 1	Zafer Ateşi bêdeng nêzîk bû, çavê we lê be!	
+h-zafer_ate-15f-i/digs_in	1.00	3.08s	seed 1	Zafer Ateşi dîsa hêz girt, dev jê bernade!	
+h-zafer_ate-15f-i/easy	1.00	2.12s	seed 1	Zafer Ateşi li pêş e û pir rehet e.	
+h-zafer_ate-15f-i/fades	1.00	2.43s	seed 1	Zafer Ateşi westiya, li paş dimîne!	
+h-zafer_ate-15f-i/fourth	1.00	1.70s	seed 1	Zafer Ateşi li dû wan e.	
+h-zafer_ate-15f-i/gains	1.00	3.15s	seed 1	Zafer Ateşi nêzîkî pêşeng dibe, gav bi gav!	
+h-zafer_ate-15f-i/holds	1.00	2.52s	seed 1	Zafer Ateşi li ber xwe dide, bernade!	
+h-zafer_ate-15f-i/holds~1	1.00	2.35s	seed 1	Zafer Ateşi cihê xwe nade kesî!	
+h-zafer_ate-15f-i/inside	1.00	1.58s	seed 1	Ji hundir Zafer Ateşi tê!	
+h-zafer_ate-15f-i/last_furlong	1.00	2.47s	seed 1	Zafer Ateşi li pêş e, du sed metre ma!	
+h-zafer_ate-15f-i/lead	1.00	1.67s	seed 1	Li pêş Zafer Ateşi heye.	
+h-zafer_ate-15f-i/lead~1	1.00	2.90s	seed 1	Zafer Ateşi li pêş e, komê ew dikişîne.	
+h-zafer_ate-15f-i/lead~2	1.00	2.43s	seed 1	Niha pêşengî ya Zafer Ateşi e.	
+h-zafer_ate-15f-i/meet	1.00	2.12s	seed 1	Li pêşberî we Zafer Ateşi!	
+h-zafer_ate-15f-i/meet~1	0.95	1.34s	seed 1	Niha jî Zafer Ateşi.	
+h-zafer_ate-15f-i/meet~2	1.00	1.30s	seed 1	Va ye Zafer Ateşi!	
+h-zafer_ate-15f-i/moves	1.00	1.59s	seed 1	Zafer Ateşi êrîş kir!	
+h-zafer_ate-15f-i/moves~1	1.00	1.95s	seed 1	Zafer Ateşi leza xwe zêde kir!	
+h-zafer_ate-15f-i/moves~2	1.00	2.71s	seed 1	Binêrin, Zafer Ateşi liviya!	
+h-zafer_ate-15f-i/or	1.00	1.37s	seed 1	An jî Zafer Ateşi?	
+h-zafer_ate-15f-i/outside	1.00	1.70s	seed 1	Ji derve Zafer Ateşi tê!	
+h-zafer_ate-15f-i/outside~1	1.00	1.97s	seed 1	Zafer Ateşi ji derve difire tê!	
+h-zafer_ate-15f-i/pace	1.00	1.83s	seed 1	Zafer Ateşi lezê diyar dike.	
+h-zafer_ate-15f-i/patient	1.00	4.06s	seed 1	Zafer Ateşi bi sebir e, êrîşa xwe ji dawiyê re dihêle.	
+h-zafer_ate-15f-i/place2	1.00	1.30s	seed 1	Duyem Zafer Ateşi.	
+h-zafer_ate-15f-i/place3	1.00	1.37s	seed 1	Sêyem Zafer Ateşi.	
+h-zafer_ate-15f-i/place4	1.00	1.95s	seed 1	Çarem Zafer Ateşi.	
+h-zafer_ate-15f-i/pressed	1.00	2.77s	seed 1	Zafer Ateşi li pêş e, lê yên din li pey in!	
+h-zafer_ate-15f-i/rail	1.00	2.80s	seed 1	Zafer Ateşi li hundir e, ji rêya herî kurt diçe.	
+h-zafer_ate-15f-i/second	1.00	2.05s	seed 1	Li pey wî Zafer Ateşi.	
+h-zafer_ate-15f-i/second_up	1.00	2.07s	seed 1	Zafer Ateşi derket rêza duyem!	
+h-zafer_ate-15f-i/second~1	1.00	2.30s	seed 1	Rêza duyem Zafer Ateşi digire.	
+h-zafer_ate-15f-i/second~2	1.00	2.33s	seed 1	Zafer Ateşi wek siyê li pey pêşeng e.	
+h-zafer_ate-15f-i/shelter	1.00	3.72s	seed 1	Zafer Ateşi li pişt yê pêş e, bêhna xwe diparêze.	
+h-zafer_ate-15f-i/spent	1.00	3.06s	seed 1	Zafer Ateşi zû xerc kir, bêhna wî teng dibe!	
+h-zafer_ate-15f-i/storms	1.00	1.73s	seed 1	Zafer Ateşi derket pêş!	
+h-zafer_ate-15f-i/stumbles	1.00	2.34s	seed 1	Zafer Ateşi di destpêkê de terpilî!	
+h-zafer_ate-15f-i/takes	1.00	1.48s	seed 1	Zafer Ateşi ket pêş!	
+h-zafer_ate-15f-i/takes~1	1.00	2.60s	seed 1	Pêşeng guherî, Zafer Ateşi li pêş e!	
+h-zafer_ate-15f-i/takes~2	1.00	2.26s	seed 1	Û Zafer Ateşi dizgîn girt dest!	
+h-zafer_ate-15f-i/third	1.00	2.25s	seed 1	Di rêza sêyem de Zafer Ateşi.	
+h-zafer_ate-15f-i/third_up	1.00	2.13s	seed 1	Zafer Ateşi derket rêza sêyem!	
+h-zafer_ate-15f-i/third~1	1.00	2.76s	seed 1	Zafer Ateşi di rêza sêyem de li bendê ye.	
+h-zafer_ate-15f-i/turns_first	1.00	2.25s	seed 1	Zafer Ateşi li pêş dikeve rêya dawî!	
+h-zafer_ate-15f-i/whip	1.00	2.93s	seed 1	Zafer Ateşi bersiva qamçiyê da, difire!	
+h-zafer_ate-15f-i/wide	1.00	3.45s	seed 1	Zafer Ateşi ji derve dizivire, rêya wî dirêj bû.	
+h-zafer_ate-15f-i/wins	1.00	2.78s	seed 1	Zafer Ateşi bi ser dikeve! Zafer Ateşi!	
+h-zafer_ate-15f-i/wins~1	1.00	3.21s	seed 1	Û Zafer Ateşi! Pêşbazî ya wî ye!	
+h-zafer_ate-15f-i/wins~2	1.00	4.02s	seed 1	Zafer Ateşi! Zafer Ateşi! Yekem ew diçe ser xetê!	
+h-zafer_ate-15f-i/won	1.00	1.28s	seed 1	Serketî Zafer Ateşi!	
+h-zafer_ate-15f-i/won~1	1.00	2.34s	seed 1	Serketiyê îro Zafer Ateşi!	
 n1/alone	1.00	3.07s	seed 1	Hejmar yek difire! Kes nikare bigihêjê!	
 n1/ask	1.00	1.43s	seed 1	Gelo hejmar yek?	
 n1/back	0.95	1.90s	seed 1	Hejmar yek li paş e, lez nake.	
