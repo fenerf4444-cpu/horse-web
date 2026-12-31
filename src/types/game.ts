@@ -448,6 +448,14 @@ export interface StableCup { id: string; name: string; value: number }
 export interface StableLedgerEntry { week: number; text: string; amount: number }
 
 /** The career story; absent until its first horse is chosen. */
+export interface FarmState {
+  /** Each 0 to 100. */
+  roof: number;
+  clean: number;
+  store: number;
+  insured: boolean;
+}
+
 export interface StorySave {
   season: number;
   /** 1 to 12, 13 once the season is won. */
@@ -480,6 +488,8 @@ export interface StorySave {
   /** Cups in the cabinet; a sold one is gone. */
   cups: StableCup[];
   plan: PlanId;
+  /** How well the farm is kept, and whether it is insured. */
+  farm: FarmState;
   /** Latest first. */
   ledger: StableLedgerEntry[];
   /** What happened last week; `{at}` is the horse. */

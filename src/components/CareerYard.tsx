@@ -3,19 +3,19 @@ import { OnBack } from '../utils/backStack';
 import { ArrowLeft, Trophy } from 'lucide-react';
 import { isOwn } from '../data/ownHorse';
 import { findHorse } from '../data/stable';
-import { DRILLS, INJURIES, PlanId, PLANS } from '../data/yard';
+import { DRILLS, FARM_PARTS, FARM_POOR, FarmPart, INJURIES, INSURANCE_COVERS, INSURANCE_PREMIUM, PlanId, PLANS } from '../data/yard';
 import { playUiSound } from '../engine/AudioEngine';
 import {
   bankLimit, BANK_INTEREST, borrow, canDrill, careOf, checkCost, debtOf, drillCost, injuryRisk, loanStep, raceBill, raceShape, RACE_RISK, repay, resaleOf, restWeek, sellCup, sellHorse,
-  SHARK_INTEREST, SHARK_PATIENCE, total, train, treat, treatCost, vetCheck, weekBill,
+  SHARK_INTEREST, SHARK_PATIENCE, total, train, treat, treatCost, vetCheck, weekBill, insure, mishapChance, upkeep, upkeepCost,
 } from '../engine/careerStable';
-import { lira } from '../engine/careerStory';
+import { chapterOf, lira } from '../engine/careerStory';
 import { CareerSaveData, StorySave } from '../types/game';
 import { portraitOf } from './horsePortraits';
 import './careerYard.css';
 
-export type YardTab = 'care' | 'money' | 'cups';
-const TABS: [YardTab, string][] = [['care', 'Bakım'], ['money', 'Kasa'], ['cups', 'Kupalar']];
+export type YardTab = 'care' | 'farm' | 'money' | 'cups';
+const TABS: [YardTab, string][] = [['care', 'Bakım'], ['farm', 'Çiftlik'], ['money', 'Kasa'], ['cups', 'Kupalar']];
 const pct = (n: number) => `%${Math.round(n * 100)}`;
 export const shapeWord = (fit: number) => (fit >= 80 ? 'zirvede' : fit >= 60 ? 'iyi' : fit >= 40 ? 'orta' : 'düşük');
 export const tiredWord = (tired: number) => (tired >= 70 ? 'bitkin' : tired >= 45 ? 'yorgun' : tired >= 25 ? 'biraz yorgun' : 'dinç');
@@ -153,6 +153,31 @@ export const CareerYard: React.FC<CareerYardProps> = ({ save, story, horseId, ho
                       : <button type="button" className="cy-do clay-btn-cream clay-press" onClick={() => tap(() => setAsking(horseId))}>Sat</button>}
                 </>
               )}
+            </section>
+          </>
+        )}
+
+        {tab === 'farm' && (
+          <>
+            <section className="cy-card">
+              <h2>Çiftliğin hali</h2>
+              <p>Koşu kazanmak yetmez: bakımsız çiftlik atı yorar ve aksilik çağırır. Bu hafta aksilik ihtimali {pct(mishapChance(story))}.</p>
+              {(Object.keys(FARM_PARTS) as FarmPart[]).map((part) => (
+                <div key={part}>
+                  <Meter label={FARM_PARTS[part].name} value={story.farm[part]} word={pct(story.farm[part] / 100)} tone={story.farm[part] < FARM_POOR ? 'bad' : story.farm[part] < 60 ? 'tired' : 'fit'} />
+                  {story.farm[part] < FARM_POOR && <p className="cy-warn">{FARM_PARTS[part].poor}</p>}
+                  <button type="button" className="cy-do clay-btn-cream clay-press" disabled={story.farm[part] >= 100} onClick={() => act(upkeep(story, part), `${FARM_PARTS[part].name}: iş tamam.`)}>
+                    {FARM_PARTS[part].job}<small>{lira(upkeepCost(story, part))}</small>
+                  </button>
+                </div>
+              ))}
+            </section>
+            <section className="cy-card">
+              <h2>Sigorta</h2>
+              <p>Haftada {lira(Math.round(chapterOf(story).purse * INSURANCE_PREMIUM))}. Yangın, fırtına, hırsızlık gibi zararların {pct(INSURANCE_COVERS)} kadarını geri öder. Hastalığı ve cezayı karşılamaz.</p>
+              <button type="button" className={`cy-do clay-press ${story.farm.insured ? 'clay-btn-cream' : 'clay-btn-sky'}`} onClick={() => act(insure(story, !story.farm.insured), story.farm.insured ? 'Sigorta iptal edildi.' : 'Çiftlik sigortalandı.')}>
+                {story.farm.insured ? 'Sigortayı iptal et' : 'Sigorta yaptır'}
+              </button>
             </section>
           </>
         )}

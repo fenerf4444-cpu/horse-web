@@ -131,7 +131,15 @@ export class Announcer {
   /** Before the start, one horse at a time, with a remark on it if there is time for one. */
   introduce(h: HorseSimState, remark: PhraseId | null) {
     if (!this.enabled) return;
-    const presented: Sentence[] = [() => ({ pack: packOfNumber(numberOf(h)), key: STALL }), () => ({ pack: packOfHorse(nameOf(h)), key: 'meet' })];
+    // No two horses in a row are presented with the same words
+    const named = (): Clip | null => {
+      const keys = keysOfCall('meet');
+      const n = this.turn.get('meet') ?? Math.floor(Math.random() * keys.length);
+      this.turn.set('meet', n + 1);
+      const pack = packOfHorse(nameOf(h));
+      return keys.map((_, i) => ({ pack, key: keys[(n + i) % keys.length] })).find((c) => this.voice.has(c)) ?? { pack, key: 'meet' };
+    };
+    const presented: Sentence[] = [() => ({ pack: packOfNumber(numberOf(h)), key: STALL }), named];
     this.begin({ rank: START, says: [...presented, ...(remark ? [this.say(remark)] : [])] });
   }
 

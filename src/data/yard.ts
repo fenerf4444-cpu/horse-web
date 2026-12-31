@@ -34,3 +34,48 @@ export const WEEK_EVENTS: { text: string; money?: number; fit?: number; tired?: 
   { text: 'Rüzgâr ahıra uğrayıp özür diledi: geçen koşuda karşıdan esmiş. Gönül almak için bir zarf bıraktı.', money: 0.03 },
   { text: 'Havuçlar bir gecede bir metre büyümüş. {at} bunu doğal karşıladı.', fit: 4, tired: -8 },
 ];
+
+export type FarmPart = 'roof' | 'clean' | 'store';
+
+/** What has to be looked after on the farm. `wear` is lost every week, `gain` comes back with one job costing `cost`. */
+export const FARM_PARTS: Record<FarmPart, { name: string; job: string; wear: number; gain: number; cost: number; poor: string }> = {
+  roof: { name: 'Çatı ve bokslar', job: 'Onarım yaptır', wear: 6, gain: 40, cost: 0.035, poor: 'Çatı akıyor, at rahat uyuyamıyor: yorgunluk birikiyor.' },
+  clean: { name: 'Temizlik ve su', job: 'Temizlik ve ilaçlama', wear: 9, gain: 45, cost: 0.02, poor: 'Boks kirli, su bulanık: sakatlık ve hastalık riski yüksek.' },
+  store: { name: 'Ambar ve güvenlik', job: 'Kilit, çit ve bakım', wear: 8, gain: 45, cost: 0.025, poor: 'Ambar açıkta, yem bozuluyor: kondisyon düşüyor.' },
+};
+/** Under this a part of the farm starts to do harm. */
+export const FARM_POOR = 35;
+/** Share of the chapter's first prize, every week. */
+export const INSURANCE_PREMIUM = 0.008;
+/** How much of an insured loss comes back. */
+export const INSURANCE_COVERS = 0.7;
+
+/**
+ * Bad luck. It can strike any farm, but far more often one that is left alone: `part` is what invites it.
+ * `money` is a share of the chapter's first prize that is lost, `damage` is taken off the parts of the farm.
+ */
+export interface Mishap {
+  part: FarmPart;
+  text: string;
+  money?: number;
+  insured?: boolean;
+  damage?: Partial<Record<FarmPart, number>>;
+  fit?: number;
+  tired?: number;
+  honour?: number;
+  injury?: InjuryKind;
+}
+export const MISHAPS: Mishap[] = [
+  { part: 'roof', text: 'Gece fırtına çatının yarısını aldı. {at} sabaha kadar yağmur altında kaldı.', money: 0.04, insured: true, damage: { roof: 35 }, tired: 18 },
+  { part: 'roof', text: 'Kopan bir tahta boksa düştü. {at} ürküp ayağını duvara vurdu.', damage: { roof: 15 }, injury: 'muscle' },
+  { part: 'roof', text: 'Elektrik tesisatı kontak yaptı, samanlıkta yangın çıktı. Zor söndürdük.', money: 0.07, insured: true, damage: { roof: 30, store: 40 }, tired: 12 },
+  { part: 'roof', text: 'Boksun sürgüsü kırıldı. {at} gece kaçtı, sabah köy kahvesinin önünde bulundu.', tired: 20, honour: -4 },
+  { part: 'clean', text: 'Ahıra at nezlesi girdi. {at} öksürüyor, veteriner karantina dedi.', money: 0.03, fit: -22, tired: 15, damage: { clean: 20 } },
+  { part: 'clean', text: 'Su yalağına bir şeyler karışmış. {at} geceyi karın ağrısıyla geçirdi.', money: 0.02, fit: -15, tired: 20 },
+  { part: 'clean', text: 'Habersiz denetim geldi, ahırın halini beğenmedi. Ceza kesildi.', money: 0.05, honour: -6 },
+  { part: 'clean', text: 'Boksta unutulan paslı çivi tırnağa battı.', damage: { clean: 5 }, injury: 'hoof' },
+  { part: 'store', text: 'Gece hırsız girdi: iki eyer, bir çuval yulaf ve Elif’in termosu gitti.', money: 0.05, insured: true, damage: { store: 30 } },
+  { part: 'store', text: 'Ambarı fareler bastı, yemin yarısı küflendi.', money: 0.03, fit: -12, damage: { store: 30, clean: 10 } },
+  { part: 'store', text: 'Küflü balya karışmış. {at} iki gün yemine dokunmadı.', fit: -18, damage: { store: 10 } },
+  { part: 'store', text: 'Nakliye kamyonu yolda kaldı, yedek parça ve çekici parası bizden çıktı.', money: 0.03, insured: true, tired: 10 },
+];
