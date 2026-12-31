@@ -193,7 +193,7 @@ function getTemplate(): Template | null {
     ];
   });
   const bone = (n: string) => new THREE.Vector3(...data.bones[index[n]].h);
-  const neck = ([['neck1', 'neck2', 1.13, 1], ['neck2', 'neck3', 1.21, 0.965], ['neck3', 'head', 1.17, 0.95]] as const).map(([from, to, long, slim]) => ({
+  const neck = ([['neck1', 'neck2', 1.08, 1], ['neck2', 'neck3', 1.13, 1], ['neck3', 'head', 1.1, 0.98]] as const).map(([from, to, long, slim]) => ({
     bone: index[from], along: bone(to).sub(bone(from)).normalize(), long, slim,
   }));
   template = {

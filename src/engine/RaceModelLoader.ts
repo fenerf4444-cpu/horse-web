@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadCoatMaps } from './RaceMaterials';
 import modelUrl from '../assets/thoroughbred.bin?url';
 
 /**
@@ -98,7 +99,8 @@ export function loadRaceModels(): Promise<RaceModelData | null> {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.arrayBuffer();
     })
-    .then((b) => {
+    .then(async (b) => {
+      await loadCoatMaps();
       cached = parse(b);
       return cached;
     })
