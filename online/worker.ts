@@ -7,10 +7,9 @@ import { DurableObject } from 'cloudflare:workers';
 import { Dress, OWN_ID, readDress } from '../src/data/ownHorse';
 import { KEY_LENGTH, LEAGUE_RIDERS, pointsFor } from '../src/online/league';
 import {
-  CODE_LETTERS, COURSES, ClientMessage, FIELD_SIZE, HORSE_IDS, HorseReport, LOADING_SECONDS, Line, LineRefusal, Member, News, OLDEST_PROTOCOL, PROTOCOL, Placing, ROOM_CODE_LENGTH, RaceCard, ServerMessage,
+  CODE_LETTERS, COURSES, ClientMessage, FIELD_SIZE, HORSE_IDS, HorseReport, LOADING_SECONDS, Line, LineRefusal, Member, News, OLDEST_PROTOCOL, PROTOCOL, Placing, RIDEABLE_IDS, ROOM_CODE_LENGTH, RaceCard, ServerMessage,
   cleanCode, cleanName, cleanTitle, isCode,
 } from '../src/online/protocol';
-import { HORSES } from '../src/data/roster';
 import { formatRaceTime } from '../src/utils/timeFormat';
 import { cleanLine } from '../src/online/social';
 import { Google, googleReady, googleReturn, googleStart } from './google';
@@ -932,7 +931,7 @@ export class Room extends DurableObject<Env> {
 const clockOf = (seconds: number) => formatRaceTime(seconds).replace(' dk', '');
 const seatOf = (ws: WebSocket) => (ws.deserializeAttachment() as Seat | null) ?? null;
 /** Any horse of the stable, or a home-bred one that came along with its papers. */
-const canRide = (id: unknown, dress: Dress | undefined): id is string => HORSES.some((h) => h.id === id) || (id === OWN_ID && !!dress?.own);
+const canRide = (id: unknown, dress: Dress | undefined): id is string => RIDEABLE_IDS.includes(id as string) || (id === OWN_ID && !!dress?.own);
 /** There is one Karayel in a race, but everybody can bring a horse of their own. */
 const isTaken = (s: { horse: string }, horse: string) => horse !== OWN_ID && s.horse === horse;
 
