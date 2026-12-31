@@ -11,6 +11,7 @@ import { CameraDirector } from '../engine/CameraDirector';
 import { WindStreaks } from '../engine/environment/windStreaks';
 import { MOMENT_SEC, RideEvent, SHELTERED_SEC, DEEP_SEC } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
+import { GHOST_LAYER, GhostHorse } from '../engine/GhostHorse';
 import { Kickback, sprayOn } from '../engine/Kickback';
 import { CLIP_HEIGHT, CLIP_WIDTH, ClipCaption, FinishClip } from '../engine/FinishClip';
 import { RacePicture } from '../engine/RacePicture';
@@ -18,6 +19,7 @@ import { planFor, rememberPlan } from '../engine/racePlans';
 import { placesOf, plansFor } from '../engine/tactics';
 import { allOutFrom, breathDue, whipWorthIt } from '../engine/pacing';
 import { RaceController } from '../engine/RaceController';
+import { autoRider, joinStraight } from '../engine/firstRace';
 import { makeDare, RaceDare, settleDare } from '../engine/raceDare';
 import { BanterDirector } from '../engine/BanterDirector';
 import { skyFor } from '../engine/environment/atmosphere';
@@ -228,6 +230,8 @@ export interface RaceControllerHandle {
   skipPhoto: () => void;
   /** Straight on to the horses pulling up. */
   skipEncore: () => void;
+  /** Where the player's horse was through the race, for the ghost that is sent to friends. */
+  trail: () => [number, number][];
 }
 
 interface RaceCanvas3DProps {
@@ -444,6 +448,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         triggerRein: nothing,
         triggerStartGate: nothing,
         triggerSprint: nothing,
+        trail: () => [],
         beat: () => 0,
         gauge: () => null,
         setEasePace: nothing,
@@ -532,6 +537,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       waitForVisualCooldown: true,
     });
     sim.setPlan(planFor(sim.getPlayerHorse().profile));
+    if (raceConfig.firstRace) joinStraight(sim);
+    const autopilot = raceConfig.firstRace ? autoRider(sim) : null;
     simPhaseRef.current = sim.phase;
     const sceneBundle = buildRaceEnvironment({
       renderer,
@@ -547,7 +554,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     const camDirector = new CameraDirector();
     camDirector.mirrored = mirrored;
     camDirector.reducedMotion = settingsRef.current.reducedCameraMotion;
-    camDirector.mode = readCamera();
+    // The first race is seen from behind one's own horse, whatever camera a phone would otherwise start on
+    camDirector.mode = raceConfig.firstRace ? 'follow' : readCamera();
     cameraDirectorRef.current = camDirector;
     const streaks = new WindStreaks();
     sceneBundle.scene.add(streaks.mesh);
@@ -573,11 +581,18 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     const rigMap = rigs.byId;
     let stage: ReplayStage | null = null;
     let assetsReady = false;
+    /** The friend's run of the shared link, seen but not there. */
+    let ghostHorse: GhostHorse | null = null;
+    camera.layers.enable(GHOST_LAYER);
     void Promise.all([preloadHorseGlbModel(), sceneBundle.ready]).then(async () => {
       if (disposed) return;
       // The caller greets with the first picture, but nobody waits long for him
       await Promise.race([raceController.prepareVoice(settingsRef.current), new Promise((r) => setTimeout(r, 4000))]);
       if (disposed) return;
+      if (raceConfig.daily?.ghost) {
+        ghostHorse = new GhostHorse(sceneBundle.scene, raceConfig.daily.ghost, sim.track, sim.getPlayerHorse());
+        ghostHorse.prepare(renderer, camera);
+      }
       assetsReady = true;
       setLoading(false);
       lastTime = performance.now();
@@ -757,6 +772,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           }
         }
       },
+      trail: () => sim.trail,
       triggerSprint: (side) => {
         audio.ensureStarted();
         pendingSprintSideRef.current = side;
@@ -914,8 +930,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let duelTitle = '';
     let overtakeStreak = 0;
     let wireShotPlayed = false;
-    let breakShotPlayed = false;
-    let homeShotPlayed = false;
+    // The first race is joined with both already behind it
+    let breakShotPlayed = !!raceConfig.firstRace;
+    let homeShotPlayed = !!raceConfig.firstRace;
     let holdWireUntil = 0;
     let wireFlashSeq = 0;
     let playerHomeAt = 0;
@@ -952,7 +969,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     /** Breath spent per metre, smoothed over roughly a hundred metres. */
     let breathBurn = 0;
     let breathMark: { at: number; breath: number } | null = null;
-    let introRemaining = raceConfig.online || settingsRef.current.reducedCameraMotion || !settingsRef.current.cinematicOvertakes ? 0 : INTRO_SECONDS;
+    let introRemaining = raceConfig.online || raceConfig.firstRace || settingsRef.current.reducedCameraMotion || !settingsRef.current.cinematicOvertakes ? 0 : INTRO_SECONDS;
     let introShot = 0;
     let parade = introRemaining > 0 && !callbacksRef.current.tutorialHook ? Parade.of(view.horses, raceConfig.raceName, sim.track, raceConfig.distanceMeters) : null;
     let entry: GateEntry | null = null;
@@ -1325,6 +1342,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         elapsedTotal += dt;
 
         if (replayRef.current) {
+          ghostHorse?.hide();
           replayRef.current.frame(dt);
           if (encore === 'tape') {
             raceController.call(dt);
@@ -1445,7 +1463,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             view.mark();
             raceController.stepFixed(
               FIXED_DT,
-              input,
+              autopilot ? autopilot.ride(input) : input,
               camDirector
             );
             for (const kind of sim.events.rideEvents) {
@@ -1536,7 +1554,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             aim();
             camera.updateProjectionMatrix();
             rigs.draw(camera);
+            camera.layers.disable(GHOST_LAYER);
             renderer.render(sceneBundle.scene, camera);
+            camera.layers.enable(GHOST_LAYER);
             let url: string | undefined;
             try {
               url = snapshot(quality);
@@ -1711,6 +1731,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           boltAge = sinceBolt;
 
           camera.updateMatrixWorld();
+          ghostHorse?.update({
+            raceTimeSec: sim.raceTimeSec - FIXED_DT + accumulator, dt, camera, player, sink: sceneBundle.hoofSink,
+            on: sim.phase !== 'countdown' && !replayRef.current && !encore,
+          });
           if (banterOn()) {
             banter.update(dt, {
               racing: sim.phase === 'racing' && sim.raceTimeSec > 5 && !camDirector.activeShot,
@@ -2004,6 +2028,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       bubbles?.clear();
       names?.dispose();
       rigs.dispose();
+      ghostHorse?.dispose();
       replayRef.current = null;
       streaks.dispose();
       goggles.dispose();

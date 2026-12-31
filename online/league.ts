@@ -53,7 +53,19 @@ export class League extends DurableObject {
       CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, title TEXT NOT NULL, at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS members (rider TEXT NOT NULL, code TEXT NOT NULL, shown INTEGER NOT NULL, PRIMARY KEY (rider, code)) WITHOUT ROWID;
       CREATE INDEX IF NOT EXISTS belongs ON members (code);
+      CREATE TABLE IF NOT EXISTS tally (day TEXT NOT NULL, name TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, name)) WITHOUT ROWID;
     `);
+  }
+
+  /** One more of something players did, today. */
+  count(name: string) {
+    const day = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
+    this.sql.exec('INSERT INTO tally VALUES (?, ?, 1) ON CONFLICT (day, name) DO UPDATE SET n = n + 1', day, name);
+  }
+
+  /** The last month of counts. */
+  counts() {
+    return this.sql.exec<{ day: string; name: string; n: number }>("SELECT day, name, n FROM tally WHERE day >= date('now', '-30 days') ORDER BY day DESC, name").toArray();
   }
 
   /** The rider a phone belongs to. */
