@@ -26,11 +26,24 @@ interface Env extends Google, HallEnv {
 
 const ORIGINS = [/^https:\/\/([a-z0-9-]+\.)?(horsetjk|playhorsefun)\.pages\.dev$/, /^https?:\/\/localhost(:\d+)?$/, /^https?:\/\/127\.0\.0\.1(:\d+)?$/, /^capacitor:\/\/localhost$/];
 
+/** Everything that is counted; anything else sent here is dropped. */
+const COUNTED = new Set([
+  'open', 'open_new', 'back_d1', 'back_d7', 'first_offer', 'first_start', 'first_go', 'first_finish', 'first_skip',
+  'daily_start', 'daily_finish', 'daily_share', 'ghost_open', 'ghost_finish',
+  'left_title', 'left_hub', 'left_career', 'left_racing', 'left_daily', 'left_online', 'left_other',
+]);
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') ?? '';
     const known = ORIGINS.some((o) => o.test(origin));
+    if (url.pathname === '/olcum') {
+      if (request.method === 'GET') return Response.json(await env.LEAGUE.getByName('league').counts(), { headers: { 'Cache-Control': 'no-store' } });
+      const name = known && request.method === 'POST' && Number(request.headers.get('Content-Length')) < 40 ? await request.text() : '';
+      if (COUNTED.has(name)) await env.LEAGUE.getByName('league').count(name);
+      return new Response(null, { status: 204 });
+    }
     if (known && request.method === 'POST' && url.pathname.startsWith('/league/')) return league(request, env, url.pathname.slice(8), origin);
     if (request.method === 'GET' && url.pathname === '/google') return googleStart(url, env, ORIGINS);
     if (request.method === 'GET' && url.pathname === '/google/back') return googleReturn(url, env, ORIGINS);
