@@ -1,6 +1,7 @@
 import { isOwn, OWN_ID } from '../data/ownHorse';
 import { HORSES } from '../data/roster';
-import { CHAPTERS, HORSE_PRICES } from '../data/story';
+import { priceOf } from './horsePrice';
+import { CHAPTERS } from '../data/story';
 import { DRILLS, INJURIES, InjuryKind, PLANS, WEEK_EVENTS } from '../data/yard';
 import { HorseCare, StableLedgerEntry, StorySave } from '../types/game';
 
@@ -225,7 +226,7 @@ export function raceShape(s: StorySave, id: string): { breath: number; form: num
 
 /** What a dealer gives: less than the horse cost, more for a winner, a third less while it is hurt. */
 export function resaleOf(s: StorySave, id: string, wins: number): number {
-  const value = (HORSE_PRICES[id] ?? 0) * RESALE * (1 + Math.min(0.45, wins * 0.03));
+  const value = priceOf(id) * RESALE * (1 + Math.min(0.45, wins * 0.03));
   return round(value * (careOf(s, id).injury ? 0.65 : 1));
 }
 const without = (s: StorySave, id: string): StorySave => {
@@ -241,7 +242,7 @@ export function sellHorse(s: StorySave, id: string, wins: number): StorySave | n
   return note({ ...without(s, id), money: s.money + price, rightsUsed: s.rightsUsed - 1 }, `${nameOf(id)} satıldı`, price);
 }
 
-export const tradePrice = (s: StorySave, oldId: string, newId: string, wins: number) => (HORSE_PRICES[newId] ?? 1_000_000) - resaleOf(s, oldId, wins);
+export const tradePrice = (s: StorySave, oldId: string, newId: string, wins: number) => priceOf(newId) - resaleOf(s, oldId, wins);
 export function tradeHorse(s: StorySave, oldId: string, newId: string, wins: number): StorySave | null {
   const cost = tradePrice(s, oldId, newId, wins);
   if (!s.horses.includes(oldId) || isOwn(oldId) || s.horses.includes(newId) || s.money < cost) return null;

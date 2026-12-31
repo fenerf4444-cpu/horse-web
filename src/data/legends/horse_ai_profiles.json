@@ -3,12 +3,12 @@
  "horses": {
   "bold_pilot": {
    "running_style": "stalker",
-   "acceleration": 96,
+   "acceleration": 98,
    "maximum_speed": 99,
-   "stamina": 96,
+   "stamina": 98,
    "final_sprint": 100,
-   "pace_control": 94,
-   "cornering": 95,
+   "pace_control": 100,
+   "cornering": 97,
    "temperament": null,
    "jockey_response": null
   },
@@ -23,19 +23,123 @@
    "temperament": null,
    "jockey_response": null
   },
-  "dinyeper": null,
-  "trapper": null,
-  "karayel": null,
-  "nadas": null,
-  "popular_demand": null,
-  "ribella": null,
-  "yavuzstar": null,
-  "win_river_win": null,
-  "sabirli": null,
-  "inspector": null,
-  "devir": null,
-  "johny_guitar": null,
-  "airman": null,
+  "dinyeper": {
+   "maximum_speed": 97,
+   "stamina": 96,
+   "final_sprint": 96,
+   "acceleration": 94,
+   "cornering": 91,
+   "pace_control": 96,
+   "running_style": "versatile"
+  },
+  "trapper": {
+   "maximum_speed": 98,
+   "stamina": 99,
+   "final_sprint": 97,
+   "acceleration": 94,
+   "cornering": 94,
+   "pace_control": 99,
+   "running_style": "stalker"
+  },
+  "karayel": {
+   "maximum_speed": 99,
+   "stamina": 98,
+   "final_sprint": 98,
+   "acceleration": 96,
+   "cornering": 95,
+   "pace_control": 99,
+   "running_style": "versatile"
+  },
+  "nadas": {
+   "maximum_speed": 94,
+   "stamina": 96,
+   "final_sprint": 93,
+   "acceleration": 89,
+   "cornering": 89,
+   "pace_control": 95,
+   "running_style": "stalker"
+  },
+  "popular_demand": {
+   "maximum_speed": 96,
+   "stamina": 97,
+   "final_sprint": 96,
+   "acceleration": 91,
+   "cornering": 91,
+   "pace_control": 97,
+   "running_style": "stalker"
+  },
+  "ribella": {
+   "maximum_speed": 98,
+   "stamina": 96,
+   "final_sprint": 99,
+   "acceleration": 97,
+   "cornering": 96,
+   "pace_control": 97,
+   "running_style": "stalker"
+  },
+  "yavuzstar": {
+   "maximum_speed": 97,
+   "stamina": 97,
+   "final_sprint": 96,
+   "acceleration": 94,
+   "cornering": 93,
+   "pace_control": 97,
+   "running_style": "versatile"
+  },
+  "win_river_win": {
+   "maximum_speed": 97,
+   "stamina": 96,
+   "final_sprint": 95,
+   "acceleration": 96,
+   "cornering": 92,
+   "pace_control": 98,
+   "running_style": "front_runner"
+  },
+  "sabirli": {
+   "maximum_speed": 98,
+   "stamina": 94,
+   "final_sprint": 99,
+   "acceleration": 97,
+   "cornering": 95,
+   "pace_control": 94,
+   "running_style": "stalker"
+  },
+  "inspector": {
+   "maximum_speed": 95,
+   "stamina": 98,
+   "final_sprint": 96,
+   "acceleration": 91,
+   "cornering": 92,
+   "pace_control": 98,
+   "running_style": "versatile"
+  },
+  "devir": {
+   "maximum_speed": 96,
+   "stamina": 97,
+   "final_sprint": 95,
+   "acceleration": 91,
+   "cornering": 92,
+   "pace_control": 97,
+   "running_style": "stalker"
+  },
+  "johny_guitar": {
+   "maximum_speed": 97,
+   "stamina": 98,
+   "final_sprint": 96,
+   "acceleration": 93,
+   "cornering": 93,
+   "pace_control": 98,
+   "running_style": "versatile"
+  },
+  "airman": {
+   "maximum_speed": 95,
+   "stamina": 91,
+   "final_sprint": 94,
+   "acceleration": 94,
+   "cornering": 90,
+   "pace_control": 92,
+   "running_style": "versatile"
+  },
   "call_to_victory": {
    "running_style": "stalker",
    "acceleration": 93,
@@ -91,7 +195,15 @@
    "temperament": null,
    "jockey_response": null
   },
-  "kurtiniadis": null,
+  "kurtiniadis": {
+   "maximum_speed": 96,
+   "stamina": 97,
+   "final_sprint": 96,
+   "acceleration": 92,
+   "cornering": 93,
+   "pace_control": 98,
+   "running_style": "stalker"
+  },
   "fly_by_me": {
    "running_style": "sprinter",
    "acceleration": 98,
@@ -103,9 +215,33 @@
    "temperament": null,
    "jockey_response": null
   },
-  "graystorm": null,
-  "piano_sonata": null,
-  "hep_beraber": null,
+  "graystorm": {
+   "maximum_speed": 97,
+   "stamina": 94,
+   "final_sprint": 97,
+   "acceleration": 96,
+   "cornering": 94,
+   "pace_control": 95,
+   "running_style": "stalker"
+  },
+  "piano_sonata": {
+   "maximum_speed": 98,
+   "stamina": 99,
+   "final_sprint": 97,
+   "acceleration": 95,
+   "cornering": 94,
+   "pace_control": 99,
+   "running_style": "stalker"
+  },
+  "hep_beraber": {
+   "maximum_speed": 94,
+   "stamina": 94,
+   "final_sprint": 93,
+   "acceleration": 90,
+   "cornering": 89,
+   "pace_control": 94,
+   "running_style": "versatile"
+  },
   "powerman": {
    "running_style": "stayer",
    "acceleration": 76,
@@ -161,9 +297,33 @@
    "temperament": null,
    "jockey_response": null
   },
-  "kafkasli": null,
-  "yavuzhan": null,
-  "cas": null,
+  "kafkasli": {
+   "maximum_speed": 97,
+   "stamina": 100,
+   "final_sprint": 97,
+   "acceleration": 93,
+   "cornering": 94,
+   "pace_control": 100,
+   "running_style": "stalker"
+  },
+  "yavuzhan": {
+   "maximum_speed": 99,
+   "stamina": 100,
+   "final_sprint": 98,
+   "acceleration": 94,
+   "cornering": 95,
+   "pace_control": 100,
+   "running_style": "front_runner"
+  },
+  "cas": {
+   "maximum_speed": 98,
+   "stamina": 99,
+   "final_sprint": 97,
+   "acceleration": 94,
+   "cornering": 94,
+   "pace_control": 99,
+   "running_style": "stalker"
+  },
   "ayabakan": {
    "running_style": "versatile",
    "acceleration": 98,
@@ -175,8 +335,24 @@
    "temperament": null,
    "jockey_response": null
   },
-  "haberbatur": null,
-  "devirhan": null,
+  "haberbatur": {
+   "maximum_speed": 94,
+   "stamina": 99,
+   "final_sprint": 94,
+   "acceleration": 89,
+   "cornering": 90,
+   "pace_control": 98,
+   "running_style": "stalker"
+  },
+  "devirhan": {
+   "maximum_speed": 97,
+   "stamina": 99,
+   "final_sprint": 96,
+   "acceleration": 93,
+   "cornering": 92,
+   "pace_control": 99,
+   "running_style": "versatile"
+  },
   "yilmabasar": {
    "running_style": "stayer",
    "acceleration": 78,
@@ -188,19 +364,123 @@
    "temperament": null,
    "jockey_response": null
   },
-  "asemez": null,
-  "ucanoglu": null,
-  "ozgunhan": null,
-  "odin": null,
-  "toraman": null,
-  "minimo": null,
-  "volga_2": null,
-  "tunca": null,
-  "yelhan": null,
-  "timurhan": null,
-  "mirhat": null,
-  "tansel": null,
-  "bozdag": null,
+  "asemez": {
+   "maximum_speed": 95,
+   "stamina": 97,
+   "final_sprint": 94,
+   "acceleration": 91,
+   "cornering": 90,
+   "pace_control": 96,
+   "running_style": "stalker"
+  },
+  "ucanoglu": {
+   "maximum_speed": 96,
+   "stamina": 98,
+   "final_sprint": 96,
+   "acceleration": 94,
+   "cornering": 92,
+   "pace_control": 97,
+   "running_style": "front_runner"
+  },
+  "ozgunhan": {
+   "maximum_speed": 98,
+   "stamina": 99,
+   "final_sprint": 98,
+   "acceleration": 96,
+   "cornering": 95,
+   "pace_control": 99,
+   "running_style": "versatile"
+  },
+  "odin": {
+   "maximum_speed": 94,
+   "stamina": 96,
+   "final_sprint": 93,
+   "acceleration": 91,
+   "cornering": 89,
+   "pace_control": 95,
+   "running_style": "versatile"
+  },
+  "toraman": {
+   "maximum_speed": 93,
+   "stamina": 91,
+   "final_sprint": 92,
+   "acceleration": 90,
+   "cornering": 88,
+   "pace_control": 91,
+   "running_style": "stalker"
+  },
+  "minimo": {
+   "maximum_speed": 97,
+   "stamina": 97,
+   "final_sprint": 96,
+   "acceleration": 94,
+   "cornering": 93,
+   "pace_control": 98,
+   "running_style": "versatile"
+  },
+  "volga_2": {
+   "maximum_speed": 99,
+   "stamina": 100,
+   "final_sprint": 98,
+   "acceleration": 95,
+   "cornering": 96,
+   "pace_control": 100,
+   "running_style": "front_runner"
+  },
+  "tunca": {
+   "maximum_speed": 97,
+   "stamina": 99,
+   "final_sprint": 96,
+   "acceleration": 94,
+   "cornering": 94,
+   "pace_control": 99,
+   "running_style": "versatile"
+  },
+  "yelhan": {
+   "maximum_speed": 94,
+   "stamina": 97,
+   "final_sprint": 93,
+   "acceleration": 90,
+   "cornering": 90,
+   "pace_control": 96,
+   "running_style": "stalker"
+  },
+  "timurhan": {
+   "maximum_speed": 95,
+   "stamina": 97,
+   "final_sprint": 94,
+   "acceleration": 92,
+   "cornering": 91,
+   "pace_control": 96,
+   "running_style": "versatile"
+  },
+  "mirhat": {
+   "maximum_speed": 93,
+   "stamina": 96,
+   "final_sprint": 92,
+   "acceleration": 89,
+   "cornering": 89,
+   "pace_control": 94,
+   "running_style": "stalker"
+  },
+  "tansel": {
+   "maximum_speed": 94,
+   "stamina": 97,
+   "final_sprint": 93,
+   "acceleration": 90,
+   "cornering": 90,
+   "pace_control": 95,
+   "running_style": "versatile"
+  },
+  "bozdag": {
+   "maximum_speed": 94,
+   "stamina": 97,
+   "final_sprint": 93,
+   "acceleration": 91,
+   "cornering": 90,
+   "pace_control": 96,
+   "running_style": "stalker"
+  },
   "kardescan": {
    "running_style": "front_runner",
    "acceleration": 97,
@@ -223,7 +503,176 @@
    "temperament": null,
    "jockey_response": null
   },
-  "ozmen_bey": null,
-  "oguzboylu": null
+  "ozmen_bey": {
+   "maximum_speed": 95,
+   "stamina": 97,
+   "final_sprint": 94,
+   "acceleration": 92,
+   "cornering": 91,
+   "pace_control": 96,
+   "running_style": "versatile"
+  },
+  "oguzboylu": {
+   "maximum_speed": 97,
+   "stamina": 98,
+   "final_sprint": 97,
+   "acceleration": 95,
+   "cornering": 93,
+   "pace_control": 98,
+   "running_style": "versatile"
+  },
+  "son_of_cooger": {
+   "maximum_speed": 98,
+   "stamina": 95,
+   "final_sprint": 99,
+   "acceleration": 98,
+   "cornering": 95,
+   "pace_control": 97,
+   "running_style": "stalker"
+  },
+  "dragon_flame": {
+   "maximum_speed": 97,
+   "stamina": 98,
+   "final_sprint": 97,
+   "acceleration": 96,
+   "cornering": 93,
+   "pace_control": 98,
+   "running_style": "versatile"
+  },
+  "bay_nalcakan": {
+   "maximum_speed": 97,
+   "stamina": 98,
+   "final_sprint": 97,
+   "acceleration": 96,
+   "cornering": 94,
+   "pace_control": 98,
+   "running_style": "front_runner"
+  },
+  "dapper_man": {
+   "maximum_speed": 97,
+   "stamina": 94,
+   "final_sprint": 98,
+   "acceleration": 96,
+   "cornering": 93,
+   "pace_control": 96,
+   "running_style": "front_runner"
+  },
+  "charabanc": {
+   "maximum_speed": 96,
+   "stamina": 95,
+   "final_sprint": 97,
+   "acceleration": 95,
+   "cornering": 96,
+   "pace_control": 97,
+   "running_style": "stalker"
+  },
+  "cutha": {
+   "maximum_speed": 95,
+   "stamina": 96,
+   "final_sprint": 97,
+   "acceleration": 93,
+   "cornering": 92,
+   "pace_control": 96,
+   "running_style": "stalker"
+  },
+  "borrego": {
+   "maximum_speed": 96,
+   "stamina": 96,
+   "final_sprint": 97,
+   "acceleration": 94,
+   "cornering": 93,
+   "pace_control": 96,
+   "running_style": "versatile"
+  },
+  "al_tan": {
+   "maximum_speed": 97,
+   "stamina": 94,
+   "final_sprint": 96,
+   "acceleration": 95,
+   "cornering": 92,
+   "pace_control": 96,
+   "running_style": "front_runner"
+  },
+  "general_briella": {
+   "maximum_speed": 94,
+   "stamina": 97,
+   "final_sprint": 96,
+   "acceleration": 92,
+   "cornering": 94,
+   "pace_control": 97,
+   "running_style": "stalker"
+  },
+  "upamecano": {
+   "maximum_speed": 97,
+   "stamina": 96,
+   "final_sprint": 97,
+   "acceleration": 98,
+   "cornering": 94,
+   "pace_control": 97,
+   "running_style": "stalker"
+  },
+  "poetry_in_motion": {
+   "maximum_speed": 97,
+   "stamina": 94,
+   "final_sprint": 97,
+   "acceleration": 96,
+   "cornering": 95,
+   "pace_control": 96,
+   "running_style": "versatile"
+  },
+  "truely": {
+   "maximum_speed": 94,
+   "stamina": 98,
+   "final_sprint": 96,
+   "acceleration": 91,
+   "cornering": 94,
+   "pace_control": 98,
+   "running_style": "stalker"
+  },
+  "the_protecter": {
+   "maximum_speed": 97,
+   "stamina": 96,
+   "final_sprint": 96,
+   "acceleration": 94,
+   "cornering": 94,
+   "pace_control": 97,
+   "running_style": "versatile"
+  },
+  "caboose": {
+   "maximum_speed": 96,
+   "stamina": 94,
+   "final_sprint": 97,
+   "acceleration": 95,
+   "cornering": 94,
+   "pace_control": 96,
+   "running_style": "stalker"
+  },
+  "loco_sugar": {
+   "maximum_speed": 95,
+   "stamina": 93,
+   "final_sprint": 98,
+   "acceleration": 96,
+   "cornering": 94,
+   "pace_control": 95,
+   "running_style": "stalker"
+  },
+  "rattlesnake": {
+   "maximum_speed": 96,
+   "stamina": 78,
+   "final_sprint": 94,
+   "acceleration": 97,
+   "cornering": 91,
+   "pace_control": 88,
+   "running_style": "front_runner"
+  },
+  "whizbang": {
+   "maximum_speed": 96,
+   "stamina": 89,
+   "final_sprint": 98,
+   "acceleration": 97,
+   "cornering": 94,
+   "pace_control": 94,
+   "running_style": "stalker"
+  }
  }
 }

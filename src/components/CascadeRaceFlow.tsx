@@ -787,7 +787,7 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
             title="Atını seç"
             subtitle={raceContext.label}
             cta="Yarışa başla"
-            race={{ ...raceContext, seed: kuraSeed }}
+            race={{ ...raceContext, going: raceContext.trackCondition, seed: kuraSeed }}
             suitability={(horse) => suitabilities[horse.id]}
             onHorse={onSelectHorseOnly}
             onJockey={onSelectJockeyOnly}

@@ -95,3 +95,35 @@
 
 .hp-points { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
 .hp-points > b { font: italic 900 32px/0.95 var(--font-display); font-variant-numeric: tabular-nums; } .hp-points small { font-size: 16px; color: var(--ink-soft); }
+
+/* The table of who suits which course, over the whole picker. */
+.ht { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #f7faff; padding: max(10px, env(safe-area-inset-top)) 0 env(safe-area-inset-bottom); }
+.ht > header { display: flex; justify-content: space-between; align-items: center; padding: 0 14px 6px; }
+.ht > header b { font: italic 900 26px/1 var(--font-display); }
+.ht > header button { width: 46px; height: 46px; display: grid; place-items: center; }
+.ht-filters { display: grid; gap: 6px; padding: 0 14px 8px; border-bottom: 1px solid var(--line); }
+.ht-chips { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.ht-chips span { flex: 0 0 52px; font-size: 12.5px; font-weight: 800; color: var(--ink-soft); }
+.ht-chips button { flex: 1 0 auto; min-height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: #e3ecf9; font-size: 13px; font-weight: 700; }
+.ht-chips button[aria-checked='true'] { background: #14213d; color: #fff; }
+.ht ol { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 8px 14px; list-style: none; display: grid; gap: 7px; align-content: start; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.ht li button { width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border: 2px solid transparent; border-radius: 16px; background: #fff; box-shadow: 0 2px 8px rgba(9, 26, 60, 0.09); text-align: left; }
+.ht li button.top1 { background: linear-gradient(100deg, #ffe4a3, #fff8e6); }
+.ht li button.top2 { background: linear-gradient(100deg, #dfe6f1, #fbfcff); }
+.ht li button.top3 { background: linear-gradient(100deg, #f7d9c0, #fff7f1); }
+.ht li button[aria-pressed='true'] { border-color: #f59e0b; }
+.ht-no { flex: 0 0 22px; font: italic 900 20px/1 var(--font-display); text-align: center; color: var(--ink-soft); }
+.ht li img { flex: none; width: 56px; height: 56px; }
+.ht-who { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.ht-who b { display: flex; align-items: center; gap: 6px; font: italic 900 18px/1.05 var(--font-display); }
+.ht-who b i { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(20, 33, 61, 0.3); }
+.ht-why { display: flex; flex-wrap: wrap; gap: 4px; }
+.ht-why em { font-style: normal; font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
+.ht-why .good { background: #d3f3df; color: #0b5c33; }
+.ht-why .bad { background: #fbdcdc; color: #97211f; }
+.ht-bar { display: block; height: 6px; border-radius: 9px; background: #dce7f6; overflow: hidden; }
+.ht-bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #f7b23b, #ee7d16); }
+.ht-score { flex: none; display: grid; justify-items: center; font: italic 900 24px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.ht-score small { font: 700 10.5px var(--font-sans); color: var(--ink-soft); }
+.ht > p { margin: 0; padding: 6px 14px 8px; font-size: 11.5px; font-weight: 600; color: var(--ink-soft); }
+.hp-top .hp-table { display: flex; align-items: center; gap: 6px; margin-left: auto; flex: none; min-height: 46px; padding: 0 14px; font-weight: 800; }

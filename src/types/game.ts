@@ -133,6 +133,9 @@ export interface HorseProfile {
   idealRankRange: [number, number];
   preferredDistances: [number, number];
   preferredSurfaces: SurfaceType[];
+  /** How well it takes each ground and snow, out of 100; see data/aptitude. */
+  surfaceGrades?: Record<SurfaceType, number>;
+  snowTrack?: number;
   strengths: string[];
   weaknesses: string[];
   bio: string;

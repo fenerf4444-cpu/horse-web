@@ -3,3 +3,4 @@ tr en ku
 # Each town and its track, pace, gaps and traffic, one horse's way round and breath
 # More ways of naming a horse
 # The legends of the stable
+# The champions scored by the owner of the game

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Table } from 'lucide-react';
 import { JOCKEYS } from '../data/roster';
 import { stableHorses } from '../data/stable';
 import { signatureOf } from '../data/signatures';
@@ -11,8 +11,9 @@ import { PLANS, plansFor } from '../engine/tactics';
 import { horsePoints, outOf100 } from '../engine/raceRating';
 import { applyUpgradesToStats } from '../engine/RaceSimulationEngine';
 import { getHorseUpgrades } from '../engine/SaveGameManager';
-import { CareerSaveData, HorseBaseStats, HorseProfile, RunningStyle, SurfaceType } from '../types/game';
+import { CareerSaveData, HorseBaseStats, HorseProfile, RunningStyle, SurfaceType, TrackConditionType, WeatherType } from '../types/game';
 import { portraitOf } from './horsePortraits';
+import { HorseTable } from './HorseTable';
 import './horsePicker.css';
 
 export type Suitability = { tone: 'good' | 'mid' | 'bad'; label: string };
@@ -26,7 +27,7 @@ interface HorsePickerProps {
   subtitle: string;
   cta: string;
   /** The race being entered; without it the horse is judged on its own. */
-  race?: { surface: SurfaceType; distanceMeters: number; /** Of the race itself: the mood of the day follows from it. */ seed?: number };
+  race?: { surface: SurfaceType; distanceMeters: number; /** Of the race itself: the mood of the day follows from it. */ seed?: number; weather?: WeatherType; going?: TrackConditionType };
   suitability?: (horse: HorseProfile) => Suitability;
   onHorse: (id: string) => void;
   onJockey: (id: string) => void;
@@ -65,6 +66,7 @@ export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
   const index = Math.max(0, horses.findIndex((h) => h.id === props.horseId));
   const horse = horses[index];
   const [, planChanged] = useState(0);
+  const [table, setTable] = useState(false);
   const plan = planFor(horse);
   const day = race?.seed === undefined ? null : dayForm({ ...race, seed: race.seed }, horse);
   const stats = applyUpgradesToStats(horse.stats, getHorseUpgrades(save, horse.id), save.highestUnlockedStage);
@@ -81,6 +83,8 @@ export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
   };
   const pickRef = useRef(pick);
   pickRef.current = pick;
+  const tableRef = useRef(table);
+  tableRef.current = table;
   const indexRef = useRef(index);
   indexRef.current = index;
 
@@ -88,7 +92,7 @@ export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'ArrowLeft') pickRef.current(indexRef.current - 1);
       else if (e.code === 'ArrowRight') pickRef.current(indexRef.current + 1);
-      else if (e.code === 'Escape') onBack();
+      else if (e.code === 'Escape') (tableRef.current ? setTable(false) : onBack());
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -115,6 +119,9 @@ export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
           <b>{props.title}</b>
           <span>{props.subtitle}</span>
         </div>
+        <button type="button" className="hp-table clay-btn-amber clay-press" onClick={() => { playUiSound('tab', masterVolume, false); setTable(true); }}>
+          <Table size={18} /> Tablo
+        </button>
       </header>
 
       <div className="hp-stage">
@@ -240,6 +247,8 @@ export const HorsePicker: React.FC<HorsePickerProps> = (props) => {
           </div>
         </div>
       </section>
+
+      {table && <HorseTable horses={horses} horseId={horse.id} race={race} onClose={() => setTable(false)} onPick={(id) => { playUiSound('tab', masterVolume, false); props.onHorse(id); setTable(false); }} />}
 
       <div className="hp-cta">
         <button type="button" className="clay-btn-amber clay-press" onClick={props.onConfirm}>

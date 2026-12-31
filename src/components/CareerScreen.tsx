@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { OnBack } from '../utils/backStack';
 import { ArrowLeft, Check, ChevronRight, Dumbbell, HeartPulse, Lock, Plus } from 'lucide-react';
 import { HIPPODROMES, HORSES, JOCKEYS } from '../data/roster';
+import { HORSE_PRICES } from '../data/story';
 import { OWN_ID } from '../data/ownHorse';
 import { findHorse } from '../data/stable';
 import { CHAPTERS, NEW_HORSE, PROLOGUE, StoryLine, StoryOption, TWIST_TEXT } from '../data/story';
@@ -90,7 +91,7 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
   const debt = debtOf(story);
   const winsOf = (id: string) => save.horseRecords[id]?.wins ?? 0;
   const closeMarket = () => { playUiSound('back', masterVolume, false); setMarket(false); setAsking(null); setTrading(null); };
-  const collected = HORSES.every((h) => story.horses.includes(h.id));
+  const collected = Object.keys(HORSE_PRICES).every((id) => story.horses.includes(id));
 
   const race = () => {
     if (care.injury) return;
