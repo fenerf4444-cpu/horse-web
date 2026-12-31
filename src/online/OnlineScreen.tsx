@@ -3,7 +3,7 @@ import { ArrowLeft, BellRing, Check, ChevronLeft, ChevronRight, Copy, Crown, Doo
 import { Share } from '@capacitor/share';
 import { portraitOf } from '../components/horsePortraits';
 import { ShareCard } from '../components/ShareCard';
-import { Dress, isOwn, onlineHorseId } from '../data/ownHorse';
+import { Dress, isOwn } from '../data/ownHorse';
 import { HIPPODROMES, HORSES } from '../data/roster';
 import { findHorse, horseName, stableHorses, trainingFor } from '../data/stable';
 import { WEATHER_NAMES } from '../data/weather';
@@ -53,8 +53,7 @@ interface OnlineScreenProps {
   onMyHorse: () => void;
 }
 
-export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId: chosen, dress, masterVolume, invitation, called, onCalledIn, ticket, onTicketUsed, onHorse, onBack, onMyHorse }) => {
-  const horseId = onlineHorseId(chosen);
+export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, masterVolume, invitation, called, onCalledIn, ticket, onTicketUsed, onHorse, onBack, onMyHorse }) => {
   const view = useSyncExternalStore(online.subscribe, online.snapshot);
   const place = useSyncExternalStore(hall.subscribe, hall.snapshot);
   const [tab, setTab] = useState<Tab>(lastTab);
@@ -403,8 +402,8 @@ const Lobby: React.FC<{ room: Room; lost: boolean; taken: number; view: RoomView
   const course = COURSES[room.course];
   const hippodrome = HIPPODROMES.find((h) => h.id === course.hippodrome);
   const horse = findHorse(me?.horse) ?? HORSES[0];
-  // The room server only takes the horses it knows by name; the legends stay out of online races for now
-  const horses = stableHorses().filter((h) => isOwn(h.id) || (HORSE_IDS as readonly string[]).includes(h.id));
+  // A room server from before only takes the first dozen by name
+  const horses = stableHorses().filter((h) => room.stable || isOwn(h.id) || (HORSE_IDS as readonly string[]).includes(h.id));
   const record = book?.members.filter((m) => m.bests[room.course] !== undefined).sort((a, b) => a.bests[room.course] - b.bests[room.course])[0];
   const left = room.leavesAt === null ? 0 : Math.max(0, Math.ceil((room.leavesAt - now) / 1000));
   const spare = FIELD_SIZE - room.players.length;

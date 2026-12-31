@@ -11,11 +11,16 @@ import {
   WeatherType,
 } from '../types/game';
 import calmUrl from '../assets/audio/calm.mp3?url';
+import themeUrl from '../assets/audio/menu_theme.mp3?url';
 import { GallopRunner, LOOP_PAD, RaceSamples, loadAudio } from './RaceSamples';
 import { analyzeRacePerformance } from './AnalysisEngine';
 
 /** Overall loudness of the race sounds at full volume. */
 const SFX_LEVEL = 0.8;
+/** The recorded menu theme against the orchestra that is played live, so the two sound equally loud. */
+const THEME_LEVEL = 1.5;
+/** Bars the orchestra plays before the recorded theme comes round again. */
+const SYNTH_BARS = 16;
 /** Length of the piano loop written by tools/audio/build.py. */
 const CALM_SEC = 32;
 
@@ -1404,6 +1409,12 @@ export class MenuMusicEngine {
   private masterVolume = 0.8;
   private mood: 'intro' | 'title' | 'hub' | 'map' | 'stable' | 'training' | 'results' = 'title';
   private chordIndex = 0;
+  /** The menu takes turns: the recorded theme first, then the orchestra, and round again. */
+  private turn: 'theme' | 'orchestra' = 'theme';
+  private theme: AudioBufferSourceNode | null = null;
+  private themeGain: GainNode | null = null;
+  private themeBuffer: Promise<AudioBuffer | null> | null = null;
+  private barsLeft = SYNTH_BARS;
 
   // Heroic D-minor / F-major cinematic stadium chord cycle (4-bar dramatic progression)
   private readonly progression: {
@@ -1665,6 +1676,13 @@ export class MenuMusicEngine {
       this.compressor.connect(this.masterGain);
       this.masterGain.connect(this.ctx.destination);
 
+      // A finished recording needs neither the hall echo nor the filter of the live orchestra
+      this.themeGain = this.ctx.createGain();
+      this.themeGain.gain.value = THEME_LEVEL;
+      this.themeGain.connect(this.masterGain);
+      this.theme = null;
+      this.themeBuffer = null;
+
       // Build soft filtered noise buffer for orchestral cymbal/air swells & timpani transient
       const sampleRate = this.ctx.sampleRate;
       const len = Math.floor(sampleRate * 2.0);
@@ -1685,19 +1703,69 @@ export class MenuMusicEngine {
     if (!this.active || this.masterVolume <= 0.01) return 0.0001;
     const moodMult =
       this.mood === 'title'
-        ? 0.36
+        ? 0.27
         : this.mood === 'intro'
-          ? 0.38
+          ? 0.28
           : this.mood === 'results'
-            ? 0.32
+            ? 0.24
             : this.mood === 'map'
-              ? 0.30
+              ? 0.23
               : this.mood === 'training'
-                ? 0.29
+                ? 0.22
                 : this.mood === 'stable'
-                  ? 0.26
-                  : 0.28;
+                  ? 0.20
+                  : 0.21;
     return moodMult * this.masterVolume;
+  }
+
+  private stopTheme() {
+    const src = this.theme;
+    if (!src || !this.ctx) return;
+    this.theme = null;
+    src.onended = null;
+    // The gain of the whole menu is fading out by then
+    src.stop(this.ctx.currentTime + 0.9);
+  }
+
+  private playTheme() {
+    const ctx = this.ctx;
+    if (!ctx || this.theme) return;
+    this.themeBuffer ??= loadAudio(ctx, themeUrl);
+    void this.themeBuffer.then((buffer) => {
+      if (this.theme || this.turn !== 'theme' || !this.active || this.mood === 'results' || this.timerId === null) return;
+      if (!buffer || !this.themeGain) {
+        // Without the recording the orchestra plays on its own
+        this.turn = 'orchestra';
+        this.barsLeft = SYNTH_BARS;
+        return;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(this.themeGain);
+      src.onended = () => {
+        this.theme = null;
+        this.turn = 'orchestra';
+        this.barsLeft = SYNTH_BARS;
+      };
+      src.start();
+      this.theme = src;
+    });
+  }
+
+  /** One step of the menu music, every bar. */
+  private tick() {
+    if (!this.active || !this.ctx || this.ctx.state !== 'running') return;
+    if (this.mood === 'results') {
+      this.stopTheme();
+      return;
+    }
+    if (this.turn === 'theme') {
+      this.playTheme();
+      return;
+    }
+    this.triggerCinematicBar();
+    this.barsLeft -= 1;
+    if (this.barsLeft <= 0) this.turn = 'theme';
   }
 
   public isRunning(): boolean {
@@ -1714,6 +1782,7 @@ export class MenuMusicEngine {
     }
     this.mood = mood;
     this.updateCalm();
+    if (mood === 'results') this.stopTheme();
     if (this.ctx && this.filterNode && this.masterGain && this.active && this.ctx.state === 'running') {
       const targetCutoff =
         mood === 'stable' ? 2250 : mood === 'training' ? 4000 : mood === 'map' ? 3600 : 3400;
@@ -1843,6 +1912,10 @@ export class MenuMusicEngine {
       if (this.timerId !== null) {
         window.clearInterval(this.timerId);
         this.timerId = null;
+        // The next visit to the menu opens with the other music
+        this.turn = this.turn === 'theme' ? 'orchestra' : 'theme';
+        this.barsLeft = SYNTH_BARS;
+        this.stopTheme();
       }
       return;
     }
@@ -1850,6 +1923,7 @@ export class MenuMusicEngine {
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) return;
     this.updateCalm();
+    if (this.mood === 'results') this.stopTheme();
     this.masterGain.gain.setTargetAtTime(this.getTargetGain(), ctx.currentTime, 0.45);
     if (ctx.state === 'running') {
       this.startLoop();
@@ -1868,11 +1942,8 @@ export class MenuMusicEngine {
 
   private startLoop() {
     if (this.timerId !== null) return;
-    this.triggerCinematicBar();
-    this.timerId = window.setInterval(() => {
-      if (!this.active || !this.ctx || this.ctx.state !== 'running') return;
-      this.triggerCinematicBar();
-    }, 2800);
+    this.timerId = window.setInterval(() => this.tick(), 2800);
+    this.tick();
   }
 
   private triggerTimpani(time: number, accent = 1.0) {

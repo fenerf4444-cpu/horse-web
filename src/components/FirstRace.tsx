@@ -24,12 +24,11 @@ interface HudProps {
   controllerRef: React.MutableRefObject<RaceControllerHandle | null>;
   onPause: () => void;
   onCareer: () => void;
-  onDaily: () => void;
   onMenu: () => void;
 }
 
 /** The whole screen of the first race: place, metres left and the one button. */
-export function FirstRaceHud({ hud, controllerRef, onPause, onCareer, onDaily, onMenu }: HudProps) {
+export function FirstRaceHud({ hud, controllerRef, onPause, onCareer, onMenu }: HudProps) {
   const [gone, setGone] = useState(false);
   const [over, setOver] = useState(false);
   const home = hud.phase === 'cooldown' || hud.phase === 'finished';
@@ -58,7 +57,6 @@ export function FirstRaceHud({ hud, controllerRef, onPause, onCareer, onDaily, o
             {won ? 'Sırada kendi atın ve kendi hikâyen var.' : 'Bir dahakine biraz daha erken ya da geç bas. Sırada kendi hikâyen var.'}
           </p>
           <button type="button" onClick={onCareer} className="min-h-[52px] clay-cushion-amber font-extrabold text-base">Kariyere başla</button>
-          <button type="button" onClick={onDaily} className="min-h-[48px] clay-btn-emerald clay-press font-extrabold text-sm">Günün Koşusu</button>
           <button type="button" onClick={onMenu} className="min-h-[44px] clay-btn-cream clay-press font-extrabold text-sm">Ana menü</button>
         </div>
       </div>

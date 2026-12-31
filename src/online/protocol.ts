@@ -142,7 +142,7 @@ export type ClientMessage =
   | { t: 'again' };
 
 export type ServerMessage =
-  | { t: 'room'; you: number; open: boolean; /** What friends type in; for an open race the slot and table to come back to. */ code: string; owner: number; course: number; leavesAt: number | null; racing: boolean; players: RoomPlayer[] }
+  | { t: 'room'; you: number; open: boolean; /** What friends type in; for an open race the slot and table to come back to. */ code: string; owner: number; course: number; leavesAt: number | null; racing: boolean; players: RoomPlayer[]; /** This server takes every horse of the roster, not only HORSE_IDS. */ stable?: true }
   | { t: 'go'; now: number; pacer: number; gone: number[]; race: RaceCard }
   | { t: 'clock'; c: number; now: number }
   | { t: 's'; r: number; c: number; h: HorseReport[] }

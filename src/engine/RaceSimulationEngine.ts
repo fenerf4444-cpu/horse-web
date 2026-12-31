@@ -1,4 +1,3 @@
-import { GHOST_STEP } from './ghost';
 import { WALK_STRIDE_METERS } from './walkGait';
 import { courseDragKmh } from '../data/aptitude';
 import { horsePoints } from './raceRating';
@@ -51,7 +50,6 @@ import { dayKmh, drawDay, drawStory, jumpOf, partKmh, RaceStory, shapeEffort, sh
 import { guide, placesOf, plansFor } from './tactics';
 import { TjkComputedRunner, TjkRaceEntry, TjkSaveState } from '../types/tjk';
 
-import type { Ghost } from './ghost';
 
 export interface RaceConfig {
   mode: 'career' | 'free' | 'scenario' | 'tjk_live';
@@ -104,8 +102,6 @@ export interface RaceConfig {
   jockeyRatingBefore?: number;
   /** A new player's first race: joined at the head of the straight, the game riding all but the attack. */
   firstRace?: boolean;
-  /** The race of the day, with the run of a friend to beat, if one was sent. Only a counted ride is kept. */
-  daily?: { day: number; ghost: Ghost | null; counts: boolean };
   /** Set when other people ride in this race over the internet. */
   online?: RaceLink;
   tjkMeta?: {
@@ -420,13 +416,6 @@ export class RaceSimulationEngine {
     rideEvents: [],
     hoofEvents: [],
   };
-
-  /** Where the player's horse was, every GHOST_STEP seconds; kept for the race of the day. */
-  public readonly trail: [number, number][] = [];
-  private keepTrail() {
-    const p = this.getPlayerHorse();
-    if (!p.finished && this.raceTimeSec >= this.trail.length * GHOST_STEP) this.trail.push([p.distance, p.lane]);
-  }
 
   constructor(config: RaceConfig) {
     const runners = config.customField?.length ?? config.opponentCount + 1;
@@ -1073,7 +1062,6 @@ export class RaceSimulationEngine {
     }
 
     this.raceTimeSec += dt;
-    if (this.config.daily) this.keepTrail();
     this.updateDynamicWeather(dt);
 
     if (this.playerContactFlashTimer > 0) {
