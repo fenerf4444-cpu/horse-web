@@ -4,6 +4,7 @@
  * and what nobody knows stays null: a horse of unknown colour only looks bay, and the screen says that it is not known.
  */
 import type { HorseProfile, HorseSilks, JockeyProfile, RunningStyle, SurfaceType } from '../types/game';
+import { goingFigures } from './aptitude';
 import ai from './legends/horse_ai_profiles.json';
 import distance from './legends/horse_distance_profiles.json';
 import silks from './legends/horse_silks.json';
@@ -45,13 +46,17 @@ function rated(id: Id, base: HorseProfile): HorseProfile {
   const best = (Object.keys(s) as SurfaceType[]).sort((x, y) => s[y] - s[x]);
   const coat = COATS[physical[id].coat_color as keyof typeof COATS];
   const style = STYLES[a.running_style];
+  const stats = { speed: a.maximum_speed, stamina: a.stamina, sprint: a.final_sprint, acceleration: a.acceleration, cornering: a.cornering, wetTrack: 0 };
+  const going = goingFigures(id, stats, s.dirt >= 90);
   return {
     ...base,
     style,
     idealRankRange: PLACES[style],
     preferredDistances: [d.optimal_distance_min, d.optimal_distance_max],
     preferredSurfaces: best.filter((x, i) => i === 0 || s[x] >= 85),
-    stats: { speed: a.maximum_speed, stamina: a.stamina, sprint: a.final_sprint, acceleration: a.acceleration, cornering: a.cornering, wetTrack: base.stats.wetTrack },
+    stats: { ...stats, wetTrack: going.wet },
+    snowTrack: going.snow,
+    surfaceGrades: s,
     traits: {
       ...base.traits,
       startReaction: a.acceleration - 4, rhythmSkill: a.pace_control, jockeySync: a.pace_control - 1,
@@ -82,7 +87,6 @@ function fresh(h: Legend): HorseProfile {
     strengths: [], weaknesses: [],
     bio: `Türk yarış tarihinden safkan ${arab ? 'Arap' : 'İngiliz'}. ${facts.length ? `${facts.join(', ')}.` : ''} Oyundaki puanları tahminidir.`.replace('  ', ' '),
     careerHighlights: h.historical_achievements,
-    // The profiles say nothing about wet ground, so every legend takes it the same, middling way
     stats: { speed: 90, stamina: 90, sprint: 90, acceleration: 90, cornering: 90, wetTrack: 84 },
     traits: { startReaction: 86, rhythmSkill: 90, jockeySync: 90, competitiveness: 93, crowdComposure: 90, finalStretch: 90, sprintRecovery: 90, speedRetention: 90 },
     morphology: arab

@@ -33,19 +33,214 @@
     "2800": 98
    }
   },
-  "dinyeper": null,
-  "trapper": null,
-  "karayel": null,
-  "nadas": null,
-  "popular_demand": null,
-  "ribella": null,
-  "yavuzstar": null,
-  "win_river_win": null,
-  "sabirli": null,
-  "inspector": null,
-  "devir": null,
-  "johny_guitar": null,
-  "airman": null,
+  "dinyeper": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "trapper": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "karayel": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "nadas": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "popular_demand": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "ribella": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 43,
+    "1200": 57,
+    "1400": 71,
+    "1600": 100,
+    "1800": 100,
+    "2000": 100,
+    "2200": 71,
+    "2400": 57,
+    "2600": 43,
+    "2800": 30
+   }
+  },
+  "yavuzstar": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "win_river_win": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 2000,
+   "distance_adaptation": {
+    "1000": 56,
+    "1200": 69,
+    "1400": 81,
+    "1600": 100,
+    "1800": 100,
+    "2000": 81,
+    "2200": 69,
+    "2400": 56,
+    "2600": 44,
+    "2800": 31
+   }
+  },
+  "sabirli": {
+   "optimal_distance_min": 1200,
+   "optimal_distance_max": 1800,
+   "distance_adaptation": {
+    "1000": 64,
+    "1200": 79,
+    "1400": 100,
+    "1600": 100,
+    "1800": 79,
+    "2000": 64,
+    "2200": 50,
+    "2400": 36,
+    "2600": 30,
+    "2800": 30
+   }
+  },
+  "inspector": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "devir": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "johny_guitar": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "airman": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 2000,
+   "distance_adaptation": {
+    "1000": 50,
+    "1200": 64,
+    "1400": 79,
+    "1600": 100,
+    "1800": 100,
+    "2000": 79,
+    "2200": 64,
+    "2400": 50,
+    "2600": 36,
+    "2800": 30
+   }
+  },
   "call_to_victory": {
    "optimal_distance_min": 1600,
    "optimal_distance_max": 2000,
@@ -126,7 +321,22 @@
     "2800": 74
    }
   },
-  "kurtiniadis": null,
+  "kurtiniadis": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
   "fly_by_me": {
    "optimal_distance_min": 1400,
    "optimal_distance_max": 1800,
@@ -143,9 +353,54 @@
     "2800": 35
    }
   },
-  "graystorm": null,
-  "piano_sonata": null,
-  "hep_beraber": null,
+  "graystorm": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 30,
+    "1200": 43,
+    "1400": 57,
+    "1600": 71,
+    "1800": 100,
+    "2000": 100,
+    "2200": 100,
+    "2400": 71,
+    "2600": 57,
+    "2800": 43
+   }
+  },
+  "piano_sonata": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "hep_beraber": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 44,
+    "1200": 56,
+    "1400": 69,
+    "1600": 81,
+    "1800": 100,
+    "2000": 100,
+    "2200": 81,
+    "2400": 69,
+    "2600": 56,
+    "2800": 44
+   }
+  },
   "powerman": {
    "optimal_distance_min": 2000,
    "optimal_distance_max": 2400,
@@ -226,9 +481,54 @@
     "2800": 52
    }
   },
-  "kafkasli": null,
-  "yavuzhan": null,
-  "cas": null,
+  "kafkasli": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "yavuzhan": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 38,
+    "1200": 50,
+    "1400": 62,
+    "1600": 75,
+    "1800": 100,
+    "2000": 100,
+    "2200": 100,
+    "2400": 75,
+    "2600": 62,
+    "2800": 50
+   }
+  },
+  "cas": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 38,
+    "1200": 50,
+    "1400": 62,
+    "1600": 75,
+    "1800": 100,
+    "2000": 100,
+    "2200": 100,
+    "2400": 75,
+    "2600": 62,
+    "2800": 50
+   }
+  },
   "ayabakan": {
    "optimal_distance_min": 1400,
    "optimal_distance_max": 1900,
@@ -245,8 +545,38 @@
     "2800": 45
    }
   },
-  "haberbatur": null,
-  "devirhan": null,
+  "haberbatur": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "devirhan": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 38,
+    "1200": 50,
+    "1400": 62,
+    "1600": 75,
+    "1800": 100,
+    "2000": 100,
+    "2200": 100,
+    "2400": 75,
+    "2600": 62,
+    "2800": 50
+   }
+  },
   "yilmabasar": {
    "optimal_distance_min": 1900,
    "optimal_distance_max": 2200,
@@ -263,19 +593,214 @@
     "2800": 68
    }
   },
-  "asemez": null,
-  "ucanoglu": null,
-  "ozgunhan": null,
-  "odin": null,
-  "toraman": null,
-  "minimo": null,
-  "volga_2": null,
-  "tunca": null,
-  "yelhan": null,
-  "timurhan": null,
-  "mirhat": null,
-  "tansel": null,
-  "bozdag": null,
+  "asemez": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 44,
+    "1200": 56,
+    "1400": 69,
+    "1600": 81,
+    "1800": 100,
+    "2000": 100,
+    "2200": 81,
+    "2400": 69,
+    "2600": 56,
+    "2800": 44
+   }
+  },
+  "ucanoglu": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 50,
+    "1200": 62,
+    "1400": 75,
+    "1600": 100,
+    "1800": 100,
+    "2000": 100,
+    "2200": 75,
+    "2400": 62,
+    "2600": 50,
+    "2800": 38
+   }
+  },
+  "ozgunhan": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 38,
+    "1200": 50,
+    "1400": 62,
+    "1600": 75,
+    "1800": 100,
+    "2000": 100,
+    "2200": 100,
+    "2400": 75,
+    "2600": 62,
+    "2800": 50
+   }
+  },
+  "odin": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 2000,
+   "distance_adaptation": {
+    "1000": 56,
+    "1200": 69,
+    "1400": 81,
+    "1600": 100,
+    "1800": 100,
+    "2000": 81,
+    "2200": 69,
+    "2400": 56,
+    "2600": 44,
+    "2800": 31
+   }
+  },
+  "toraman": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 2000,
+   "distance_adaptation": {
+    "1000": 56,
+    "1200": 69,
+    "1400": 81,
+    "1600": 100,
+    "1800": 100,
+    "2000": 81,
+    "2200": 69,
+    "2400": 56,
+    "2600": 44,
+    "2800": 31
+   }
+  },
+  "minimo": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "volga_2": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 38,
+    "1200": 50,
+    "1400": 62,
+    "1600": 75,
+    "1800": 100,
+    "2000": 100,
+    "2200": 100,
+    "2400": 75,
+    "2600": 62,
+    "2800": 50
+   }
+  },
+  "tunca": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 38,
+    "1200": 50,
+    "1400": 62,
+    "1600": 75,
+    "1800": 100,
+    "2000": 100,
+    "2200": 100,
+    "2400": 75,
+    "2600": 62,
+    "2800": 50
+   }
+  },
+  "yelhan": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 44,
+    "1200": 56,
+    "1400": 69,
+    "1600": 81,
+    "1800": 100,
+    "2000": 100,
+    "2200": 81,
+    "2400": 69,
+    "2600": 56,
+    "2800": 44
+   }
+  },
+  "timurhan": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 44,
+    "1200": 56,
+    "1400": 69,
+    "1600": 81,
+    "1800": 100,
+    "2000": 100,
+    "2200": 81,
+    "2400": 69,
+    "2600": 56,
+    "2800": 44
+   }
+  },
+  "mirhat": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 2000,
+   "distance_adaptation": {
+    "1000": 56,
+    "1200": 69,
+    "1400": 81,
+    "1600": 100,
+    "1800": 100,
+    "2000": 81,
+    "2200": 69,
+    "2400": 56,
+    "2600": 44,
+    "2800": 31
+   }
+  },
+  "tansel": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 44,
+    "1200": 56,
+    "1400": 69,
+    "1600": 81,
+    "1800": 100,
+    "2000": 100,
+    "2200": 81,
+    "2400": 69,
+    "2600": 56,
+    "2800": 44
+   }
+  },
+  "bozdag": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 44,
+    "1200": 56,
+    "1400": 69,
+    "1600": 81,
+    "1800": 100,
+    "2000": 100,
+    "2200": 81,
+    "2400": 69,
+    "2600": 56,
+    "2800": 44
+   }
+  },
   "kardescan": {
    "optimal_distance_min": 1400,
    "optimal_distance_max": 1800,
@@ -308,7 +833,309 @@
     "2800": 40
    }
   },
-  "ozmen_bey": null,
-  "oguzboylu": null
+  "ozmen_bey": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 44,
+    "1200": 56,
+    "1400": 69,
+    "1600": 81,
+    "1800": 100,
+    "2000": 100,
+    "2200": 81,
+    "2400": 69,
+    "2600": 56,
+    "2800": 44
+   }
+  },
+  "oguzboylu": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 38,
+    "1200": 50,
+    "1400": 62,
+    "1600": 75,
+    "1800": 100,
+    "2000": 100,
+    "2200": 100,
+    "2400": 75,
+    "2600": 62,
+    "2800": 50
+   }
+  },
+  "son_of_cooger": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 2000,
+   "distance_adaptation": {
+    "1000": 50,
+    "1200": 64,
+    "1400": 79,
+    "1600": 100,
+    "1800": 100,
+    "2000": 79,
+    "2200": 64,
+    "2400": 50,
+    "2600": 36,
+    "2800": 30
+   }
+  },
+  "dragon_flame": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "bay_nalcakan": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "dapper_man": {
+   "optimal_distance_min": 1200,
+   "optimal_distance_max": 1800,
+   "distance_adaptation": {
+    "1000": 64,
+    "1200": 79,
+    "1400": 100,
+    "1600": 100,
+    "1800": 79,
+    "2000": 64,
+    "2200": 50,
+    "2400": 36,
+    "2600": 30,
+    "2800": 30
+   }
+  },
+  "charabanc": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 1800,
+   "distance_adaptation": {
+    "1000": 62,
+    "1200": 75,
+    "1400": 100,
+    "1600": 100,
+    "1800": 100,
+    "2000": 75,
+    "2200": 62,
+    "2400": 50,
+    "2600": 38,
+    "2800": 30
+   }
+  },
+  "cutha": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2400,
+   "distance_adaptation": {
+    "1000": 31,
+    "1200": 44,
+    "1400": 56,
+    "1600": 69,
+    "1800": 81,
+    "2000": 100,
+    "2200": 100,
+    "2400": 81,
+    "2600": 69,
+    "2800": 56
+   }
+  },
+  "borrego": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 44,
+    "1200": 56,
+    "1400": 69,
+    "1600": 81,
+    "1800": 100,
+    "2000": 100,
+    "2200": 81,
+    "2400": 69,
+    "2600": 56,
+    "2800": 44
+   }
+  },
+  "al_tan": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 1800,
+   "distance_adaptation": {
+    "1000": 57,
+    "1200": 71,
+    "1400": 100,
+    "1600": 100,
+    "1800": 100,
+    "2000": 71,
+    "2200": 57,
+    "2400": 43,
+    "2600": 30,
+    "2800": 30
+   }
+  },
+  "general_briella": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 44,
+    "1200": 56,
+    "1400": 69,
+    "1600": 81,
+    "1800": 100,
+    "2000": 100,
+    "2200": 81,
+    "2400": 69,
+    "2600": 56,
+    "2800": 44
+   }
+  },
+  "upamecano": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 2000,
+   "distance_adaptation": {
+    "1000": 50,
+    "1200": 64,
+    "1400": 79,
+    "1600": 100,
+    "1800": 100,
+    "2000": 79,
+    "2200": 64,
+    "2400": 50,
+    "2600": 36,
+    "2800": 30
+   }
+  },
+  "poetry_in_motion": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 2000,
+   "distance_adaptation": {
+    "1000": 50,
+    "1200": 64,
+    "1400": 79,
+    "1600": 100,
+    "1800": 100,
+    "2000": 79,
+    "2200": 64,
+    "2400": 50,
+    "2600": 36,
+    "2800": 30
+   }
+  },
+  "truely": {
+   "optimal_distance_min": 1800,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 38,
+    "1200": 50,
+    "1400": 62,
+    "1600": 75,
+    "1800": 100,
+    "2000": 100,
+    "2200": 100,
+    "2400": 75,
+    "2600": 62,
+    "2800": 50
+   }
+  },
+  "the_protecter": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2200,
+   "distance_adaptation": {
+    "1000": 44,
+    "1200": 56,
+    "1400": 69,
+    "1600": 81,
+    "1800": 100,
+    "2000": 100,
+    "2200": 81,
+    "2400": 69,
+    "2600": 56,
+    "2800": 44
+   }
+  },
+  "caboose": {
+   "optimal_distance_min": 1600,
+   "optimal_distance_max": 2000,
+   "distance_adaptation": {
+    "1000": 43,
+    "1200": 57,
+    "1400": 71,
+    "1600": 100,
+    "1800": 100,
+    "2000": 100,
+    "2200": 71,
+    "2400": 57,
+    "2600": 43,
+    "2800": 30
+   }
+  },
+  "loco_sugar": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 2000,
+   "distance_adaptation": {
+    "1000": 50,
+    "1200": 64,
+    "1400": 79,
+    "1600": 100,
+    "1800": 100,
+    "2000": 79,
+    "2200": 64,
+    "2400": 50,
+    "2600": 36,
+    "2800": 30
+   }
+  },
+  "rattlesnake": {
+   "optimal_distance_min": 1000,
+   "optimal_distance_max": 1500,
+   "distance_adaptation": {
+    "1000": 82,
+    "1200": 100,
+    "1400": 100,
+    "1600": 75,
+    "1800": 61,
+    "2000": 46,
+    "2200": 32,
+    "2400": 30,
+    "2600": 30,
+    "2800": 30
+   }
+  },
+  "whizbang": {
+   "optimal_distance_min": 1400,
+   "optimal_distance_max": 1800,
+   "distance_adaptation": {
+    "1000": 57,
+    "1200": 71,
+    "1400": 100,
+    "1600": 100,
+    "1800": 100,
+    "2000": 71,
+    "2200": 57,
+    "2400": 43,
+    "2600": 30,
+    "2800": 30
+   }
+  }
  }
 }

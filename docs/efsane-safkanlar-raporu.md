@@ -79,3 +79,10 @@ Tarih: 30 Aralık 2026. `src/data/legends/` dosyalarından üretildi.
 | Deniz Efe | Arap | Arap | evet | yalnız senin verin | don, doğum, soy, sahip, antrenör, jokey, koşu, birincilik |
 | Özmen Bey | Arap | Arap | hayır | [1](https://www.yarisdergisi.com/tbmm-kosusunda-yeni-yildiz-ozmen-beyden-ilk-g1-zaferi/) | don, koşu, birincilik |
 | Oğuzboylu | Arap | Arap | hayır | bulunamadı | don, doğum, soy, sahip, antrenör, jokey, koşu, birincilik |
+
+## Kullanıcının puanladığı atlar (ikinci tur)
+
+- 32 puansız at, oyunda zaten bulunan 5 at ve 17 yeni şampiyon, kullanıcının verdiği hız, dayanıklılık, sprint, ivme, viraj ve tempo puanlarıyla eklendi. Bold Pilot puanı güncellendi.
+- 17 yeni at İngiliz safkanı varsayıldı; donları, sahipleri ve kariyer kayıtları bilinmiyor (null). Bunlar için kaynak araştırılmadı.
+- Forma renkleri tarihî değil, oyun içindir.
+- Kullanıcı pist sütununda yalnız tercih edilen zemini verdi. Diğer zeminlerdeki değerler ile çamur ve kar yatkınlığı oyunun tahminidir (src/data/aptitude.ts); ölçüm ya da tarihî veri değildir.

@@ -1,6 +1,7 @@
 import { OWN_ID } from '../data/ownHorse';
 import { CAREER_STAGES, HORSES } from '../data/roster';
-import { CHAPTERS, ENDINGS, HORSE_PRICES, RaceTwist, StoryBonus, StoryChapter, StoryLine } from '../data/story';
+import { priceOf } from './horsePrice';
+import { CHAPTERS, ENDINGS, RaceTwist, StoryBonus, StoryChapter, StoryLine } from '../data/story';
 import { InjuryKind } from '../data/yard';
 import { CareerStage, HorseProfile, RaceResultSummary, StorySave } from '../types/game';
 import { BillItem, cupValue, note, readYard, settleRace, winter } from './careerStable';
@@ -35,7 +36,7 @@ export interface StoryOutcome {
 }
 
 export const lira = (n: number) => `₺${n.toLocaleString('tr-TR')}`;
-export const priceOf = (horseId: string) => HORSE_PRICES[horseId] ?? 1_000_000;
+export { priceOf };
 
 export function startStory(horseId: string): StorySave {
   return {

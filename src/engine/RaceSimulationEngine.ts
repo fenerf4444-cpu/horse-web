@@ -1,5 +1,7 @@
 import { GHOST_STEP } from './ghost';
 import { WALK_STRIDE_METERS } from './walkGait';
+import { courseDragKmh } from '../data/aptitude';
+import { horsePoints } from './raceRating';
 import { isDark, isPouring, isRaining } from '../data/weather';
 import { wearing } from '../data/legends';
 import { CAREER_STAGES, HORSES, JOCKEYS } from '../data/roster';
@@ -194,6 +196,9 @@ export function applyUpgradesToStats(
 
 /** How long the horses are shown pulling up before the result. */
 const RUN_OUT_SEC = 9;
+
+/** How many of the horses closest in class a field is drawn from. */
+const FIELD_POOL = 22;
 
 /** Speed a horse gives up to lean another one over, and what the other one loses, km/h. */
 const SHOVE_KMH = 2.2;
@@ -737,14 +742,16 @@ export class RaceSimulationEngine {
     }
 
     const totalRunners = Math.min(10, Math.max(2, this.config.opponentCount + 1));
-    // Pick opponents excluding player horse
-    const pool = HORSES.filter((h) => h.id !== this.config.playerHorse.id);
+    // Pick opponents excluding player horse: from those nearest to it in class, so a young horse is not thrown to the champions
+    const invited = this.config.invitedHorseIds ?? [];
+    const mine = horsePoints(this.config.playerHorse);
+    const gap = (h: HorseProfile) => (invited.includes(h.id) ? -1 : Math.abs(horsePoints(h) - mine));
+    const pool = HORSES.filter((h) => h.id !== this.config.playerHorse.id).sort((a, b) => gap(a) - gap(b)).slice(0, FIELD_POOL);
     // Shuffle deterministically
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(this.rng.next() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    const invited = this.config.invitedHorseIds ?? [];
     pool.sort((a, b) => Number(invited.includes(b.id)) - Number(invited.includes(a.id)));
     const chosenOpponents = pool.slice(0, totalRunners - 1);
 
@@ -2090,6 +2097,8 @@ export class RaceSimulationEngine {
     if (distOutGap > 0) {
       naturalSpeed -= Math.min(1.1, distOutGap / 550);
     }
+
+    naturalSpeed -= courseDragKmh(h.profile, surface, this.config.distanceMeters, weather);
 
     // 2. Tempo asked by the rider, plus the reward for a held rhythm
     // Breath a tired horse keeps to itself is also speed it does not give
