@@ -9,7 +9,7 @@ const GLASS = '#26333f';
 
 /** A pressed-steel shell: rounded sections strung along x, each `[x, sill, roof, half width at the waist]`; glass between `glassAt` heights. */
 function shell(sections: [number, number, number, number][], colours: { body: string; stripe: string; band: [number, number]; glass: [number, number] }, wheels: number[]) {
-  const ring = 28;
+  const ring = 84;
   const pos: number[] = [];
   const idx: number[] = [];
   const col: number[] = [];
@@ -17,7 +17,7 @@ function shell(sections: [number, number, number, number][], colours: { body: st
   const fine: [number, number, number, number][] = [];
   sections.forEach((a, i) => {
     const b = sections[i + 1];
-    const parts = b ? 5 : 1;
+    const parts = b ? 14 : 1;
     for (let k = 0; k < parts; k++) fine.push(a.map((v, c) => v + ((b ?? a)[c] - v) * (k / parts)) as [number, number, number, number]);
   });
   const waist = 1.02;
@@ -40,7 +40,7 @@ function shell(sections: [number, number, number, number][], colours: { body: st
       if (i) {
         const a = (i - 1) * ring + k;
         const b = (i - 1) * ring + ((k + 1) % ring);
-        idx.push(a, b, a + ring, b, b + ring, a + ring);
+        idx.push(a, a + ring, b, b, a + ring, b + ring);
       }
     }
   });
@@ -51,7 +51,7 @@ function shell(sections: [number, number, number, number][], colours: { body: st
     for (let k = 0; k < ring; k++) {
       const a = at * ring + k;
       const b = at * ring + ((k + 1) % ring);
-      idx.push(...(at ? [mid, a, b] : [mid, b, a]));
+      idx.push(...(at ? [mid, b, a] : [mid, a, b]));
     }
   }
   const g = new THREE.BufferGeometry();

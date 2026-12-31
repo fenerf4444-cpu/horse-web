@@ -50,7 +50,13 @@ export function createRails(track: TrackGeometryEngine, material: THREE.Material
         return [s.x + s.normalX * (lat + off), y + bank, s.z + s.normalZ * (lat + off)];
       };
       for (let i = c; i < Math.min(total, c + perChunk); i++) {
-        b.tube(point(i, lean, 1.12), point(i + 1, lean, 1.12), 0.075, 0.075, WHITE, 8);
+        b.tube(point(i, lean, 1.12), point(i + 1, lean, 1.12), 0.075, 0.075, WHITE, 10);
+        // The sleeve that joins two lengths of rail, and the clip that carries the lower one
+        const [jx, jy, jz] = point(i, lean, 1.12);
+        const [kx, ky, kz] = point(i + 1, lean, 1.12);
+        const reach = 0.13 / Math.hypot(kx - jx, kz - jz);
+        b.tube([jx, jy, jz], [jx + (kx - jx) * reach, jy + (ky - jy) * reach, jz + (kz - jz) * reach], 0.083, 0.083, '#d3d5d2', 10, true);
+        b.tube(point(i, lean * 0.3, 0.6), point(i, lean * 0.47, 0.72), 0.034, 0.034, '#c4c8c6', 6);
         b.tube(point(i, lean * 0.45, 0.66), point(i + 1, lean * 0.45, 0.66), 0.026, 0.026, WHITE, 5);
         b.tube(point(i, 0, 0), point(i, 0, 0.6), 0.06, 0.052, RAIL_GREEN, 6);
         b.tube(point(i, 0, 0.6), point(i, lean * 0.6, 0.95), 0.052, 0.045, RAIL_GREEN, 6);
@@ -176,10 +182,10 @@ export function createGrandstand(params: {
     g.quad([X1, y, back + o1], [X0, y, back + o0], [X0, roofY - 1, back + o0], [X1, roofY - 1, back + o1], '#ffffff', 1, [i * 3, 0, i * 3 + 3, 1]);
     b.quad([X0, 0, back + 3 + o0], [X1, 0, back + 3 + o1], [X1, roofY, back + 3 + o1], [X0, roofY, back + 3 + o0], '#d6d3ca', [0.7, 0.7, 1, 1]);
     const sweep = (t: number) => 0.9 * Math.sin(t * Math.PI) + 2.2 * t;
-    // Every bay of the roof is a shell that swells towards the track: seen from the course the edge runs in waves
-    const shell = (t: number, f: number) => roofY + sweep(t) + 1.9 * Math.sin(f * Math.PI) * Math.pow(t, 1.3);
+    // One long, calm wing of sheet metal; a seam between two bays is all that breaks its edge
+    const shell = (t: number, f: number) => roofY + sweep(t) + 0.1 * Math.sin(f * Math.PI) * t;
     const parts = 5;
-    const ribs = 4;
+    const ribs = 2;
     for (let k = 0; k < parts; k++) {
       const t0 = k / parts;
       const t1 = (k + 1) / parts;
@@ -192,13 +198,19 @@ export function createGrandstand(params: {
         const f1 = (j + 1) / ribs;
         const [xa, xb] = [X0 + (X1 - X0) * f0, X0 + (X1 - X0) * f1];
         const [oa, ob] = [o0 + (o1 - o0) * f0, o0 + (o1 - o0) * f1];
-        const under = 0.92 - 0.10 * Math.abs(f0 + 0.5 / ribs - 0.5) * 2;
-        b.quad([xa, shell(t0, f0), z0 + oa], [xb, shell(t0, f1), z0 + ob], [xb, shell(t1, f1), z1 + ob], [xa, shell(t1, f0), z1 + oa], '#eef0f0', 1);
+        const under = 1.35;
+        b.quad([xa, shell(t0, f0), z0 + oa], [xb, shell(t0, f1), z0 + ob], [xb, shell(t1, f1), z1 + ob], [xa, shell(t1, f0), z1 + oa], j ? '#e6e9ea' : '#eef0f0', 1);
         b.quad(
           [xa, shell(t1, f0) - th1, z1 + oa], [xb, shell(t1, f1) - th1, z1 + ob], [xb, shell(t0, f1) - th0, z0 + ob], [xa, shell(t0, f0) - th0, z0 + oa],
-          '#f0ece2', [under * (0.62 + 0.38 * t1), under * (0.62 + 0.38 * t1), under * (0.5 + 0.4 * t0), under * (0.5 + 0.4 * t0)]
+          // Light from the pale steps below gets up here too
+          j ? '#fff4f6' : '#f6e9ee', [under * (0.62 + 0.38 * t1), under * (0.62 + 0.38 * t1), under * (0.5 + 0.4 * t0), under * (0.5 + 0.4 * t0)]
         );
-        if (k === parts - 1) b.quad([xb, shell(1, f1) - 0.55, roofFront + ob], [xa, shell(1, f0) - 0.55, roofFront + oa], [xa, shell(1, f0) + 0.1, roofFront + oa], [xb, shell(1, f1) + 0.1, roofFront + ob], WHITE);
+        if (k === parts - 1) {
+          const edge = (y0: number, y1: number, out: number, color: string) =>
+            b.quad([xb, shell(1, f1) + y0, roofFront - out + ob], [xa, shell(1, f0) + y0, roofFront - out + oa], [xa, shell(1, f0) + y1, roofFront - out + oa], [xb, shell(1, f1) + y1, roofFront - out + ob], color);
+          edge(-0.75, 0.12, 0, WHITE);
+          edge(-0.62, -0.3, 0.03, accent);
+        }
       }
     }
     const yf = roofY + sweep(1);
@@ -241,7 +253,7 @@ export function createGrandstand(params: {
   {
     const W = 24;
     const D = 20;
-    const H = roofY + 13;
+    const H = roofY + 1.5;
     const x1 = cx - len / 2 - 2.5;
     const x0 = x1 - W;
     const zf = front - 1 + bend(len / 2);
@@ -251,12 +263,20 @@ export function createGrandstand(params: {
         const y0 = (f / floors) * H;
         const y1 = ((f + 1) / floors) * H - 0.5;
         g.quad([a[0], y0, a[1]], [c[0], y0, c[1]], [c[0], y1, c[1]], [a[0], y1, a[1]], params.night && rnd() < 0.6 ? '#39424f' : '#ffffff', (params.night ? 0.3 : 0.8) + 0.25 * rnd(), [f * 3, 0, f * 3 + panes, 1]);
-        b.quad([a[0], y1, a[1]], [c[0], y1, c[1]], [c[0], y1 + 0.5, c[1]], [a[0], y1 + 0.5, a[1]], '#4a5563');
+        // White floors that stand out from the glass and throw a shadow on it
+        const out = 0.55;
+        const nx = (a[1] - c[1]) / Math.hypot(a[0] - c[0], a[1] - c[1]);
+        const nz = (c[0] - a[0]) / Math.hypot(a[0] - c[0], a[1] - c[1]);
+        const s = (nx * ((a[0] + c[0]) / 2 - (x0 + x1) / 2) + nz * ((a[1] + c[1]) / 2 - (zf + D / 2))) > 0 ? out : -out;
+        const lip = (p: [number, number], y: number, k: number): [number, number, number] => [p[0] + nx * s * k, y, p[1] + nz * s * k];
+        b.quad(lip(a, y1, 1), lip(c, y1, 1), lip(c, y1 + 0.5, 1), lip(a, y1 + 0.5, 1), '#eceae3');
+        b.quad(lip(c, y1, 0), lip(c, y1, 1), lip(a, y1, 1), lip(a, y1, 0), '#a9a69c', 0.7);
+        b.quad(lip(a, y1 + 0.5, 1), lip(c, y1 + 0.5, 1), lip(c, y1 + 0.5, 0), lip(a, y1 + 0.5, 0), '#dcdad2');
       }
       for (let k = 0; k <= 5; k++) {
         const x = a[0] + (c[0] - a[0]) * (k / 5);
         const zz = a[1] + (c[1] - a[1]) * (k / 5);
-        b.box(x, H / 2, zz, 0.7, H, 0.7, '#8d99a6');
+        b.box(x, H / 2, zz, 0.34, H, 0.34, '#dfe1de');
       }
     };
     pane([x1, zf], [x0, zf], 9);
@@ -982,15 +1002,16 @@ function hillside(snow: boolean) {
         varying vec3 vHill;
         float hHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float hNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hHash(i), hHash(i + vec2(1, 0)), f.x), mix(hHash(i + vec2(0, 1)), hHash(i + 1.0), f.x), f.y); }`)
+          return mix(mix(hHash(i), hHash(i + vec2(1, 0)), f.x), mix(hHash(i + vec2(0, 1)), hHash(i + 1.0), f.x), f.y); }
+        float hGully(vec2 at) { return hNoise(vec2(at.x * 0.012 + at.y * 0.006, at.y * 0.004)) * 0.6 + hNoise(vec2(at.x * 0.045 + at.y * 0.012, at.y * 0.013)) * 0.4; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 at = vec2(atan(vHill.z, vHill.x) * 700.0, vHill.y * 1.7);
-        float gully = hNoise(vec2(at.x * 0.012 + at.y * 0.006, at.y * 0.004)) * 0.6 + hNoise(vec2(at.x * 0.045 + at.y * 0.012, at.y * 0.013)) * 0.4;
+        float gully = hGully(at), slope = hGully(at + vec2(7.0, 5.0)) - gully;
         float crowns = hNoise(at * 0.30) * 0.55 + hNoise(at * 0.71) * 0.45;
         float wood = smoothstep(0.40, 0.56, gully * 0.55 + hNoise(at * 0.021) * 0.45);
         vec3 open = diffuseColor.rgb * vec3(1.42, 1.28, 0.98) * (0.86 + 0.28 * hNoise(at * 0.09));
         vec3 trees = diffuseColor.rgb * vec3(0.62, 0.78, 0.62) * (0.55 + 0.85 * crowns);
-        diffuseColor.rgb = mix(open, trees, wood) * (0.72 + 0.56 * gully);
+        diffuseColor.rgb = mix(open, trees, wood) * (0.72 + 0.56 * gully) * clamp(1.0 + slope * 4.5, 0.55, 1.6);
         ${snow ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.84, 0.90), mix(0.92, 0.28 + 0.4 * smoothstep(0.55, 0.8, crowns), wood));' : ''}`);
   };
   mat.customProgramCacheKey = () => `hillside-${snow}`;
@@ -1008,12 +1029,21 @@ export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfi
   for (let layer = hippo.landmark ? 2 : 0; layer < 3; layer++) {
     const b = new MeshBuilder();
     const r = 620 + layer * 170;
-    const n = 240;
+    const n = 420;
     const p = [rnd() * 6, rnd() * 6, rnd() * 6];
     const h = (i: number) => {
       const a = (i / n) * Math.PI * 2;
       const v = Math.sin(a * 3 + p[0]) * 0.5 + Math.sin(a * 7 + p[1]) * 0.3 + Math.sin(a * 17 + p[2]) * 0.14 + Math.sin(a * 37 + p[0] * 3) * 0.06 + Math.sin(a * 71 + p[1] * 5) * 0.03;
-      return Math.max(6, (24 + layer * 34 + v * (22 + layer * 18)) * high);
+      const at = (k: number, seed: number) => {
+        const x = (i / n) * k;
+        const j = Math.floor(x);
+        const f = x - j;
+        const r = (m: number) => Math.abs((Math.sin(((m % k) + seed) * 127.1) * 43758.5453) % 1);
+        return r(j) + (r(j + 1) - r(j)) * f * f * (3 - 2 * f);
+      };
+      // Ridges on the ridges: a far range never ends in one smooth curve
+      const rough = (1 - Math.abs(at(26, p[0]) * 2 - 1)) * 0.5 + (1 - Math.abs(at(61, p[1]) * 2 - 1)) * 0.3 + at(134, p[2]) * 0.16;
+      return Math.max(6, (20 + layer * 30 + v * (18 + layer * 14) + rough * (12 + layer * 24)) * high);
     };
     for (let i = 0; i < n; i++) {
       const a0 = (i / n) * Math.PI * 2;
@@ -1027,14 +1057,44 @@ export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfi
   }
   if (hippo.landmark) group.add(createLandmark(hippo.landmark, track, rnd, night));
   const towers = hippo.landmark && hippo.landmark !== 'bay' ? 0 : theme === 'metropolis' ? 34 : theme === 'arena' ? 22 : theme === 'coastal' ? 16 : 6;
-  const facade = canvasTexture(128, 256, (c) => {
+  // Blocks of flats: floors with balconies between the windows, curtains, awnings, washed-out plaster
+  const facade = canvasTexture(256, 512, (c) => {
     c.fillStyle = night ? '#1a2130' : '#d8d5cc';
-    c.fillRect(0, 0, 128, 256);
-    for (let y = 0; y < 32; y++) {
-      for (let x = 0; x < 12; x++) {
+    c.fillRect(0, 0, 256, 512);
+    if (!night) for (let i = 0; i < 90; i++) {
+      c.fillStyle = `rgba(90, 80, 66, ${0.02 + rnd() * 0.05})`;
+      c.fillRect(rnd() * 256, rnd() * 512, 2 + rnd() * 9, 30 + rnd() * 120);
+    }
+    for (let y = 0; y < 20; y++) {
+      const top = y * 25.6;
+      c.fillStyle = night ? '#141a27' : 'rgba(70, 66, 58, 0.35)';
+      c.fillRect(0, top, 256, 1.6);
+      for (let x = 0; x < 8; x++) {
         const on = rnd() < 0.42;
-        c.fillStyle = night ? (on ? (rnd() < 0.6 ? '#ffd896' : '#dfe9ff') : '#0d1420') : rnd() < 0.5 ? '#6d7f90' : '#8496a5';
-        c.fillRect(x * 10.6 + 2, y * 8 + 2, 6.8, 4.6);
+        const left = x * 32;
+        const balcony = x % 4 === 1 || x % 4 === 2;
+        const glass = night ? (on ? (rnd() < 0.6 ? '#ffd896' : '#dfe9ff') : '#0d1420') : ['#4c5c6b', '#5f7182', '#3e4b58', '#7d90a0'][Math.floor(rnd() * 4)];
+        if (balcony) {
+          c.fillStyle = night ? '#10151f' : '#7f7a70';
+          c.fillRect(left, top + 3, 32, 20);
+          c.fillStyle = glass;
+          c.fillRect(left + 6, top + 6, 20, 13);
+          c.fillStyle = night ? '#222b3b' : '#e9e6dd';
+          c.fillRect(left, top + 16, 32, 7);
+          if (!night && rnd() < 0.2) {
+            c.fillStyle = ['#a9563c', '#3f6d8c', '#c79a4b', '#5d7a52'][Math.floor(rnd() * 4)];
+            c.fillRect(left + 2, top + 3, 28, 4);
+          }
+        } else {
+          c.fillStyle = night ? '#202838' : '#f0eee7';
+          c.fillRect(left + 8, top + 5, 16, 15);
+          c.fillStyle = glass;
+          c.fillRect(left + 9.5, top + 6.5, 13, 12);
+          if (!night && on) {
+            c.fillStyle = 'rgba(240, 236, 226, 0.6)';
+            c.fillRect(left + 9.5, top + 6.5, 5, 12);
+          }
+        }
       }
     }
   });
@@ -1056,7 +1116,16 @@ export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfi
     b.quad(c(1, -1, 0), c(-1, -1, 0), c(-1, -1, h), c(1, -1, h), t, 1, [0, 0, reps, rep]);
     b.quad(c(-1, -1, 0), c(-1, 1, 0), c(-1, 1, h), c(-1, -1, h), t, 0.8, [0, 0, reps, rep]);
     b.quad(c(1, 1, 0), c(1, -1, 0), c(1, -1, h), c(1, 1, h), t, 0.86, [0, 0, reps, rep]);
-    b.quad(c(1, -1, h), c(-1, -1, h), c(-1, 1, h), c(1, 1, h), '#8d8a84', 1, [0, 0, 0.01, 0.01]);
+    const plain: [number, number, number, number] = [0.05, 0.99, 0.06, 0.995];
+    b.quad(c(1, -1, h), c(-1, -1, h), c(-1, 1, h), c(1, 1, h), '#8d8a84', 1, plain);
+    // The lift house and the tank on the roof
+    for (const [u, v, k, up] of [[0.3, 0.2, 0.3, 3.2], [-0.5, -0.1, 0.16, 2]]) {
+      const e = (du: number, dv: number, y: number) => c(u + du * k, v + dv * k, h + y);
+      b.quad(e(1, -1, 0), e(-1, -1, 0), e(-1, -1, up), e(1, -1, up), t, 0.95, plain);
+      b.quad(e(-1, -1, 0), e(-1, 1, 0), e(-1, 1, up), e(-1, -1, up), t, 0.75, plain);
+      b.quad(e(1, 1, 0), e(1, -1, 0), e(1, -1, up), e(1, 1, up), t, 0.8, plain);
+      b.quad(e(1, -1, up), e(-1, -1, up), e(-1, 1, up), e(1, 1, up), '#9a968e', 1, plain);
+    }
   }
   facade.wrapS = facade.wrapT = THREE.RepeatWrapping;
   const mat = new THREE.MeshLambertMaterial({ map: facade, vertexColors: true, side: THREE.DoubleSide });
@@ -1067,6 +1136,39 @@ export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfi
   }
   group.add(new THREE.Mesh(b.build(), mat));
   return { group, textures: [facade] };
+}
+
+/**
+ * Painted steel and plaster that have stood outside for years: uneven paint, rain streaks down the walls and, near the
+ * ground, the mud and dust of the course.
+ */
+export function weathered(material: THREE.MeshStandardMaterial, soil: THREE.ColorRepresentation, streaks: number) {
+  const uSoil = { value: new THREE.Color(soil) };
+  material.onBeforeCompile = (s) => {
+    s.uniforms.uSoil = uSoil;
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying float vUpright;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = (modelMatrix * vec4(position, 1.0)).xyz; vUpright = 1.0 - abs(normal.y);');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vAt; varying float vUpright; uniform vec3 uSoil;
+        float wHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        float wNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(wHash(i), wHash(i + vec2(1, 0)), f.x), mix(wHash(i + vec2(0, 1)), wHash(i + 1.0), f.x), f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          float along = vAt.x * 0.83 + vAt.z * 0.56, far = length(vViewPosition);
+          float worn = wNoise(vec2(along * 0.7, vAt.y * 1.1)) * 0.6 + wNoise(vec2(along * 3.1, vAt.y * 4.3 + 7.0)) * 0.4;
+          float streak = smoothstep(0.55, 0.85, wNoise(vec2(along * 5.0, vAt.y * 0.35))) * vUpright;
+          diffuseColor.rgb *= 0.93 + 0.12 * worn - ${streaks.toFixed(2)} * streak;
+          float splash = smoothstep(0.75, 0.05, vAt.y) * (0.35 + 0.65 * wNoise(vec2(along * 9.0, vAt.y * 11.0))) * 0.55;
+          float specks = smoothstep(0.74, 0.86, wNoise(vec2(along * 31.0, vAt.y * 37.0)) * 0.55 + wNoise(vec2(along * 67.0 + 3.0, vAt.y * 71.0)) * 0.45);
+          splash = max(splash, specks * smoothstep(1.7, 0.7, vAt.y) * (1.0 - smoothstep(4.0, 9.0, far)) * 0.5);
+          diffuseColor.rgb = mix(diffuseColor.rgb, uSoil, splash);
+        }`);
+  };
+  material.customProgramCacheKey = () => `weathered-${streaks}`;
+  return material;
 }
 
 export function createGlassMaterial(night: boolean) {

@@ -460,7 +460,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
   }
   patch(
     mat,
-    'hrs-silk-12',
+    'hrs-silk-13',
     {
       ...u,
       uSilk,
@@ -491,6 +491,9 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
         transformed += face0 * uFace[0] + face1 * uFace[1] + face2 * uFace[2] + face3 * uFace[3] + face4 * uFace[4];
         float cloth_ = 1.0 - step(1.5, aData.y);
         float flut = sin(position.x * 26. - uTime * 34.) * sin(position.z * 19. + uTime * 21.) + .6 * sin(position.y * 31. + uTime * 27.);
+        // Air gets under the jacket: it fills over the back and runs off it in slow swells
+        float fill = step(aData.y, .5) * smoothstep(.15, .7, normal.y) * uSpeed;
+        transformed += normal * fill * (1. - uOwn) * (.007 + .008 * sin(position.x * 13. + uTime * 15.) * (.6 + .4 * sin(uTime * 2.3)));
         transformed += normal * cloth_ * (uSpeed * (.0045 * flut + .003) * (1. + .7 * uOwn) - .014 * uOwn);`,
       fragDecl: /* glsl */ `
         uniform sampler2D uSilk; uniform float uHasSilk, uFine, uBeard, uLens; uniform vec3 uCrop, uPeak;

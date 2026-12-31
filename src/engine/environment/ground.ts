@@ -21,6 +21,8 @@ export interface GroundUniforms {
   /** Floodlights whose light the ground throws back at night. */
   uLamps: { value: THREE.Vector3[] };
   uLampOn: { value: number };
+  /** Shadows of drifting clouds: x, z = how far they have travelled, y = how dark they are. */
+  uClouds: { value: THREE.Vector3 };
 }
 
 /**
@@ -95,6 +97,7 @@ export function createGround(params: {
     uMotion: { value: new THREE.Vector2() },
     uLamps: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 31, 1e4)) },
     uLampOn: { value: 0 },
+    uClouds: { value: new THREE.Vector3() },
     tTurf: { value: loadTexture(turfColorUrl, true) },
     tTurfN: { value: loadTexture(turfNormalUrl, false) },
     tDirt: { value: loadTexture(dirtColorUrl, true) },
@@ -130,7 +133,7 @@ export function createGround(params: {
         '#include <common>',
         /* glsl */ `#include <common>
         uniform sampler2D tTurf, tTurfN, tDirt, tDirtN, tConcrete;
-        uniform float uSnowy, uWet, uHalfW, uSurface, uFinish, uDry, uLush, uShade, uLap; uniform vec2 uInner, uApron; uniform vec4 uPack; uniform vec2 uMotion; uniform vec3 uLamps[4]; uniform float uLampOn;
+        uniform float uSnowy, uWet, uHalfW, uSurface, uFinish, uDry, uLush, uShade, uLap; uniform vec2 uInner, uApron; uniform vec4 uPack; uniform vec2 uMotion; uniform vec3 uLamps[4], uClouds; uniform float uLampOn;
         varying vec2 vTrack; varying vec3 vWPos;
         float gHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float gNoise(vec2 p) {
@@ -219,14 +222,15 @@ export function createGround(params: {
           vec3 dirt = da * mix(vec3(1.0), db * 3.6, 0.5) * mix(vec3(1.05, 0.98, 0.88), vec3(0.86, 0.84, 0.82), step(1.5, uSurface));
           dirt *= 0.82 + 0.34 * macro;
           float wob = (gNoise(vec2(s * 0.09, floor(lat / 2.6))) - 0.5) * 0.9;
-          float hx = (lat + wob + (gNoise(vec2(lat * 3.0, s * 0.35)) - 0.5) * 0.09) * 28.0;
+          // No two passes of the harrow leave the same comb
+          float hx = (lat + wob + (gNoise(vec2(lat * 3.0, s * 0.35)) - 0.5) * 0.16 + (gNoise(p * 1.3) - 0.5) * 0.10) * mix(23.0, 34.0, gNoise(vec2(floor(lat / 2.6) * 3.7, s * 0.03)));
           float ridgeFade = clamp(1.0 - px * 6.5, 0.0, 1.0) * (1.0 - ran * 0.85) * (uSurface > 1.5 ? 0.25 : 1.0);
           // The harrow never bites evenly: its rows fade out and come back, and loose sand lies over them.
           float bite = smoothstep(0.32, 0.68, gNoise(vec2(lat * 0.55, s * 0.16)) * 0.6 + gNoise(p * 1.7) * 0.4);
           ridgeFade *= mix(0.25 + 0.75 * bite, 0.75 + 0.25 * bite, uWet);
           float ridge = sin(hx) * (0.6 + 0.8 * gNoise(vec2(lat * 5.0, s * 1.3)));
           float passBand = smoothstep(0.75, 1.0, abs(sin(lat * 1.208)));
-          dirt *= 1.0 + (0.12 + 0.10 * uWet) * ridge * ridgeFade - 0.12 * passBand * (1.0 - ran);
+          dirt *= 1.0 + (0.075 + 0.10 * uWet) * ridge * ridgeFade - 0.12 * passBand * (1.0 - ran);
           float churn = gNoise(p * 5.2) * 0.6 + gNoise(p * 11.0) * 0.4;
           dirt *= 1.0 - ran * (0.10 + 0.34 * smoothstep(0.62, 0.3, churn));
           // Loose crumbs and pebbles the photo texture is too soft to show up close.
@@ -235,8 +239,10 @@ export function createGround(params: {
           dirt *= 1.0 + (crumb - 0.5) * 0.42 * near;
           dirt = mix(dirt, dirt * 1.75 + 0.02, step(0.985, gHash(floor(p * 34.0))) * near * 0.7);
           // Clods the size of a fist, lighter on their dry tops, with shade in the hollows between them.
-          float mid = clamp(1.0 - px * 14.0, 0.0, 1.0);
-          float clod = gNoise(p * 8.5 + n2 * 2.0) * 0.5 + gNoise(mat2(0.8, 0.6, -0.6, 0.8) * p * 14.0) * 0.5;
+          float mid = clamp(1.0 - px * 14.0, 0.0, 1.0) * mix(0.55, 1.0, still);
+          // Turned and bent, so that the lattice of the noise never shows as rows
+          vec2 cp = mat2(0.79, 0.61, -0.61, 0.79) * p + (vec2(gNoise(p * 2.7 + 5.0), gNoise(p * 2.3 + 17.0)) - 0.5) * 0.55;
+          float clod = gNoise(cp * 7.3) * 0.45 + gNoise(mat2(0.33, 0.94, -0.94, 0.33) * cp * 12.7) * 0.35 + gNoise(mat2(-0.5, 0.87, -0.87, -0.5) * cp * 21.0) * 0.2;
           dirt *= 1.0 + (clod - 0.5) * (0.34 + 0.5 * ran) * mid;
           float dry = smoothstep(0.42, 0.74, gNoise(p * 0.37 + 4.0) * 0.55 + gNoise(p * 2.9) * 0.45);
           dirt = mix(dirt, vec3(dot(dirt, vec3(0.4, 0.5, 0.1))) * vec3(1.42, 1.12, 0.80), dry * (0.38 + 0.2 * smoothstep(0.5, 0.7, clod) * mid) * (1.0 - uWet));
@@ -248,7 +254,7 @@ export function createGround(params: {
           vec2 dn = textureGrad(tDirtN, p * 0.36, dx * 0.36, dy * 0.36).xy * 2.0 - 1.0;
           dn *= 1.5 + ran * 1.6;
           dn += vec2(gNoise(p * 46.0 + vec2(0.35, 0.0)) - gNoise(p * 46.0), gNoise(p * 46.0) - gNoise(p * 46.0 + vec2(0.0, 0.35))) * 0.9 * near;
-          dn += vec2(gNoise(p * 8.5 + n2 * 2.0 + vec2(0.3, 0.0)) - gNoise(p * 8.5 + n2 * 2.0), gNoise(p * 8.5 + n2 * 2.0) - gNoise(p * 8.5 + n2 * 2.0 + vec2(0.0, 0.3))) * (0.9 + 1.4 * ran) * mid;
+          dn += vec2(gNoise(cp * 7.3 + vec2(0.3, 0.0)) - gNoise(cp * 7.3), gNoise(cp * 7.3) - gNoise(cp * 7.3 + vec2(0.0, 0.3))) * (0.9 + 1.4 * ran) * mid;
           vec2 pit = vec2(hoof.x, -hoof.y) * 0.85;
 
           // ---- paving ---------------------------------------------------------------------------------
@@ -278,6 +284,12 @@ export function createGround(params: {
           float leaves = gNoise(p * 2.1) * 0.6 + gNoise(p * 5.3) * 0.4;
           float shade = smoothstep(0.44, 0.56, crown + (leaves - 0.5) * 0.24) * (0.8 + 0.2 * smoothstep(0.75, 0.55, leaves)) * reach * uShade * (1.0 - uWet) * (1.0 - apron);
           col *= mix(vec3(1.0), vec3(0.46, 0.52, 0.56), shade);
+
+          if (uClouds.y > 0.01) {
+            vec2 cq = p * 0.0075 + uClouds.xz;
+            float cloud = smoothstep(0.50, 0.68, gNoise(cq) * 0.62 + gNoise(cq * 2.3 + 4.0) * 0.26 + gNoise(cq * 6.1) * 0.12);
+            col *= mix(vec3(1.0), vec3(0.60, 0.66, 0.74), cloud * uClouds.y);
+          }
 
           float line = 1.0 - smoothstep(0.11, 0.13 + px, abs(s - uFinish));
           col = mix(col, vec3(0.86) * (0.75 + 0.35 * n2), line * course * 0.85);
