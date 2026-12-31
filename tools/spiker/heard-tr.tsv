@@ -528,7 +528,7 @@ h-finesse/takes	0.95	1.82s	seed 4	Finesse öne geçti!	Finesse öne geçti
 h-finesse/takes~1	1.00	3.68s	seed 1	Liderlik el değiştirdi, Finesse en önde!	Liderlik el değiştirdi. Finesse en önde!
 h-finesse/takes~2	0.82	2.56s	seed 1	Ve Finesse dizginleri ele aldı!	Vefinesse dizginleri ele aldı
 h-finesse/third	1.00	1.23s	seed 2	Üçüncü sırada Finesse.	Üçüncü sırada Finesse
-h-finesse/third_up	0.54	1.65s	seed 4	Finesse üçüncü sıraya çıktı!	Fines 3. sıraya çıktı
+h-finesse/third_up	0.60	1.72s	seed 4	Finesse üçüncü sıraya çıktı!	Finesse 3. sıraya çıktı
 h-finesse/third~1	0.92	2.04s	seed 2	Finesse üçüncü sırada bekliyor.	Finesse 3. sırada bekliyor.
 h-finesse/turns_first	0.88	2.05s	seed 1	Düzlüğe Finesse önde giriyor!	Düzlü hepine sen önde giriyor
 h-finesse/whip	0.90	2.44s	seed 1	Finesse kamçıya cevap verdi, uçuyor!	Finesse gamçiye cevap verdi, uçuyor.
@@ -2242,7 +2242,7 @@ n20/takes	0.91	1.73s	seed 3	Yirmi numara öne geçti!	20 numara öne geçti.
 n20/takes~1	1.00	3.24s	seed 1	Liderlik el değiştirdi, yirmi numara en önde!	Liderlik el değiştirdi, yirmi numara en önde!
 n20/takes~2	1.00	2.63s	seed 3	Ve yirmi numara dizginleri ele aldı!	ve 20 numara dizginleri ele aldı.
 n20/third	0.90	1.38s	seed 2	Üçüncü sırada yirmi numara.	3. sırada 20 numara
-n20/third_up	0.67	2.20s	seed 3	Yirmi numara üçüncü sıraya çıktı!	Yirmi numara üçüncü sıraya çıktı.
+n20/third_up	0.66	2.39s	seed 1	Yirmi numara üçüncü sıraya çıktı!	Yirmi numara üçüncü sıraya çıktı.
 n20/third~1	0.93	2.70s	seed 3	Yirmi numara üçüncü sırada bekliyor.	20 numara 3. sırada bekliyor.
 n20/turns_first	1.00	2.53s	seed 1	Düzlüğe yirmi numara önde giriyor!	Düzlüğe 20 numara ön de giriyor.
 n20/whip	1.00	2.48s	seed 1	Yirmi numara kamçıya cevap verdi, uçuyor!	20 numara kamçıya cevap verdi uçuyor
