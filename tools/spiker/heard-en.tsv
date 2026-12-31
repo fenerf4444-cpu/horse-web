@@ -1,9 +1,12 @@
 h--15f-ahbatur/alone	1.00	2.56s	seed 1	Şahbatur is flying! Nobody can catch up!	Şahbatur is flying nobody can catch up
 h--15f-ahbatur/ask	1.00	1.12s	seed 2	Is it Şahbatur?	Is it Şahbatur?
 h--15f-ahbatur/back	1.00	2.84s	seed 2	Şahbatur is further back, in no hurry.	Şahbatur is further back in no hurry
+h--15f-ahbatur/back~1	1.00	2.86s	seed 2	Şahbatur is biding its time at the back.	Şahbatur is biding its time at the back.
 h--15f-ahbatur/boxed	1.00	2.53s	seed 3	Şahbatur is boxed in, looking for room.	Şahbatur is boxed in looking for room
 h--15f-ahbatur/clear	1.00	2.14s	seed 1	Şahbatur is drawing clear!	Şahbatur is drawing clear
 h--15f-ahbatur/comes	1.00	3.58s	seed 1	Here comes Şahbatur! Here comes Şahbatur!	Here comes Şahbatur! Here comes Şahbatur!
+h--15f-ahbatur/comes~1	1.00	1.97s	seed 1	Şahbatur is coming like a storm!	Şahbatur is coming like a storm
+h--15f-ahbatur/comes~2	1.00	4.56s	seed 1	And Şahbatur! Şahbatur is getting there!	And Şahbatur! Şahbatur is getting there!
 h--15f-ahbatur/danger	1.00	3.44s	seed 1	Şahbatur has crept closer. Keep an eye on this one!	Şahbatur has crept closer keep an eye on this one
 h--15f-ahbatur/digs_in	1.00	3.36s	seed 1	Şahbatur finds more! Refuses to be beaten!	Şahbatur finds more refuses to be beaten
 h--15f-ahbatur/easy	0.97	3.76s	seed 2	Şahbatur leads, and does it easily, on a loose rein.	Şahbatur leads and does it easily on a loose rain
@@ -11,13 +14,21 @@ h--15f-ahbatur/fades	1.00	2.46s	seed 1	Şahbatur is tiring, and dropping back!	�
 h--15f-ahbatur/fourth	0.79	1.60s	seed 3	Şahbatur follows them.	Şahbatur follows them
 h--15f-ahbatur/gains	1.00	3.20s	seed 1	Şahbatur is closing on the leader, stride by stride!	Şahbatur is closing on the leader stride by stride
 h--15f-ahbatur/holds	1.00	2.72s	seed 1	Şahbatur is holding on! Will not give in!	Şahbatur is holding on will not give in
+h--15f-ahbatur/holds~1	1.00	2.32s	seed 1	Şahbatur will not give up that place!	Şahbatur will not give up that place
 h--15f-ahbatur/inside	1.00	2.40s	seed 1	Şahbatur squeezes through on the inside!	Şahbatur squeezes through on the inside
 h--15f-ahbatur/last_furlong	1.00	2.40s	seed 3	Şahbatur in front, two hundred to go!	Şahbatur in front 200 to go
 h--15f-ahbatur/lead	1.00	1.86s	seed 2	Şahbatur leads the way.	Şahbatur leads the way
+h--15f-ahbatur/lead~1	0.93	2.36s	seed 2	Şahbatur heads them, towing the field.	Şahbatur heads them towing the field
+h--15f-ahbatur/lead~2	1.00	2.39s	seed 1	Right now the lead belongs to Şahbatur.	Right now, the lead belongs to Şahbatur
 h--15f-ahbatur/meet	1.00	2.01s	seed 3	This is Şahbatur!	This is Şahbatur
+h--15f-ahbatur/meet~1	1.00	1.70s	seed 1	Next up, Şahbatur.	Next up, Şahbatur
+h--15f-ahbatur/meet~2	1.00	2.14s	seed 2	And here is Şahbatur!	And here is Şahbatur
 h--15f-ahbatur/moves	1.00	1.83s	seed 1	Şahbatur makes a move!	Şahbatur makes a move
+h--15f-ahbatur/moves~1	1.00	1.82s	seed 1	Şahbatur shifts up a gear!	Şahbatur shifts up a gear
+h--15f-ahbatur/moves~2	0.95	2.40s	seed 1	Look, look! Şahbatur is on the move!	Look look Shabbatur is on the move
 h--15f-ahbatur/or	0.87	1.53s	seed 1	Or is it Şahbatur?	Or is it Şahbatur
 h--15f-ahbatur/outside	1.00	2.30s	seed 1	Şahbatur, down the outside!	Şahbatur down the outside
+h--15f-ahbatur/outside~1	1.00	2.72s	seed 1	Şahbatur comes flying wide on the outside!	Şahbatur comes flying wide on the outside
 h--15f-ahbatur/pace	1.00	1.92s	seed 2	Şahbatur is setting the pace.	Şahbatur is setting the pace
 h--15f-ahbatur/patient	1.00	3.20s	seed 2	Şahbatur is patient, keeping the move for later.	Şahbatur is patient, keeping the move for later.
 h--15f-ahbatur/place2	1.00	1.43s	seed 1	In second, Şahbatur.	In second, Şahbatur
@@ -27,24 +38,35 @@ h--15f-ahbatur/pressed	1.00	2.72s	seed 1	Şahbatur leads, but there is breath on
 h--15f-ahbatur/rail	1.00	3.76s	seed 2	Şahbatur is on the rail, taking the shortest way.	Şahbatur is on the rail taking the shortest way
 h--15f-ahbatur/second	1.00	2.24s	seed 2	Şahbatur sits in second.	Şahbatur sits in second
 h--15f-ahbatur/second_up	1.00	2.10s	seed 1	Şahbatur moves up into second!	Şahbatur moves up into second
+h--15f-ahbatur/second~1	1.00	2.24s	seed 2	Şahbatur holds second place.	Şahbatur holds second place
+h--15f-ahbatur/second~2	1.00	2.78s	seed 1	Şahbatur, like a shadow, right behind the leader.	Şahbatur, like a shadow right behind the leader
 h--15f-ahbatur/shelter	1.00	2.86s	seed 2	Şahbatur is tucked in behind, saving breath.	Şahbatur is tucked in behind saving breath
 h--15f-ahbatur/spent	1.00	2.88s	seed 1	Şahbatur went too soon, and is short of breath!	Şahbatur went too soon and is short of breath
 h--15f-ahbatur/storms	1.00	1.64s	seed 1	Şahbatur hits the front!	Şahbatur hits the front
 h--15f-ahbatur/stumbles	1.00	1.90s	seed 1	Şahbatur stumbled at the start!	Şahbatur stumbled at the start
 h--15f-ahbatur/takes	1.00	1.46s	seed 1	Şahbatur takes the lead!	Şahbatur takes the lead
+h--15f-ahbatur/takes~1	1.00	3.40s	seed 1	A new leader! Şahbatur is in front!	A new leader, Şahbatur is in front.
+h--15f-ahbatur/takes~2	1.00	1.97s	seed 1	And Şahbatur takes command!	And, Şahbatur takes command
 h--15f-ahbatur/third	1.00	1.54s	seed 2	Şahbatur is third.	Şahbatur is third
 h--15f-ahbatur/third_up	1.00	2.08s	seed 1	Şahbatur moves up into third!	Şahbatur moves up into third
+h--15f-ahbatur/third~1	0.94	1.92s	seed 2	Şahbatur waits in third.	Şahbatur waits in third
 h--15f-ahbatur/turns_first	0.97	1.89s	seed 1	Şahbatur leads them into the straight!	Şahbatur leads them into the strait
 h--15f-ahbatur/whip	1.00	3.04s	seed 1	Şahbatur answers the whip, and flies!	Şahbatur answers the whip and flies
 h--15f-ahbatur/wide	1.00	3.04s	seed 3	Şahbatur is out wide, covering extra ground.	Şahbatur is out wide covering extra ground
 h--15f-ahbatur/wins	1.00	2.24s	seed 1	Şahbatur wins it! Şahbatur!	Şahbatur wins it. Şahbatur
+h--15f-ahbatur/wins~1	1.00	3.34s	seed 1	And it is Şahbatur! The race is won!	And it is Şahbatur  The race is won
+h--15f-ahbatur/wins~2	1.00	3.20s	seed 1	Şahbatur! Şahbatur! First to the line!	Şahbatur, Şahbatur first to the line
 h--15f-ahbatur/won	1.00	1.73s	seed 3	The winner is Şahbatur!	The winner is Şahbatur
+h--15f-ahbatur/won~1	1.00	1.68s	seed 1	Your winner today, Şahbatur!	Your winner today, Şahbatur
 h-ayabakan/alone	1.00	2.71s	seed 1	Ayabakan is flying! Nobody can catch up!	Ayabakan is flying. Nobody can catch up.
 h-ayabakan/ask	1.00	2.08s	seed 1	Is it Ayabakan?	Is it Ayabakan?
 h-ayabakan/back	1.00	2.47s	seed 1	Ayabakan is further back, in no hurry.	Ayabakan is further back, in no hurry.
+h-ayabakan/back~1	1.00	2.27s	seed 1	Ayabakan is biding its time at the back.	Ayabakan is biding its time at the back.
 h-ayabakan/boxed	1.00	2.15s	seed 1	Ayabakan is boxed in, looking for room.	Ayabakan is boxed in looking for room
 h-ayabakan/clear	1.00	2.06s	seed 1	Ayabakan is drawing clear!	Ayabakan is drawing clear
 h-ayabakan/comes	1.00	3.18s	seed 1	Here comes Ayabakan! Here comes Ayabakan!	Here comes Ayabakan  Here comes Ayabakan
+h-ayabakan/comes~1	1.00	2.14s	seed 1	Ayabakan is coming like a storm!	Ayabakan is coming like a storm
+h-ayabakan/comes~2	0.98	2.47s	seed 1	And Ayabakan! Ayabakan is getting there!	An Ayabakan. Ayabakan is getting there.
 h-ayabakan/danger	1.00	3.24s	seed 1	Ayabakan has crept closer. Keep an eye on this one!	Ayabakan has crept closer keep an eye on this one
 h-ayabakan/digs_in	1.00	3.37s	seed 1	Ayabakan finds more! Refuses to be beaten!	Ayabakan finds more. Refuses to be beaten.
 h-ayabakan/easy	0.97	3.16s	seed 1	Ayabakan leads, and does it easily, on a loose rein.	Ayabakan leads and does it easily on a loose rain.
@@ -52,13 +74,21 @@ h-ayabakan/fades	1.00	2.26s	seed 1	Ayabakan is tiring, and dropping back!	Ayabak
 h-ayabakan/fourth	1.00	1.47s	seed 1	Ayabakan follows them.	Ayabakan follows them
 h-ayabakan/gains	1.00	3.17s	seed 1	Ayabakan is closing on the leader, stride by stride!	Ayabakan is closing on the leader stride by stride
 h-ayabakan/holds	1.00	2.79s	seed 1	Ayabakan is holding on! Will not give in!	Ayabakan is holding on. Will not give in.
+h-ayabakan/holds~1	1.00	2.06s	seed 1	Ayabakan will not give up that place!	Ayabakan will not give up that place
 h-ayabakan/inside	1.00	2.27s	seed 1	Ayabakan squeezes through on the inside!	Ayabakan squeezes through on the inside
 h-ayabakan/last_furlong	1.00	2.32s	seed 1	Ayabakan in front, two hundred to go!	Ayabakan in front 200 to go
 h-ayabakan/lead	1.00	1.97s	seed 1	Ayabakan leads the way.	Ayabakan leads the way.
+h-ayabakan/lead~1	1.00	2.15s	seed 1	Ayabakan heads them, towing the field.	Ayabakan heads them towing the field.
+h-ayabakan/lead~2	1.00	2.26s	seed 1	Right now the lead belongs to Ayabakan.	Right now the lead belongs to Ayabakan
 h-ayabakan/meet	1.00	2.08s	seed 3	This is Ayabakan!	This is Ayabakan
+h-ayabakan/meet~1	1.00	2.08s	seed 1	Next up, Ayabakan.	Next up Ayabakan
+h-ayabakan/meet~2	1.00	2.30s	seed 2	And here is Ayabakan!	And here is Ayabakan
 h-ayabakan/moves	1.00	1.55s	seed 1	Ayabakan makes a move!	Ayabakan makes a move
+h-ayabakan/moves~1	1.00	1.86s	seed 1	Ayabakan shifts up a gear!	Ayabakan shifts up a gear
+h-ayabakan/moves~2	1.00	2.46s	seed 1	Look, look! Ayabakan is on the move!	Look look Ayabakan is on the move
 h-ayabakan/or	1.00	1.56s	seed 1	Or is it Ayabakan?	Or is it Ayabakan?
 h-ayabakan/outside	1.00	2.12s	seed 1	Ayabakan, down the outside!	Ayabakan down the outside
+h-ayabakan/outside~1	1.00	2.66s	seed 1	Ayabakan comes flying wide on the outside!	Ayabakan comes flying wide on the outside
 h-ayabakan/pace	1.00	1.92s	seed 1	Ayabakan is setting the pace.	Ayabakan is setting the pace.
 h-ayabakan/patient	1.00	2.92s	seed 1	Ayabakan is patient, keeping the move for later.	Ayabakan is patient keeping the move for later
 h-ayabakan/place2	1.00	1.38s	seed 2	In second, Ayabakan.	In second, Ayabakan
@@ -68,24 +98,35 @@ h-ayabakan/pressed	1.00	2.56s	seed 1	Ayabakan leads, but there is breath on that
 h-ayabakan/rail	1.00	2.69s	seed 1	Ayabakan is on the rail, taking the shortest way.	Ayabakan is on the rail, taking the shortest way.
 h-ayabakan/second	1.00	1.87s	seed 1	Ayabakan sits in second.	Ayabakan sits in second
 h-ayabakan/second_up	1.00	2.08s	seed 1	Ayabakan moves up into second!	Ayabakan moves up into second
+h-ayabakan/second~1	0.98	1.90s	seed 1	Ayabakan holds second place.	Ayabakan Hold Second Place
+h-ayabakan/second~2	1.00	3.23s	seed 1	Ayabakan, like a shadow, right behind the leader.	Ayabakan, like a shadow, right behind the leader.
 h-ayabakan/shelter	1.00	2.69s	seed 1	Ayabakan is tucked in behind, saving breath.	Ayabakan is tucked in behind saving breath
 h-ayabakan/spent	1.00	2.99s	seed 1	Ayabakan went too soon, and is short of breath!	Ayabakan went too soon and is short of breath.
 h-ayabakan/storms	1.00	1.63s	seed 1	Ayabakan hits the front!	Ayabakan hits the front
 h-ayabakan/stumbles	0.98	1.90s	seed 1	Ayabakan stumbled at the start!	Ayabakan stumble at the start
 h-ayabakan/takes	1.00	1.74s	seed 1	Ayabakan takes the lead!	Ayabakan takes the lead
+h-ayabakan/takes~1	1.00	3.16s	seed 1	A new leader! Ayabakan is in front!	A new leader! Ayabakan is in front!
+h-ayabakan/takes~2	1.00	1.80s	seed 1	And Ayabakan takes command!	And Ayabakan takes command
 h-ayabakan/third	1.00	2.10s	seed 1	Ayabakan is third.	Ayabakan is third
 h-ayabakan/third_up	1.00	1.98s	seed 1	Ayabakan moves up into third!	Ayabakan moves up into third
+h-ayabakan/third~1	1.00	1.64s	seed 1	Ayabakan waits in third.	Ayabakan waits in third
 h-ayabakan/turns_first	1.00	2.24s	seed 1	Ayabakan leads them into the straight!	Ayabakan leads them into the straight
 h-ayabakan/whip	1.00	3.04s	seed 1	Ayabakan answers the whip, and flies!	Ayabakan answers the whip and flies
 h-ayabakan/wide	1.00	3.39s	seed 1	Ayabakan is out wide, covering extra ground.	Ayabakan is out wide, covering extra ground.
 h-ayabakan/wins	1.00	2.46s	seed 1	Ayabakan wins it! Ayabakan!	Ayabakan wins it! Ayabakan!
+h-ayabakan/wins~1	1.00	3.18s	seed 1	And it is Ayabakan! The race is won!	And it is Ayabakan, the race is won
+h-ayabakan/wins~2	1.00	3.34s	seed 1	Ayabakan! Ayabakan! First to the line!	Ayabakan! Ayabakan! First to the line!
 h-ayabakan/won	1.00	1.92s	seed 3	The winner is Ayabakan!	The winner is Ayabakan
+h-ayabakan/won~1	1.00	2.20s	seed 3	Your winner today, Ayabakan!	Your winner today Ayabakan
 h-bold_pilot/alone	1.00	2.75s	seed 1	Bold Pilot is flying! Nobody can catch up!	Bold Pilot is flying nobody can catch up
 h-bold_pilot/ask	1.00	1.64s	seed 1	Is it Bold Pilot?	Is it Bold Pilot?
 h-bold_pilot/back	1.00	2.47s	seed 1	Bold Pilot is further back, in no hurry.	Bold Pilot is further back. In no hurry.
+h-bold_pilot/back~1	1.00	2.37s	seed 1	Bold Pilot is biding its time at the back.	Bold Pilot is biding its time at the back.
 h-bold_pilot/boxed	1.00	2.48s	seed 1	Bold Pilot is boxed in, looking for room.	Bold Pilot is boxed in looking for room.
 h-bold_pilot/clear	1.00	2.24s	seed 2	Bold Pilot is drawing clear!	Bold Pilot is drawing clear
 h-bold_pilot/comes	1.00	3.64s	seed 1	Here comes Bold Pilot! Here comes Bold Pilot!	Here comes Bold Pilot! Here comes Bold Pilot!
+h-bold_pilot/comes~1	0.93	2.24s	seed 1	Bold Pilot is coming like a storm!	Bold Pilot is coming like a storm!
+h-bold_pilot/comes~2	1.00	2.86s	seed 1	And Bold Pilot! Bold Pilot is getting there!	And Bold Pilot! Bold Pilot is getting there!
 h-bold_pilot/danger	0.92	3.24s	seed 1	Bold Pilot has crept closer. Keep an eye on this one!	Bold Pilot has crept closer. Keep an eye on this one.
 h-bold_pilot/digs_in	1.00	3.27s	seed 1	Bold Pilot finds more! Refuses to be beaten!	Bold Pilot finds more, refuses to be beaten.
 h-bold_pilot/easy	0.98	3.15s	seed 1	Bold Pilot leads, and does it easily, on a loose rein.	Bold Pilot leads and does it easily on a loose rain.
@@ -93,13 +134,21 @@ h-bold_pilot/fades	1.00	2.69s	seed 1	Bold Pilot is tiring, and dropping back!	Bo
 h-bold_pilot/fourth	1.00	1.44s	seed 1	Bold Pilot follows them.	Bold Pilot follows them
 h-bold_pilot/gains	1.00	3.16s	seed 1	Bold Pilot is closing on the leader, stride by stride!	Bold Pilot is closing on the leader stride by stride
 h-bold_pilot/holds	1.00	2.90s	seed 1	Bold Pilot is holding on! Will not give in!	Bold Pilot is holding on. Will not give in!
+h-bold_pilot/holds~1	1.00	2.24s	seed 1	Bold Pilot will not give up that place!	Bold Pilot will not give up that place
 h-bold_pilot/inside	1.00	2.28s	seed 1	Bold Pilot squeezes through on the inside!	Bold Pilot squeezes through on the inside.
 h-bold_pilot/last_furlong	1.00	2.12s	seed 1	Bold Pilot in front, two hundred to go!	Bold Pilot in front 200 to go
 h-bold_pilot/lead	1.00	1.43s	seed 1	Bold Pilot leads the way.	Bold Pilot leads the way
+h-bold_pilot/lead~1	1.00	2.14s	seed 1	Bold Pilot heads them, towing the field.	Bold Pilot heads them, towing the field.
+h-bold_pilot/lead~2	1.00	2.37s	seed 1	Right now the lead belongs to Bold Pilot.	Right now, the lead belongs to Bold Pilot
 h-bold_pilot/meet	1.00	1.92s	seed 2	This is Bold Pilot!	This is Bold Pilot
+h-bold_pilot/meet~1	1.00	1.99s	seed 1	Next up, Bold Pilot.	Next up, Bold Pilot
+h-bold_pilot/meet~2	1.00	2.14s	seed 1	And here is Bold Pilot!	And here is Bold Pilot
 h-bold_pilot/moves	0.91	1.50s	seed 1	Bold Pilot makes a move!	Bold Pilot makes a move!
+h-bold_pilot/moves~1	1.00	2.30s	seed 2	Bold Pilot shifts up a gear!	Bold Pilot shifts up a gear.
+h-bold_pilot/moves~2	1.00	2.78s	seed 1	Look, look! Bold Pilot is on the move!	Look, look! Bold Pilot is on the move!
 h-bold_pilot/or	1.00	1.62s	seed 1	Or is it Bold Pilot?	Or is it Bold Pilot?
 h-bold_pilot/outside	1.00	1.70s	seed 1	Bold Pilot, down the outside!	Bold Pilot down the outside
+h-bold_pilot/outside~1	1.00	2.75s	seed 1	Bold Pilot comes flying wide on the outside!	Bold Pilot comes flying wide on the outside
 h-bold_pilot/pace	1.00	1.86s	seed 1	Bold Pilot is setting the pace.	Bold Pilot is setting the pace.
 h-bold_pilot/patient	1.00	2.88s	seed 1	Bold Pilot is patient, keeping the move for later.	Bold Pilot is patient, keeping the move for later.
 h-bold_pilot/place2	1.00	1.73s	seed 1	In second, Bold Pilot.	In second, Bold Pilot
@@ -109,24 +158,35 @@ h-bold_pilot/pressed	1.00	2.56s	seed 1	Bold Pilot leads, but there is breath on 
 h-bold_pilot/rail	1.00	2.69s	seed 1	Bold Pilot is on the rail, taking the shortest way.	Bold Pilot is on the rail taking the shortest way.
 h-bold_pilot/second	1.00	1.42s	seed 1	Bold Pilot sits in second.	Bold Pilot sits in second
 h-bold_pilot/second_up	0.91	1.89s	seed 1	Bold Pilot moves up into second!	Bold Pilot moves up into second.
+h-bold_pilot/second~1	1.00	1.90s	seed 1	Bold Pilot holds second place.	Bold Pilot holds second place
+h-bold_pilot/second~2	1.00	3.18s	seed 1	Bold Pilot, like a shadow, right behind the leader.	Bold Pilot, like a shadow, right behind the leader.
 h-bold_pilot/shelter	1.00	2.60s	seed 1	Bold Pilot is tucked in behind, saving breath.	Bold Pilot is tucked in behind saving breath.
 h-bold_pilot/spent	1.00	2.78s	seed 1	Bold Pilot went too soon, and is short of breath!	Bold Pilot went too soon and is short of breath.
 h-bold_pilot/storms	0.95	1.50s	seed 1	Bold Pilot hits the front!	Bold Pilot hits the front
 h-bold_pilot/stumbles	1.00	2.08s	seed 1	Bold Pilot stumbled at the start!	Bold Pilot stumbled at the start
 h-bold_pilot/takes	0.97	2.04s	seed 2	Bold Pilot takes the lead!	Bold Pilot takes the lead
+h-bold_pilot/takes~1	1.00	3.36s	seed 1	A new leader! Bold Pilot is in front!	A new leader. Bold Pilot is in front.
+h-bold_pilot/takes~2	1.00	2.15s	seed 1	And Bold Pilot takes command!	And Bold Pilot takes command
 h-bold_pilot/third	1.00	1.53s	seed 1	Bold Pilot is third.	Bold Pilot is third
 h-bold_pilot/third_up	0.93	1.85s	seed 1	Bold Pilot moves up into third!	Bold Pilot moves up into third
+h-bold_pilot/third~1	1.00	1.86s	seed 1	Bold Pilot waits in third.	Bold Pilot waits in third
 h-bold_pilot/turns_first	1.00	2.27s	seed 1	Bold Pilot leads them into the straight!	Bold Pilot leads them into the straight.
 h-bold_pilot/whip	1.00	3.16s	seed 1	Bold Pilot answers the whip, and flies!	Bold Pilot answers the whip and flies.
 h-bold_pilot/wide	1.00	3.16s	seed 1	Bold Pilot is out wide, covering extra ground.	Bold Pilot is out wide covering extra ground.
 h-bold_pilot/wins	1.00	2.19s	seed 1	Bold Pilot wins it! Bold Pilot!	Bold Pilot wins it! Bold Pilot!
+h-bold_pilot/wins~1	1.00	3.16s	seed 1	And it is Bold Pilot! The race is won!	And it is Bold Pilot. The race is won.
+h-bold_pilot/wins~2	0.83	3.16s	seed 1	Bold Pilot! Bold Pilot! First to the line!	Bold Pilot! Bold Pilot! First to the line!
 h-bold_pilot/won	1.00	1.60s	seed 3	The winner is Bold Pilot!	The winner is Bold Pilot
+h-bold_pilot/won~1	1.00	1.98s	seed 1	Your winner today, Bold Pilot!	Your winner today, Bold Pilot
 h-bosphorus_star/alone	1.00	3.46s	seed 1	Bosphorus Star is flying! Nobody can catch up!	Bosphorus Star is flying! Nobody can catch up!
 h-bosphorus_star/ask	1.00	2.00s	seed 2	Is it Bosphorus Star?	Is it Bosphorus Star?
 h-bosphorus_star/back	1.00	2.98s	seed 1	Bosphorus Star is further back, in no hurry.	Bosphorus Star is further back in No Hurry
+h-bosphorus_star/back~1	0.97	2.69s	seed 1	Bosphorus Star is biding its time at the back.	Bosphorus Star is biting its time at the back
 h-bosphorus_star/boxed	1.00	2.87s	seed 1	Bosphorus Star is boxed in, looking for room.	Bosphorus Star is boxed in looking for room
 h-bosphorus_star/clear	1.00	2.12s	seed 1	Bosphorus Star is drawing clear!	Bosphorus Star is drawing clear
 h-bosphorus_star/comes	1.00	3.44s	seed 1	Here comes Bosphorus Star! Here comes Bosphorus Star!	Here comes Bosphorus Star  Here comes Bosphorus Star
+h-bosphorus_star/comes~1	1.00	2.52s	seed 1	Bosphorus Star is coming like a storm!	Bosphorus Star is coming like a storm
+h-bosphorus_star/comes~2	1.00	3.39s	seed 1	And Bosphorus Star! Bosphorus Star is getting there!	And Bosphorus Star! Bosphorus Star is getting there!
 h-bosphorus_star/danger	1.00	3.16s	seed 1	Bosphorus Star has crept closer. Keep an eye on this one!	Bosphorus Star has crept closer. Keep an eye on this one
 h-bosphorus_star/digs_in	1.00	3.60s	seed 1	Bosphorus Star finds more! Refuses to be beaten!	Bosphorus Star finds more, refuses to be beaten
 h-bosphorus_star/easy	0.98	3.87s	seed 1	Bosphorus Star leads, and does it easily, on a loose rein.	Bosphorus Star leads and does it easily on a loose rain.
@@ -134,13 +194,21 @@ h-bosphorus_star/fades	1.00	3.16s	seed 1	Bosphorus Star is tiring, and dropping 
 h-bosphorus_star/fourth	1.00	2.05s	seed 2	Bosphorus Star follows them.	Bosphorus Star follows them
 h-bosphorus_star/gains	1.00	4.00s	seed 1	Bosphorus Star is closing on the leader, stride by stride!	Bosphorus Star is closing on the leader stride by stride
 h-bosphorus_star/holds	1.00	3.34s	seed 1	Bosphorus Star is holding on! Will not give in!	Bosphorus Star is holding on. Will not give in.
+h-bosphorus_star/holds~1	1.00	2.77s	seed 1	Bosphorus Star will not give up that place!	Bosphorus Star will not give up that place
 h-bosphorus_star/inside	1.00	2.62s	seed 1	Bosphorus Star squeezes through on the inside!	Bosphorus Star squeezes through on the inside
 h-bosphorus_star/last_furlong	1.00	2.78s	seed 1	Bosphorus Star in front, two hundred to go!	Bosphorus Star in front, 200 to go
 h-bosphorus_star/lead	1.00	2.08s	seed 1	Bosphorus Star leads the way.	Bosphorus Star leads the way
+h-bosphorus_star/lead~1	1.00	2.97s	seed 1	Bosphorus Star heads them, towing the field.	Bosphorus Star heads them towing the field
+h-bosphorus_star/lead~2	1.00	2.67s	seed 1	Right now the lead belongs to Bosphorus Star.	Right now the lead belongs to Bosphorus Star
 h-bosphorus_star/meet	0.93	2.14s	seed 2	This is Bosphorus Star!	This is Bosphorus Star
+h-bosphorus_star/meet~1	1.00	2.10s	seed 1	Next up, Bosphorus Star.	Next up, Bosphorus Star
+h-bosphorus_star/meet~2	1.00	2.30s	seed 1	And here is Bosphorus Star!	And here is Bosphorus Star
 h-bosphorus_star/moves	1.00	2.00s	seed 1	Bosphorus Star makes a move!	Bosphorus Star makes a move!
+h-bosphorus_star/moves~1	1.00	2.19s	seed 1	Bosphorus Star shifts up a gear!	Bosphorus Star shifts up a gear
+h-bosphorus_star/moves~2	1.00	2.88s	seed 1	Look, look! Bosphorus Star is on the move!	Look look Bosphorus Star is on the move
 h-bosphorus_star/or	1.00	1.73s	seed 1	Or is it Bosphorus Star?	Or is it Bosphorus Star?
 h-bosphorus_star/outside	1.00	2.24s	seed 1	Bosphorus Star, down the outside!	Bosphorus Star down the outside
+h-bosphorus_star/outside~1	1.00	3.04s	seed 1	Bosphorus Star comes flying wide on the outside!	Bosphorus Star comes flying wide on the outside
 h-bosphorus_star/pace	1.00	2.31s	seed 1	Bosphorus Star is setting the pace.	Bosphorus Star is setting the pace
 h-bosphorus_star/patient	1.00	2.69s	seed 1	Bosphorus Star is patient, keeping the move for later.	Bosphorus Star is patient, keeping the move for later.
 h-bosphorus_star/place2	1.00	2.48s	seed 2	In second, Bosphorus Star.	In second, Bosphorus Star
@@ -150,24 +218,35 @@ h-bosphorus_star/pressed	1.00	3.20s	seed 1	Bosphorus Star leads, but there is br
 h-bosphorus_star/rail	1.00	3.41s	seed 1	Bosphorus Star is on the rail, taking the shortest way.	Bosphorus Star is on the rail taking the shortest way
 h-bosphorus_star/second	1.00	2.08s	seed 1	Bosphorus Star sits in second.	Bosphorus Star sits in second
 h-bosphorus_star/second_up	1.00	1.98s	seed 1	Bosphorus Star moves up into second!	Bosphorus Star moves up into second
+h-bosphorus_star/second~1	0.98	2.31s	seed 1	Bosphorus Star holds second place.	Bosphorus Star, Hold Second Place
+h-bosphorus_star/second~2	1.00	3.16s	seed 1	Bosphorus Star, like a shadow, right behind the leader.	Bosphorus Star, like a shadow, right behind the leader
 h-bosphorus_star/shelter	1.00	3.18s	seed 1	Bosphorus Star is tucked in behind, saving breath.	Bosphorus Star is tucked in behind, saving breath.
 h-bosphorus_star/spent	1.00	2.98s	seed 1	Bosphorus Star went too soon, and is short of breath!	Bosphorus Star went too soon and is short of breath
 h-bosphorus_star/storms	1.00	2.02s	seed 1	Bosphorus Star hits the front!	Bosphorus Star hits the front
 h-bosphorus_star/stumbles	1.00	2.40s	seed 1	Bosphorus Star stumbled at the start!	Bosphorus Star stumbled at the start
 h-bosphorus_star/takes	1.00	2.19s	seed 1	Bosphorus Star takes the lead!	Bosphorus Star takes the lead
+h-bosphorus_star/takes~1	1.00	2.98s	seed 1	A new leader! Bosphorus Star is in front!	A new leader! Bosphorus Star is in front!
+h-bosphorus_star/takes~2	1.00	2.04s	seed 1	And Bosphorus Star takes command!	And Bosphorus Star takes command
 h-bosphorus_star/third	1.00	1.76s	seed 1	Bosphorus Star is third.	Bosphorus Star is third
 h-bosphorus_star/third_up	1.00	2.46s	seed 1	Bosphorus Star moves up into third!	Bosphorus Star moves up into third
+h-bosphorus_star/third~1	0.88	2.02s	seed 2	Bosphorus Star waits in third.	Bosphorus Star waits in third
 h-bosphorus_star/turns_first	1.00	2.32s	seed 1	Bosphorus Star leads them into the straight!	Bosphorus Star leads them into the straight
 h-bosphorus_star/whip	1.00	3.04s	seed 1	Bosphorus Star answers the whip, and flies!	Bosphorus Star answers the whip and flies.
 h-bosphorus_star/wide	1.00	3.24s	seed 1	Bosphorus Star is out wide, covering extra ground.	Bosphorus Star is out wide covering extra ground.
 h-bosphorus_star/wins	1.00	3.34s	seed 1	Bosphorus Star wins it! Bosphorus Star!	Bosphorus Star wins it! Bosphorus Star!
+h-bosphorus_star/wins~1	1.00	3.48s	seed 1	And it is Bosphorus Star! The race is won!	And it is Bosphorus Star. The race is won.
+h-bosphorus_star/wins~2	1.00	4.00s	seed 1	Bosphorus Star! Bosphorus Star! First to the line!	Bosphorus Star! Bosphorus Star! First to the line!
 h-bosphorus_star/won	0.83	1.74s	seed 1	The winner is Bosphorus Star!	Though the winner is Bosphorus Star
+h-bosphorus_star/won~1	1.00	2.08s	seed 1	Your winner today, Bosphorus Star!	Your winner today, Bosphorus Star
 h-h-131-zl-131-batur/alone	1.00	2.74s	seed 1	Hızlıbatur is flying! Nobody can catch up!	Hızlıbatur is flying! Nobody can catch up!
 h-h-131-zl-131-batur/ask	1.00	1.08s	seed 2	Is it Hızlıbatur?	Is it Hızlıbatur?
 h-h-131-zl-131-batur/back	1.00	2.75s	seed 3	Hızlıbatur is further back, in no hurry.	Hızlıbatur is further back in No Hurry
+h-h-131-zl-131-batur/back~1	1.00	2.86s	seed 2	Hızlıbatur is biding its time at the back.	Hızlıbatur is biding its time at the back
 h-h-131-zl-131-batur/boxed	1.00	2.84s	seed 1	Hızlıbatur is boxed in, looking for room.	Hızlıbatur is boxed in looking for room
 h-h-131-zl-131-batur/clear	1.00	2.24s	seed 2	Hızlıbatur is drawing clear!	Hızlıbatur is drawing clear
 h-h-131-zl-131-batur/comes	1.00	3.48s	seed 1	Here comes Hızlıbatur! Here comes Hızlıbatur!	Here comes Hızlıbatur. Here comes Hızlıbatur
+h-h-131-zl-131-batur/comes~1	1.00	2.49s	seed 2	Hızlıbatur is coming like a storm!	Hızlıbatur is coming like a storm
+h-h-131-zl-131-batur/comes~2	1.00	3.20s	seed 1	And Hızlıbatur! Hızlıbatur is getting there!	And Hızlıbatur. Hızlıbatur is getting there
 h-h-131-zl-131-batur/danger	1.00	3.28s	seed 1	Hızlıbatur has crept closer. Keep an eye on this one!	Hızlıbatur has crept closer. Keep an eye on this one.
 h-h-131-zl-131-batur/digs_in	1.00	3.37s	seed 1	Hızlıbatur finds more! Refuses to be beaten!	Hızlıbatur finds more! Refuses to be beaten!
 h-h-131-zl-131-batur/easy	0.94	3.96s	seed 2	Hızlıbatur leads, and does it easily, on a loose rein.	Hızlıbatur leads and does it easily on a loose range.
@@ -175,13 +254,21 @@ h-h-131-zl-131-batur/fades	1.00	2.27s	seed 1	Hızlıbatur is tiring, and droppin
 h-h-131-zl-131-batur/fourth	1.00	1.86s	seed 1	Hızlıbatur follows them.	Hızlıbatur follows them
 h-h-131-zl-131-batur/gains	0.98	3.23s	seed 1	Hızlıbatur is closing on the leader, stride by stride!	Hızlıbatur is closing on the leader stride by stride
 h-h-131-zl-131-batur/holds	1.00	2.81s	seed 1	Hızlıbatur is holding on! Will not give in!	Hızlıbatur is holding on, will not give in
+h-h-131-zl-131-batur/holds~1	1.00	2.86s	seed 1	Hızlıbatur will not give up that place!	Hızlıbatur will not give up that place
 h-h-131-zl-131-batur/inside	1.00	2.27s	seed 1	Hızlıbatur squeezes through on the inside!	Hızlıbatur squeezes through on the inside
 h-h-131-zl-131-batur/last_furlong	1.00	2.72s	seed 1	Hızlıbatur in front, two hundred to go!	Hızlıbatur in front 200 to go
 h-h-131-zl-131-batur/lead	1.00	1.86s	seed 1	Hızlıbatur leads the way.	Hızlıbatur leads the way
+h-h-131-zl-131-batur/lead~1	1.00	2.49s	seed 2	Hızlıbatur heads them, towing the field.	Hızlıbatur heads them, towing the field
+h-h-131-zl-131-batur/lead~2	1.00	2.43s	seed 1	Right now the lead belongs to Hızlıbatur.	Right now, the lead belongs to Hızlıbatur.
 h-h-131-zl-131-batur/meet	0.91	2.06s	seed 3	This is Hızlıbatur!	This is Hızlıbatur
+h-h-131-zl-131-batur/meet~1	0.92	1.60s	seed 3	Next up, Hızlıbatur.	Next up, Hızlıbatur
+h-h-131-zl-131-batur/meet~2	1.00	1.82s	seed 1	And here is Hızlıbatur!	And here is Hızlıbatur
 h-h-131-zl-131-batur/moves	1.00	2.49s	seed 2	Hızlıbatur makes a move!	Hızlıbatur makes a move
+h-h-131-zl-131-batur/moves~1	1.00	1.82s	seed 3	Hızlıbatur shifts up a gear!	Hızlıbatur shifts up a gear
+h-h-131-zl-131-batur/moves~2	1.00	2.52s	seed 1	Look, look! Hızlıbatur is on the move!	Look! Look! Hızlıbatur is on the move!
 h-h-131-zl-131-batur/or	1.00	1.54s	seed 1	Or is it Hızlıbatur?	or is it Hızlıbatur
 h-h-131-zl-131-batur/outside	1.00	2.43s	seed 1	Hızlıbatur, down the outside!	Hızlıbatur, down the outside!
+h-h-131-zl-131-batur/outside~1	1.00	2.67s	seed 1	Hızlıbatur comes flying wide on the outside!	Hızlıbatur comes flying wide on the outside
 h-h-131-zl-131-batur/pace	0.93	2.24s	seed 2	Hızlıbatur is setting the pace.	Hızlıbatur is setting the pace.
 h-h-131-zl-131-batur/patient	1.00	3.04s	seed 1	Hızlıbatur is patient, keeping the move for later.	Hızlıbatur is patient, keeping the move for later.
 h-h-131-zl-131-batur/place2	1.00	1.82s	seed 1	In second, Hızlıbatur.	In second, Hızlıbatur
@@ -191,24 +278,35 @@ h-h-131-zl-131-batur/pressed	1.00	2.56s	seed 1	Hızlıbatur leads, but there is 
 h-h-131-zl-131-batur/rail	1.00	3.20s	seed 3	Hızlıbatur is on the rail, taking the shortest way.	Hızlıbatur is on the rail taking the shortest way
 h-h-131-zl-131-batur/second	1.00	2.14s	seed 2	Hızlıbatur sits in second.	Hızlıbatur sits in second
 h-h-131-zl-131-batur/second_up	1.00	2.08s	seed 3	Hızlıbatur moves up into second!	Hızlıbatur moves up into second
+h-h-131-zl-131-batur/second~1	1.00	2.40s	seed 1	Hızlıbatur holds second place.	Hızlıbatur holds second place
+h-h-131-zl-131-batur/second~2	1.00	3.34s	seed 1	Hızlıbatur, like a shadow, right behind the leader.	Hızlıbatur, like a shadow, right behind the leader.
 h-h-131-zl-131-batur/shelter	1.00	2.63s	seed 1	Hızlıbatur is tucked in behind, saving breath.	Hızlıbatur is tucked in behind saving breath.
 h-h-131-zl-131-batur/spent	1.00	3.06s	seed 1	Hızlıbatur went too soon, and is short of breath!	Hızlıbatur went too soon and is short of breath
 h-h-131-zl-131-batur/storms	1.00	2.77s	seed 1	Hızlıbatur hits the front!	Hızlıbatur hits the front
 h-h-131-zl-131-batur/stumbles	0.94	1.59s	seed 1	Hızlıbatur stumbled at the start!	Hızlıbatur stumbled at the start
 h-h-131-zl-131-batur/takes	0.93	1.50s	seed 1	Hızlıbatur takes the lead!	Hızlıbatur takes the lead
+h-h-131-zl-131-batur/takes~1	1.00	3.22s	seed 1	A new leader! Hızlıbatur is in front!	A new leader! Hızlıbatur is in front!
+h-h-131-zl-131-batur/takes~2	1.00	2.26s	seed 1	And Hızlıbatur takes command!	And Hızlıbatur takes command
 h-h-131-zl-131-batur/third	0.93	1.50s	seed 2	Hızlıbatur is third.	Hızlıbatur is third
 h-h-131-zl-131-batur/third_up	0.86	1.66s	seed 1	Hızlıbatur moves up into third!	Hızlıbatur moves up into third
+h-h-131-zl-131-batur/third~1	0.88	1.92s	seed 2	Hızlıbatur waits in third.	Hızlıbatur waits in third
 h-h-131-zl-131-batur/turns_first	1.00	2.60s	seed 1	Hızlıbatur leads them into the straight!	Hızlıbatur leads them into the straight!
 h-h-131-zl-131-batur/whip	1.00	3.34s	seed 1	Hızlıbatur answers the whip, and flies!	Hızlıbatur answers the whip and flies
 h-h-131-zl-131-batur/wide	1.00	3.39s	seed 1	Hızlıbatur is out wide, covering extra ground.	Hızlıbatur is out wide covering extra ground
 h-h-131-zl-131-batur/wins	1.00	2.47s	seed 1	Hızlıbatur wins it! Hızlıbatur!	Hızlıbatur wins it! Hızlıbatur!
+h-h-131-zl-131-batur/wins~1	1.00	3.16s	seed 1	And it is Hızlıbatur! The race is won!	And it is Hızlıbatur! The race is won!
+h-h-131-zl-131-batur/wins~2	1.00	4.75s	seed 1	Hızlıbatur! Hızlıbatur! First to the line!	Hızlıbatur! Hızlıbatur! First to the line!
 h-h-131-zl-131-batur/won	0.99	2.14s	seed 7	The winner is Hızlıbatur!	The winner is Hızlıbatur
+h-h-131-zl-131-batur/won~1	1.00	1.76s	seed 1	Your winner today, Hızlıbatur!	Your winner today, Hızlıbatur
 h-kafkasl-131-/alone	1.00	2.73s	seed 1	Kafkaslı is flying! Nobody can catch up!	Kafkaslı is flying nobody can catch up
 h-kafkasl-131-/ask	1.00	1.60s	seed 1	Is it Kafkaslı?	Is it Kafkaslı
 h-kafkasl-131-/back	1.00	2.56s	seed 1	Kafkaslı is further back, in no hurry.	Kafkaslı is further back in no hurry.
+h-kafkasl-131-/back~1	0.97	2.46s	seed 1	Kafkaslı is biding its time at the back.	Kafkaslı is biting its time at the back.
 h-kafkasl-131-/boxed	1.00	2.71s	seed 1	Kafkaslı is boxed in, looking for room.	Kafkaslı is boxed in looking for room.
 h-kafkasl-131-/clear	1.00	2.14s	seed 2	Kafkaslı is drawing clear!	Kafkaslı is drawing clear
 h-kafkasl-131-/comes	1.00	2.88s	seed 1	Here comes Kafkaslı! Here comes Kafkaslı!	Here comes Kafkaslı  Here comes Kafkaslı
+h-kafkasl-131-/comes~1	1.00	2.36s	seed 1	Kafkaslı is coming like a storm!	Kafkaslı is coming like a storm
+h-kafkasl-131-/comes~2	1.00	3.59s	seed 1	And Kafkaslı! Kafkaslı is getting there!	And Kafkaslı! Kafkaslı is getting there!
 h-kafkasl-131-/danger	1.00	2.86s	seed 1	Kafkaslı has crept closer. Keep an eye on this one!	Kafkaslı has crept closer. Keep an eye on this one
 h-kafkasl-131-/digs_in	1.00	3.25s	seed 1	Kafkaslı finds more! Refuses to be beaten!	Kafkaslı finds more! Refuses to be beaten!
 h-kafkasl-131-/easy	0.97	3.35s	seed 1	Kafkaslı leads, and does it easily, on a loose rein.	Kafkaslı Leads and does it easily on a loose rain
@@ -216,13 +314,21 @@ h-kafkasl-131-/fades	1.00	2.74s	seed 1	Kafkaslı is tiring, and dropping back!	K
 h-kafkasl-131-/fourth	1.00	1.53s	seed 1	Kafkaslı follows them.	Kafkaslı follows them
 h-kafkasl-131-/gains	1.00	3.16s	seed 1	Kafkaslı is closing on the leader, stride by stride!	Kafkaslı is closing on the leader, stride by stride.
 h-kafkasl-131-/holds	1.00	2.54s	seed 1	Kafkaslı is holding on! Will not give in!	Kafkaslı is holding on, will not give in
+h-kafkasl-131-/holds~1	1.00	2.77s	seed 1	Kafkaslı will not give up that place!	Kafkaslı will not give up that place
 h-kafkasl-131-/inside	1.00	2.62s	seed 1	Kafkaslı squeezes through on the inside!	Kafkaslı squeezes through on the inside
 h-kafkasl-131-/last_furlong	1.00	2.16s	seed 1	Kafkaslı in front, two hundred to go!	Kafkaslı in front 200 to go.
 h-kafkasl-131-/lead	1.00	1.80s	seed 1	Kafkaslı leads the way.	Kafkaslı leads the way.
+h-kafkasl-131-/lead~1	1.00	2.24s	seed 1	Kafkaslı heads them, towing the field.	Kafkaslı heads them, towing the field
+h-kafkasl-131-/lead~2	1.00	2.28s	seed 1	Right now the lead belongs to Kafkaslı.	Right now the lead belongs to Kafkaslı
 h-kafkasl-131-/meet	0.95	1.08s	seed 2	This is Kafkaslı!	This is Kafkaslı
+h-kafkasl-131-/meet~1	1.00	1.74s	seed 1	Next up, Kafkaslı.	Next up, Kafkaslı
+h-kafkasl-131-/meet~2	1.00	1.86s	seed 1	And here is Kafkaslı!	And here is Kafkaslı
 h-kafkasl-131-/moves	0.91	1.58s	seed 1	Kafkaslı makes a move!	Kafkaslı makes a move
+h-kafkasl-131-/moves~1	1.00	1.86s	seed 1	Kafkaslı shifts up a gear!	Kafkaslı shifts up a gear
+h-kafkasl-131-/moves~2	0.95	2.30s	seed 1	Look, look! Kafkaslı is on the move!	Look look Kafkas lives on the move
 h-kafkasl-131-/or	1.00	1.53s	seed 1	Or is it Kafkaslı?	Or is it Kafkaslı?
 h-kafkasl-131-/outside	1.00	2.01s	seed 1	Kafkaslı, down the outside!	Kafkaslı, down the outside
+h-kafkasl-131-/outside~1	1.00	2.68s	seed 1	Kafkaslı comes flying wide on the outside!	Kafkaslı comes flying wide on the outside
 h-kafkasl-131-/pace	1.00	1.90s	seed 1	Kafkaslı is setting the pace.	Kafkaslı is setting the pace.
 h-kafkasl-131-/patient	1.00	2.72s	seed 1	Kafkaslı is patient, keeping the move for later.	Kafkaslı is patient, keeping the move for later.
 h-kafkasl-131-/place2	1.00	1.63s	seed 1	In second, Kafkaslı.	In second, Kafkaslı
@@ -232,24 +338,35 @@ h-kafkasl-131-/pressed	0.91	2.99s	seed 1	Kafkaslı leads, but there is breath on
 h-kafkasl-131-/rail	1.00	3.22s	seed 1	Kafkaslı is on the rail, taking the shortest way.	Kafkaslı is on the rail taking the shortest way
 h-kafkasl-131-/second	1.00	2.31s	seed 1	Kafkaslı sits in second.	Kafkaslı sits in second
 h-kafkasl-131-/second_up	0.95	3.04s	seed 2	Kafkaslı moves up into second!	Kafkaslı moves up into second
+h-kafkasl-131-/second~1	1.00	1.83s	seed 1	Kafkaslı holds second place.	Kafkaslı holds second place.
+h-kafkasl-131-/second~2	1.00	3.20s	seed 1	Kafkaslı, like a shadow, right behind the leader.	Kafkaslı, like a shadow right behind the leader.
 h-kafkasl-131-/shelter	0.83	3.20s	seed 1	Kafkaslı is tucked in behind, saving breath.	Kafkaslı is tucked in behind saving breath
 h-kafkasl-131-/spent	1.00	3.23s	seed 1	Kafkaslı went too soon, and is short of breath!	Kafkaslı went too soon and is short of breath
 h-kafkasl-131-/storms	1.00	1.59s	seed 1	Kafkaslı hits the front!	Kafkaslı hits the front
 h-kafkasl-131-/stumbles	0.98	1.91s	seed 1	Kafkaslı stumbled at the start!	Kafkaslı stumbled at the start
 h-kafkasl-131-/takes	0.94	1.53s	seed 1	Kafkaslı takes the lead!	Kafkaslı takes the lead
+h-kafkasl-131-/takes~1	1.00	3.00s	seed 1	A new leader! Kafkaslı is in front!	A NEW LEADER!  Kafkaslı is in front
+h-kafkasl-131-/takes~2	1.00	2.25s	seed 1	And Kafkaslı takes command!	And Kafkaslı takes command
 h-kafkasl-131-/third	1.00	1.50s	seed 1	Kafkaslı is third.	Kafkaslı is third
 h-kafkasl-131-/third_up	0.89	2.24s	seed 1	Kafkaslı moves up into third!	Kafkaslı moves up into third
+h-kafkasl-131-/third~1	1.00	2.13s	seed 1	Kafkaslı waits in third.	Kafkaslı waits in third.
 h-kafkasl-131-/turns_first	1.00	1.88s	seed 1	Kafkaslı leads them into the straight!	Kafkaslı leads them into the straight
 h-kafkasl-131-/whip	1.00	2.60s	seed 1	Kafkaslı answers the whip, and flies!	Kafkaslı answers the whip and flies
 h-kafkasl-131-/wide	1.00	2.98s	seed 1	Kafkaslı is out wide, covering extra ground.	Kafkaslı is out wide, covering extra ground
 h-kafkasl-131-/wins	1.00	2.26s	seed 1	Kafkaslı wins it! Kafkaslı!	Kafkaslı wins it! Kafkaslı!
+h-kafkasl-131-/wins~1	1.00	2.84s	seed 1	And it is Kafkaslı! The race is won!	And it is Kafkaslı. The race is won.
+h-kafkasl-131-/wins~2	1.00	2.60s	seed 1	Kafkaslı! Kafkaslı! First to the line!	Kafkaslı, Kafkaslı, first to the line
 h-kafkasl-131-/won	1.00	2.08s	seed 3	The winner is Kafkaslı!	The winner is Kafkaslı
+h-kafkasl-131-/won~1	1.00	2.03s	seed 1	Your winner today, Kafkaslı!	Your winner today, Kafkaslı
 h-karayel/alone	1.00	3.00s	seed 1	Karayel is flying! Nobody can catch up!	Karayel is flying. Nobody can catch up
 h-karayel/ask	1.00	1.65s	seed 2	Is it Karayel?	Is it Karayel?
 h-karayel/back	1.00	2.40s	seed 1	Karayel is further back, in no hurry.	Karayel is further back in no hurry.
+h-karayel/back~1	1.00	2.40s	seed 1	Karayel is biding its time at the back.	Karayel is biding its time at the back.
 h-karayel/boxed	1.00	2.14s	seed 1	Karayel is boxed in, looking for room.	Karayel is boxed in looking for room.
 h-karayel/clear	1.00	2.56s	seed 2	Karayel is drawing clear!	Karayel is drawing clear
 h-karayel/comes	1.00	2.14s	seed 1	Here comes Karayel! Here comes Karayel!	Here comes Karayel, here comes Karayel
+h-karayel/comes~1	1.00	2.08s	seed 1	Karayel is coming like a storm!	Karayel is coming like a storm
+h-karayel/comes~2	1.00	2.87s	seed 1	And Karayel! Karayel is getting there!	And Karayel, Karayel is getting there.
 h-karayel/danger	0.96	2.72s	seed 1	Karayel has crept closer. Keep an eye on this one!	Karayel is crept closer. Keep an eye on this one.
 h-karayel/digs_in	0.93	3.56s	seed 1	Karayel finds more! Refuses to be beaten!	Karayel finds more refuses to be beaten
 h-karayel/easy	0.94	2.98s	seed 1	Karayel leads, and does it easily, on a loose rein.	Karayel leads and does it easily on a loose range
@@ -257,13 +374,21 @@ h-karayel/fades	1.00	2.14s	seed 1	Karayel is tiring, and dropping back!	Karayel 
 h-karayel/fourth	1.00	1.12s	seed 1	Karayel follows them.	Karayel follows them.
 h-karayel/gains	1.00	2.98s	seed 1	Karayel is closing on the leader, stride by stride!	Karayel is closing on the leader stride by stride
 h-karayel/holds	0.97	3.00s	seed 1	Karayel is holding on! Will not give in!	Karayel is holding on. We'll not give in.
+h-karayel/holds~1	1.00	2.31s	seed 1	Karayel will not give up that place!	Karayel will not give up that place
 h-karayel/inside	1.00	2.54s	seed 1	Karayel squeezes through on the inside!	Karayel squeezes through on the inside
 h-karayel/last_furlong	1.00	1.99s	seed 1	Karayel in front, two hundred to go!	Karayel in front 200 to go
 h-karayel/lead	1.00	1.05s	seed 1	Karayel leads the way.	Karayel leads the way
+h-karayel/lead~1	1.00	1.74s	seed 1	Karayel heads them, towing the field.	Karayel heads them towing the field
+h-karayel/lead~2	1.00	2.39s	seed 1	Right now the lead belongs to Karayel.	Right now, the lead belongs to Karayel
 h-karayel/meet	1.00	2.12s	seed 3	This is Karayel!	This is Karayel
+h-karayel/meet~1	1.00	1.56s	seed 1	Next up, Karayel.	Next up, Karayel
+h-karayel/meet~2	1.00	1.54s	seed 2	And here is Karayel!	And here is Karayel
 h-karayel/moves	1.00	1.56s	seed 1	Karayel makes a move!	Karayel makes a move
+h-karayel/moves~1	1.00	1.87s	seed 1	Karayel shifts up a gear!	Karayel shifts up a gear
+h-karayel/moves~2	1.00	2.24s	seed 1	Look, look! Karayel is on the move!	Look look Karayel is on the move
 h-karayel/or	1.00	1.56s	seed 1	Or is it Karayel?	Or is it Karayel?
 h-karayel/outside	1.00	1.45s	seed 1	Karayel, down the outside!	Karayel down the outside
+h-karayel/outside~1	1.00	2.02s	seed 1	Karayel comes flying wide on the outside!	Karayel comes flying wide on the outside
 h-karayel/pace	1.00	1.82s	seed 1	Karayel is setting the pace.	Karayel is setting the pace
 h-karayel/patient	1.00	2.30s	seed 1	Karayel is patient, keeping the move for later.	Karayel is patient, keeping the move for later.
 h-karayel/place2	1.00	1.89s	seed 1	In second, Karayel.	In second Karayel
@@ -273,24 +398,35 @@ h-karayel/pressed	0.96	3.44s	seed 1	Karayel leads, but there is breath on that n
 h-karayel/rail	1.00	2.31s	seed 1	Karayel is on the rail, taking the shortest way.	Karayel is on the rail taking the shortest way
 h-karayel/second	1.00	1.44s	seed 1	Karayel sits in second.	Karayel sits in second.
 h-karayel/second_up	1.00	2.14s	seed 1	Karayel moves up into second!	Karayel moves up into second
+h-karayel/second~1	1.00	1.96s	seed 1	Karayel holds second place.	Karayel holds second place
+h-karayel/second~2	1.00	2.03s	seed 1	Karayel, like a shadow, right behind the leader.	Karayel, like a shadow right behind the leader
 h-karayel/shelter	1.00	2.77s	seed 1	Karayel is tucked in behind, saving breath.	Karayel is tucked in behind, saving breath.
 h-karayel/spent	1.00	2.63s	seed 1	Karayel went too soon, and is short of breath!	Karayel went too soon and is short of breath
 h-karayel/storms	1.00	1.06s	seed 1	Karayel hits the front!	Karayel hits the front
 h-karayel/stumbles	1.00	1.82s	seed 1	Karayel stumbled at the start!	Karayel stumbled at the start
 h-karayel/takes	1.00	1.44s	seed 1	Karayel takes the lead!	Karayel takes the lead
+h-karayel/takes~1	1.00	2.98s	seed 1	A new leader! Karayel is in front!	A new leader! Karayel is in front!
+h-karayel/takes~2	1.00	1.97s	seed 1	And Karayel takes command!	And Karayel takes command
 h-karayel/third	1.00	1.87s	seed 2	Karayel is third.	Karayel is third
 h-karayel/third_up	0.96	2.14s	seed 1	Karayel moves up into third!	Karayel moves up into third
+h-karayel/third~1	1.00	1.59s	seed 1	Karayel waits in third.	Karayel waits in third
 h-karayel/turns_first	1.00	2.48s	seed 1	Karayel leads them into the straight!	Karayel leads them into the straight
 h-karayel/whip	1.00	2.77s	seed 1	Karayel answers the whip, and flies!	Karayel answers the whip and flies
 h-karayel/wide	1.00	2.46s	seed 1	Karayel is out wide, covering extra ground.	Karayel is out wide, covering extra ground.
 h-karayel/wins	1.00	1.60s	seed 1	Karayel wins it! Karayel!	Karayel wins it. Karayel
+h-karayel/wins~1	0.88	2.72s	seed 1	And it is Karayel! The race is won!	And it is Karayel Races 1
+h-karayel/wins~2	0.96	3.15s	seed 1	Karayel! Karayel! First to the line!	Karayel Karayel first of the line
 h-karayel/won	1.00	2.69s	seed 3	The winner is Karayel!	The winner is Karayel
+h-karayel/won~1	1.00	1.64s	seed 1	Your winner today, Karayel!	Your winner today, Karayel
 h-long_runner/alone	1.00	2.46s	seed 1	Long Runner is flying! Nobody can catch up!	Long Runner is flying nobody can catch up
 h-long_runner/ask	1.00	1.54s	seed 2	Is it Long Runner?	Is it Long Runner?
 h-long_runner/back	1.00	1.86s	seed 1	Long Runner is further back, in no hurry.	Long Runner is further back in no hurry
+h-long_runner/back~1	1.00	2.31s	seed 1	Long Runner is biding its time at the back.	Long Runner is biding its time at the back.
 h-long_runner/boxed	1.00	1.96s	seed 1	Long Runner is boxed in, looking for room.	Long Runner is boxed in looking for room.
 h-long_runner/clear	1.00	1.83s	seed 1	Long Runner is drawing clear!	Long Runner is drawing clear
 h-long_runner/comes	1.00	3.15s	seed 1	Here comes Long Runner! Here comes Long Runner!	Here comes Long Runner  Here comes Long Runner
+h-long_runner/comes~1	1.00	2.27s	seed 1	Long Runner is coming like a storm!	Long Runner is coming like a storm
+h-long_runner/comes~2	1.00	2.79s	seed 2	And Long Runner! Long Runner is getting there!	And Long Runner! Long Runner is getting there!
 h-long_runner/danger	1.00	2.81s	seed 1	Long Runner has crept closer. Keep an eye on this one!	Long Runner has crept closer keep an eye on this one
 h-long_runner/digs_in	1.00	3.31s	seed 1	Long Runner finds more! Refuses to be beaten!	Long Runner finds more refuses to be beaten
 h-long_runner/easy	0.98	3.41s	seed 1	Long Runner leads, and does it easily, on a loose rein.	Long Runner leads and does it easily on a loose rain
@@ -298,13 +434,21 @@ h-long_runner/fades	1.00	2.72s	seed 1	Long Runner is tiring, and dropping back!	
 h-long_runner/fourth	1.00	1.44s	seed 1	Long Runner follows them.	Long Runner follows them
 h-long_runner/gains	1.00	3.15s	seed 1	Long Runner is closing on the leader, stride by stride!	Long Runner is closing on the leader stride by stride
 h-long_runner/holds	1.00	2.97s	seed 1	Long Runner is holding on! Will not give in!	Long Runner is holding on will not give in
+h-long_runner/holds~1	1.00	2.56s	seed 1	Long Runner will not give up that place!	Long Runner will not give up that place
 h-long_runner/inside	1.00	2.02s	seed 1	Long Runner squeezes through on the inside!	Long Runner squeezes through on the inside
 h-long_runner/last_furlong	1.00	1.92s	seed 1	Long Runner in front, two hundred to go!	Long Runner in front 200 to go
 h-long_runner/lead	1.00	1.89s	seed 1	Long Runner leads the way.	Long Runner leads the way.
+h-long_runner/lead~1	1.00	1.86s	seed 1	Long Runner heads them, towing the field.	Long Runner heads them towing the field
+h-long_runner/lead~2	1.00	2.30s	seed 1	Right now the lead belongs to Long Runner.	Right now, the lead belongs to Long Runner
 h-long_runner/meet	1.00	1.87s	seed 2	This is Long Runner!	This is Long Runner
+h-long_runner/meet~1	1.00	2.10s	seed 1	Next up, Long Runner.	Next up, Long Runner
+h-long_runner/meet~2	0.95	2.69s	seed 2	And here is Long Runner!	And here is Long Runner!
 h-long_runner/moves	1.00	1.59s	seed 1	Long Runner makes a move!	Long Runner makes a move
+h-long_runner/moves~1	1.00	1.98s	seed 1	Long Runner shifts up a gear!	Long Runner shifts up a gear
+h-long_runner/moves~2	1.00	2.72s	seed 1	Look, look! Long Runner is on the move!	Look look long runner is on the move
 h-long_runner/or	1.00	1.43s	seed 1	Or is it Long Runner?	Or is it Long Runner?
 h-long_runner/outside	1.00	2.08s	seed 1	Long Runner, down the outside!	Long Runner down the outside
+h-long_runner/outside~1	1.00	2.56s	seed 1	Long Runner comes flying wide on the outside!	Long Runner comes flying wide on the outside.
 h-long_runner/pace	1.00	1.65s	seed 1	Long Runner is setting the pace.	Long Runner is setting the pace.
 h-long_runner/patient	1.00	2.32s	seed 1	Long Runner is patient, keeping the move for later.	Long Runner is patient, keeping the move for later.
 h-long_runner/place2	1.00	2.08s	seed 1	In second, Long Runner.	In Second, Long Runner
@@ -314,24 +458,35 @@ h-long_runner/pressed	1.00	2.56s	seed 1	Long Runner leads, but there is breath o
 h-long_runner/rail	1.00	2.56s	seed 1	Long Runner is on the rail, taking the shortest way.	Long Runner is on the rail, taking the shortest way
 h-long_runner/second	1.00	1.89s	seed 1	Long Runner sits in second.	Long Runner sits in second
 h-long_runner/second_up	1.00	2.13s	seed 1	Long Runner moves up into second!	Long Runner moves up into second.
+h-long_runner/second~1	1.00	2.13s	seed 1	Long Runner holds second place.	Long Runner holds second place.
+h-long_runner/second~2	1.00	2.70s	seed 1	Long Runner, like a shadow, right behind the leader.	Long Runner, like a shadow right behind the leader
 h-long_runner/shelter	1.00	2.32s	seed 1	Long Runner is tucked in behind, saving breath.	Long Runner is tucked in behind saving breath
 h-long_runner/spent	1.00	2.60s	seed 1	Long Runner went too soon, and is short of breath!	Long Runner went too soon and is short of breath
 h-long_runner/storms	1.00	1.86s	seed 1	Long Runner hits the front!	Long Runner hits the front
 h-long_runner/stumbles	1.00	1.82s	seed 1	Long Runner stumbled at the start!	Long Runner stumbled at the start
 h-long_runner/takes	1.00	1.64s	seed 1	Long Runner takes the lead!	Long Runner takes the lead
+h-long_runner/takes~1	1.00	2.97s	seed 1	A new leader! Long Runner is in front!	A new leader. Long Runner is in front.
+h-long_runner/takes~2	1.00	2.08s	seed 1	And Long Runner takes command!	And Long Runner takes command
 h-long_runner/third	1.00	1.59s	seed 1	Long Runner is third.	Long Runner is third
 h-long_runner/third_up	1.00	2.14s	seed 1	Long Runner moves up into third!	Long Runner moves up into third
+h-long_runner/third~1	1.00	1.64s	seed 1	Long Runner waits in third.	Long Runner waits in third.
 h-long_runner/turns_first	1.00	2.56s	seed 1	Long Runner leads them into the straight!	Long Runner leads them into the straight!
 h-long_runner/whip	1.00	2.97s	seed 1	Long Runner answers the whip, and flies!	Long Runner answers the whip and flies.
 h-long_runner/wide	1.00	2.80s	seed 1	Long Runner is out wide, covering extra ground.	Long Runner is out wide covering extra ground
 h-long_runner/wins	1.00	2.14s	seed 1	Long Runner wins it! Long Runner!	Long Runner wins it! Long Runner!
+h-long_runner/wins~1	0.85	2.88s	seed 1	And it is Long Runner! The race is won!	And it is Long Runner. The race is won.
+h-long_runner/wins~2	1.00	2.97s	seed 1	Long Runner! Long Runner! First to the line!	Long Runner Long Runner first to the line
 h-long_runner/won	1.00	2.03s	seed 2	The winner is Long Runner!	The winner is Long Runner
+h-long_runner/won~1	1.00	1.64s	seed 1	Your winner today, Long Runner!	Your winner today, Long Runner
 h-piano_sonata/alone	1.00	3.23s	seed 1	Piano Sonata is flying! Nobody can catch up!	Piano Sonata is flying nobody can catch up
 h-piano_sonata/ask	1.00	1.92s	seed 2	Is it Piano Sonata?	Is it Piano Sonata?
 h-piano_sonata/back	1.00	2.97s	seed 1	Piano Sonata is further back, in no hurry.	Piano Sonata is further back in No Hurry
+h-piano_sonata/back~1	1.00	2.86s	seed 2	Piano Sonata is biding its time at the back.	Piano Sonata is biding its time at the back.
 h-piano_sonata/boxed	1.00	2.78s	seed 1	Piano Sonata is boxed in, looking for room.	Piano Sonata is boxed in looking for room
 h-piano_sonata/clear	0.86	2.46s	seed 1	Piano Sonata is drawing clear!	Piano Sonata is drawing clear!
 h-piano_sonata/comes	1.00	3.87s	seed 1	Here comes Piano Sonata! Here comes Piano Sonata!	Here comes Piano Sonata  Here comes Piano Sonata
+h-piano_sonata/comes~1	1.00	2.72s	seed 1	Piano Sonata is coming like a storm!	Piano Sonata is coming like a storm
+h-piano_sonata/comes~2	1.00	4.00s	seed 1	And Piano Sonata! Piano Sonata is getting there!	And Piano Sonata! Piano Sonata is getting there!
 h-piano_sonata/danger	1.00	3.68s	seed 1	Piano Sonata has crept closer. Keep an eye on this one!	Piano Sonata has crept closer. Keep an eye on this one
 h-piano_sonata/digs_in	1.00	3.59s	seed 1	Piano Sonata finds more! Refuses to be beaten!	Piano Sonata finds more! Refuses to be beaten!
 h-piano_sonata/easy	0.98	3.16s	seed 1	Piano Sonata leads, and does it easily, on a loose rein.	Piano Sonata leads and does it easily on a loose rain.
@@ -339,13 +494,21 @@ h-piano_sonata/fades	1.00	3.34s	seed 1	Piano Sonata is tiring, and dropping back
 h-piano_sonata/fourth	1.00	1.92s	seed 1	Piano Sonata follows them.	Piano Sonata follows them
 h-piano_sonata/gains	1.00	3.71s	seed 1	Piano Sonata is closing on the leader, stride by stride!	Piano Sonata is closing on the leader stride by stride
 h-piano_sonata/holds	1.00	3.58s	seed 1	Piano Sonata is holding on! Will not give in!	Piano Sonata is holding on, will not give in!
+h-piano_sonata/holds~1	1.00	2.56s	seed 1	Piano Sonata will not give up that place!	Piano Sonata will not give up that place
 h-piano_sonata/inside	1.00	2.74s	seed 1	Piano Sonata squeezes through on the inside!	Piano Sonata squeezes through on the inside
 h-piano_sonata/last_furlong	1.00	2.97s	seed 1	Piano Sonata in front, two hundred to go!	Piano Sonata in front 200 to go
 h-piano_sonata/lead	1.00	1.93s	seed 1	Piano Sonata leads the way.	Piano Sonata leads the way
+h-piano_sonata/lead~1	1.00	2.46s	seed 1	Piano Sonata heads them, towing the field.	Piano Sonata heads them, towing the field.
+h-piano_sonata/lead~2	1.00	2.67s	seed 1	Right now the lead belongs to Piano Sonata.	Right now, the lead belongs to Piano Sonata
 h-piano_sonata/meet	1.00	2.08s	seed 1	This is Piano Sonata!	This is Piano Sonata
+h-piano_sonata/meet~1	1.00	1.91s	seed 1	Next up, Piano Sonata.	Next up, Piano Sonata
+h-piano_sonata/meet~2	1.00	2.08s	seed 1	And here is Piano Sonata!	And here is Piano Sonata
 h-piano_sonata/moves	0.90	2.04s	seed 1	Piano Sonata makes a move!	Piano Sonata makes a move!
+h-piano_sonata/moves~1	0.87	2.14s	seed 1	Piano Sonata shifts up a gear!	Piano Sonata shifts up a gear
+h-piano_sonata/moves~2	1.00	2.72s	seed 1	Look, look! Piano Sonata is on the move!	Look! Look! Piano Sonata is on the move!
 h-piano_sonata/or	1.00	1.90s	seed 1	Or is it Piano Sonata?	Or is it Piano Sonata?
 h-piano_sonata/outside	1.00	2.26s	seed 1	Piano Sonata, down the outside!	Piano Sonata down the outside
+h-piano_sonata/outside~1	1.00	2.72s	seed 1	Piano Sonata comes flying wide on the outside!	Piano Sonata comes flying wide on the outside
 h-piano_sonata/pace	1.00	2.49s	seed 2	Piano Sonata is setting the pace.	Piano Sonata is setting the pace.
 h-piano_sonata/patient	1.00	2.97s	seed 1	Piano Sonata is patient, keeping the move for later.	Piano Sonata is patient keeping the move for later
 h-piano_sonata/place2	1.00	1.97s	seed 1	In second, Piano Sonata.	In second, Piano Sonata
@@ -355,24 +518,35 @@ h-piano_sonata/pressed	1.00	3.16s	seed 1	Piano Sonata leads, but there is breath
 h-piano_sonata/rail	1.00	3.42s	seed 1	Piano Sonata is on the rail, taking the shortest way.	Piano Sonata is on the rail taking the shortest way
 h-piano_sonata/second	1.00	2.31s	seed 1	Piano Sonata sits in second.	Piano Sonata sits in second
 h-piano_sonata/second_up	1.00	2.24s	seed 1	Piano Sonata moves up into second!	Piano Sonata moves up into second
+h-piano_sonata/second~1	0.98	2.69s	seed 2	Piano Sonata holds second place.	Piano Sonata, Hold Second Place.
+h-piano_sonata/second~2	1.00	3.34s	seed 1	Piano Sonata, like a shadow, right behind the leader.	Piano Sonata, like a shadow, right behind the leader.
 h-piano_sonata/shelter	1.00	3.20s	seed 1	Piano Sonata is tucked in behind, saving breath.	Piano Sonata is tucked in behind, saving breath.
 h-piano_sonata/spent	1.00	3.34s	seed 1	Piano Sonata went too soon, and is short of breath!	Piano Sonata went too soon and is short of breath
 h-piano_sonata/storms	1.00	1.64s	seed 1	Piano Sonata hits the front!	Piano Sonata hits the front
 h-piano_sonata/stumbles	1.00	2.11s	seed 1	Piano Sonata stumbled at the start!	Piano Sonata stumbled at the start
 h-piano_sonata/takes	0.90	2.02s	seed 1	Piano Sonata takes the lead!	Piano Sonata takes the lead
+h-piano_sonata/takes~1	1.00	3.16s	seed 1	A new leader! Piano Sonata is in front!	A NEW leader! Piano Sonata is in front!
+h-piano_sonata/takes~2	1.00	2.56s	seed 1	And Piano Sonata takes command!	And Piano Sonata takes command.
 h-piano_sonata/third	1.00	2.97s	seed 1	Piano Sonata is third.	Piano Sonata is third
 h-piano_sonata/third_up	0.92	2.49s	seed 2	Piano Sonata moves up into third!	Piano Sonata moves up into third.
+h-piano_sonata/third~1	1.00	2.97s	seed 1	Piano Sonata waits in third.	Piano Sonata waits in third
 h-piano_sonata/turns_first	1.00	2.30s	seed 1	Piano Sonata leads them into the straight!	Piano Sonata leads them into the straight
 h-piano_sonata/whip	1.00	3.16s	seed 1	Piano Sonata answers the whip, and flies!	Piano Sonata answers the whip and flies.
 h-piano_sonata/wide	1.00	3.44s	seed 1	Piano Sonata is out wide, covering extra ground.	Piano Sonata is out wide covering extra ground
 h-piano_sonata/wins	1.00	3.16s	seed 1	Piano Sonata wins it! Piano Sonata!	Piano Sonata wins it. Piano Sonata
+h-piano_sonata/wins~1	1.00	3.20s	seed 1	And it is Piano Sonata! The race is won!	And it is Piano Sonata. The race is won.
+h-piano_sonata/wins~2	1.00	2.97s	seed 1	Piano Sonata! Piano Sonata! First to the line!	Piano Sonata. Piano Sonata. First to the line.
 h-piano_sonata/won	1.00	2.13s	seed 1	The winner is Piano Sonata!	The winner is Piano Sonata
+h-piano_sonata/won~1	1.00	2.40s	seed 1	Your winner today, Piano Sonata!	Your winner today Piano Sonata
 h-ribella/alone	1.00	2.72s	seed 1	Ribella is flying! Nobody can catch up!	Ribella is flying. Nobody can catch up.
 h-ribella/ask	1.00	1.44s	seed 1	Is it Ribella?	Is it Ribella?
 h-ribella/back	1.00	2.86s	seed 2	Ribella is further back, in no hurry.	Ribella is further back in no hurry.
+h-ribella/back~1	0.97	2.62s	seed 2	Ribella is biding its time at the back.	Ribella is biting its time at the back.
 h-ribella/boxed	1.00	2.10s	seed 1	Ribella is boxed in, looking for room.	Ribella is boxed in looking for room
 h-ribella/clear	0.86	1.48s	seed 1	Ribella is drawing clear!	Ribella is drawing clear
 h-ribella/comes	1.00	2.82s	seed 1	Here comes Ribella! Here comes Ribella!	Here comes Ribella, here comes Ribella
+h-ribella/comes~1	1.00	2.27s	seed 1	Ribella is coming like a storm!	Ribella is coming like a storm
+h-ribella/comes~2	1.00	2.97s	seed 1	And Ribella! Ribella is getting there!	And Ribella, Ribella is getting there
 h-ribella/danger	1.00	2.97s	seed 1	Ribella has crept closer. Keep an eye on this one!	Ribella has crept closer. Keep an eye on this one
 h-ribella/digs_in	1.00	3.16s	seed 1	Ribella finds more! Refuses to be beaten!	Ribella finds more refuses to be beaten
 h-ribella/easy	0.97	3.76s	seed 2	Ribella leads, and does it easily, on a loose rein.	Ribella leads and does it easily on a loose rain.
@@ -380,13 +554,21 @@ h-ribella/fades	1.00	2.27s	seed 1	Ribella is tiring, and dropping back!	Ribella 
 h-ribella/fourth	1.00	1.54s	seed 2	Ribella follows them.	Ribella follows them.
 h-ribella/gains	1.00	3.16s	seed 1	Ribella is closing on the leader, stride by stride!	Ribella is closing on the leader stride by stride
 h-ribella/holds	1.00	2.36s	seed 1	Ribella is holding on! Will not give in!	Ribella is holding on, will not give in.
+h-ribella/holds~1	1.00	2.14s	seed 1	Ribella will not give up that place!	Ribella will not give up that place
 h-ribella/inside	1.00	2.10s	seed 1	Ribella squeezes through on the inside!	Ribella squeezes through on the inside
 h-ribella/last_furlong	0.96	1.99s	seed 1	Ribella in front, two hundred to go!	Ribella in front 200 to go
 h-ribella/lead	1.00	1.54s	seed 2	Ribella leads the way.	Ribella leads the way
+h-ribella/lead~1	1.00	2.13s	seed 1	Ribella heads them, towing the field.	Ribella heads them towing the field
+h-ribella/lead~2	1.00	2.10s	seed 1	Right now the lead belongs to Ribella.	Right now, the lead belongs to Ribella.
 h-ribella/meet	0.83	1.22s	seed 2	This is Ribella!	This is Ribella
+h-ribella/meet~1	1.00	1.76s	seed 2	Next up, Ribella.	Next up, Ribella
+h-ribella/meet~2	0.94	1.54s	seed 2	And here is Ribella!	And here is Ribella
 h-ribella/moves	0.95	1.32s	seed 1	Ribella makes a move!	Ribella makes a move
+h-ribella/moves~1	0.84	1.56s	seed 1	Ribella shifts up a gear!	Ribella shifts up a gear
+h-ribella/moves~2	1.00	2.24s	seed 1	Look, look! Ribella is on the move!	Look look Ribella is on the move
 h-ribella/or	1.00	1.28s	seed 1	Or is it Ribella?	Or is it Ribella?
 h-ribella/outside	1.00	1.72s	seed 1	Ribella, down the outside!	Ribella down the outside
+h-ribella/outside~1	1.00	2.10s	seed 1	Ribella comes flying wide on the outside!	Ribella comes flying wide on the outside
 h-ribella/pace	1.00	2.13s	seed 1	Ribella is setting the pace.	Ribella is setting the pace
 h-ribella/patient	1.00	2.69s	seed 2	Ribella is patient, keeping the move for later.	Ribella is patient, keeping the move for later.
 h-ribella/place2	1.00	1.60s	seed 1	In second, Ribella.	In Second Ribella
@@ -396,24 +578,35 @@ h-ribella/pressed	1.00	2.66s	seed 1	Ribella leads, but there is breath on that n
 h-ribella/rail	1.00	2.97s	seed 1	Ribella is on the rail, taking the shortest way.	Ribella is on the rail taking the shortest way
 h-ribella/second	1.00	1.92s	seed 2	Ribella sits in second.	Ribella sits in second.
 h-ribella/second_up	0.92	2.02s	seed 1	Ribella moves up into second!	Ribella moves up into second
+h-ribella/second~1	1.00	2.14s	seed 2	Ribella holds second place.	Ribella holds second place.
+h-ribella/second~2	1.00	2.74s	seed 1	Ribella, like a shadow, right behind the leader.	Ribella like a shadow right behind the leader
 h-ribella/shelter	1.00	2.60s	seed 1	Ribella is tucked in behind, saving breath.	Ribella is tucked in behind saving breath
 h-ribella/spent	1.00	2.70s	seed 1	Ribella went too soon, and is short of breath!	Ribella went too soon and is short of breath
 h-ribella/storms	1.00	1.18s	seed 1	Ribella hits the front!	Ribella hits the front
 h-ribella/stumbles	1.00	1.57s	seed 1	Ribella stumbled at the start!	Ribella stumbled at the start
 h-ribella/takes	1.00	1.39s	seed 1	Ribella takes the lead!	Ribella takes the lead
+h-ribella/takes~1	0.97	3.36s	seed 1	A new leader! Ribella is in front!	A new leader! Ribella is in front!
+h-ribella/takes~2	1.00	1.74s	seed 1	And Ribella takes command!	And Ribella takes command.
 h-ribella/third	0.97	1.54s	seed 2	Ribella is third.	Ribella is third
 h-ribella/third_up	0.93	1.89s	seed 1	Ribella moves up into third!	Ribella moves up into third
+h-ribella/third~1	1.00	1.86s	seed 2	Ribella waits in third.	Ribella waits in third.
 h-ribella/turns_first	1.00	1.98s	seed 1	Ribella leads them into the straight!	Ribella leads them into the straight.
 h-ribella/whip	1.00	2.92s	seed 1	Ribella answers the whip, and flies!	Ribella answers the whip and flies
 h-ribella/wide	1.00	2.97s	seed 1	Ribella is out wide, covering extra ground.	Ribella is out wide covering extra ground.
 h-ribella/wins	1.00	1.76s	seed 1	Ribella wins it! Ribella!	Ribella wins it! Ribella!
+h-ribella/wins~1	1.00	2.40s	seed 1	And it is Ribella! The race is won!	And it is Ribella! The race is won!
+h-ribella/wins~2	1.00	3.16s	seed 1	Ribella! Ribella! First to the line!	Ribella! Ribella! First to the line!
 h-ribella/won	1.00	2.14s	seed 1	The winner is Ribella!	The winner is Ribella.
+h-ribella/won~1	1.00	1.59s	seed 1	Your winner today, Ribella!	Your winner today Ribella
 h-turbo/alone	1.00	2.28s	seed 1	Turbo is flying! Nobody can catch up!	Turbo is flying nobody can catch up
 h-turbo/ask	1.00	1.47s	seed 1	Is it Turbo?	Is it turbo?
 h-turbo/back	1.00	2.70s	seed 1	Turbo is further back, in no hurry.	Turbo is further back in no hurry
+h-turbo/back~1	0.97	2.04s	seed 1	Turbo is biding its time at the back.	Turbo is biting its time at the back
 h-turbo/boxed	1.00	2.23s	seed 1	Turbo is boxed in, looking for room.	Turbo is boxed in looking for room
 h-turbo/clear	1.00	2.62s	seed 2	Turbo is drawing clear!	Turbo is drawing clear
 h-turbo/comes	0.97	3.62s	seed 1	Here comes Turbo! Here comes Turbo!	Here comes Turbo! Here comes Turbo!
+h-turbo/comes~1	1.00	2.40s	seed 1	Turbo is coming like a storm!	Turbo is coming like a storm
+h-turbo/comes~2	1.00	2.27s	seed 1	And Turbo! Turbo is getting there!	And Turbo! Turbo is getting there!
 h-turbo/danger	0.95	3.28s	seed 1	Turbo has crept closer. Keep an eye on this one!	Turbo has crept closer. Keep an eye on this one
 h-turbo/digs_in	1.00	3.19s	seed 1	Turbo finds more! Refuses to be beaten!	Turbo finds more. Refuses to be beaten.
 h-turbo/easy	0.97	3.19s	seed 1	Turbo leads, and does it easily, on a loose rein.	Turbo leads and does it easily on a loose rain
@@ -421,13 +614,21 @@ h-turbo/fades	1.00	2.84s	seed 1	Turbo is tiring, and dropping back!	Turbo is tir
 h-turbo/fourth	1.00	1.59s	seed 1	Turbo follows them.	Turbo follows them
 h-turbo/gains	1.00	3.36s	seed 1	Turbo is closing on the leader, stride by stride!	Turbo is closing on the leader stride by stride
 h-turbo/holds	1.00	2.32s	seed 1	Turbo is holding on! Will not give in!	Turbo is holding on will not give in
+h-turbo/holds~1	1.00	2.26s	seed 1	Turbo will not give up that place!	Turbo will not give up that place
 h-turbo/inside	1.00	2.37s	seed 1	Turbo squeezes through on the inside!	Turbo squeezes through on the inside
 h-turbo/last_furlong	1.00	2.04s	seed 1	Turbo in front, two hundred to go!	Turbo in front 200 to go
 h-turbo/lead	0.95	1.69s	seed 2	Turbo leads the way.	Turbo leads the way
+h-turbo/lead~1	1.00	2.10s	seed 1	Turbo heads them, towing the field.	Turbo heads them towing the field
+h-turbo/lead~2	1.00	2.15s	seed 1	Right now the lead belongs to Turbo.	Right now the lead belongs to Turbo
 h-turbo/meet	1.00	1.60s	seed 3	This is Turbo!	This is Turbo
+h-turbo/meet~1	1.00	1.53s	seed 1	Next up, Turbo.	Next up, Turbo
+h-turbo/meet~2	0.92	1.44s	seed 1	And here is Turbo!	And here is Turbo
 h-turbo/moves	1.00	1.87s	seed 2	Turbo makes a move!	Turbo makes a move
+h-turbo/moves~1	1.00	2.00s	seed 2	Turbo shifts up a gear!	Turbo shifts up a gear
+h-turbo/moves~2	0.89	2.14s	seed 1	Look, look! Turbo is on the move!	Look look turbo is on the move
 h-turbo/or	1.00	1.22s	seed 1	Or is it Turbo?	Or is it Turbo?
 h-turbo/outside	1.00	1.80s	seed 1	Turbo, down the outside!	Turbo down the outside
+h-turbo/outside~1	1.00	2.75s	seed 1	Turbo comes flying wide on the outside!	Turbo comes flying wide on the outside
 h-turbo/pace	1.00	1.76s	seed 2	Turbo is setting the pace.	Turbo is setting the pace
 h-turbo/patient	1.00	2.72s	seed 1	Turbo is patient, keeping the move for later.	Turbo is patient, keeping the move for later.
 h-turbo/place2	1.00	1.60s	seed 1	In second, Turbo.	In second, Turbo
@@ -437,24 +638,35 @@ h-turbo/pressed	1.00	2.65s	seed 1	Turbo leads, but there is breath on that neck!
 h-turbo/rail	1.00	2.85s	seed 1	Turbo is on the rail, taking the shortest way.	Turbo is on the rail taking the shortest way
 h-turbo/second	1.00	1.39s	seed 2	Turbo sits in second.	Turbo sits in second.
 h-turbo/second_up	0.93	2.18s	seed 2	Turbo moves up into second!	Turbo moves up in a second.
+h-turbo/second~1	1.00	2.14s	seed 2	Turbo holds second place.	Turbo holds second place.
+h-turbo/second~2	1.00	3.59s	seed 1	Turbo, like a shadow, right behind the leader.	Turbo like a shadow right behind the leader
 h-turbo/shelter	1.00	2.70s	seed 1	Turbo is tucked in behind, saving breath.	Turbo is tucked in behind saving breath
 h-turbo/spent	1.00	2.79s	seed 1	Turbo went too soon, and is short of breath!	Turbo went too soon and is short of breath
 h-turbo/storms	0.92	1.43s	seed 1	Turbo hits the front!	Turbo hits the front!
 h-turbo/stumbles	1.00	1.74s	seed 1	Turbo stumbled at the start!	Turbo stumbled at the start
 h-turbo/takes	1.00	1.76s	seed 2	Turbo takes the lead!	Turbo takes the lead
+h-turbo/takes~1	1.00	2.00s	seed 2	A new leader! Turbo is in front!	A new leader. Turbo is in front.
+h-turbo/takes~2	1.00	2.11s	seed 1	And Turbo takes command!	And Turbo takes command
 h-turbo/third	0.97	1.38s	seed 2	Turbo is third.	Turbo is third
 h-turbo/third_up	1.00	2.24s	seed 2	Turbo moves up into third!	Turbo moves up into third
+h-turbo/third~1	1.00	1.75s	seed 2	Turbo waits in third.	Turbo waits in third.
 h-turbo/turns_first	1.00	1.86s	seed 1	Turbo leads them into the straight!	Turbo leads them into the straight
 h-turbo/whip	1.00	2.43s	seed 1	Turbo answers the whip, and flies!	Turbo answers the whip and flies
 h-turbo/wide	1.00	3.16s	seed 1	Turbo is out wide, covering extra ground.	Turbo is out wide covering extra ground
 h-turbo/wins	1.00	1.58s	seed 1	Turbo wins it! Turbo!	Turbo wins it! Turbo!
+h-turbo/wins~1	0.99	2.87s	seed 1	And it is Turbo! The race is won!	And it is Turbo! The race is won!
+h-turbo/wins~2	1.00	2.98s	seed 1	Turbo! Turbo! First to the line!	Turbo! Turbo! First to the line
 h-turbo/won	0.85	1.60s	seed 1	The winner is Turbo!	The winner is Turbo
+h-turbo/won~1	1.00	1.44s	seed 1	Your winner today, Turbo!	Your winner today, Turbo
 h-yavuzstar/alone	1.00	2.88s	seed 1	Yavuzstar is flying! Nobody can catch up!	Yavuzstar is flying nobody can catch up
 h-yavuzstar/ask	1.00	1.59s	seed 1	Is it Yavuzstar?	Is it Yavuzstar?
 h-yavuzstar/back	1.00	2.97s	seed 1	Yavuzstar is further back, in no hurry.	Yavuzstar is further back in No Hurry.
+h-yavuzstar/back~1	0.91	2.83s	seed 2	Yavuzstar is biding its time at the back.	Yavuzstar is fighting its time at the back.
 h-yavuzstar/boxed	1.00	2.78s	seed 1	Yavuzstar is boxed in, looking for room.	Yavuzstar is boxed in looking for room
 h-yavuzstar/clear	1.00	2.12s	seed 3	Yavuzstar is drawing clear!	Yavuzstar is drawing clear
 h-yavuzstar/comes	1.00	4.23s	seed 1	Here comes Yavuzstar! Here comes Yavuzstar!	Here comes Yavuzstar. Here comes Yavuzstar
+h-yavuzstar/comes~1	1.00	2.69s	seed 2	Yavuzstar is coming like a storm!	Yavuzstar is coming like a storm
+h-yavuzstar/comes~2	1.00	3.71s	seed 1	And Yavuzstar! Yavuzstar is getting there!	And Yavuzstar! Yavuzstar is getting there!
 h-yavuzstar/danger	1.00	3.36s	seed 1	Yavuzstar has crept closer. Keep an eye on this one!	Yavuzstar has crept closer keep an eye on this one
 h-yavuzstar/digs_in	1.00	3.68s	seed 1	Yavuzstar finds more! Refuses to be beaten!	Yavuzstar finds more refuses to be beaten
 h-yavuzstar/easy	0.98	3.92s	seed 1	Yavuzstar leads, and does it easily, on a loose rein.	Yavuzstar leads and does it easily on a loose rain
@@ -462,13 +674,21 @@ h-yavuzstar/fades	1.00	2.72s	seed 1	Yavuzstar is tiring, and dropping back!	Yavu
 h-yavuzstar/fourth	1.00	1.76s	seed 2	Yavuzstar follows them.	Yavuzstar follows them
 h-yavuzstar/gains	1.00	3.70s	seed 1	Yavuzstar is closing on the leader, stride by stride!	Yavuzstar is closing on the leader stride by stride
 h-yavuzstar/holds	1.00	3.16s	seed 1	Yavuzstar is holding on! Will not give in!	Yavuzstar is holding on will not give in
+h-yavuzstar/holds~1	1.00	2.69s	seed 2	Yavuzstar will not give up that place!	Yavuzstar will not give up that place
 h-yavuzstar/inside	1.00	2.56s	seed 1	Yavuzstar squeezes through on the inside!	Yavuzstar squeezes through on the inside
 h-yavuzstar/last_furlong	1.00	2.72s	seed 1	Yavuzstar in front, two hundred to go!	Yavuzstar in front 200 to go
 h-yavuzstar/lead	1.00	2.40s	seed 1	Yavuzstar leads the way.	Yavuzstar leads the way
+h-yavuzstar/lead~1	1.00	2.45s	seed 1	Yavuzstar heads them, towing the field.	Yavuzstar heads them towing the field.
+h-yavuzstar/lead~2	1.00	2.30s	seed 1	Right now the lead belongs to Yavuzstar.	Right now the lead belongs to Yavuzstar
 h-yavuzstar/meet	0.91	1.38s	seed 9	This is Yavuzstar!	This is Yavuzstar
+h-yavuzstar/meet~1	1.00	1.74s	seed 1	Next up, Yavuzstar.	Next up, Yavuzstar
+h-yavuzstar/meet~2	0.92	1.74s	seed 1	And here is Yavuzstar!	And here is Yavuzstar
 h-yavuzstar/moves	1.00	1.82s	seed 1	Yavuzstar makes a move!	Yavuzstar makes a move
+h-yavuzstar/moves~1	1.00	2.97s	seed 1	Yavuzstar shifts up a gear!	Yavuzstar shifts up a gear
+h-yavuzstar/moves~2	1.00	2.97s	seed 1	Look, look! Yavuzstar is on the move!	Look look Yavuzstar is on the move
 h-yavuzstar/or	1.00	1.64s	seed 1	Or is it Yavuzstar?	Or is it Yavuzstar
 h-yavuzstar/outside	1.00	2.40s	seed 2	Yavuzstar, down the outside!	Yavuzstar down the outside
+h-yavuzstar/outside~1	1.00	2.97s	seed 1	Yavuzstar comes flying wide on the outside!	Yavuzstar comes flying wide on the outside
 h-yavuzstar/pace	1.00	2.30s	seed 2	Yavuzstar is setting the pace.	Yavuzstar is setting the pace
 h-yavuzstar/patient	1.00	3.04s	seed 1	Yavuzstar is patient, keeping the move for later.	Yavuzstar is patient keeping the move for later
 h-yavuzstar/place2	1.00	1.82s	seed 1	In second, Yavuzstar.	In second, Yavuzstar
@@ -478,24 +698,35 @@ h-yavuzstar/pressed	1.00	2.72s	seed 1	Yavuzstar leads, but there is breath on th
 h-yavuzstar/rail	1.00	3.20s	seed 1	Yavuzstar is on the rail, taking the shortest way.	Yavuzstar is on the rail taking the shortest way
 h-yavuzstar/second	1.00	2.30s	seed 2	Yavuzstar sits in second.	Yavuzstar sits in second
 h-yavuzstar/second_up	1.00	2.26s	seed 1	Yavuzstar moves up into second!	Yavuzstar moves up into second
+h-yavuzstar/second~1	1.00	2.36s	seed 2	Yavuzstar holds second place.	Yavuzstar holds second place.
+h-yavuzstar/second~2	1.00	3.39s	seed 1	Yavuzstar, like a shadow, right behind the leader.	Yavuzstar, like a shadow, right behind the leader
 h-yavuzstar/shelter	1.00	3.34s	seed 1	Yavuzstar is tucked in behind, saving breath.	Yavuzstar is tucked in behind, saving breath.
 h-yavuzstar/spent	1.00	2.88s	seed 1	Yavuzstar went too soon, and is short of breath!	Yavuzstar went too soon and is short of breath
 h-yavuzstar/storms	1.00	2.13s	seed 1	Yavuzstar hits the front!	Yavuzstar hits the front
 h-yavuzstar/stumbles	1.00	1.99s	seed 1	Yavuzstar stumbled at the start!	Yavuzstar stumbled at the start
 h-yavuzstar/takes	1.00	1.60s	seed 1	Yavuzstar takes the lead!	Yavuzstar takes the lead
+h-yavuzstar/takes~1	0.91	3.34s	seed 1	A new leader! Yavuzstar is in front!	A new leader! Yavuzstar is in front!
+h-yavuzstar/takes~2	1.00	2.24s	seed 1	And Yavuzstar takes command!	And Yavuzstar takes command
 h-yavuzstar/third	1.00	1.92s	seed 2	Yavuzstar is third.	Yavuzstar is third
 h-yavuzstar/third_up	1.00	2.56s	seed 1	Yavuzstar moves up into third!	Yavuzstar moves up into third
+h-yavuzstar/third~1	1.00	1.92s	seed 2	Yavuzstar waits in third.	Yavuzstar waits in third
 h-yavuzstar/turns_first	1.00	2.69s	seed 1	Yavuzstar leads them into the straight!	Yavuzstar leads them into the straight
 h-yavuzstar/whip	1.00	3.16s	seed 1	Yavuzstar answers the whip, and flies!	Yavuzstar answers the whip and flies
 h-yavuzstar/wide	1.00	3.40s	seed 1	Yavuzstar is out wide, covering extra ground.	Yavuzstar is out wide covering extra ground
 h-yavuzstar/wins	1.00	2.84s	seed 2	Yavuzstar wins it! Yavuzstar!	Yavuzstar wins it! Yavuzstar
+h-yavuzstar/wins~1	1.00	3.04s	seed 1	And it is Yavuzstar! The race is won!	And it is Yavuzstar. The race is won.
+h-yavuzstar/wins~2	1.00	4.00s	seed 1	Yavuzstar! Yavuzstar! First to the line!	Yavuzstar Yavuzstar first to the line
 h-yavuzstar/won	0.93	2.16s	seed 1	The winner is Yavuzstar!	The winner is Yavuzstar
+h-yavuzstar/won~1	0.88	2.14s	seed 1	Your winner today, Yavuzstar!	Your winner today Yavuzstar
 n1/alone	1.00	3.34s	seed 1	Number one is flying! Nobody can catch up!	Number one is flying nobody can catch up
 n1/ask	1.00	1.64s	seed 1	Is it number one?	Is it number one?
 n1/back	1.00	2.86s	seed 2	Number one is further back, in no hurry.	Number one is further back in no hurry.
+n1/back~1	0.91	2.49s	seed 2	Number one is biding its time at the back.	Number one is fighting its time at the back.
 n1/boxed	1.00	3.04s	seed 2	Number one is boxed in, looking for room.	Number one is boxed in looking for room.
 n1/clear	1.00	2.14s	seed 2	Number one is drawing clear!	Number one is drawing clear.
 n1/comes	1.00	2.80s	seed 1	Here comes number one! Here comes number one!	Here comes number one. Here comes number one.
+n1/comes~1	1.00	2.30s	seed 2	Number one is coming like a storm!	Number one is coming like a storm.
+n1/comes~2	1.00	3.10s	seed 2	And number one! number one is getting there!	And number one number one is getting there
 n1/danger	1.00	3.34s	seed 1	Number one has crept closer. Keep an eye on this one!	Number one has crept closer keep an eye on this one
 n1/digs_in	1.00	3.34s	seed 1	Number one finds more! Refuses to be beaten!	Number one finds more refuses to be beaten
 n1/easy	0.98	4.45s	seed 2	Number one leads, and does it easily, on a loose rein.	Number one leads and does it easily on a loose rain.
@@ -503,12 +734,18 @@ n1/fades	1.00	3.16s	seed 1	Number one is tiring, and dropping back!	Number one i
 n1/fourth	1.00	1.87s	seed 2	Number one follows them.	Number one follows them.
 n1/gains	0.99	3.44s	seed 1	Number one is closing on the leader, stride by stride!	Number one is closing on the leaders stride by stride.
 n1/holds	1.00	2.97s	seed 1	Number one is holding on! Will not give in!	Number one is holding on will not give in
+n1/holds~1	1.00	2.69s	seed 2	Number one will not give up that place!	Number one will not give up that place.
 n1/inside	1.00	2.69s	seed 2	Number one squeezes through on the inside!	Number one, squeezes through on the inside.
 n1/last_furlong	1.00	2.31s	seed 1	Number one in front, two hundred to go!	Number one in front, 200 to go.
 n1/lead	1.00	2.03s	seed 2	Number one leads the way.	Number one leads the way.
+n1/lead~1	1.00	2.84s	seed 2	Number one heads them, towing the field.	Number one, heads them towing the field.
+n1/lead~2	1.00	2.12s	seed 1	Right now the lead belongs to number one.	Right now, the lead belongs to number one.
 n1/moves	1.00	1.59s	seed 1	Number one makes a move!	Number one makes a move
+n1/moves~1	1.00	1.75s	seed 1	Number one shifts up a gear!	Number one shifts up a gear.
+n1/moves~2	1.00	1.92s	seed 2	Look, look! number one is on the move!	Look, look, number one is on the move.
 n1/or	1.00	1.58s	seed 1	Or is it number one?	Or is it number one?
 n1/outside	1.00	2.49s	seed 2	Number one, down the outside!	Number one, down the outside.
+n1/outside~1	1.00	3.10s	seed 2	Number one comes flying wide on the outside!	Number one comes flying wide on the outside.
 n1/pace	1.00	2.40s	seed 1	Number one is setting the pace.	Number one is setting the pace.
 n1/patient	1.00	2.87s	seed 2	Number one is patient, keeping the move for later.	Number one is patient, keeping the move for later.
 n1/place2	0.99	2.14s	seed 2	In second, number one.	In second number one
@@ -518,25 +755,36 @@ n1/pressed	1.00	2.56s	seed 1	Number one leads, but there is breath on that neck!
 n1/rail	1.00	3.10s	seed 2	Number one is on the rail, taking the shortest way.	Number one is on the rail taking the shortest way.
 n1/second	1.00	1.99s	seed 2	Number one sits in second.	Number one sits in second.
 n1/second_up	1.00	2.36s	seed 2	Number one moves up into second!	Number one moves up into second.
+n1/second~1	1.00	2.62s	seed 2	Number one holds second place.	Number one holds second place.
+n1/second~2	1.00	3.23s	seed 1	Number one, like a shadow, right behind the leader.	Number one like a shadow right behind the leader
 n1/shelter	1.00	3.10s	seed 2	Number one is tucked in behind, saving breath.	Number one is tucked in behind, saving breath.
 n1/spent	1.00	2.63s	seed 1	Number one went too soon, and is short of breath!	Number one went too soon and is short of breath.
 n1/stall	1.00	1.00s	seed 2	Number one,	Number one
 n1/storms	1.00	1.92s	seed 2	Number one hits the front!	Number one hits the front.
 n1/stumbles	1.00	2.00s	seed 2	Number one stumbled at the start!	Number one, stumbled at the start.
 n1/takes	1.00	1.58s	seed 1	Number one takes the lead!	Number one takes the lead
+n1/takes~1	1.00	2.72s	seed 1	A new leader! number one is in front!	A new leader. Number one is in front.
+n1/takes~2	1.00	2.31s	seed 1	And number one takes command!	And number one takes command.
 n1/third	1.00	1.69s	seed 2	Number one is third.	Number one is third.
 n1/third_up	1.00	2.13s	seed 1	Number one moves up into third!	Number one moves up into third.
+n1/third~1	1.00	1.92s	seed 2	Number one waits in third.	Number one waits in third.
 n1/turns_first	1.00	1.97s	seed 1	Number one leads them into the straight!	Number one leads them into the straight.
 n1/whip	1.00	3.83s	seed 2	Number one answers the whip, and flies!	Number one answers the whip and flies
 n1/wide	1.00	3.51s	seed 1	Number one is out wide, covering extra ground.	Number one is out wide, covering extra ground.
 n1/wins	1.00	2.97s	seed 1	Number one wins it! number one!	Number one wins it number one
+n1/wins~1	1.00	2.78s	seed 1	And it is number one! The race is won!	And it is number one. The race is won.
+n1/wins~2	0.97	3.10s	seed 2	Number one! number one! First to the line!	Number one. Number one. First of the line.
 n1/won	1.00	2.31s	seed 1	The winner is number one!	The winner is number one.
+n1/won~1	1.00	1.82s	seed 1	Your winner today, number one!	Your winner today number one
 n10/alone	1.00	3.52s	seed 1	Number ten is flying! Nobody can catch up!	Number 10 is flying nobody can catch up
 n10/ask	1.00	1.64s	seed 1	Is it number ten?	Is it number 10?
 n10/back	1.00	2.89s	seed 3	Number ten is further back, in no hurry.	Number 10 is further back in No Hurry.
+n10/back~1	0.91	2.68s	seed 2	Number ten is biding its time at the back.	Number 10 is fighting its time at the back.
 n10/boxed	1.00	2.49s	seed 2	Number ten is boxed in, looking for room.	Number 10 is boxed in looking for room.
 n10/clear	1.00	2.36s	seed 2	Number ten is drawing clear!	Number 10 is drawing clear.
 n10/comes	1.00	3.59s	seed 1	Here comes number ten! Here comes number ten!	Here comes number 10. Here comes number 10.
+n10/comes~1	1.00	2.72s	seed 1	Number ten is coming like a storm!	Number 10 is coming like a storm.
+n10/comes~2	1.00	3.68s	seed 2	And number ten! number ten is getting there!	And number 10 number 10 is getting there
 n10/danger	1.00	3.26s	seed 1	Number ten has crept closer. Keep an eye on this one!	Number 10 has crept closer keep an eye on this one
 n10/digs_in	1.00	3.34s	seed 1	Number ten finds more! Refuses to be beaten!	Number 10 finds more refuses to be beaten
 n10/easy	0.94	4.44s	seed 2	Number ten leads, and does it easily, on a loose rein.	Number 10 leads and does it easily on a loose range.
@@ -544,12 +792,18 @@ n10/fades	1.00	2.24s	seed 1	Number ten is tiring, and dropping back!	Number ten 
 n10/fourth	1.00	1.87s	seed 2	Number ten follows them.	Number 10 follows them.
 n10/gains	1.00	3.90s	seed 1	Number ten is closing on the leader, stride by stride!	Number 10 is closing on the leader stride by stride.
 n10/holds	1.00	3.34s	seed 1	Number ten is holding on! Will not give in!	Number 10 is holding on will not give in
+n10/holds~1	1.00	2.45s	seed 1	Number ten will not give up that place!	Number 10 will not give up that place.
 n10/inside	1.00	2.46s	seed 1	Number ten squeezes through on the inside!	Number 10 squeezes through on the inside
 n10/last_furlong	1.00	2.40s	seed 1	Number ten in front, two hundred to go!	Number 10 in front, 200 to go.
 n10/lead	1.00	2.03s	seed 2	Number ten leads the way.	Number 10 leads the way.
+n10/lead~1	1.00	2.30s	seed 2	Number ten heads them, towing the field.	Number 10 heads them towing the field.
+n10/lead~2	1.00	2.21s	seed 1	Right now the lead belongs to number ten.	Right now the lead belongs to number 10
 n10/moves	1.00	1.99s	seed 1	Number ten makes a move!	Number 10 makes a move
+n10/moves~1	1.00	1.92s	seed 1	Number ten shifts up a gear!	Number 10 shifts up a gear
+n10/moves~2	1.00	2.56s	seed 1	Look, look! number ten is on the move!	Look look number 10 is on the move
 n10/or	1.00	1.45s	seed 1	Or is it number ten?	Or is it number 10?
 n10/outside	1.00	2.14s	seed 1	Number ten, down the outside!	Number 10 down the outside
+n10/outside~1	1.00	2.72s	seed 1	Number ten comes flying wide on the outside!	Number 10 comes flying wide on the outside.
 n10/pace	1.00	2.45s	seed 1	Number ten is setting the pace.	Number 10 is setting the pace.
 n10/patient	1.00	3.05s	seed 2	Number ten is patient, keeping the move for later.	Number 10 is patient, keeping the move for later.
 n10/place2	1.00	2.05s	seed 2	In second, number ten.	In second, number 10.
@@ -559,25 +813,36 @@ n10/pressed	1.00	2.97s	seed 1	Number ten leads, but there is breath on that neck
 n10/rail	1.00	2.96s	seed 2	Number ten is on the rail, taking the shortest way.	Number 10 is on the rail taking the shortest way.
 n10/second	0.96	2.30s	seed 2	Number ten sits in second.	Number 10 sits in second.
 n10/second_up	1.00	2.24s	seed 1	Number ten moves up into second!	Number 10 moves up into second
+n10/second~1	1.00	2.30s	seed 2	Number ten holds second place.	Number 10 holds second place.
+n10/second~2	1.00	3.28s	seed 1	Number ten, like a shadow, right behind the leader.	Number 10, like a shadow right behind the leader.
 n10/shelter	1.00	3.09s	seed 2	Number ten is tucked in behind, saving breath.	Number 10 is tucked in behind saving breath.
 n10/spent	1.00	2.64s	seed 1	Number ten went too soon, and is short of breath!	Number 10 went too soon and is short of breath
 n10/stall	1.00	1.12s	seed 1	Number ten,	Number 10.
 n10/storms	1.00	1.86s	seed 1	Number ten hits the front!	Number 10 hits the front
 n10/stumbles	1.00	2.31s	seed 1	Number ten stumbled at the start!	Number 10 stumbled at the start
 n10/takes	1.00	1.82s	seed 1	Number ten takes the lead!	Number 10 takes the lead
+n10/takes~1	1.00	2.97s	seed 1	A new leader! number ten is in front!	A new leader. Number 10 is in front.
+n10/takes~2	1.00	2.97s	seed 1	And number ten takes command!	And number 10 takes command
 n10/third	1.00	2.08s	seed 1	Number ten is third.	Number 10 is third.
 n10/third_up	1.00	1.98s	seed 1	Number ten moves up into third!	Number 10 moves up into third
+n10/third~1	0.91	2.14s	seed 1	Number ten waits in third.	Number 10 waits in 3rd.
 n10/turns_first	1.00	2.31s	seed 1	Number ten leads them into the straight!	Number 10 leads them into the straight.
 n10/whip	1.00	2.98s	seed 1	Number ten answers the whip, and flies!	Number 10 answers the whip and flies
 n10/wide	1.00	3.63s	seed 2	Number ten is out wide, covering extra ground.	Number 10 is out wide covering extra ground.
 n10/wins	1.00	2.14s	seed 1	Number ten wins it! number ten!	Number 10 wins it number 10
+n10/wins~1	1.00	2.77s	seed 1	And it is number ten! The race is won!	And it is number 10. The race is won.
+n10/wins~2	1.00	2.30s	seed 1	Number ten! number ten! First to the line!	Number 10, number 10, first to the line.
 n10/won	1.00	1.66s	seed 2	The winner is number ten!	The winner is number 10.
+n10/won~1	1.00	2.36s	seed 3	Your winner today, number ten!	Your winner today number 10
 n11/alone	1.00	3.22s	seed 1	Number eleven is flying! Nobody can catch up!	Number 11 is flying nobody can catch up
 n11/ask	1.00	1.99s	seed 1	Is it number eleven?	Is it number 11?
 n11/back	1.00	3.42s	seed 2	Number eleven is further back, in no hurry.	number 11 is further back in no hurry
+n11/back~1	0.97	2.76s	seed 1	Number eleven is biding its time at the back.	Number 11 is biting its time at the back.
 n11/boxed	1.00	3.20s	seed 2	Number eleven is boxed in, looking for room.	Number 11 is boxed in looking for room.
 n11/clear	1.00	2.79s	seed 2	Number eleven is drawing clear!	Number 11 is drawing clear.
 n11/comes	1.00	3.41s	seed 1	Here comes number eleven! Here comes number eleven!	Here comes number 11. Here comes number 11.
+n11/comes~1	1.00	2.69s	seed 2	Number eleven is coming like a storm!	Number 11 is coming like a storm.
+n11/comes~2	1.00	3.97s	seed 2	And number eleven! number eleven is getting there!	And number 11 number 11 is getting there
 n11/danger	1.00	3.39s	seed 1	Number eleven has crept closer. Keep an eye on this one!	Number 11 has crept closer keep an eye on this one
 n11/digs_in	1.00	3.70s	seed 1	Number eleven finds more! Refuses to be beaten!	Number 11 finds more. Refuses to be beaten.
 n11/easy	0.94	4.27s	seed 2	Number eleven leads, and does it easily, on a loose rein.	Number 11 leads and does it easily on a loose range.
@@ -585,12 +850,18 @@ n11/fades	1.00	3.16s	seed 1	Number eleven is tiring, and dropping back!	Number 1
 n11/fourth	1.00	1.92s	seed 2	Number eleven follows them.	Number 11 follows them.
 n11/gains	1.00	3.62s	seed 1	Number eleven is closing on the leader, stride by stride!	Number 11 is closing on the leader stride by stride.
 n11/holds	1.00	3.32s	seed 1	Number eleven is holding on! Will not give in!	Number 11 is holding on will not give in
+n11/holds~1	1.00	2.69s	seed 2	Number eleven will not give up that place!	Number 11 will not give up that place.
 n11/inside	1.00	2.72s	seed 1	Number eleven squeezes through on the inside!	Number 11, squeezes through on the inside.
 n11/last_furlong	1.00	2.97s	seed 1	Number eleven in front, two hundred to go!	Number 11 in front 200 to go
 n11/lead	1.00	2.03s	seed 2	Number eleven leads the way.	Number 11 leads the way.
+n11/lead~1	1.00	3.59s	seed 1	Number eleven heads them, towing the field.	Number 11 heads them, towing the field.
+n11/lead~2	1.00	2.66s	seed 1	Right now the lead belongs to number eleven.	Right now, the lead belongs to number 11.
 n11/moves	1.00	1.82s	seed 1	Number eleven makes a move!	Number 11 makes a move
+n11/moves~1	1.00	1.82s	seed 1	Number eleven shifts up a gear!	Number 11 shifts up a gear
+n11/moves~2	1.00	2.24s	seed 2	Look, look! number eleven is on the move!	Look, look, number 11 is on the move.
 n11/or	1.00	1.52s	seed 1	Or is it number eleven?	Or is it number 11?
 n11/outside	1.00	2.88s	seed 1	Number eleven, down the outside!	Number 11 down the outside!
+n11/outside~1	1.00	2.97s	seed 1	Number eleven comes flying wide on the outside!	Number 11 comes flying wide on the outside.
 n11/pace	1.00	2.45s	seed 1	Number eleven is setting the pace.	Number 11 is setting the pace.
 n11/patient	1.00	3.68s	seed 2	Number eleven is patient, keeping the move for later.	Number 11 is patient, keeping the move for later.
 n11/place2	1.00	2.05s	seed 2	In second, number eleven.	In second, number 11.
@@ -600,25 +871,36 @@ n11/pressed	1.00	2.72s	seed 1	Number eleven leads, but there is breath on that n
 n11/rail	1.00	3.64s	seed 2	Number eleven is on the rail, taking the shortest way.	Number 11 is on the rail, taking the shortest way.
 n11/second	1.00	2.69s	seed 2	Number eleven sits in second.	number 11 sits in second
 n11/second_up	1.00	2.49s	seed 2	Number eleven moves up into second!	Number 11 moves up into second.
+n11/second~1	0.98	2.45s	seed 1	Number eleven holds second place.	Number 11, hold second place.
+n11/second~2	1.00	3.10s	seed 1	Number eleven, like a shadow, right behind the leader.	Number 11, like a shadow, right behind the leader.
 n11/shelter	1.00	3.52s	seed 2	Number eleven is tucked in behind, saving breath.	Number 11 is tucked in behind, saving breath.
 n11/spent	1.00	2.93s	seed 1	Number eleven went too soon, and is short of breath!	Number 11 went too soon and is short of breath
 n11/stall	1.00	1.22s	seed 1	Number eleven,	Number 11
 n11/storms	1.00	2.36s	seed 2	Number eleven hits the front!	Number 11 hits the front.
 n11/stumbles	1.00	2.14s	seed 1	Number eleven stumbled at the start!	Number 11, stumbled at the start.
 n11/takes	1.00	1.92s	seed 1	Number eleven takes the lead!	Number 11 takes the lead.
+n11/takes~1	1.00	3.59s	seed 1	A new leader! number eleven is in front!	A new leader, number 11, is in front.
+n11/takes~2	1.00	2.72s	seed 1	And number eleven takes command!	And number 11 takes command.
 n11/third	1.00	1.99s	seed 2	Number eleven is third.	Number 11 is third.
 n11/third_up	1.00	2.14s	seed 1	Number eleven moves up into third!	Number 11, moves up into third!
+n11/third~1	1.00	2.10s	seed 1	Number eleven waits in third.	Number 11 waits in third.
 n11/turns_first	1.00	2.63s	seed 2	Number eleven leads them into the straight!	Number 11 leads them into the straight.
 n11/whip	1.00	3.20s	seed 1	Number eleven answers the whip, and flies!	Number 11 answers the whip and flies
 n11/wide	1.00	3.00s	seed 1	Number eleven is out wide, covering extra ground.	Number 11 is out wide covering extra ground
 n11/wins	1.00	2.83s	seed 2	Number eleven wins it! number eleven!	Number 11 wins it. Number 11.
+n11/wins~1	1.00	2.77s	seed 1	And it is number eleven! The race is won!	And it is number 11. The race is won.
+n11/wins~2	1.00	3.84s	seed 2	Number eleven! number eleven! First to the line!	Number 11. Number 11. First to the line.
 n11/won	1.00	2.77s	seed 1	The winner is number eleven!	The winner is number 11
+n11/won~1	0.95	2.37s	seed 2	Your winner today, number eleven!	Your winner today, number 11.
 n12/alone	1.00	2.78s	seed 1	Number twelve is flying! Nobody can catch up!	Number 12 is flying. Nobody can catch up.
 n12/ask	1.00	1.64s	seed 1	Is it number twelve?	Is it number 12?
 n12/back	1.00	3.10s	seed 2	Number twelve is further back, in no hurry.	Number 12 is further back in no hurry.
+n12/back~1	0.97	2.75s	seed 1	Number twelve is biding its time at the back.	Number 12 is biting its time at the back.
 n12/boxed	1.00	3.04s	seed 2	Number twelve is boxed in, looking for room.	Number 12 is boxed in looking for room.
 n12/clear	1.00	2.49s	seed 2	Number twelve is drawing clear!	Number 12 is drawing clear.
 n12/comes	1.00	3.58s	seed 1	Here comes number twelve! Here comes number twelve!	here comes number 12 here comes number 12
+n12/comes~1	1.00	2.49s	seed 2	Number twelve is coming like a storm!	Number 12 is coming like a storm.
+n12/comes~2	1.00	3.76s	seed 2	And number twelve! number twelve is getting there!	And number 12 number 12 is getting there
 n12/danger	1.00	3.22s	seed 1	Number twelve has crept closer. Keep an eye on this one!	Number 12 has crept closer keep an eye on this one
 n12/digs_in	1.00	3.68s	seed 1	Number twelve finds more! Refuses to be beaten!	Number 12 finds more. Refuses to be beaten.
 n12/easy	0.94	4.44s	seed 2	Number twelve leads, and does it easily, on a loose rein.	Number 12 leads and does it easily on a loose range.
@@ -626,12 +908,18 @@ n12/fades	1.00	2.72s	seed 1	Number twelve is tiring, and dropping back!	Number 1
 n12/fourth	1.00	1.86s	seed 1	Number twelve follows them.	Number 12 follows them.
 n12/gains	1.00	3.62s	seed 1	Number twelve is closing on the leader, stride by stride!	Number 12 is closing on the leader, stride by stride.
 n12/holds	1.00	2.97s	seed 1	Number twelve is holding on! Will not give in!	Number 12 is holding on will not give in
+n12/holds~1	1.00	2.69s	seed 2	Number twelve will not give up that place!	Number 12 will not give up that place.
 n12/inside	1.00	2.78s	seed 1	Number twelve squeezes through on the inside!	Number 12 squeezes through on the inside
 n12/last_furlong	1.00	2.77s	seed 1	Number twelve in front, two hundred to go!	Number 12 in front, 200 to go.
 n12/lead	1.00	2.14s	seed 2	Number twelve leads the way.	Number 12 leads the way.
+n12/lead~1	1.00	2.49s	seed 2	Number twelve heads them, towing the field.	Number 12 heads them towing the field.
+n12/lead~2	1.00	2.39s	seed 1	Right now the lead belongs to number twelve.	Right now, the lead belongs to number 12.
 n12/moves	0.94	1.64s	seed 1	Number twelve makes a move!	Number 12 makes a move
+n12/moves~1	1.00	1.86s	seed 1	Number twelve shifts up a gear!	Number 12 shifts up a gear
+n12/moves~2	1.00	2.88s	seed 1	Look, look! number twelve is on the move!	Look look number 12 is on the move
 n12/or	1.00	1.60s	seed 1	Or is it number twelve?	Or is it number 12?
 n12/outside	1.00	2.08s	seed 1	Number twelve, down the outside!	Number 12 down the outside
+n12/outside~1	1.00	2.97s	seed 1	Number twelve comes flying wide on the outside!	Number 12 comes flying wide on the outside.
 n12/pace	1.00	2.31s	seed 1	Number twelve is setting the pace.	Number 12 is setting the pace.
 n12/patient	1.00	3.10s	seed 2	Number twelve is patient, keeping the move for later.	Number 12 is patient keeping the move for later.
 n12/place2	1.00	2.14s	seed 2	In second, number twelve.	In second, number 12.
@@ -641,25 +929,36 @@ n12/pressed	1.00	3.48s	seed 1	Number twelve leads, but there is breath on that n
 n12/rail	1.00	3.10s	seed 2	Number twelve is on the rail, taking the shortest way.	Number 12 is on the rail, taking the shortest way.
 n12/second	1.00	1.87s	seed 1	Number twelve sits in second.	Number 12 sits in second.
 n12/second_up	1.00	2.49s	seed 2	Number twelve moves up into second!	Number 12 moves up into second.
+n12/second~1	1.00	2.48s	seed 2	Number twelve holds second place.	Number 12 holds second place.
+n12/second~2	1.00	3.17s	seed 1	Number twelve, like a shadow, right behind the leader.	Number 12, like a shadow, right behind the leader.
 n12/shelter	1.00	3.52s	seed 2	Number twelve is tucked in behind, saving breath.	Number 12 is tucked in behind, saving breath.
 n12/spent	1.00	2.97s	seed 1	Number twelve went too soon, and is short of breath!	Number 12 went too soon and is short of breath
 n12/stall	1.00	1.22s	seed 2	Number twelve,	Number 12.
 n12/storms	1.00	1.92s	seed 2	Number twelve hits the front!	Number 12 hits the front.
 n12/stumbles	1.00	2.79s	seed 2	Number twelve stumbled at the start!	Number 12 stumbled at the start.
 n12/takes	1.00	1.64s	seed 1	Number twelve takes the lead!	Number 12 takes the lead.
+n12/takes~1	1.00	2.78s	seed 1	A new leader! number twelve is in front!	A new leader. Number 12 is in front.
+n12/takes~2	1.00	2.72s	seed 1	And number twelve takes command!	And number 12 takes command.
 n12/third	1.00	1.89s	seed 1	Number twelve is third.	Number 12 is third.
 n12/third_up	1.00	2.36s	seed 2	Number twelve moves up into third!	Number 12, moves up into third.
+n12/third~1	1.00	2.14s	seed 1	Number twelve waits in third.	Number 12 waits in third
 n12/turns_first	1.00	2.63s	seed 2	Number twelve leads them into the straight!	Number 12 leads them into the straight.
 n12/whip	1.00	3.20s	seed 1	Number twelve answers the whip, and flies!	Number 12 answers the whip and flies.
 n12/wide	1.00	3.39s	seed 1	Number twelve is out wide, covering extra ground.	Number 12 is out wide, covering extra ground.
 n12/wins	1.00	2.84s	seed 2	Number twelve wins it! number twelve!	Number 12 wins it. Number 12.
+n12/wins~1	1.00	3.17s	seed 1	And it is number twelve! The race is won!	And it is number 12. The race is won.
+n12/wins~2	1.00	3.83s	seed 2	Number twelve! number twelve! First to the line!	Number 12. Number 12. First to the line.
 n12/won	1.00	1.76s	seed 2	The winner is number twelve!	The winner is number 12.
+n12/won~1	1.00	2.49s	seed 2	Your winner today, number twelve!	Your winner today, number 12.
 n13/alone	1.00	3.62s	seed 1	Number thirteen is flying! Nobody can catch up!	Number 13 is flying. Nobody can catch up.
 n13/ask	1.00	1.86s	seed 1	Is it number thirteen?	Is it number 13?
 n13/back	1.00	3.10s	seed 2	Number thirteen is further back, in no hurry.	Number 13 is further back in no hurry.
+n13/back~1	1.00	2.96s	seed 2	Number thirteen is biding its time at the back.	Number 13 is biding its time at the back.
 n13/boxed	1.00	3.10s	seed 2	Number thirteen is boxed in, looking for room.	Number 13 is boxed in looking for room.
 n13/clear	1.00	2.49s	seed 2	Number thirteen is drawing clear!	Number 13 is drawing clear.
 n13/comes	1.00	4.14s	seed 2	Here comes number thirteen! Here comes number thirteen!	Here comes number 13. Here comes number 13.
+n13/comes~1	1.00	2.83s	seed 2	Number thirteen is coming like a storm!	Number 13 is coming like a storm.
+n13/comes~2	1.00	4.07s	seed 1	And number thirteen! number thirteen is getting there!	And number 13! Number 13 is getting there!
 n13/danger	1.00	3.78s	seed 1	Number thirteen has crept closer. Keep an eye on this one!	Number 13 has crept closer keep an eye on this one
 n13/digs_in	1.00	3.59s	seed 1	Number thirteen finds more! Refuses to be beaten!	Number 13 finds more. Refuses to be beaten.
 n13/easy	0.95	4.27s	seed 2	Number thirteen leads, and does it easily, on a loose rein.	number 13 leads and does it easily on a loose range
@@ -667,12 +966,18 @@ n13/fades	1.00	3.63s	seed 1	Number thirteen is tiring, and dropping back!	Number
 n13/fourth	1.00	2.49s	seed 2	Number thirteen follows them.	Number 13 follows them.
 n13/gains	1.00	4.02s	seed 1	Number thirteen is closing on the leader, stride by stride!	Number 13 is closing on the leader stride by stride
 n13/holds	1.00	3.62s	seed 1	Number thirteen is holding on! Will not give in!	Number 13 is holding on will not give in
+n13/holds~1	1.00	3.15s	seed 1	Number thirteen will not give up that place!	Number 13 will not give up that place.
 n13/inside	1.00	2.78s	seed 1	Number thirteen squeezes through on the inside!	Number 13 squeezes through on the inside
 n13/last_furlong	1.00	2.97s	seed 1	Number thirteen in front, two hundred to go!	Number 13 in front 200 to go
 n13/lead	1.00	2.02s	seed 2	Number thirteen leads the way.	Number 13 leads the way.
+n13/lead~1	1.00	3.13s	seed 2	Number thirteen heads them, towing the field.	Number 13 heads them towing the field.
+n13/lead~2	1.00	2.48s	seed 1	Right now the lead belongs to number thirteen.	Right now, the lead belongs to number 13.
 n13/moves	1.00	2.08s	seed 1	Number thirteen makes a move!	Number 13 makes a move.
+n13/moves~1	1.00	2.08s	seed 1	Number thirteen shifts up a gear!	Number 13 shifts up a gear.
+n13/moves~2	1.00	2.96s	seed 1	Look, look! number thirteen is on the move!	Look look number 13 is on the move
 n13/or	1.00	1.57s	seed 1	Or is it number thirteen?	Or is it number 13?
 n13/outside	1.00	2.30s	seed 1	Number thirteen, down the outside!	Number 13 down the outside.
+n13/outside~1	1.00	2.97s	seed 1	Number thirteen comes flying wide on the outside!	Number 13 comes flying wide on the outside.
 n13/pace	1.00	2.31s	seed 1	Number thirteen is setting the pace.	Number 13 is setting the pace.
 n13/patient	0.97	3.48s	seed 2	Number thirteen is patient, keeping the move for later.	Number 13 is patience keeping the move for later.
 n13/place2	1.00	2.36s	seed 2	In second, number thirteen.	In second, number 13.
@@ -682,25 +987,36 @@ n13/pressed	1.00	3.16s	seed 1	Number thirteen leads, but there is breath on that
 n13/rail	1.00	3.97s	seed 2	Number thirteen is on the rail, taking the shortest way.	Number 13 is on the rail taking the shortest way.
 n13/second	1.00	2.36s	seed 2	Number thirteen sits in second.	Number 13 sits in second.
 n13/second_up	1.00	2.83s	seed 2	Number thirteen moves up into second!	Number 13 moves up into second.
+n13/second~1	1.00	2.79s	seed 2	Number thirteen holds second place.	Number 13 holds second place.
+n13/second~2	1.00	3.35s	seed 1	Number thirteen, like a shadow, right behind the leader.	Number 13, like a shadow, right behind the leader.
 n13/shelter	1.00	3.68s	seed 2	Number thirteen is tucked in behind, saving breath.	Number 13 is tucked in behind, saving breath.
 n13/spent	1.00	3.18s	seed 1	Number thirteen went too soon, and is short of breath!	Number 13 went too soon and is short of breath.
 n13/stall	1.00	1.33s	seed 2	Number thirteen,	Number 13.
 n13/storms	1.00	2.14s	seed 1	Number thirteen hits the front!	Number 13 hits the front.
 n13/stumbles	1.00	2.72s	seed 1	Number thirteen stumbled at the start!	Number 13 stumbled at the start.
 n13/takes	1.00	1.98s	seed 1	Number thirteen takes the lead!	Number 13 takes the lead.
+n13/takes~1	1.00	3.04s	seed 1	A new leader! number thirteen is in front!	A new leader. Number 13 is in front.
+n13/takes~2	1.00	2.72s	seed 1	And number thirteen takes command!	And number 13 takes command.
 n13/third	1.00	1.99s	seed 1	Number thirteen is third.	Number 13 is third.
 n13/third_up	1.00	2.56s	seed 1	Number thirteen moves up into third!	Number 13 moves up into third.
+n13/third~1	1.00	2.09s	seed 3	Number thirteen waits in third.	Number 13 waits in third
 n13/turns_first	1.00	2.40s	seed 1	Number thirteen leads them into the straight!	Number 13 leads them into the straight
 n13/whip	1.00	3.47s	seed 1	Number thirteen answers the whip, and flies!	Number 13 answers the whip and flies.
 n13/wide	1.00	3.39s	seed 1	Number thirteen is out wide, covering extra ground.	Number 13 is out wide covering extra ground.
 n13/wins	1.00	2.56s	seed 1	Number thirteen wins it! number thirteen!	Number 13 wins it number 13
+n13/wins~1	1.00	3.17s	seed 1	And it is number thirteen! The race is won!	And it is number 13. The race is won.
+n13/wins~2	1.00	4.44s	seed 2	Number thirteen! number thirteen! First to the line!	Number 13. Number 13. First to the line.
 n13/won	0.94	1.92s	seed 1	The winner is number thirteen!	The winner is number 13.
+n13/won~1	1.00	2.49s	seed 2	Your winner today, number thirteen!	Your winner today, number 13.
 n14/alone	1.00	3.45s	seed 1	Number fourteen is flying! Nobody can catch up!	Number 14 is flying nobody can catch up
 n14/ask	1.00	1.59s	seed 1	Is it number fourteen?	Is it number 14?
 n14/back	1.00	3.10s	seed 2	Number fourteen is further back, in no hurry.	Number 14 is further back in no hurry.
+n14/back~1	1.00	2.88s	seed 2	Number fourteen is biding its time at the back.	Number 14 is biding its time at the back.
 n14/boxed	1.00	3.04s	seed 2	Number fourteen is boxed in, looking for room.	Number 14 is boxed in looking for room.
 n14/clear	1.00	2.49s	seed 2	Number fourteen is drawing clear!	Number 14 is drawing clear.
 n14/comes	1.00	4.11s	seed 1	Here comes number fourteen! Here comes number fourteen!	Here comes number 14. Here comes number 14.
+n14/comes~1	1.00	2.93s	seed 2	Number fourteen is coming like a storm!	Number 14 is coming like a storm.
+n14/comes~2	1.00	3.28s	seed 1	And number fourteen! number fourteen is getting there!	And number 14, number 14 is getting there.
 n14/danger	1.00	3.63s	seed 1	Number fourteen has crept closer. Keep an eye on this one!	Number 14 has crept closer keep an eye on this one
 n14/digs_in	1.00	3.56s	seed 1	Number fourteen finds more! Refuses to be beaten!	Number 14 finds more. Refuses to be beaten.
 n14/easy	0.98	4.71s	seed 2	Number fourteen leads, and does it easily, on a loose rein.	Number 14 leads and does it easily on a loose rain.
@@ -708,12 +1024,18 @@ n14/fades	1.00	3.29s	seed 1	Number fourteen is tiring, and dropping back!	Number
 n14/fourth	1.00	2.30s	seed 2	Number fourteen follows them.	Number 14 follows them.
 n14/gains	1.00	3.86s	seed 1	Number fourteen is closing on the leader, stride by stride!	Number 14 is closing on the leader stride by stride
 n14/holds	1.00	3.60s	seed 1	Number fourteen is holding on! Will not give in!	Number 14 is holding on will not give in
+n14/holds~1	1.00	2.72s	seed 1	Number fourteen will not give up that place!	Number 14 will not give up that place.
 n14/inside	1.00	2.98s	seed 1	Number fourteen squeezes through on the inside!	Number 14 squeezes through on the inside
 n14/last_furlong	1.00	3.39s	seed 1	Number fourteen in front, two hundred to go!	Number 14 in front 200 to go
 n14/lead	0.97	2.24s	seed 2	Number fourteen leads the way.	Number 14 leads the way.
+n14/lead~1	1.00	2.88s	seed 2	Number fourteen heads them, towing the field.	Number 14 heads them towing the field.
+n14/lead~2	1.00	2.69s	seed 1	Right now the lead belongs to number fourteen.	Right now, the lead belongs to number 14.
 n14/moves	1.00	1.82s	seed 1	Number fourteen makes a move!	Number 14 makes a move.
+n14/moves~1	1.00	2.43s	seed 1	Number fourteen shifts up a gear!	Number 14, shifts up a gear.
+n14/moves~2	1.00	2.96s	seed 1	Look, look! number fourteen is on the move!	Look look number 14 is on the move
 n14/or	1.00	1.59s	seed 1	Or is it number fourteen?	Or is it number 14?
 n14/outside	1.00	2.02s	seed 1	Number fourteen, down the outside!	Number 14, down the outside.
+n14/outside~1	1.00	3.15s	seed 1	Number fourteen comes flying wide on the outside!	Number 14 comes flying wide on the outside.
 n14/pace	1.00	2.31s	seed 1	Number fourteen is setting the pace.	Number 14 is setting the pace.
 n14/patient	1.00	3.68s	seed 2	Number fourteen is patient, keeping the move for later.	Number 14 is patient, keeping the move for later.
 n14/place2	1.00	2.24s	seed 2	In second, number fourteen.	In second, number 14.
@@ -723,25 +1045,36 @@ n14/pressed	1.00	3.70s	seed 1	Number fourteen leads, but there is breath on that
 n14/rail	1.00	3.83s	seed 2	Number fourteen is on the rail, taking the shortest way.	Number 14 is on the rail taking the shortest way.
 n14/second	1.00	2.49s	seed 2	Number fourteen sits in second.	Number 14 sits in second.
 n14/second_up	0.95	2.70s	seed 1	Number fourteen moves up into second!	Number 14 moves up in a second.
+n14/second~1	0.98	2.83s	seed 2	Number fourteen holds second place.	Number 14 holds second place.
+n14/second~2	1.00	3.59s	seed 1	Number fourteen, like a shadow, right behind the leader.	Number 14, like a shadow, right behind the leader.
 n14/shelter	1.00	3.52s	seed 2	Number fourteen is tucked in behind, saving breath.	Number 14 is tucked in behind, saving breath.
 n14/spent	1.00	3.35s	seed 1	Number fourteen went too soon, and is short of breath!	Number 14 went too soon and is short of breath.
 n14/stall	1.00	1.28s	seed 2	Number fourteen,	Number 14.
 n14/storms	1.00	1.87s	seed 1	Number fourteen hits the front!	Number 14 hits the front.
 n14/stumbles	1.00	2.24s	seed 1	Number fourteen stumbled at the start!	Number 14, stumbled at the start.
 n14/takes	1.00	1.85s	seed 1	Number fourteen takes the lead!	Number 14 takes the lead.
+n14/takes~1	1.00	3.16s	seed 1	A new leader! number fourteen is in front!	A new leader. Number 14 is in front.
+n14/takes~2	1.00	2.56s	seed 1	And number fourteen takes command!	And number 14 takes command.
 n14/third	1.00	1.89s	seed 1	Number fourteen is third.	Number 14 is third.
 n14/third_up	1.00	2.43s	seed 1	Number fourteen moves up into third!	Number 14 moves up into third.
+n14/third~1	1.00	2.69s	seed 2	Number fourteen waits in third.	Number 14 waits in third.
 n14/turns_first	1.00	2.73s	seed 1	Number fourteen leads them into the straight!	Number 14 leads them into the straight.
 n14/whip	1.00	3.54s	seed 1	Number fourteen answers the whip, and flies!	Number 14 answers the whip and flies.
 n14/wide	1.00	3.41s	seed 1	Number fourteen is out wide, covering extra ground.	Number 14 is out wide covering extra ground
 n14/wins	1.00	2.86s	seed 1	Number fourteen wins it! number fourteen!	Number 14 wins it number 14
+n14/wins~1	1.00	3.31s	seed 1	And it is number fourteen! The race is won!	And it is number 14! The race is won!
+n14/wins~2	1.00	3.83s	seed 2	Number fourteen! number fourteen! First to the line!	Number 14, number 14, first to the line.
 n14/won	1.00	2.31s	seed 1	The winner is number fourteen!	The winner is number 14.
+n14/won~1	1.00	2.69s	seed 2	Your winner today, number fourteen!	Your winner today, number 14.
 n15/alone	1.00	3.52s	seed 1	Number fifteen is flying! Nobody can catch up!	Number 15 is flying nobody can catch up
 n15/ask	1.00	1.64s	seed 1	Is it number fifteen?	Is it number 15?
 n15/back	1.00	2.86s	seed 2	Number fifteen is further back, in no hurry.	Number 15 is further back in no hurry.
+n15/back~1	1.00	2.87s	seed 2	Number fifteen is biding its time at the back.	Number 15 is biding its time at the back.
 n15/boxed	1.00	3.04s	seed 2	Number fifteen is boxed in, looking for room.	Number 15 is boxed in looking for room.
 n15/clear	1.00	2.31s	seed 1	Number fifteen is drawing clear!	Number 15 is drawing clear.
 n15/comes	1.00	3.84s	seed 1	Here comes number fifteen! Here comes number fifteen!	Here comes number 15. Here comes number 15.
+n15/comes~1	1.00	2.64s	seed 1	Number fifteen is coming like a storm!	Number 15 is coming like a storm.
+n15/comes~2	1.00	4.10s	seed 1	And number fifteen! number fifteen is getting there!	And number 15. Number 15 is getting there.
 n15/danger	1.00	3.52s	seed 1	Number fifteen has crept closer. Keep an eye on this one!	Number 15 has crept closer keep an eye on this one
 n15/digs_in	1.00	3.61s	seed 1	Number fifteen finds more! Refuses to be beaten!	Number 15 finds more refuses to be beaten
 n15/easy	0.95	4.44s	seed 2	Number fifteen leads, and does it easily, on a loose rein.	Number 15 leads and does it easily on a loose range.
@@ -749,12 +1082,18 @@ n15/fades	1.00	3.70s	seed 1	Number fifteen is tiring, and dropping back!	Number 
 n15/fourth	1.00	2.49s	seed 2	Number fifteen follows them.	Number 15 follows them.
 n15/gains	1.00	4.57s	seed 1	Number fifteen is closing on the leader, stride by stride!	Number 15 is closing on the leader stride by stride
 n15/holds	1.00	3.23s	seed 1	Number fifteen is holding on! Will not give in!	Number 15 is holding on will not give in
+n15/holds~1	1.00	2.72s	seed 1	Number fifteen will not give up that place!	Number 15 will not give up that place.
 n15/inside	1.00	2.97s	seed 1	Number fifteen squeezes through on the inside!	Number 15 squeezes through on the inside.
 n15/last_furlong	1.00	2.97s	seed 1	Number fifteen in front, two hundred to go!	Number 15 in front 200 to go
 n15/lead	1.00	2.48s	seed 2	Number fifteen leads the way.	Number 15 leads the way.
+n15/lead~1	1.00	2.87s	seed 2	Number fifteen heads them, towing the field.	Number 15 heads them towing the field.
+n15/lead~2	1.00	2.45s	seed 1	Right now the lead belongs to number fifteen.	Right now, the lead belongs to number 15.
 n15/moves	1.00	1.86s	seed 1	Number fifteen makes a move!	Number 15 makes a move.
+n15/moves~1	1.00	2.14s	seed 1	Number fifteen shifts up a gear!	Number 15 shifts up a gear
+n15/moves~2	1.00	2.78s	seed 1	Look, look! number fifteen is on the move!	Look look number 15 is on the move
 n15/or	1.00	1.60s	seed 1	Or is it number fifteen?	Or is it number 15?
 n15/outside	1.00	2.03s	seed 1	Number fifteen, down the outside!	Number 15 down the outside
+n15/outside~1	1.00	3.31s	seed 1	Number fifteen comes flying wide on the outside!	Number 15 comes flying wide on the outside.
 n15/pace	1.00	2.31s	seed 1	Number fifteen is setting the pace.	Number 15 is setting the pace.
 n15/patient	1.00	3.10s	seed 2	Number fifteen is patient, keeping the move for later.	Number 15 is patient keeping the move for later.
 n15/place2	1.00	2.24s	seed 2	In second, number fifteen.	In second, number 15.
@@ -764,25 +1103,36 @@ n15/pressed	1.00	3.62s	seed 1	Number fifteen leads, but there is breath on that 
 n15/rail	1.00	3.96s	seed 2	Number fifteen is on the rail, taking the shortest way.	Number 15 is on the rail taking the shortest way.
 n15/second	1.00	2.63s	seed 2	Number fifteen sits in second.	Number 15 sits in second.
 n15/second_up	1.00	2.24s	seed 1	Number fifteen moves up into second!	Number 15 moves up into second.
+n15/second~1	1.00	2.69s	seed 2	Number fifteen holds second place.	Number 15 holds second place.
+n15/second~2	1.00	3.91s	seed 1	Number fifteen, like a shadow, right behind the leader.	Number 15 like a shadow right behind the leader
 n15/shelter	1.00	2.61s	seed 1	Number fifteen is tucked in behind, saving breath.	Number 15 is tucked in behind saving breath.
 n15/spent	1.00	3.29s	seed 1	Number fifteen went too soon, and is short of breath!	Number 15 went too soon and is short of breath
 n15/stall	1.00	1.39s	seed 2	Number fifteen,	Number 15.
 n15/storms	1.00	2.13s	seed 1	Number fifteen hits the front!	Number 15 hits the front.
 n15/stumbles	1.00	2.46s	seed 1	Number fifteen stumbled at the start!	Number 15. Stumbled at the start.
 n15/takes	1.00	2.08s	seed 1	Number fifteen takes the lead!	Number 15 takes the lead.
+n15/takes~1	1.00	3.41s	seed 1	A new leader! number fifteen is in front!	A new leader. Number 15 is in front.
+n15/takes~2	0.95	2.69s	seed 1	And number fifteen takes command!	And number 15 takes command.
 n15/third	1.00	2.36s	seed 2	Number fifteen is third.	Number 15 is third.
 n15/third_up	1.00	2.46s	seed 1	Number fifteen moves up into third!	Number 15 moves up into third
+n15/third~1	1.00	2.72s	seed 2	Number fifteen waits in third.	Number 15 waits in third.
 n15/turns_first	1.00	2.44s	seed 1	Number fifteen leads them into the straight!	Number 15 leads them into the straight.
 n15/whip	1.00	4.08s	seed 1	Number fifteen answers the whip, and flies!	Number 15 answers the whip and flies
 n15/wide	1.00	3.61s	seed 1	Number fifteen is out wide, covering extra ground.	Number 15 is out wide, covering extra ground.
 n15/wins	1.00	3.04s	seed 1	Number fifteen wins it! number fifteen!	Number 15 wins it!  Number 15!
+n15/wins~1	1.00	3.16s	seed 1	And it is number fifteen! The race is won!	And it is number 15. The race is won.
+n15/wins~2	1.00	4.21s	seed 2	Number fifteen! number fifteen! First to the line!	Number 15. Number 15. First to the line.
 n15/won	1.00	1.87s	seed 2	The winner is number fifteen!	The winner is number 15.
+n15/won~1	1.00	2.49s	seed 2	Your winner today, number fifteen!	Your winner today, number 15.
 n16/alone	1.00	3.62s	seed 1	Number sixteen is flying! Nobody can catch up!	Number 16 is flying. Nobody can catch up.
 n16/ask	1.00	1.86s	seed 1	Is it number sixteen?	Is it number 16?
 n16/back	1.00	3.10s	seed 2	Number sixteen is further back, in no hurry.	Number 16 is further back in no hurry.
+n16/back~1	1.00	3.04s	seed 2	Number sixteen is biding its time at the back.	Number 16 is biding its time at the back.
 n16/boxed	1.00	2.84s	seed 1	Number sixteen is boxed in, looking for room.	Number 16 is boxed in looking for room.
 n16/clear	1.00	2.19s	seed 1	Number sixteen is drawing clear!	Number 16 is drawing clear.
 n16/comes	1.00	4.24s	seed 1	Here comes number sixteen! Here comes number sixteen!	Here comes number 16. Here comes number 16.
+n16/comes~1	1.00	2.88s	seed 1	Number sixteen is coming like a storm!	Number 16 is coming like a storm.
+n16/comes~2	1.00	4.26s	seed 1	And number sixteen! number sixteen is getting there!	And number 16, number 16 is getting there.
 n16/danger	1.00	3.91s	seed 1	Number sixteen has crept closer. Keep an eye on this one!	Number 16 has crept closer. Keep an eye on this one.
 n16/digs_in	1.00	3.52s	seed 1	Number sixteen finds more! Refuses to be beaten!	Number 16 finds more refuses to be beaten
 n16/easy	0.95	4.27s	seed 2	Number sixteen leads, and does it easily, on a loose rein.	Number 16 leads and does it easily on a loose range.
@@ -790,12 +1140,18 @@ n16/fades	1.00	3.64s	seed 1	Number sixteen is tiring, and dropping back!	Number 
 n16/fourth	1.00	2.17s	seed 2	Number sixteen follows them.	Number 16 follows them.
 n16/gains	1.00	4.06s	seed 1	Number sixteen is closing on the leader, stride by stride!	Number 16 is closing on the leader stride by stride.
 n16/holds	1.00	3.59s	seed 1	Number sixteen is holding on! Will not give in!	Number 16 is holding on will not give in
+n16/holds~1	1.00	2.87s	seed 2	Number sixteen will not give up that place!	Number 16 will not give up that place.
 n16/inside	1.00	2.97s	seed 1	Number sixteen squeezes through on the inside!	Number 16 squeezes through on the inside.
 n16/last_furlong	1.00	2.97s	seed 1	Number sixteen in front, two hundred to go!	Number 16 in front, 200 to go.
 n16/lead	1.00	2.48s	seed 2	Number sixteen leads the way.	Number 16 leads the way.
+n16/lead~1	1.00	2.84s	seed 2	Number sixteen heads them, towing the field.	Number 16 heads them towing the field.
+n16/lead~2	1.00	2.42s	seed 1	Right now the lead belongs to number sixteen.	Right now, the lead belongs to number 16.
 n16/moves	1.00	1.89s	seed 1	Number sixteen makes a move!	Number 16 makes a move.
+n16/moves~1	1.00	2.31s	seed 1	Number sixteen shifts up a gear!	Number 16 shifts up a gear
+n16/moves~2	1.00	2.97s	seed 1	Look, look! number sixteen is on the move!	Look look number 16 is on the move
 n16/or	1.00	1.87s	seed 1	Or is it number sixteen?	Or is it number 16?
 n16/outside	1.00	2.72s	seed 1	Number sixteen, down the outside!	Number 16, down the outside.
+n16/outside~1	1.00	2.97s	seed 1	Number sixteen comes flying wide on the outside!	Number 16 comes flying wide on the outside.
 n16/pace	1.00	2.48s	seed 2	Number sixteen is setting the pace.	Number 16 is setting the pace.
 n16/patient	1.00	3.48s	seed 2	Number sixteen is patient, keeping the move for later.	Number 16 is patient keeping the move for later.
 n16/place2	1.00	2.30s	seed 2	In second, number sixteen.	In second, number 16.
@@ -805,25 +1161,36 @@ n16/pressed	1.00	3.39s	seed 1	Number sixteen leads, but there is breath on that 
 n16/rail	1.00	4.21s	seed 2	Number sixteen is on the rail, taking the shortest way.	Number 16 is on the rail taking the shortest way.
 n16/second	1.00	2.36s	seed 2	Number sixteen sits in second.	Number 16 sits in second.
 n16/second_up	1.00	2.68s	seed 1	Number sixteen moves up into second!	Number 16 moves up into second.
+n16/second~1	1.00	2.48s	seed 2	Number sixteen holds second place.	Number 16 holds second place.
+n16/second~2	1.00	3.70s	seed 1	Number sixteen, like a shadow, right behind the leader.	Number 16, like a shadow, right behind the leader.
 n16/shelter	1.00	3.22s	seed 1	Number sixteen is tucked in behind, saving breath.	Number 16 is tucked in behind, saving breath.
 n16/spent	1.00	3.16s	seed 1	Number sixteen went too soon, and is short of breath!	Number 16 went too soon and is short of breath.
 n16/stall	1.00	1.28s	seed 2	Number sixteen,	Number 16.
 n16/storms	1.00	1.74s	seed 1	Number sixteen hits the front!	Number 16 hits the front.
 n16/stumbles	1.00	2.56s	seed 1	Number sixteen stumbled at the start!	Number 16, stumbled at the start.
 n16/takes	1.00	1.95s	seed 1	Number sixteen takes the lead!	Number 16 takes the lead.
+n16/takes~1	1.00	3.41s	seed 1	A new leader! number sixteen is in front!	A new leader. Number 16 is in front.
+n16/takes~2	1.00	2.72s	seed 1	And number sixteen takes command!	And number 16 takes command.
 n16/third	1.00	2.03s	seed 2	Number sixteen is third.	Number 16 is third.
 n16/third_up	1.00	2.31s	seed 1	Number sixteen moves up into third!	Number 16 moves up into third.
+n16/third~1	0.97	2.67s	seed 2	Number sixteen waits in third.	Number 16 waits in third.
 n16/turns_first	1.00	2.43s	seed 1	Number sixteen leads them into the straight!	Number 16 leads them into the straight.
 n16/whip	1.00	3.04s	seed 1	Number sixteen answers the whip, and flies!	Number 16 answers the whip and flies.
 n16/wide	1.00	3.37s	seed 1	Number sixteen is out wide, covering extra ground.	Number 16 is out wide, covering extra ground.
 n16/wins	1.00	3.16s	seed 1	Number sixteen wins it! number sixteen!	Number 16 wins it number 16
+n16/wins~1	1.00	3.04s	seed 1	And it is number sixteen! The race is won!	And it is number 16. The race is won.
+n16/wins~2	1.00	4.45s	seed 2	Number sixteen! number sixteen! First to the line!	Number 16. Number 16. First to the line.
 n16/won	1.00	2.03s	seed 2	The winner is number sixteen!	The winner is number 16.
+n16/won~1	1.00	2.88s	seed 2	Your winner today, number sixteen!	Your winner today, number 16.
 n17/alone	1.00	3.62s	seed 1	Number seventeen is flying! Nobody can catch up!	Number 17 is flying. Nobody can catch up.
 n17/ask	1.00	1.82s	seed 1	Is it number seventeen?	Is it number 17?
 n17/back	1.00	3.26s	seed 2	Number seventeen is further back, in no hurry.	Number 17 is further back in no hurry.
+n17/back~1	1.00	3.48s	seed 2	Number seventeen is biding its time at the back.	Number 17 is biding its time at the back.
 n17/boxed	1.00	3.10s	seed 2	Number seventeen is boxed in, looking for room.	Number 17 is boxed in looking for room.
 n17/clear	1.00	2.30s	seed 2	Number seventeen is drawing clear!	Number 17 is drawing clear.
 n17/comes	1.00	3.90s	seed 1	Here comes number seventeen! Here comes number seventeen!	Here comes number 17. Here comes number 17.
+n17/comes~1	1.00	2.62s	seed 2	Number seventeen is coming like a storm!	Number 17 is coming like a storm.
+n17/comes~2	1.00	4.44s	seed 2	And number seventeen! number seventeen is getting there!	And number 17. Number 17 is getting there.
 n17/danger	1.00	3.62s	seed 1	Number seventeen has crept closer. Keep an eye on this one!	Number 17 has crept closer. Keep an eye on this one.
 n17/digs_in	1.00	3.92s	seed 1	Number seventeen finds more! Refuses to be beaten!	Number 17 finds more. Refuses to be beaten.
 n17/easy	0.98	4.58s	seed 2	Number seventeen leads, and does it easily, on a loose rein.	Number 17 leads and does it easily on a loose rain.
@@ -831,12 +1198,18 @@ n17/fades	1.00	3.66s	seed 1	Number seventeen is tiring, and dropping back!	Numbe
 n17/fourth	1.00	2.62s	seed 2	Number seventeen follows them.	Number 17 follows them.
 n17/gains	1.00	4.06s	seed 1	Number seventeen is closing on the leader, stride by stride!	Number 17 is closing on the leader stride by stride.
 n17/holds	1.00	3.44s	seed 1	Number seventeen is holding on! Will not give in!	Number 17 is holding on, will not give in.
+n17/holds~1	1.00	3.05s	seed 2	Number seventeen will not give up that place!	Number 17 will not give up that place.
 n17/inside	1.00	2.88s	seed 1	Number seventeen squeezes through on the inside!	Number 17 squeezes through on the inside.
 n17/last_furlong	1.00	2.87s	seed 1	Number seventeen in front, two hundred to go!	Number 17 in front 200 to go
 n17/lead	1.00	2.49s	seed 2	Number seventeen leads the way.	Number 17 leads the way.
+n17/lead~1	1.00	3.10s	seed 2	Number seventeen heads them, towing the field.	Number 17 heads them towing the field.
+n17/lead~2	1.00	2.75s	seed 1	Right now the lead belongs to number seventeen.	Right now, the lead belongs to number 17.
 n17/moves	1.00	1.97s	seed 1	Number seventeen makes a move!	Number 17 makes a move.
+n17/moves~1	1.00	2.69s	seed 2	Number seventeen shifts up a gear!	Number 17 shifts up a gear.
+n17/moves~2	1.00	2.96s	seed 1	Look, look! number seventeen is on the move!	Look look number 17 is on the move
 n17/or	1.00	1.76s	seed 1	Or is it number seventeen?	Or is it number 17?
 n17/outside	1.00	2.37s	seed 1	Number seventeen, down the outside!	Number 17, down the outside.
+n17/outside~1	1.00	3.20s	seed 1	Number seventeen comes flying wide on the outside!	Number 17 comes flying wide on the outside.
 n17/pace	1.00	2.62s	seed 2	Number seventeen is setting the pace.	Number 17 is setting the pace.
 n17/patient	1.00	3.36s	seed 2	Number seventeen is patient, keeping the move for later.	Number 17 is patient, keeping the move for later.
 n17/place2	1.00	2.30s	seed 2	In second, number seventeen.	In second, number 17.
@@ -846,25 +1219,36 @@ n17/pressed	1.00	3.39s	seed 1	Number seventeen leads, but there is breath on tha
 n17/rail	1.00	3.76s	seed 2	Number seventeen is on the rail, taking the shortest way.	Number 17 is on the rail, taking the shortest way.
 n17/second	1.00	2.40s	seed 2	Number seventeen sits in second.	Number 17 sits in second.
 n17/second_up	1.00	2.32s	seed 1	Number seventeen moves up into second!	Number 17 moves up into second.
+n17/second~1	1.00	2.79s	seed 2	Number seventeen holds second place.	Number 17 holds second place.
+n17/second~2	1.00	3.80s	seed 1	Number seventeen, like a shadow, right behind the leader.	Number 17, like a shadow, right behind the leader.
 n17/shelter	1.00	3.21s	seed 1	Number seventeen is tucked in behind, saving breath.	Number 17 is tucked in behind, saving breath.
 n17/spent	1.00	3.18s	seed 1	Number seventeen went too soon, and is short of breath!	Number 17 went too soon and is short of breath.
 n17/stall	1.00	1.54s	seed 2	Number seventeen,	Number 17.
 n17/storms	1.00	1.82s	seed 1	Number seventeen hits the front!	Number 17 hits the front.
 n17/stumbles	1.00	2.30s	seed 1	Number seventeen stumbled at the start!	Number 17 stumbled at the start.
 n17/takes	1.00	1.95s	seed 1	Number seventeen takes the lead!	Number 17 takes the lead.
+n17/takes~1	1.00	4.00s	seed 1	A new leader! number seventeen is in front!	A new leader!  Number 17 is in front!
+n17/takes~2	1.00	2.72s	seed 1	And number seventeen takes command!	And number 17 takes command.
 n17/third	1.00	2.31s	seed 1	Number seventeen is third.	Number 17 is third.
 n17/third_up	1.00	2.43s	seed 1	Number seventeen moves up into third!	Number 17 moves up into third.
+n17/third~1	1.00	3.10s	seed 2	Number seventeen waits in third.	Number 17 waits in third.
 n17/turns_first	1.00	2.62s	seed 2	Number seventeen leads them into the straight!	Number 17 leads them into the straight.
 n17/whip	1.00	3.51s	seed 1	Number seventeen answers the whip, and flies!	Number 17 answers the whip and flies
 n17/wide	1.00	3.39s	seed 1	Number seventeen is out wide, covering extra ground.	Number 17 is out wide, covering extra ground.
 n17/wins	0.97	2.56s	seed 1	Number seventeen wins it! number seventeen!	Number 17 wins at number 17.
+n17/wins~1	1.00	3.16s	seed 1	And it is number seventeen! The race is won!	And it is number 17. The race is won.
+n17/wins~2	1.00	3.87s	seed 1	Number seventeen! number seventeen! First to the line!	Number 17. Number 17. First to the line.
 n17/won	1.00	2.30s	seed 1	The winner is number seventeen!	The winner is number 17.
+n17/won~1	1.00	2.88s	seed 2	Your winner today, number seventeen!	Your winner today, number 17.
 n18/alone	1.00	3.44s	seed 1	Number eighteen is flying! Nobody can catch up!	Number 18 is flying. Nobody can catch up.
 n18/ask	1.00	1.61s	seed 1	Is it number eighteen?	Is it number 18?
 n18/back	1.00	3.10s	seed 2	Number eighteen is further back, in no hurry.	Number 18 is further back in no hurry.
+n18/back~1	1.00	3.32s	seed 1	Number eighteen is biding its time at the back.	Number 18 is biding its time at the back.
 n18/boxed	1.00	3.10s	seed 2	Number eighteen is boxed in, looking for room.	Number 18 is boxed in looking for room.
 n18/clear	1.00	2.49s	seed 2	Number eighteen is drawing clear!	Number 18 is drawing clear.
 n18/comes	1.00	3.72s	seed 1	Here comes number eighteen! Here comes number eighteen!	Here comes number 18. Here comes number 18.
+n18/comes~1	1.00	3.26s	seed 2	Number eighteen is coming like a storm!	Number 18 is coming like a storm.
+n18/comes~2	1.00	4.02s	seed 1	And number eighteen! number eighteen is getting there!	And number 18, number 18 is getting there.
 n18/danger	1.00	3.75s	seed 1	Number eighteen has crept closer. Keep an eye on this one!	Number 18 has crept closer. Keep an eye on this one.
 n18/digs_in	1.00	3.72s	seed 1	Number eighteen finds more! Refuses to be beaten!	Number 18 finds more refuses to be beaten
 n18/easy	0.95	4.45s	seed 2	Number eighteen leads, and does it easily, on a loose rein.	number 18 leads and does it easily on a loose range
@@ -872,12 +1256,18 @@ n18/fades	1.00	3.14s	seed 1	Number eighteen is tiring, and dropping back!	Number
 n18/fourth	1.00	2.24s	seed 2	Number eighteen follows them.	Number 18 follows them.
 n18/gains	1.00	3.87s	seed 1	Number eighteen is closing on the leader, stride by stride!	Number 18 is closing on the leader stride by stride
 n18/holds	0.97	3.44s	seed 1	Number eighteen is holding on! Will not give in!	Number 18 is holding on. We'll not give in.
+n18/holds~1	1.00	2.69s	seed 2	Number eighteen will not give up that place!	Number 18 will not give up that place.
 n18/inside	1.00	2.97s	seed 1	Number eighteen squeezes through on the inside!	Number 18 squeezes through on the inside
 n18/last_furlong	1.00	3.22s	seed 1	Number eighteen in front, two hundred to go!	Number 18 in front 200 to go
 n18/lead	0.94	2.48s	seed 2	Number eighteen leads the way.	Number 18 leads the way.
+n18/lead~1	1.00	3.10s	seed 2	Number eighteen heads them, towing the field.	Number 18 heads them towing the field.
+n18/lead~2	1.00	2.84s	seed 1	Right now the lead belongs to number eighteen.	Right now, the lead belongs to number 18.
 n18/moves	1.00	1.99s	seed 1	Number eighteen makes a move!	Number 18 makes a move.
+n18/moves~1	0.91	2.43s	seed 1	Number eighteen shifts up a gear!	Number 18 shifts, up a gear.
+n18/moves~2	1.00	2.69s	seed 1	Look, look! number eighteen is on the move!	Look look number 18 is on the move
 n18/or	1.00	1.56s	seed 1	Or is it number eighteen?	Or is it number 18?
 n18/outside	1.00	2.74s	seed 1	Number eighteen, down the outside!	Number 18 down the outside
+n18/outside~1	1.00	2.97s	seed 1	Number eighteen comes flying wide on the outside!	Number 18 comes flying wide on the outside.
 n18/pace	1.00	2.62s	seed 2	Number eighteen is setting the pace.	Number 18 is setting the pace.
 n18/patient	1.00	3.68s	seed 2	Number eighteen is patient, keeping the move for later.	Number 18 is patient, keeping the move for later.
 n18/place2	1.00	2.24s	seed 2	In second, number eighteen.	In second, number 18.
@@ -887,25 +1277,36 @@ n18/pressed	1.00	3.39s	seed 1	Number eighteen leads, but there is breath on that
 n18/rail	1.00	4.14s	seed 2	Number eighteen is on the rail, taking the shortest way.	Number 18 is on the rail taking the shortest way.
 n18/second	1.00	2.36s	seed 2	Number eighteen sits in second.	Number 18 sits in second.
 n18/second_up	1.00	2.40s	seed 1	Number eighteen moves up into second!	Number 18 moves up into second.
+n18/second~1	1.00	2.83s	seed 2	Number eighteen holds second place.	Number 18 holds second place.
+n18/second~2	1.00	3.97s	seed 2	Number eighteen, like a shadow, right behind the leader.	Number 18, like a shadow, right behind the leader.
 n18/shelter	1.00	3.48s	seed 2	Number eighteen is tucked in behind, saving breath.	Number 18 is tucked in behind, saving breath.
 n18/spent	0.99	3.11s	seed 1	Number eighteen went too soon, and is short of breath!	Number 18 went too soon and is short of breath
 n18/stall	1.00	1.59s	seed 1	Number eighteen,	Number 18.
 n18/storms	1.00	1.99s	seed 1	Number eighteen hits the front!	Number 18 hits the front.
 n18/stumbles	1.00	2.56s	seed 1	Number eighteen stumbled at the start!	Number 18. Stumbled at the start.
 n18/takes	1.00	2.08s	seed 1	Number eighteen takes the lead!	Number 18 takes the lead
+n18/takes~1	1.00	3.42s	seed 1	A new leader! number eighteen is in front!	A new leader. Number 18 is in front.
+n18/takes~2	1.00	2.69s	seed 1	And number eighteen takes command!	And number 18 takes command.
 n18/third	1.00	1.98s	seed 1	Number eighteen is third.	Number 18 is third.
 n18/third_up	1.00	2.44s	seed 1	Number eighteen moves up into third!	Number 18 moves up into third.
+n18/third~1	1.00	2.45s	seed 1	Number eighteen waits in third.	Number 18 waits in third.
 n18/turns_first	1.00	2.61s	seed 1	Number eighteen leads them into the straight!	Number 18 leads them into the straight.
 n18/whip	1.00	4.02s	seed 1	Number eighteen answers the whip, and flies!	Number 18 answers the whip and flies
 n18/wide	1.00	3.29s	seed 1	Number eighteen is out wide, covering extra ground.	Number 18 is out wide covering extra ground
 n18/wins	1.00	2.85s	seed 1	Number eighteen wins it! number eighteen!	Number 18 wins it.  Number 18.
+n18/wins~1	1.00	3.17s	seed 1	And it is number eighteen! The race is won!	And it is number 18. The race is won.
+n18/wins~2	1.00	4.73s	seed 1	Number eighteen! number eighteen! First to the line!	Number 18. Number 18. First to the line.
 n18/won	1.00	1.76s	seed 2	The winner is number eighteen!	The winner is number 18.
+n18/won~1	1.00	2.08s	seed 3	Your winner today, number eighteen!	Your winner today number 18
 n19/alone	1.00	3.48s	seed 1	Number nineteen is flying! Nobody can catch up!	Number 19 is flying nobody can catch up
 n19/ask	1.00	1.86s	seed 1	Is it number nineteen?	Is it number 19?
 n19/back	1.00	3.52s	seed 2	Number nineteen is further back, in no hurry.	Number 19 is further back in no hurry.
+n19/back~1	1.00	2.43s	seed 1	Number nineteen is biding its time at the back.	Number 19 is biding its time at the back.
 n19/boxed	1.00	3.16s	seed 1	Number nineteen is boxed in, looking for room.	Number 19 is boxed in, looking for room.
 n19/clear	1.00	2.08s	seed 1	Number nineteen is drawing clear!	Number 19 is drawing clear.
 n19/comes	1.00	3.75s	seed 1	Here comes number nineteen! Here comes number nineteen!	Here comes number 19. Here comes number 19.
+n19/comes~1	1.00	2.72s	seed 2	Number nineteen is coming like a storm!	Number 19 is coming like a storm.
+n19/comes~2	1.00	3.64s	seed 2	And number nineteen! number nineteen is getting there!	And number 19, number 19 is getting there.
 n19/danger	1.00	3.11s	seed 1	Number nineteen has crept closer. Keep an eye on this one!	Number 19 has crept closer keep an eye on this one
 n19/digs_in	1.00	3.68s	seed 1	Number nineteen finds more! Refuses to be beaten!	Number 19 finds more refuses to be beaten
 n19/easy	0.95	3.96s	seed 2	Number nineteen leads, and does it easily, on a loose rein.	Number 19 leads, and does it easily on a loose range.
@@ -913,12 +1314,18 @@ n19/fades	1.00	3.20s	seed 1	Number nineteen is tiring, and dropping back!	Number
 n19/fourth	1.00	2.24s	seed 2	Number nineteen follows them.	Number 19 follows them.
 n19/gains	1.00	3.99s	seed 1	Number nineteen is closing on the leader, stride by stride!	Number 19 is closing on the leader stride by stride
 n19/holds	1.00	3.31s	seed 1	Number nineteen is holding on! Will not give in!	Number 19 is holding on will not give in
+n19/holds~1	1.00	2.97s	seed 1	Number nineteen will not give up that place!	Number 19 will not give up that place.
 n19/inside	1.00	2.72s	seed 1	Number nineteen squeezes through on the inside!	Number 19, squeezes through on the inside.
 n19/last_furlong	1.00	2.97s	seed 1	Number nineteen in front, two hundred to go!	Number 19 in front, 200 to go.
 n19/lead	1.00	2.36s	seed 2	Number nineteen leads the way.	Number 19 leads the way.
+n19/lead~1	1.00	3.04s	seed 2	Number nineteen heads them, towing the field.	Number 19 heads them towing the field.
+n19/lead~2	1.00	2.85s	seed 1	Right now the lead belongs to number nineteen.	Right now the lead belongs to number 19.
 n19/moves	1.00	1.86s	seed 1	Number nineteen makes a move!	Number 19 makes a move.
+n19/moves~1	1.00	2.56s	seed 1	Number nineteen shifts up a gear!	Number 19, shifts up a gear.
+n19/moves~2	1.00	3.73s	seed 1	Look, look! number nineteen is on the move!	Look look number 19 is on the move
 n19/or	1.00	1.86s	seed 1	Or is it number nineteen?	Or is it number 19?
 n19/outside	1.00	2.05s	seed 1	Number nineteen, down the outside!	Number 19 down the outside
+n19/outside~1	1.00	3.16s	seed 1	Number nineteen comes flying wide on the outside!	Number 19 comes flying wide on the outside
 n19/pace	1.00	3.16s	seed 1	Number nineteen is setting the pace.	Number 19 is setting the pace.
 n19/patient	1.00	3.48s	seed 2	Number nineteen is patient, keeping the move for later.	Number 19 is patient, keeping the move for later.
 n19/place2	1.00	2.36s	seed 2	In second, number nineteen.	In second, number 19.
@@ -928,25 +1335,36 @@ n19/pressed	1.00	3.20s	seed 1	Number nineteen leads, but there is breath on that
 n19/rail	0.97	3.26s	seed 2	Number nineteen is on the rail, taking the shortest way.	Number 19 is on the rail, taking the shortest way.
 n19/second	0.96	2.36s	seed 2	Number nineteen sits in second.	Number 19 sits in second.
 n19/second_up	1.00	2.83s	seed 2	Number nineteen moves up into second!	Number 19 moves up into second.
+n19/second~1	1.00	3.04s	seed 2	Number nineteen holds second place.	Number 19 holds second place.
+n19/second~2	1.00	3.28s	seed 1	Number nineteen, like a shadow, right behind the leader.	Number 19, like a shadow, right behind the leader.
 n19/shelter	1.00	2.72s	seed 1	Number nineteen is tucked in behind, saving breath.	Number 19 is tucked in behind saving breath.
 n19/spent	1.00	3.46s	seed 1	Number nineteen went too soon, and is short of breath!	Number 19 went too soon and is short of breath
 n19/stall	1.00	1.28s	seed 2	Number nineteen,	Number 19
 n19/storms	1.00	2.10s	seed 1	Number nineteen hits the front!	Number 19 hits the front.
 n19/stumbles	0.98	2.56s	seed 1	Number nineteen stumbled at the start!	Number 19, Stumbled at the Starts.
 n19/takes	1.00	1.96s	seed 1	Number nineteen takes the lead!	Number 19 takes the lead.
+n19/takes~1	1.00	3.48s	seed 1	A new leader! number nineteen is in front!	A new leader! Number 19 is in front!
+n19/takes~2	1.00	2.32s	seed 1	And number nineteen takes command!	And number 19 takes command.
 n19/third	1.00	1.88s	seed 1	Number nineteen is third.	Number 19 is third.
 n19/third_up	1.00	2.10s	seed 1	Number nineteen moves up into third!	Number 19 moves up into third
+n19/third~1	1.00	2.83s	seed 2	Number nineteen waits in third.	Number 19 waits in third.
 n19/turns_first	1.00	2.44s	seed 1	Number nineteen leads them into the straight!	Number 19 leads them into the straight.
 n19/whip	1.00	3.48s	seed 1	Number nineteen answers the whip, and flies!	Number 19 answers the whip and flies
 n19/wide	1.00	3.39s	seed 1	Number nineteen is out wide, covering extra ground.	Number 19 is out wide covering extra ground
 n19/wins	1.00	2.88s	seed 1	Number nineteen wins it! number nineteen!	Number 19 wins it number 19
+n19/wins~1	1.00	3.17s	seed 1	And it is number nineteen! The race is won!	And it is number 19. The race is won.
+n19/wins~2	1.00	3.76s	seed 2	Number nineteen! number nineteen! First to the line!	Number 19. Number 19 first to the line.
 n19/won	1.00	2.56s	seed 1	The winner is number nineteen!	The winner is number 19.
+n19/won~1	1.00	2.69s	seed 2	Your winner today, number nineteen!	Your winner today, number 19.
 n2/alone	1.00	3.36s	seed 1	Number two is flying! Nobody can catch up!	Number two is flying nobody can catch up
 n2/ask	1.00	1.64s	seed 1	Is it number two?	Is it number two?
 n2/back	1.00	3.26s	seed 2	Number two is further back, in no hurry.	Number two is further back in no hurry.
+n2/back~1	1.00	3.39s	seed 1	Number two is biding its time at the back.	Number two is biding its time at the back.
 n2/boxed	1.00	2.15s	seed 1	Number two is boxed in, looking for room.	Number two is boxed in looking for room.
 n2/clear	1.00	2.43s	seed 1	Number two is drawing clear!	Number two is drawing clear.
 n2/comes	1.00	3.16s	seed 1	Here comes number two! Here comes number two!	Here comes number two. Here comes number two.
+n2/comes~1	1.00	2.56s	seed 1	Number two is coming like a storm!	Number two is coming like a storm.
+n2/comes~2	1.00	4.60s	seed 1	And number two! number two is getting there!	And number two, number two is getting there.
 n2/danger	1.00	3.71s	seed 1	Number two has crept closer. Keep an eye on this one!	Number two has crept closer keep an eye on this one
 n2/digs_in	1.00	3.59s	seed 1	Number two finds more! Refuses to be beaten!	Number two finds more refuses to be beaten
 n2/easy	0.98	3.96s	seed 2	Number two leads, and does it easily, on a loose rein.	Number two leads and does it easily on a loose rain.
@@ -954,12 +1372,18 @@ n2/fades	1.00	3.22s	seed 1	Number two is tiring, and dropping back!	Number two i
 n2/fourth	1.00	1.64s	seed 1	Number two follows them.	Number two follows them.
 n2/gains	1.00	4.00s	seed 1	Number two is closing on the leader, stride by stride!	Number two is closing on the leader stride by stride
 n2/holds	1.00	3.34s	seed 1	Number two is holding on! Will not give in!	Number two is holding on will not give in
+n2/holds~1	1.00	2.31s	seed 1	Number two will not give up that place!	Number two will not give up that place
 n2/inside	1.00	2.46s	seed 1	Number two squeezes through on the inside!	Number two, squeezes through on the inside.
 n2/last_furlong	1.00	2.97s	seed 1	Number two in front, two hundred to go!	Number two in front 200 to go
 n2/lead	0.96	2.05s	seed 2	Number two leads the way.	Number two leads the way.
+n2/lead~1	1.00	3.04s	seed 2	Number two heads them, towing the field.	Number two heads them towing the field.
+n2/lead~2	1.00	2.26s	seed 1	Right now the lead belongs to number two.	Right now, the lead belongs to number two.
 n2/moves	1.00	2.08s	seed 3	Number two makes a move!	Number two makes a move
+n2/moves~1	1.00	1.89s	seed 1	Number two shifts up a gear!	Number two shifts up a gear
+n2/moves~2	1.00	2.72s	seed 1	Look, look! number two is on the move!	Look look number two is on the move
 n2/or	1.00	1.44s	seed 1	Or is it number two?	Or is it number two?
 n2/outside	1.00	2.04s	seed 1	Number two, down the outside!	Number two down the outside
+n2/outside~1	1.00	2.97s	seed 1	Number two comes flying wide on the outside!	Number two comes flying wide on the outside
 n2/pace	1.00	2.36s	seed 2	Number two is setting the pace.	Number two is setting the pace.
 n2/patient	1.00	3.44s	seed 1	Number two is patient, keeping the move for later.	Number 2 is patient, keeping the move for later.
 n2/place2	1.00	2.13s	seed 1	In second, number two.	In second number two
@@ -969,25 +1393,36 @@ n2/pressed	1.00	2.42s	seed 1	Number two leads, but there is breath on that neck!
 n2/rail	1.00	3.31s	seed 1	Number two is on the rail, taking the shortest way.	Number two is on the rail, taking the shortest way.
 n2/second	1.00	2.36s	seed 2	Number two sits in second.	Number two sits in second.
 n2/second_up	1.00	2.40s	seed 1	Number two moves up into second!	Number two moves up into second
+n2/second~1	0.98	1.85s	seed 1	Number two holds second place.	Number two, hold second place.
+n2/second~2	1.00	3.18s	seed 1	Number two, like a shadow, right behind the leader.	Number two like a shadow right behind the leader
 n2/shelter	1.00	2.69s	seed 1	Number two is tucked in behind, saving breath.	Number two is tucked in behind saving breath
 n2/spent	1.00	2.60s	seed 1	Number two went too soon, and is short of breath!	Number two went too soon and is short of breath
 n2/stall	1.00	1.17s	seed 2	Number two,	Number two.
 n2/storms	1.00	1.97s	seed 1	Number two hits the front!	Number two hits the front
 n2/stumbles	1.00	1.98s	seed 1	Number two stumbled at the start!	Number two stumbled at the start
 n2/takes	1.00	1.85s	seed 1	Number two takes the lead!	Number two takes the lead
+n2/takes~1	1.00	2.49s	seed 2	A new leader! number two is in front!	A new leader number two is in front
+n2/takes~2	1.00	2.57s	seed 1	And number two takes command!	And number two takes command
 n2/third	1.00	1.64s	seed 1	Number two is third.	Number two is third.
 n2/third_up	1.00	2.31s	seed 1	Number two moves up into third!	Number two moves up into third
+n2/third~1	0.95	2.36s	seed 2	Number two waits in third.	Number two waits in third.
 n2/turns_first	1.00	2.15s	seed 1	Number two leads them into the straight!	Number two leads them into the straight
 n2/whip	1.00	3.04s	seed 1	Number two answers the whip, and flies!	Number two answers the whip and flies
 n2/wide	1.00	3.39s	seed 1	Number two is out wide, covering extra ground.	Number two is out wide covering extra ground
 n2/wins	1.00	2.72s	seed 1	Number two wins it! number two!	Number two wins it number two
+n2/wins~1	1.00	2.98s	seed 1	And it is number two! The race is won!	And it is number two. The race is won.
+n2/wins~2	1.00	4.12s	seed 3	Number two! number two! First to the line!	Number two number two first to the line
 n2/won	1.00	1.75s	seed 2	The winner is number two!	The winner is number two.
+n2/won~1	1.00	1.97s	seed 1	Your winner today, number two!	Your winner today number two
 n20/alone	1.00	3.39s	seed 1	Number twenty is flying! Nobody can catch up!	Number 20 is flying. Nobody can catch up.
 n20/ask	1.00	1.64s	seed 1	Is it number twenty?	Is it number 20?
 n20/back	1.00	3.10s	seed 2	Number twenty is further back, in no hurry.	number 20 is further back in no hurry
+n20/back~1	1.00	3.39s	seed 1	Number twenty is biding its time at the back.	Number 20 is biding its time at the back.
 n20/boxed	1.00	3.20s	seed 2	Number twenty is boxed in, looking for room.	number 20 is boxed in looking for room
 n20/clear	1.00	2.14s	seed 1	Number twenty is drawing clear!	Number 20 is drawing clear.
 n20/comes	1.00	3.70s	seed 1	Here comes number twenty! Here comes number twenty!	Here comes number 20. Here comes number 20.
+n20/comes~1	1.00	2.49s	seed 2	Number twenty is coming like a storm!	Number 20 is coming like a storm.
+n20/comes~2	1.00	3.13s	seed 2	And number twenty! number twenty is getting there!	And number 20 number 20 is getting there
 n20/danger	1.00	3.27s	seed 1	Number twenty has crept closer. Keep an eye on this one!	Number 20 has crept closer keep an eye on this one
 n20/digs_in	1.00	3.68s	seed 1	Number twenty finds more! Refuses to be beaten!	Number 20 finds more refuses to be beaten
 n20/easy	0.94	3.76s	seed 2	Number twenty leads, and does it easily, on a loose rein.	Number 20 leads and does it easily on a loose range.
@@ -995,12 +1430,18 @@ n20/fades	1.00	2.78s	seed 1	Number twenty is tiring, and dropping back!	Number 2
 n20/fourth	1.00	1.89s	seed 1	Number twenty follows them.	Number 20 follows them.
 n20/gains	1.00	3.75s	seed 1	Number twenty is closing on the leader, stride by stride!	Number 20 is closing on the leader stride by stride.
 n20/holds	1.00	3.16s	seed 1	Number twenty is holding on! Will not give in!	Number 20 is holding on will not give in
+n20/holds~1	1.00	2.72s	seed 1	Number twenty will not give up that place!	Number 20 will not give up that place.
 n20/inside	1.00	2.97s	seed 1	Number twenty squeezes through on the inside!	Number 20 squeezes through on the inside
 n20/last_furlong	1.00	2.30s	seed 1	Number twenty in front, two hundred to go!	Number 20 in front, 200 to go.
 n20/lead	1.00	2.36s	seed 2	Number twenty leads the way.	Number 20 leads the way.
+n20/lead~1	1.00	2.49s	seed 2	Number twenty heads them, towing the field.	Number 20 heads them towing the field.
+n20/lead~2	1.00	2.31s	seed 1	Right now the lead belongs to number twenty.	Right now, the lead belongs to number 20.
 n20/moves	1.00	2.03s	seed 2	Number twenty makes a move!	Number 20 makes a move.
+n20/moves~1	1.00	1.86s	seed 1	Number twenty shifts up a gear!	Number 20 shifts up a gear
+n20/moves~2	1.00	2.78s	seed 1	Look, look! number twenty is on the move!	Look look number 20 is on the move
 n20/or	1.00	1.47s	seed 1	Or is it number twenty?	Or is it number 20?
 n20/outside	1.00	2.14s	seed 1	Number twenty, down the outside!	Number 20, down the outside.
+n20/outside~1	1.00	2.72s	seed 1	Number twenty comes flying wide on the outside!	Number 20 comes flying wide on the outside.
 n20/pace	1.00	2.76s	seed 1	Number twenty is setting the pace.	Number 20 is setting the pace.
 n20/patient	1.00	3.27s	seed 1	Number twenty is patient, keeping the move for later.	Number 20 is patient, keeping the move for later.
 n20/place2	1.00	2.14s	seed 2	In second, number twenty.	In second, number 20.
@@ -1010,25 +1451,36 @@ n20/pressed	1.00	3.16s	seed 1	Number twenty leads, but there is breath on that n
 n20/rail	1.00	3.96s	seed 2	Number twenty is on the rail, taking the shortest way.	Number 20 is on the rail taking the shortest way.
 n20/second	1.00	2.24s	seed 1	Number twenty sits in second.	Number 20, sits in second.
 n20/second_up	1.00	1.92s	seed 1	Number twenty moves up into second!	Number 20 moves up into second.
+n20/second~1	1.00	2.83s	seed 2	Number twenty holds second place.	Number 20 holds second place.
+n20/second~2	1.00	3.16s	seed 1	Number twenty, like a shadow, right behind the leader.	Number 20 like a shadow right behind the leader
 n20/shelter	1.00	3.05s	seed 2	Number twenty is tucked in behind, saving breath.	Number 20 is tucked in behind, saving breath.
 n20/spent	1.00	2.97s	seed 1	Number twenty went too soon, and is short of breath!	Number 20 went too soon and is short of breath
 n20/stall	1.00	1.21s	seed 1	Number twenty,	Number 20.
 n20/storms	1.00	1.82s	seed 1	Number twenty hits the front!	Number 20 hits the front
 n20/stumbles	1.00	2.14s	seed 1	Number twenty stumbled at the start!	Number 20, stumbled at the start.
 n20/takes	1.00	1.82s	seed 1	Number twenty takes the lead!	Number 20 takes the lead
+n20/takes~1	1.00	2.97s	seed 1	A new leader! number twenty is in front!	A new leader. Number 20 is in front.
+n20/takes~2	1.00	2.46s	seed 1	And number twenty takes command!	And number 20 takes command.
 n20/third	1.00	1.89s	seed 1	Number twenty is third.	Number 20 is third.
 n20/third_up	1.00	1.98s	seed 1	Number twenty moves up into third!	Number 20 moves up into third
+n20/third~1	0.94	2.08s	seed 1	Number twenty waits in third.	Number 20 waits and third
 n20/turns_first	0.97	2.31s	seed 1	Number twenty leads them into the straight!	Number 20 leads them into the strait.
 n20/whip	1.00	3.04s	seed 1	Number twenty answers the whip, and flies!	Number 20 answers the whip and flies
 n20/wide	1.00	3.16s	seed 1	Number twenty is out wide, covering extra ground.	Number 20 is out wide, covering extra ground.
 n20/wins	0.97	2.14s	seed 1	Number twenty wins it! number twenty!	Number 20 wins at number 20
+n20/wins~1	1.00	3.87s	seed 1	And it is number twenty! The race is won!	And it is number 20. The race is won!
+n20/wins~2	1.00	3.87s	seed 2	Number twenty! number twenty! First to the line!	Number 20. Number 20. First to the line.
 n20/won	1.00	2.13s	seed 1	The winner is number twenty!	The winner is number 20.
+n20/won~1	1.00	2.36s	seed 2	Your winner today, number twenty!	Your winner today, number 20.
 n3/alone	1.00	3.52s	seed 1	Number three is flying! Nobody can catch up!	Number three is flying nobody can catch up
 n3/ask	1.00	1.64s	seed 1	Is it number three?	Is it number three?
 n3/back	0.94	3.52s	seed 4	Number three is further back, in no hurry.	Number three is further back in no hurry
+n3/back~1	0.97	2.49s	seed 2	Number three is biding its time at the back.	Number three is biting its time at the back.
 n3/boxed	1.00	2.13s	seed 1	Number three is boxed in, looking for room.	Number three is boxed in looking for room.
 n3/clear	1.00	2.31s	seed 1	Number three is drawing clear!	Number three is drawing clear
 n3/comes	1.00	3.63s	seed 1	Here comes number three! Here comes number three!	Here comes number three. Here comes number three.
+n3/comes~1	1.00	2.72s	seed 1	Number three is coming like a storm!	Number three is coming like a storm.
+n3/comes~2	1.00	3.34s	seed 1	And number three! number three is getting there!	And number three! Number three is getting there!
 n3/danger	1.00	3.31s	seed 1	Number three has crept closer. Keep an eye on this one!	Number three has crept closer keep an eye on this one
 n3/digs_in	1.00	3.68s	seed 1	Number three finds more! Refuses to be beaten!	Number three finds more refuses to be beaten
 n3/easy	0.98	4.14s	seed 2	Number three leads, and does it easily, on a loose rein.	number three leads and does it easily on a loose rain
@@ -1036,12 +1488,18 @@ n3/fades	1.00	3.20s	seed 1	Number three is tiring, and dropping back!	Number thr
 n3/fourth	1.00	1.87s	seed 2	Number three follows them.	Number three follows them.
 n3/gains	1.00	3.54s	seed 1	Number three is closing on the leader, stride by stride!	Number three is closing on the leader, stride by stride.
 n3/holds	1.00	3.59s	seed 1	Number three is holding on! Will not give in!	Number three is holding on will not give in
+n3/holds~1	1.00	2.72s	seed 1	Number three will not give up that place!	Number three will not give up that place
 n3/inside	1.00	2.78s	seed 1	Number three squeezes through on the inside!	Number three squeezes through on the inside
 n3/last_furlong	1.00	2.97s	seed 1	Number three in front, two hundred to go!	Number three in front 200 to go
 n3/lead	1.00	1.90s	seed 1	Number three leads the way.	Number three leads the way.
+n3/lead~1	1.00	2.28s	seed 1	Number three heads them, towing the field.	Number three, heads them towing the field.
+n3/lead~2	1.00	2.29s	seed 1	Right now the lead belongs to number three.	Right now, the lead belongs to number three.
 n3/moves	1.00	2.05s	seed 2	Number three makes a move!	Number three makes a move.
+n3/moves~1	1.00	1.86s	seed 1	Number three shifts up a gear!	Number three shifts up a gear
+n3/moves~2	1.00	2.72s	seed 1	Look, look! number three is on the move!	Look look number three is on the move
 n3/or	1.00	1.64s	seed 1	Or is it number three?	Or is it number three?
 n3/outside	1.00	2.14s	seed 1	Number three, down the outside!	Number three down the outside
+n3/outside~1	1.00	2.43s	seed 1	Number three comes flying wide on the outside!	Number three comes flying wide on the outside
 n3/pace	1.00	2.60s	seed 1	Number three is setting the pace.	Number three is setting the pace.
 n3/patient	1.00	3.20s	seed 2	Number three is patient, keeping the move for later.	Number three is patient, keeping the move for later.
 n3/place2	1.00	1.86s	seed 1	In second, number three.	In second number three
@@ -1051,25 +1509,36 @@ n3/pressed	1.00	2.77s	seed 1	Number three leads, but there is breath on that nec
 n3/rail	1.00	2.61s	seed 1	Number three is on the rail, taking the shortest way.	Number three is on the rail, taking the shortest way.
 n3/second	1.00	2.49s	seed 2	Number three sits in second.	Number three sits in second.
 n3/second_up	1.00	2.40s	seed 1	Number three moves up into second!	Number three moves up into second
+n3/second~1	0.98	2.46s	seed 1	Number three holds second place.	Number three. Hold second place.
+n3/second~2	1.00	3.39s	seed 1	Number three, like a shadow, right behind the leader.	Number three like a shadow right behind the leader
 n3/shelter	1.00	2.82s	seed 2	Number three is tucked in behind, saving breath.	Number three is tucked in behind, saving breath.
 n3/spent	1.00	3.48s	seed 1	Number three went too soon, and is short of breath!	Number three went too soon and is short of breath
 n3/stall	1.00	1.44s	seed 1	Number three,	Number three
 n3/storms	1.00	1.92s	seed 1	Number three hits the front!	Number three hits the front
 n3/stumbles	0.98	2.14s	seed 1	Number three stumbled at the start!	Number three stumble at the start
 n3/takes	1.00	1.97s	seed 1	Number three takes the lead!	Number three takes the lead
+n3/takes~1	1.00	2.78s	seed 1	A new leader! number three is in front!	A new leader. Number three is in front.
+n3/takes~2	1.00	2.56s	seed 1	And number three takes command!	And number three takes command
 n3/third	1.00	1.99s	seed 1	Number three is third.	Number three is third.
 n3/third_up	1.00	2.46s	seed 1	Number three moves up into third!	Number three moves up into third
+n3/third~1	0.92	2.49s	seed 2	Number three waits in third.	Number three weights in third.
 n3/turns_first	0.97	2.30s	seed 1	Number three leads them into the straight!	Number three leads them into the strait
 n3/whip	1.00	3.62s	seed 1	Number three answers the whip, and flies!	Number three answers the whip and flies
 n3/wide	1.00	3.48s	seed 1	Number three is out wide, covering extra ground.	Number three is out wide covering extra ground.
 n3/wins	0.96	2.14s	seed 1	Number three wins it! number three!	Number three wins at number three
+n3/wins~1	0.98	3.68s	seed 2	And it is number three! The race is won!	And it is number three the races won
+n3/wins~2	1.00	3.97s	seed 2	Number three! number three! First to the line!	Number three, number three, first to the line.
 n3/won	1.00	2.07s	seed 6	The winner is number three!	The winner is number three.
+n3/won~1	1.00	2.14s	seed 1	Your winner today, number three!	Your winner today number three
 n4/alone	1.00	2.99s	seed 1	Number four is flying! Nobody can catch up!	Number four is flying. Nobody can catch up.
 n4/ask	1.00	1.59s	seed 1	Is it number four?	Is it number four?
 n4/back	1.00	3.10s	seed 2	Number four is further back, in no hurry.	Number four is further back in no hurry.
+n4/back~1	1.00	2.75s	seed 1	Number four is biding its time at the back.	Number four is biding its time at the back.
 n4/boxed	1.00	2.17s	seed 1	Number four is boxed in, looking for room.	Number four is boxed in looking for room.
 n4/clear	1.00	1.89s	seed 1	Number four is drawing clear!	Number four is drawing clear.
 n4/comes	1.00	3.51s	seed 1	Here comes number four! Here comes number four!	Here comes number four. Here comes number four.
+n4/comes~1	1.00	2.56s	seed 1	Number four is coming like a storm!	Number four is coming like a storm.
+n4/comes~2	1.00	3.48s	seed 1	And number four! number four is getting there!	And number four, number four is getting there.
 n4/danger	1.00	3.25s	seed 1	Number four has crept closer. Keep an eye on this one!	Number four has crept closer keep an eye on this one
 n4/digs_in	1.00	3.60s	seed 1	Number four finds more! Refuses to be beaten!	Number four finds more refuses to be beaten
 n4/easy	0.98	4.12s	seed 2	Number four leads, and does it easily, on a loose rein.	Number four leads and does it easily on a loose rain.
@@ -1077,12 +1546,18 @@ n4/fades	1.00	2.97s	seed 1	Number four is tiring, and dropping back!	Number four
 n4/fourth	1.00	1.92s	seed 1	Number four follows them.	Number four follows them
 n4/gains	1.00	3.91s	seed 1	Number four is closing on the leader, stride by stride!	Number four is closing on the leader stride by stride
 n4/holds	1.00	3.18s	seed 1	Number four is holding on! Will not give in!	Number four is holding on will not give in
+n4/holds~1	1.00	2.32s	seed 1	Number four will not give up that place!	Number four will not give up that place.
 n4/inside	1.00	2.97s	seed 1	Number four squeezes through on the inside!	Number four, squeezes through on the inside.
 n4/last_furlong	1.00	2.88s	seed 1	Number four in front, two hundred to go!	Number four in front 200 to go
 n4/lead	1.00	1.89s	seed 1	Number four leads the way.	Number four leads the way.
+n4/lead~1	1.00	3.04s	seed 2	Number four heads them, towing the field.	Number four, heads them towing the field.
+n4/lead~2	1.00	2.36s	seed 1	Right now the lead belongs to number four.	Right now, the lead belongs to number four.
 n4/moves	1.00	1.82s	seed 1	Number four makes a move!	Number four makes a move
+n4/moves~1	1.00	2.46s	seed 1	Number four shifts up a gear!	Number four, shifts up a gear.
+n4/moves~2	0.93	2.72s	seed 1	Look, look! number four is on the move!	Lock lock number four is on the move
 n4/or	1.00	1.52s	seed 1	Or is it number four?	Or is it number four?
 n4/outside	1.00	2.08s	seed 1	Number four, down the outside!	Number four down the outside
+n4/outside~1	1.00	2.97s	seed 1	Number four comes flying wide on the outside!	Number four comes flying wide on the outside
 n4/pace	1.00	2.46s	seed 1	Number four is setting the pace.	Number four is setting the pace.
 n4/patient	1.00	2.78s	seed 1	Number four is patient, keeping the move for later.	Number four is patient, keeping the move for later.
 n4/place2	1.00	2.30s	seed 2	In second, number four.	In second, number four.
@@ -1092,25 +1567,36 @@ n4/pressed	1.00	3.36s	seed 1	Number four leads, but there is breath on that neck
 n4/rail	1.00	3.68s	seed 2	Number four is on the rail, taking the shortest way.	Number four is on the rail taking the shortest way.
 n4/second	1.00	2.46s	seed 1	Number four sits in second.	Number four sits in second
 n4/second_up	1.00	2.40s	seed 1	Number four moves up into second!	Number four, moves up into second.
+n4/second~1	0.98	2.40s	seed 1	Number four holds second place.	Number four, hold second place.
+n4/second~2	1.00	3.42s	seed 1	Number four, like a shadow, right behind the leader.	Number four, like a shadow, right behind the leader.
 n4/shelter	1.00	2.70s	seed 1	Number four is tucked in behind, saving breath.	Number four is tucked in behind, saving breath.
 n4/spent	1.00	3.20s	seed 1	Number four went too soon, and is short of breath!	Number 4 went too soon and is short of breath.
 n4/stall	1.00	1.22s	seed 2	Number four,	Number four.
 n4/storms	1.00	2.14s	seed 1	Number four hits the front!	Number four hits the front
 n4/stumbles	1.00	2.69s	seed 2	Number four stumbled at the start!	Number four, stumbled at the start.
 n4/takes	1.00	1.86s	seed 1	Number four takes the lead!	Number four takes the lead
+n4/takes~1	1.00	2.72s	seed 1	A new leader! number four is in front!	A new leader. Number four is in front.
+n4/takes~2	1.00	2.97s	seed 1	And number four takes command!	And number four, takes command.
 n4/third	1.00	1.74s	seed 1	Number four is third.	Number four is third.
 n4/third_up	1.00	2.46s	seed 1	Number four moves up into third!	Number four moves up into third
+n4/third~1	1.00	2.14s	seed 1	Number four waits in third.	Number four waits in third
 n4/turns_first	0.97	2.30s	seed 1	Number four leads them into the straight!	Number four leads them into the strait
 n4/whip	1.00	3.20s	seed 1	Number four answers the whip, and flies!	Number four answers the whip and flies
 n4/wide	1.00	3.29s	seed 1	Number four is out wide, covering extra ground.	Number four is out wide covering extra ground
 n4/wins	1.00	2.14s	seed 1	Number four wins it! number four!	Number four wins it number four
+n4/wins~1	1.00	3.18s	seed 1	And it is number four! The race is won!	And it is number four. The race is won.
+n4/wins~2	1.00	4.07s	seed 1	Number four! number four! First to the line!	Number four number four first to the line
 n4/won	1.00	1.69s	seed 2	The winner is number four!	The winner is number four.
+n4/won~1	1.00	2.49s	seed 2	Your winner today, number four!	Your winner today, number four.
 n5/alone	1.00	3.40s	seed 1	Number five is flying! Nobody can catch up!	Number five is flying nobody can catch up
 n5/ask	1.00	1.99s	seed 1	Is it number five?	Is it number five?
 n5/back	1.00	3.37s	seed 1	Number five is further back, in no hurry.	Number five is further back in no hurry.
+n5/back~1	0.97	2.56s	seed 1	Number five is biding its time at the back.	Number five is biting its time at the back.
 n5/boxed	0.96	3.04s	seed 2	Number five is boxed in, looking for room.	Number five is boxed in looking for room.
 n5/clear	1.00	2.56s	seed 1	Number five is drawing clear!	Number five is drawing clear
 n5/comes	1.00	3.61s	seed 1	Here comes number five! Here comes number five!	Here comes number five. Here comes number five.
+n5/comes~1	1.00	2.49s	seed 2	Number five is coming like a storm!	Number five is coming like a storm.
+n5/comes~2	1.00	3.68s	seed 1	And number five! number five is getting there!	And number five, number five is getting there.
 n5/danger	1.00	3.71s	seed 1	Number five has crept closer. Keep an eye on this one!	Number five has crept closer keep an eye on this one
 n5/digs_in	1.00	3.71s	seed 1	Number five finds more! Refuses to be beaten!	Number five finds more refuses to be beaten
 n5/easy	0.94	3.31s	seed 1	Number five leads, and does it easily, on a loose rein.	Number five leads and loves it easily on a loose rain.
@@ -1118,12 +1604,18 @@ n5/fades	1.00	2.78s	seed 1	Number five is tiring, and dropping back!	Number five
 n5/fourth	1.00	1.86s	seed 1	Number five follows them.	Number five follows them
 n5/gains	1.00	4.31s	seed 1	Number five is closing on the leader, stride by stride!	Number five is closing on the leader stride by stride.
 n5/holds	1.00	3.39s	seed 1	Number five is holding on! Will not give in!	Number five is holding on will not give in
+n5/holds~1	1.00	2.93s	seed 2	Number five will not give up that place!	Number 5 will not give up that place.
 n5/inside	1.00	3.34s	seed 1	Number five squeezes through on the inside!	Number five squeezes through on the inside
 n5/last_furlong	1.00	3.04s	seed 1	Number five in front, two hundred to go!	Number five in front 200 to go
 n5/lead	1.00	2.43s	seed 2	Number five leads the way.	Number five leads the way.
+n5/lead~1	1.00	2.97s	seed 1	Number five heads them, towing the field.	Number five heads them towing the field.
+n5/lead~2	1.00	2.39s	seed 1	Right now the lead belongs to number five.	Right now, the lead belongs to number five.
 n5/moves	1.00	2.14s	seed 1	Number five makes a move!	Number five makes a move
+n5/moves~1	1.00	2.14s	seed 1	Number five shifts up a gear!	Number five shifts up a gear
+n5/moves~2	0.93	2.72s	seed 1	Look, look! number five is on the move!	Lock lock number five is on the move
 n5/or	1.00	1.86s	seed 1	Or is it number five?	Or is it number five?
 n5/outside	1.00	2.15s	seed 1	Number five, down the outside!	Number five down the outside
+n5/outside~1	1.00	2.72s	seed 1	Number five comes flying wide on the outside!	Number five comes flying wide on the outside.
 n5/pace	1.00	2.56s	seed 1	Number five is setting the pace.	Number five is setting the pace.
 n5/patient	1.00	2.84s	seed 1	Number five is patient, keeping the move for later.	Number five is patient, keeping the move for later.
 n5/place2	1.00	1.68s	seed 1	In second, number five.	In second number five
@@ -1133,25 +1625,36 @@ n5/pressed	0.96	3.20s	seed 1	Number five leads, but there is breath on that neck
 n5/rail	1.00	3.68s	seed 2	Number five is on the rail, taking the shortest way.	Number five is on the rail taking the shortest way.
 n5/second	1.00	1.86s	seed 1	Number five sits in second.	Number five sits in second.
 n5/second_up	1.00	2.49s	seed 2	Number five moves up into second!	Number 5 moves up into second.
+n5/second~1	1.00	2.97s	seed 2	Number five holds second place.	number five holds second place
+n5/second~2	1.00	3.16s	seed 1	Number five, like a shadow, right behind the leader.	Number five like a shadow right behind the leader
 n5/shelter	1.00	2.65s	seed 1	Number five is tucked in behind, saving breath.	Number five is tucked in behind saving breath.
 n5/spent	1.00	3.22s	seed 1	Number five went too soon, and is short of breath!	Number 5 went too soon and is short of breath.
 n5/stall	1.00	1.23s	seed 1	Number five,	Number five
 n5/storms	1.00	1.82s	seed 1	Number five hits the front!	Number five hits the front
 n5/stumbles	1.00	2.40s	seed 1	Number five stumbled at the start!	Number five stumbled at the start
 n5/takes	1.00	1.88s	seed 1	Number five takes the lead!	Number five takes the lead
+n5/takes~1	1.00	3.39s	seed 1	A new leader! number five is in front!	A new leader. Number 5 is in front.
+n5/takes~2	1.00	2.72s	seed 1	And number five takes command!	And number five takes command
 n5/third	1.00	2.14s	seed 2	Number five is third.	Number five is third.
 n5/third_up	1.00	2.56s	seed 1	Number five moves up into third!	Number five, moves up into third.
+n5/third~1	0.93	2.08s	seed 1	Number five waits in third.	Number five waits and third
 n5/turns_first	1.00	2.78s	seed 1	Number five leads them into the straight!	Number five leads them into the straight
 n5/whip	1.00	3.62s	seed 1	Number five answers the whip, and flies!	Number five answers the whip and flies
 n5/wide	1.00	3.71s	seed 1	Number five is out wide, covering extra ground.	Number five is out wide covering extra ground
 n5/wins	1.00	3.16s	seed 1	Number five wins it! number five!	Number five wins it number five
+n5/wins~1	1.00	3.00s	seed 1	And it is number five! The race is won!	And it is number five! The race is won!
+n5/wins~2	1.00	3.10s	seed 2	Number five! number five! First to the line!	Number five, number five, first to the line.
 n5/won	1.00	2.77s	seed 1	The winner is number five!	The winner is number five
+n5/won~1	1.00	2.47s	seed 3	Your winner today, number five!	Your winner today number five
 n6/alone	1.00	2.72s	seed 1	Number six is flying! Nobody can catch up!	Number 6 is flying. Nobody can catch up.
 n6/ask	1.00	1.60s	seed 1	Is it number six?	Is it number six?
 n6/back	1.00	3.16s	seed 1	Number six is further back, in no hurry.	Number six is further back in no hurry.
+n6/back~1	0.97	3.39s	seed 1	Number six is biding its time at the back.	Number six is biting its time at the back
 n6/boxed	1.00	2.78s	seed 1	Number six is boxed in, looking for room.	Number six is boxed in looking for room.
 n6/clear	1.00	2.04s	seed 1	Number six is drawing clear!	Number six is drawing clear.
 n6/comes	1.00	3.62s	seed 1	Here comes number six! Here comes number six!	Here comes number six. Here comes number six.
+n6/comes~1	1.00	2.14s	seed 1	Number six is coming like a storm!	Number six is coming like a storm.
+n6/comes~2	1.00	4.02s	seed 1	And number six! number six is getting there!	And number six, number six is getting there.
 n6/danger	1.00	2.82s	seed 1	Number six has crept closer. Keep an eye on this one!	Number six has crept closer. Keep an eye on this one.
 n6/digs_in	1.00	3.22s	seed 1	Number six finds more! Refuses to be beaten!	Number six finds more refuses to be beaten
 n6/easy	0.98	3.76s	seed 2	Number six leads, and does it easily, on a loose rein.	Number six leads and does it easily on a loose rain.
@@ -1159,12 +1662,18 @@ n6/fades	1.00	2.47s	seed 1	Number six is tiring, and dropping back!	Number six i
 n6/fourth	1.00	2.24s	seed 2	Number six follows them.	Number six follows them.
 n6/gains	1.00	3.28s	seed 1	Number six is closing on the leader, stride by stride!	Number 6 is closing on the leader, stride by stride.
 n6/holds	1.00	2.72s	seed 1	Number six is holding on! Will not give in!	Number six is holding on will not give in
+n6/holds~1	1.00	2.40s	seed 1	Number six will not give up that place!	Number six will not give up that place.
 n6/inside	1.00	2.62s	seed 1	Number six squeezes through on the inside!	Number six, squeezes through on the inside.
 n6/last_furlong	1.00	2.13s	seed 1	Number six in front, two hundred to go!	Number six in front 200 to go
 n6/lead	0.99	1.89s	seed 1	Number six leads the way.	Number 6 leads the way.
+n6/lead~1	1.00	2.45s	seed 1	Number six heads them, towing the field.	Number six heads them towing the field.
+n6/lead~2	1.00	2.59s	seed 1	Right now the lead belongs to number six.	Right now the lead belongs to number six
 n6/moves	1.00	1.60s	seed 1	Number six makes a move!	Number six makes a move.
+n6/moves~1	1.00	3.10s	seed 2	Number six shifts up a gear!	Number six shifts up a gear.
+n6/moves~2	0.93	2.72s	seed 1	Look, look! number six is on the move!	Lock lock number six is on the move
 n6/or	1.00	1.74s	seed 1	Or is it number six?	Or is it number six?
 n6/outside	1.00	1.97s	seed 1	Number six, down the outside!	Number six down the outside
+n6/outside~1	1.00	2.97s	seed 1	Number six comes flying wide on the outside!	Number six comes flying wide on the outside.
 n6/pace	1.00	2.44s	seed 1	Number six is setting the pace.	Number six is setting the pace.
 n6/patient	1.00	3.63s	seed 2	Number six is patient, keeping the move for later.	Number six is patient keeping the move for later.
 n6/place2	1.00	2.36s	seed 2	In second, number six.	In second, number six.
@@ -1174,25 +1683,36 @@ n6/pressed	1.00	3.16s	seed 1	Number six leads, but there is breath on that neck!
 n6/rail	1.00	3.61s	seed 1	Number six is on the rail, taking the shortest way.	Number 6 is on the rail, taking the shortest way.
 n6/second	1.00	1.76s	seed 2	Number six sits in second.	Number six sits in second.
 n6/second_up	1.00	1.99s	seed 1	Number six moves up into second!	Number six moves up into second.
+n6/second~1	1.00	2.30s	seed 2	Number six holds second place.	Number six holds second place.
+n6/second~2	1.00	3.35s	seed 1	Number six, like a shadow, right behind the leader.	Number six like a shadow right behind the leader
 n6/shelter	1.00	2.67s	seed 1	Number six is tucked in behind, saving breath.	Number six is tucked in behind saving breath.
 n6/spent	1.00	3.00s	seed 1	Number six went too soon, and is short of breath!	Number six went too soon and is short of breath
 n6/stall	1.00	1.23s	seed 1	Number six,	Number six
 n6/storms	1.00	1.87s	seed 1	Number six hits the front!	Number six hits the front
 n6/stumbles	0.98	2.14s	seed 1	Number six stumbled at the start!	Number six, stumble at the start.
 n6/takes	1.00	1.64s	seed 1	Number six takes the lead!	Number six takes the lead.
+n6/takes~1	1.00	2.97s	seed 1	A new leader! number six is in front!	A new leader number six is in front
+n6/takes~2	1.00	2.46s	seed 1	And number six takes command!	And number six takes command
 n6/third	1.00	1.99s	seed 1	Number six is third.	Number six is third
 n6/third_up	1.00	2.13s	seed 1	Number six moves up into third!	Number six moves up into third
+n6/third~1	1.00	2.24s	seed 2	Number six waits in third.	Number six waits in third.
 n6/turns_first	1.00	2.46s	seed 1	Number six leads them into the straight!	Number six leads them into the straight
 n6/whip	1.00	3.16s	seed 1	Number six answers the whip, and flies!	Number six answers the whip and flies
 n6/wide	1.00	3.16s	seed 1	Number six is out wide, covering extra ground.	Number six is out wide covering extra ground
 n6/wins	1.00	2.40s	seed 1	Number six wins it! number six!	Number six wins it number six
+n6/wins~1	1.00	2.75s	seed 1	And it is number six! The race is won!	And it is number six. The race is won!
+n6/wins~2	1.00	3.24s	seed 1	Number six! number six! First to the line!	Number six number six first to the line
 n6/won	1.00	2.30s	seed 1	The winner is number six!	The winner is number six
+n6/won~1	0.96	2.36s	seed 2	Your winner today, number six!	Your winner today, number six.
 n7/alone	1.00	3.20s	seed 1	Number seven is flying! Nobody can catch up!	Number seven is flying nobody can catch up
 n7/ask	1.00	1.47s	seed 1	Is it number seven?	Is it number seven?
 n7/back	1.00	3.10s	seed 2	Number seven is further back, in no hurry.	Number seven is further back in no hurry.
+n7/back~1	1.00	3.04s	seed 2	Number seven is biding its time at the back.	Number seven is biding its time at the back.
 n7/boxed	1.00	2.87s	seed 1	Number seven is boxed in, looking for room.	Number seven is boxed in looking for room.
 n7/clear	1.00	2.08s	seed 1	Number seven is drawing clear!	Number seven is drawing clear
 n7/comes	1.00	3.53s	seed 1	Here comes number seven! Here comes number seven!	Here comes number seven. Here comes number seven.
+n7/comes~1	1.00	2.72s	seed 1	Number seven is coming like a storm!	Number seven is coming like a storm.
+n7/comes~2	1.00	3.68s	seed 1	And number seven! number seven is getting there!	And number seven, number seven is getting there.
 n7/danger	1.00	3.16s	seed 1	Number seven has crept closer. Keep an eye on this one!	Number seven has crept closer keep an eye on this one
 n7/digs_in	1.00	3.35s	seed 1	Number seven finds more! Refuses to be beaten!	Number 7 finds more. Refuses to be beaten.
 n7/easy	0.98	3.68s	seed 2	Number seven leads, and does it easily, on a loose rein.	Number seven leads and does it easily on a loose rain.
@@ -1200,12 +1720,18 @@ n7/fades	1.00	3.16s	seed 1	Number seven is tiring, and dropping back!	Number sev
 n7/fourth	1.00	2.03s	seed 2	Number seven follows them.	Number seven follows them.
 n7/gains	1.00	4.00s	seed 1	Number seven is closing on the leader, stride by stride!	Number seven is closing on the leader stride by stride.
 n7/holds	1.00	2.88s	seed 1	Number seven is holding on! Will not give in!	Number seven is holding on will not give in.
+n7/holds~1	1.00	2.31s	seed 1	Number seven will not give up that place!	Number 7 will not give up that place.
 n7/inside	1.00	2.98s	seed 1	Number seven squeezes through on the inside!	Number seven squeezes through on the inside
 n7/last_furlong	1.00	2.46s	seed 1	Number seven in front, two hundred to go!	Number seven in front 200 to go
 n7/lead	1.00	1.92s	seed 2	Number seven leads the way.	Number seven leads the way.
+n7/lead~1	1.00	2.86s	seed 2	Number seven heads them, towing the field.	Number seven heads them towing the field.
+n7/lead~2	1.00	2.27s	seed 1	Right now the lead belongs to number seven.	Right now, the lead belongs to number seven.
 n7/moves	1.00	1.64s	seed 1	Number seven makes a move!	Number seven makes a move.
+n7/moves~1	1.00	1.99s	seed 1	Number seven shifts up a gear!	Number seven shifts up a gear
+n7/moves~2	1.00	2.78s	seed 1	Look, look! number seven is on the move!	Look look number seven is on the move
 n7/or	1.00	1.59s	seed 1	Or is it number seven?	Or is it number seven?
 n7/outside	1.00	2.14s	seed 1	Number seven, down the outside!	Number seven down the outside
+n7/outside~1	1.00	2.72s	seed 1	Number seven comes flying wide on the outside!	Number seven comes flying wide on the outside.
 n7/pace	1.00	1.92s	seed 1	Number seven is setting the pace.	Number seven is setting the pace.
 n7/patient	1.00	3.68s	seed 2	Number seven is patient, keeping the move for later.	number seven is patient keeping the move for later
 n7/place2	1.00	2.20s	seed 2	In second, number seven.	In second, number seven.
@@ -1215,25 +1741,36 @@ n7/pressed	1.00	3.16s	seed 1	Number seven leads, but there is breath on that nec
 n7/rail	1.00	3.68s	seed 2	Number seven is on the rail, taking the shortest way.	Number seven is on the rail taking the shortest way.
 n7/second	1.00	2.40s	seed 2	Number seven sits in second.	number seven sits in second
 n7/second_up	1.00	2.72s	seed 1	Number seven moves up into second!	Number seven moves up into second
+n7/second~1	0.96	2.67s	seed 2	Number seven holds second place.	Number seven holds second place.
+n7/second~2	1.00	3.31s	seed 1	Number seven, like a shadow, right behind the leader.	Number seven like a shadow right behind the leader
 n7/shelter	1.00	3.25s	seed 2	Number seven is tucked in behind, saving breath.	Number seven is tucked in behind saving breath.
 n7/spent	1.00	3.00s	seed 1	Number seven went too soon, and is short of breath!	Number seven went too soon and is short of breath
 n7/stall	1.00	1.28s	seed 1	Number seven,	Number seven
 n7/storms	1.00	1.59s	seed 1	Number seven hits the front!	Number seven hits the front
 n7/stumbles	1.00	2.14s	seed 1	Number seven stumbled at the start!	Number seven stumbled at the start
 n7/takes	1.00	1.82s	seed 1	Number seven takes the lead!	Number seven takes the lead.
+n7/takes~1	1.00	2.97s	seed 1	A new leader! number seven is in front!	A new leader, number seven, is in front.
+n7/takes~2	1.00	2.72s	seed 1	And number seven takes command!	And number seven takes command.
 n7/third	1.00	2.01s	seed 1	Number seven is third.	Number seven is third.
 n7/third_up	1.00	2.56s	seed 1	Number seven moves up into third!	Number seven moves up into third
+n7/third~1	1.00	2.30s	seed 2	Number seven waits in third.	Number seven waits in third.
 n7/turns_first	1.00	2.31s	seed 1	Number seven leads them into the straight!	Number seven leads them into the straight
 n7/whip	1.00	3.00s	seed 1	Number seven answers the whip, and flies!	Number seven answers the whip and flies
 n7/wide	1.00	3.39s	seed 1	Number seven is out wide, covering extra ground.	Number seven is out wide covering extra ground
 n7/wins	1.00	2.31s	seed 1	Number seven wins it! number seven!	Number seven wins it. Number seven.
+n7/wins~1	1.00	2.97s	seed 1	And it is number seven! The race is won!	And it is number seven. The race is won.
+n7/wins~2	0.94	3.34s	seed 1	Number seven! number seven! First to the line!	Number 7! Number 7! First to the line!
 n7/won	1.00	2.31s	seed 1	The winner is number seven!	The winner is number seven
+n7/won~1	1.00	2.38s	seed 3	Your winner today, number seven!	Your winner today number seven
 n8/alone	1.00	3.61s	seed 1	Number eight is flying! Nobody can catch up!	Number eight is flying nobody can catch up
 n8/ask	1.00	1.59s	seed 1	Is it number eight?	Is it number eight?
 n8/back	1.00	3.26s	seed 2	Number eight is further back, in no hurry.	Number eight is further back in no hurry.
+n8/back~1	1.00	2.40s	seed 1	Number eight is biding its time at the back.	Number eight is biding its time at the back.
 n8/boxed	1.00	2.88s	seed 1	Number eight is boxed in, looking for room.	Number eight is boxed in, looking for room.
 n8/clear	1.00	1.90s	seed 1	Number eight is drawing clear!	Number eight is drawing clear
 n8/comes	1.00	2.97s	seed 1	Here comes number eight! Here comes number eight!	Here comes number eight. Here comes number eight.
+n8/comes~1	1.00	2.56s	seed 1	Number eight is coming like a storm!	Number eight is coming like a storm.
+n8/comes~2	1.00	3.16s	seed 1	And number eight! number eight is getting there!	And number eight, number eight is getting there.
 n8/danger	1.00	3.28s	seed 1	Number eight has crept closer. Keep an eye on this one!	Number eight has crept closer keep an eye on this one
 n8/digs_in	1.00	3.68s	seed 1	Number eight finds more! Refuses to be beaten!	Number eight finds more refuses to be beaten
 n8/easy	0.98	3.84s	seed 2	Number eight leads, and does it easily, on a loose rein.	Number eight leads and does it easily on a loose rain.
@@ -1241,12 +1778,18 @@ n8/fades	1.00	3.10s	seed 1	Number eight is tiring, and dropping back!	Number eig
 n8/fourth	1.00	1.82s	seed 1	Number eight follows them.	Number 8 follows them.
 n8/gains	1.00	3.52s	seed 1	Number eight is closing on the leader, stride by stride!	Number eight is closing on the leader stride by stride
 n8/holds	1.00	3.57s	seed 1	Number eight is holding on! Will not give in!	Number eight is holding on will not give in
+n8/holds~1	1.00	2.56s	seed 1	Number eight will not give up that place!	Number eight will not give up that place
 n8/inside	1.00	2.31s	seed 1	Number eight squeezes through on the inside!	Number 8 squeezes through on the inside.
 n8/last_furlong	1.00	2.84s	seed 1	Number eight in front, two hundred to go!	Number eight in front 200 to go
 n8/lead	1.00	1.89s	seed 1	Number eight leads the way.	Number 8 leads the way.
+n8/lead~1	1.00	2.36s	seed 1	Number eight heads them, towing the field.	Number eight heads them towing the field.
+n8/lead~2	1.00	2.56s	seed 1	Right now the lead belongs to number eight.	Right now the lead belongs to number eight
 n8/moves	1.00	1.59s	seed 1	Number eight makes a move!	Number eight makes a move.
+n8/moves~1	1.00	1.91s	seed 1	Number eight shifts up a gear!	Number eight shifts up a gear
+n8/moves~2	1.00	2.72s	seed 1	Look, look! number eight is on the move!	Look look number eight is on the move
 n8/or	1.00	1.45s	seed 1	Or is it number eight?	Or is it number eight?
 n8/outside	1.00	2.14s	seed 1	Number eight, down the outside!	Number eight down the outside
+n8/outside~1	1.00	2.78s	seed 1	Number eight comes flying wide on the outside!	Number eight comes flying wide on the outside.
 n8/pace	1.00	2.13s	seed 1	Number eight is setting the pace.	Number eight is setting the pace.
 n8/patient	1.00	3.44s	seed 1	Number eight is patient, keeping the move for later.	Number 8 is patient, keeping the move for later.
 n8/place2	1.00	2.24s	seed 2	In second, number eight.	In second, number eight.
@@ -1256,25 +1799,36 @@ n8/pressed	1.00	3.16s	seed 1	Number eight leads, but there is breath on that nec
 n8/rail	1.00	3.96s	seed 2	Number eight is on the rail, taking the shortest way.	Number eight is on the rail, taking the shortest way.
 n8/second	1.00	2.14s	seed 2	Number eight sits in second.	Number eight sits in second.
 n8/second_up	1.00	2.30s	seed 1	Number eight moves up into second!	Number eight moves up into second
+n8/second~1	0.98	2.48s	seed 1	Number eight holds second place.	Number eight, hold second place.
+n8/second~2	1.00	3.28s	seed 1	Number eight, like a shadow, right behind the leader.	Number eight like a shadow right behind the leader
 n8/shelter	1.00	3.23s	seed 1	Number eight is tucked in behind, saving breath.	Number 8 is tucked in behind, saving breath.
 n8/spent	1.00	3.01s	seed 1	Number eight went too soon, and is short of breath!	Number eight went too soon and is short of breath
 n8/stall	1.00	0.84s	seed 2	Number eight,	Number eight.
 n8/storms	1.00	2.14s	seed 1	Number eight hits the front!	Number eight hits the front
 n8/stumbles	1.00	2.37s	seed 1	Number eight stumbled at the start!	Number eight stumbled at the start
 n8/takes	1.00	1.64s	seed 1	Number eight takes the lead!	Number eight takes the lead
+n8/takes~1	1.00	3.48s	seed 1	A new leader! number eight is in front!	A new leader. Number eight is in front.
+n8/takes~2	1.00	2.31s	seed 1	And number eight takes command!	And number eight takes command.
 n8/third	1.00	1.64s	seed 1	Number eight is third.	Number eight is third.
 n8/third_up	1.00	2.30s	seed 1	Number eight moves up into third!	Number eight moves up into third
+n8/third~1	1.00	2.69s	seed 2	Number eight waits in third.	Number eight waits in third.
 n8/turns_first	1.00	2.30s	seed 1	Number eight leads them into the straight!	Number eight leads them into the straight.
 n8/whip	1.00	3.16s	seed 1	Number eight answers the whip, and flies!	Number eight answers the whip and flies
 n8/wide	1.00	3.40s	seed 1	Number eight is out wide, covering extra ground.	Number eight is out wide covering extra ground
 n8/wins	1.00	2.14s	seed 1	Number eight wins it! number eight!	Number eight wins it number eight
+n8/wins~1	1.00	2.78s	seed 1	And it is number eight! The race is won!	And it is number eight. The race is won.
+n8/wins~2	1.00	3.00s	seed 1	Number eight! number eight! First to the line!	Number eight! Number eight! First to the line!
 n8/won	1.00	2.14s	seed 1	The winner is number eight!	The winner is number eight
+n8/won~1	1.00	1.86s	seed 1	Your winner today, number eight!	Your winner today number eight
 n9/alone	1.00	2.31s	seed 1	Number nine is flying! Nobody can catch up!	Number nine is flying nobody can catch up
 n9/ask	1.00	1.44s	seed 1	Is it number nine?	Is it number nine?
 n9/back	1.00	2.78s	seed 3	Number nine is further back, in no hurry.	Number nine is further back in no hurry.
+n9/back~1	0.91	2.69s	seed 2	Number nine is biding its time at the back.	Number nine is fighting its time at the back.
 n9/boxed	1.00	2.12s	seed 1	Number nine is boxed in, looking for room.	Number nine is boxed in looking for room.
 n9/clear	1.00	1.60s	seed 1	Number nine is drawing clear!	Number nine is drawing clear
 n9/comes	1.00	3.71s	seed 1	Here comes number nine! Here comes number nine!	here comes number nine here comes number nine
+n9/comes~1	1.00	2.13s	seed 1	Number nine is coming like a storm!	Number nine is coming like a storm
+n9/comes~2	1.00	3.34s	seed 1	And number nine! number nine is getting there!	And number nine, number nine is getting there!
 n9/danger	1.00	3.39s	seed 1	Number nine has crept closer. Keep an eye on this one!	Number nine has crept closer keep an eye on this one
 n9/digs_in	1.00	3.68s	seed 1	Number nine finds more! Refuses to be beaten!	Number nine finds more refuses to be beaten
 n9/easy	0.98	4.58s	seed 2	Number nine leads, and does it easily, on a loose rein.	Number nine leads and does it easily on a loose rain.
@@ -1282,12 +1836,18 @@ n9/fades	1.00	3.16s	seed 1	Number nine is tiring, and dropping back!	Number nine
 n9/fourth	1.00	1.76s	seed 2	Number nine follows them.	Number nine follows them.
 n9/gains	1.00	4.02s	seed 1	Number nine is closing on the leader, stride by stride!	Number nine is closing on the leader stride by stride
 n9/holds	1.00	2.40s	seed 1	Number nine is holding on! Will not give in!	Number nine is holding on will not give in
+n9/holds~1	1.00	2.10s	seed 1	Number nine will not give up that place!	Number nine will not give up that place.
 n9/inside	1.00	2.97s	seed 1	Number nine squeezes through on the inside!	Number nine squeezes through on the inside
 n9/last_furlong	1.00	1.93s	seed 1	Number nine in front, two hundred to go!	Number nine in front 200 to go
 n9/lead	1.00	2.03s	seed 2	Number nine leads the way.	Number nine leads the way.
+n9/lead~1	1.00	2.08s	seed 1	Number nine heads them, towing the field.	Number nine heads them towing the field.
+n9/lead~2	1.00	2.27s	seed 1	Right now the lead belongs to number nine.	Right now the lead belongs to number nine
 n9/moves	1.00	1.59s	seed 1	Number nine makes a move!	Number nine makes a move.
+n9/moves~1	1.00	1.99s	seed 1	Number nine shifts up a gear!	Number nine shifts up a gear
+n9/moves~2	0.93	2.78s	seed 1	Look, look! number nine is on the move!	Lock lock number nine is on the move
 n9/or	1.00	1.64s	seed 1	Or is it number nine?	Or is it number nine?
 n9/outside	1.00	2.14s	seed 1	Number nine, down the outside!	Number nine down the outside
+n9/outside~1	1.00	2.72s	seed 1	Number nine comes flying wide on the outside!	Number nine comes flying wide on the outside
 n9/pace	1.00	2.14s	seed 1	Number nine is setting the pace.	Number nine is setting the pace.
 n9/patient	1.00	3.26s	seed 2	Number nine is patient, keeping the move for later.	Number nine is patient, keeping the move for later.
 n9/place2	1.00	2.17s	seed 2	In second, number nine.	In second, number nine.
@@ -1297,19 +1857,27 @@ n9/pressed	1.00	2.50s	seed 1	Number nine leads, but there is breath on that neck
 n9/rail	1.00	3.04s	seed 2	Number nine is on the rail, taking the shortest way.	Number nine is on the rail taking the shortest way.
 n9/second	1.00	2.03s	seed 2	Number nine sits in second.	Number nine sits in second.
 n9/second_up	1.00	2.49s	seed 2	Number nine moves up into second!	Number nine, moves up into second.
+n9/second~1	1.00	2.49s	seed 2	Number nine holds second place.	Number nine holds second place.
+n9/second~2	1.00	3.18s	seed 1	Number nine, like a shadow, right behind the leader.	Number nine like a shadow right behind the leader
 n9/shelter	1.00	3.09s	seed 2	Number nine is tucked in behind, saving breath.	Number nine is tucked in behind, saving breath.
 n9/spent	1.00	2.62s	seed 1	Number nine went too soon, and is short of breath!	Number nine went too soon and is short of breath
 n9/stall	1.00	1.28s	seed 1	Number nine,	Number 9
 n9/storms	1.00	1.64s	seed 1	Number nine hits the front!	Number nine hits the front
 n9/stumbles	1.00	2.14s	seed 1	Number nine stumbled at the start!	Number nine stumbled at the start
 n9/takes	1.00	1.97s	seed 1	Number nine takes the lead!	Number nine takes the lead
+n9/takes~1	1.00	3.68s	seed 1	A new leader! number nine is in front!	A new leader, number nine is in front.
+n9/takes~2	1.00	2.72s	seed 1	And number nine takes command!	And number nine takes command.
 n9/third	1.00	1.99s	seed 1	Number nine is third.	Number nine is third.
 n9/third_up	1.00	1.99s	seed 1	Number nine moves up into third!	Number nine moves up into third
+n9/third~1	1.00	2.03s	seed 2	Number nine waits in third.	Number nine waits in third.
 n9/turns_first	1.00	2.24s	seed 1	Number nine leads them into the straight!	Number nine leads them into the straight
 n9/whip	1.00	2.97s	seed 1	Number nine answers the whip, and flies!	Number nine answers the whip and flies
 n9/wide	1.00	3.35s	seed 1	Number nine is out wide, covering extra ground.	Number nine is out wide covering extra ground
 n9/wins	1.00	2.45s	seed 1	Number nine wins it! number nine!	Number nine wins it number nine
+n9/wins~1	1.00	3.04s	seed 1	And it is number nine! The race is won!	And it is number nine. The race is won.
+n9/wins~2	1.00	3.52s	seed 2	Number nine! number nine! First to the line!	Number nine. Number nine. First to the line.
 n9/won	1.00	1.81s	seed 2	The winner is number nine!	The winner is number nine.
+n9/won~1	1.00	1.97s	seed 1	Your winner today, number nine!	Your winner today number nine
 words/at.ankara	1.00	2.67s	seed 1	Hello, everyone, from the capital, Ankara!	Hello everyone from the capital Ankara
 words/at.antalya	1.00	1.87s	seed 2	Hello, everyone, from Antalya!	Hello everyone from Antalya
 words/at.bodrum	1.00	2.40s	seed 1	Hello, everyone, from the blue bay of Bodrum!	Hello everyone from the Blue Bay of Bodrum

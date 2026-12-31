@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const COUNT = 84;
+const COUNT = 150;
 const DEPTH = 34;
 
 /**
@@ -37,20 +37,21 @@ export class WindStreaks {
       side: THREE.DoubleSide,
       vertexShader: /* glsl */ `
         attribute vec2 corner; attribute vec3 seed;
-        uniform float uTravel, uOn, uWide; varying float vA;
+        uniform float uTravel, uOn, uWide; varying float vA, vSide, vAlong;
         void main() {
           float a = seed.x * 6.28318;
           float r = mix(1.5, 4.2, seed.y);
           float z = -${DEPTH}. + mod(seed.z * ${DEPTH}. + uTravel * (.8 + .5 * seed.y), ${DEPTH}.);
-          float len = 1.2 + 3.4 * uOn;
+          float len = .25 + (.5 + 1.6 * seed.y * seed.y) * uOn;
           vec3 p = vec3(cos(a) * r * uWide, sin(a) * r, z - corner.y * len);
-          p.xy += vec2(-sin(a), cos(a)) * corner.x * mix(.006, .016, seed.y);
-          vA = smoothstep(-${DEPTH}., -20., z) * (1. - smoothstep(-3., -.6, z)) * step(1. - uOn, fract(seed.x * 37.7) + .12) * (1. - .75 * corner.y);
+          p.xy += vec2(-sin(a), cos(a)) * corner.x * mix(.004, .011, seed.y); vSide = corner.x; vAlong = corner.y;
+          vA = smoothstep(-${DEPTH}., -20., z) * (1. - smoothstep(-3., -.6, z)) * step(1. - uOn, fract(seed.x * 37.7) + .12) ;
           gl_Position = projectionMatrix * vec4(p, 1.);
         }`,
       fragmentShader: /* glsl */ `
-        uniform float uOn; varying float vA;
-        void main() { gl_FragColor = vec4(vec3(.96, .98, 1.), vA * .5 * min(1., uOn * 1.6)); }`,
+        uniform float uOn; varying float vA, vSide, vAlong;
+        // Dust and chaff in the air, soft on every side: never a drawn line
+        void main() { gl_FragColor = vec4(vec3(.93, .92, .88), vA * .34 * (1. - vSide * vSide) * smoothstep(0., .2, vAlong) * smoothstep(1., .35, vAlong) * min(1., uOn * 1.6)); }`,
     });
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.frustumCulled = false;

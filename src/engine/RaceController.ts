@@ -245,7 +245,7 @@ export class RaceController {
       isRacing: this.sim.phase === 'racing',
       stamina: player.stamina,
       cameraMode: camMode,
-      thrill: camDirector?.thrill ?? 0,
+      thrill: camDirector?.wind ?? 0,
     });
 
     this.call(dt);

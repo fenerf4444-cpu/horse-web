@@ -185,6 +185,11 @@ export class CameraDirector {
 
   /** 0-1: how fast it feels right now; drives the wind, the streaks and the lens. */
   public thrill = 0;
+  /** 0-1: the air in the rider's face. It comes in gusts, and picture and sound follow the same ones. */
+  public wind = 0;
+  /** 0-1: how hard the present gust is. */
+  private gust = 0;
+  private windClock = 0;
   /** 0-1: the horse is picking up speed at this moment. */
   public push = 0;
   private kicked = 0;
@@ -219,6 +224,12 @@ export class CameraDirector {
     const quick = THREE.MathUtils.smoothstep(player.speedKmh, 50, 70);
     const all = player.finished ? 0 : quick * 0.42 + this.push * 0.6 + (player.sprint.activeBoostRemaining > 0 ? 0.35 : 0) + this.rush * 0.15;
     this.thrill += (Math.min(1, all) - this.thrill) * Math.min(1, dt * 5);
+    // Air never blows evenly: long swells with short, sharp gusts riding on them
+    const w = (this.windClock += dt);
+    const swell = 0.5 + 0.3 * Math.sin(w * 0.9) + 0.2 * Math.sin(w * 2.3 + 1.7);
+    const burst = Math.max(0, Math.sin(w * 1.37 + 2 * Math.sin(w * 0.31))) ** 4;
+    this.gust = Math.min(1, swell * 0.6 + burst * 0.6);
+    this.wind = Math.min(1, this.thrill * (0.72 + 0.62 * this.gust));
   }
 
   /** 0..1 progress of the running shot. */
@@ -503,8 +514,8 @@ export class CameraDirector {
       });
     const room = lat + track.config.trackWidth * 0.5 > 4.4;
     this.angleSide = !covered(1) ? 1 : -1;
-    // With horses on both sides there is no place beside the rider: the picture is taken from above
-    if ((angle === 'hero' || angle === 'hooves') && covered(1) && (covered(-1) || !room)) angle = 'crane';
+    // With horses on both sides there is no place beside the rider: the picture is taken from above, or from the car behind the rail
+    if ((angle === 'hero' || angle === 'hooves') && covered(1) && (covered(-1) || !room)) angle = room ? 'crane' : 'rail';
     if (angle === 'flyby') this.plant(player, seconds, track);
     this.mode = 'director';
     this.cued = true;
@@ -726,7 +737,7 @@ export class CameraDirector {
         targetFov = portrait ? 60 : 50;
       } else if (this.angle === 'low') {
         // Hooves and flying turf, a hand above the ground.
-        _desiredPos.addScaledVector(_forward, (portrait ? -5.8 : -5.4) + t * 0.9).addScaledVector(_right, Math.max(-halfW + 0.4 - lat, -2.3 + t * 0.8));
+        _desiredPos.addScaledVector(_forward, (portrait ? -5.8 : -5.4) + t * 0.9).addScaledVector(_right, halfW + lat > 3.8 ? -2.3 + t * 0.8 : 2 - t * 0.7);
         _desiredPos.y += 0.75 + t * 0.3;
         _desiredLook.addScaledVector(_forward, 5);
         _desiredLook.y += 0.35;
@@ -737,9 +748,10 @@ export class CameraDirector {
         const across = RAIL_CAR + halfW + lat;
         const along = (-0.62 + t * 1.42) * Math.max(4.6, across * 0.95);
         _desiredPos.addScaledVector(_forward, along).addScaledVector(_right, -across);
-        _desiredPos.y += 1.6;
+        // High enough on the roof of the car for the rail to run below the horses, not across them
+        _desiredPos.y += 2.5;
         _desiredLook.addScaledVector(_forward, 0.5);
-        _desiredLook.y -= 0.12;
+        _desiredLook.y -= 0.22;
         if (!this.reducedMotion) {
           // The car bounces over the grass; the operator holds on to the horse
           const c = this.angleAge * player.speedMs * 0.55;
@@ -790,8 +802,9 @@ export class CameraDirector {
         travels = false;
       } else {
         // Helicopter off the outside shoulder, coming down and drawing level.
-        _desiredPos.addScaledVector(_forward, -10 + t * 7).addScaledVector(_right, 10.5 - t * 1.5);
-        _desiredPos.y += 10.5 - t * 3.5;
+        const off = isReplay ? 0.68 : 1;
+        _desiredPos.addScaledVector(_forward, (-10 + t * 7) * off).addScaledVector(_right, (10.5 - t * 1.5) * off);
+        _desiredPos.y += (10.5 - t * 3.5) * off;
         _desiredLook.addScaledVector(_forward, portrait ? 1.4 : 4.5);
         targetFov = portrait ? 62 : 48;
       }
@@ -876,6 +889,11 @@ export class CameraDirector {
       const surge = Math.cos(strideRad) * 0.03 * motionScale;
       const sway = Math.sin(strideRad * 0.5) * 0.029 * motionScale;
 
+      // A gust takes hold of the head: a fine tremble, never a rattle
+      const buffet = this.reducedMotion || isReplay ? 0 : this.wind * this.gust * 0.0042;
+      const shiver = (Math.sin(this.windClock * 41) + 0.7 * Math.sin(this.windClock * 67 + 1.3)) * buffet;
+      const tug = Math.sin(this.windClock * 5.3) * buffet * 1.6;
+
       const bank = Math.atan((player.speedMs * player.speedMs * player.curvature) / 9.81) * 0.62;
       const lean = THREE.MathUtils.clamp(player.lateralVelocity, -4, 4) * 0.035 - THREE.MathUtils.clamp(bank, -0.22, 0.22);
       this.seatRoll = this.lastActiveMode === 'jockey' ? THREE.MathUtils.damp(this.seatRoll, lean, 5, dt) : lean;
@@ -884,20 +902,20 @@ export class CameraDirector {
         .set(player.worldX, player.worldY, player.worldZ)
         .addScaledVector(_forward, forward + surge - thrown + boost * 0.05)
         .addScaledVector(_right, sway + Math.sin(this.seatRoll) * eyeHeight * (portrait ? 0.35 : 0.6));
-      _desiredPos.y += eyeHeight * Math.cos(this.seatRoll) + drop - boost * 0.05;
+      _desiredPos.y += eyeHeight * Math.cos(this.seatRoll) + drop + shiver * 0.5 - boost * 0.05;
 
       const apexAnticipation = -player.curvature * 5.0;
       this.look(dt, player, isReplay ? 0 : remaining, params.field ?? [], params.track);
-      const lookAngle = h + this.glance * (portrait ? 0.62 : 0.85) + headYaw + ((headYaw === 0 ? player.jockeyLookYaw * 1.15 : 0) + apexAnticipation) * (portrait ? 0.4 : 0.8) + Math.sin(strideRad * 0.5 + 0.6) * 0.004 * motionScale;
+      const lookAngle = h + this.glance * (portrait ? 0.62 : 0.85) + headYaw + ((headYaw === 0 ? player.jockeyLookYaw * 1.15 : 0) + apexAnticipation) * (portrait ? 0.4 : 0.8) + Math.sin(strideRad * 0.5 + 0.6) * 0.004 * motionScale + tug * 0.6;
       // Eyes on the horses ahead; the nod of the head lags a little behind the seat
       const nod = Math.sin(strideRad - 0.9) * 0.27 * motionScale;
-      const lookPitchDrop = (portrait ? -4.6 : isReplay ? -3.9 : -2.95) + nod - this.headPitch * 18;
+      const lookPitchDrop = (portrait ? -4.6 : isReplay ? -3.9 : -2.95) + nod + shiver * 7 - this.headPitch * 18;
       _jockeyLookOffset.set(Math.cos(lookAngle) * 18.5, lookPitchDrop, Math.sin(lookAngle) * 18.5);
       _desiredLook.copy(_desiredPos).add(_jockeyLookOffset);
 
       targetRoll = this.reducedMotion
         ? 0
-        : THREE.MathUtils.clamp(-player.curvature * 16.0 - player.lateralVelocity * 0.032, -0.14, 0.14) + sway * 0.9 + this.glance * 0.05;
+        : THREE.MathUtils.clamp(-player.curvature * 16.0 - player.lateralVelocity * 0.032, -0.14, 0.14) + sway * 0.9 + tug + this.glance * 0.05;
       targetFov = (portrait ? 74 : 60) + speedFrac * 5.0 + (isSprinting ? 5.0 : 0) + boost * 11;
       posDamp = 32;
       lookDamp = 26;

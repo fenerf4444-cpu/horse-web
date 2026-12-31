@@ -189,9 +189,14 @@ export class RacePicture {
           // The world tears past at the rim of the picture while the horse underneath stays sharp
           float r = length(c * vec2(min(uAspect, 1.4), 1.0));
           float edge = smoothstep(0.34, 0.86, r) * uRush * (1.0 - 0.85 * smoothstep(0.30, 0.0, uv.y) * smoothstep(0.42, 0.2, abs(c.x)));
-          vec2 pull = -c * edge * 0.055;
-          col = (col + texture2D(tFrame, uv + pull * 0.25).rgb + texture2D(tFrame, uv + pull * 0.5).rgb
-            + texture2D(tFrame, uv + pull * 0.75).rgb + texture2D(tFrame, uv + pull).rgb) * 0.2;
+          float moves = texture2D(tFrame, uv).a;
+          if (edge * moves > 0.004) {
+            // Horses mark their pixels: they are neither smeared themselves nor dragged into the world behind them
+            vec2 pull = -c * edge * 0.05; vec3 sum = vec3(0.0); float all = 0.0;
+            float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+            for (int i = 0; i < 8; i++) { vec4 s = texture2D(tFrame, uv + pull * (float(i) + j) / 8.0); float w = s.a + 0.001; sum += s.rgb * w; all += w; }
+            col = mix(col, sum / all, moves);
+          }
         }
         if (drop.z > 0.01) {
           // A drop is a tiny wide lens: it shows the whole scene upside down, dark at the top rim and bright below
