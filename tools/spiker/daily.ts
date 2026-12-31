@@ -62,7 +62,7 @@ if (mode === 'keep') {
       const jobs = names
         .filter((n, i) => i % shards === shard && !existsSync(join(known, v, `${packOfHorse(n)}.pak`)))
         // English is spoken by few: the presentation will do
-        .flatMap((n) => jobsOfHorse(v, n, v === 'tr' && !foreign.has(n) ? DAILY_CALLS : PRESENTED));
+        .flatMap((n) => jobsOfHorse(v, n, v === 'tr' && !foreign.has(n) ? DAILY_CALLS : PRESENTED).filter((j) => !j.key.includes('~')));
       total += jobs.length;
       writeFileSync(join(out, `${shard}.${v}.json`), JSON.stringify(jobs));
     }

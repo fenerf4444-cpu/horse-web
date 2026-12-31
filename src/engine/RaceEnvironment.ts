@@ -21,6 +21,7 @@ import {
   createRails,
   createStartGate,
   createVideoBoard,
+  weathered,
 } from './environment/structures';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 
@@ -134,8 +135,9 @@ export function buildRaceEnvironment(params: {
   const wind = { uTime: { value: 0 }, uWind: { value: atm.wind }, uLight: mood.sprite, uCrowdLight: mood.crowd };
 
   // ---------------------------------------------------------------- built world
-  const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.02 });
-  const concrete = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
+  const soil = atm.snow ? '#b9c0c8' : surface === 'turf' ? '#4a4a2c' : '#6b4f36';
+  const paint = weathered(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0.02 }), soil, 0.05);
+  const concrete = weathered(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), '#6f6a60', 0.12);
   const glass = createGlassMaterial(atm.night);
   textures.push(glass.texture);
   const stand = createGrandstand({ track, material: concrete, glass: glass.material, night: atm.night });
@@ -143,7 +145,7 @@ export function buildRaceEnvironment(params: {
   const ground = createGround({
     track, surface, loadTexture, dryField: dry, lush: atm.night ? 0.8 : 1 - 0.14 * Math.min(1, atm.rain), shade: atm.night ? 0 : 0.85 * (1 - Math.min(1, atm.rain * 1.5)), apronFrom: stand.from, apronTo: stand.to,
   });
-  const raceday = createRaceday(track, paint, stand);
+  const raceday = createRaceday(track, paint, stand, isSoftwareGl ? 0 : detail);
   const boards = createBoards(track);
   const posts = createPosts(track, paint);
   const gate = createStartGate(track, paint);
@@ -153,7 +155,7 @@ export function buildRaceEnvironment(params: {
   const horizon = createHorizon(track, hippo, atm.night, atm.snow);
   const flags = createFlags(track, wind);
   const courseFlags = createCourseFlags(track, paint, wind);
-  textures.push(raceday.texture, boards.texture, video.texture, flags.texture, courseFlags.texture, ...courseFlags.textures, ...posts.textures, ...gate.textures, ...lights.textures, ...horizon.textures);
+  textures.push(raceday.texture, raceday.tufts, boards.texture, video.texture, flags.texture, courseFlags.texture, ...courseFlags.textures, ...posts.textures, ...gate.textures, ...lights.textures, ...horizon.textures);
   const crowd = createCrowd({
     seats: stand.seats,
     accent: hippo.adBoardColors,
@@ -235,6 +237,8 @@ export function buildRaceEnvironment(params: {
     wind.uWind.value = mood.wind + rain * 0.4;
     ground.uniforms.uWet.value = wet;
     ground.uniforms.uSnowy.value = atm.snow ? 1 : 0;
+    // Under a broken sky patches of shade wander over the grass; a closed one has none
+    ground.uniforms.uClouds.value.set(time * 0.011 * mood.wind, atm.night ? 0 : 0.8 * mood.shadowStrength * (1 - Math.min(1, rain * 2)), time * 0.004);
     fog.density = mood.fogDensity + mist * 0.004;
     sun.color.copy(mood.sun);
     let flash = 0;
@@ -294,6 +298,7 @@ export function buildRaceEnvironment(params: {
     excitement += (wanted - excitement) * Math.min(1, dt * 1.5);
     crowd.setExcitement(excitement);
     flair.setExcitement(excitement);
+    flair.holdConfetti(!!isReplay);
     if (gateOpened && remaining <= 0 && !isReplay) flair.celebrate();
 
     if (isReplay) {

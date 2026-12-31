@@ -385,6 +385,7 @@ export function createSkyDome(
       uGain: { value: new THREE.Color(a.skyGain) },
       uHaze: { value: THREE.MathUtils.clamp(a.fogDensity * 60, 0.05, 0.45) },
       uBoost: { value: boostForReflections ? 1 : 0 },
+      uNight: { value: a.night && !boostForReflections ? 1 : 0 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDir;
@@ -394,14 +395,36 @@ export function createSkyDome(
         gl_Position = p.xyww;
       }`,
     fragmentShader: /* glsl */ `
-      uniform sampler2D tSky, tOpening; uniform float uMix, uTurn, uBoost, uHaze, uDrift; uniform vec3 uFog, uGround, uGain;
+      uniform sampler2D tSky, tOpening; uniform float uMix, uTurn, uBoost, uHaze, uDrift, uNight; uniform vec3 uFog, uGround, uGain;
       varying vec3 vDir;
+      float hash3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
       void main() {
         vec3 d = normalize(vDir);
         float u = atan(d.z, d.x) / 6.2831853 + 0.5 + uTurn + uDrift;
         float v = acos(clamp(d.y, -1.0, 1.0)) / 3.14159265 / ${SKY_V_SPAN.toFixed(5)};
         vec2 at = vec2(u, 1.0 - min(v, 0.93));
         vec3 c = mix(textureLod(tOpening, at, 0.0).rgb, textureLod(tSky, at, 0.0).rgb, uMix) * uGain;
+        if (uNight > 0.5) {
+          // The painted stars are as big as lamps: take them out, keep the clouds, and set fine ones of many strengths behind those
+          vec3 low = vec3(0.0); float all = 0.0;
+          for (int i = 0; i < 9; i++) {
+            float a = float(i) * 2.4, far = sqrt(float(i) + 0.5) * 0.0022;
+            vec3 s = textureLod(tSky, at + vec2(cos(a) * 0.5, sin(a)) * far, 0.0).rgb * uGain;
+            float w = 1.0 / (0.0006 + pow(dot(s, vec3(0.3333)), 2.0));
+            low += s * w; all += w;
+          }
+          low /= all;
+          c = low;
+          vec3 g = d * 170.0; vec3 cell = floor(g);
+          float r = hash3(cell);
+          if (r > 0.988) {
+            vec3 to = cell + 0.3 + 0.4 * vec3(hash3(cell + 7.0), hash3(cell + 19.0), hash3(cell + 31.0));
+            float size = max(0.10, length(fwidth(g)) * 0.42);
+            float open = 1.0 - smoothstep(0.02, 0.16, dot(low, vec3(0.3333)));
+            float mag = pow(hash3(cell + 3.0), 5.0) * 0.8 + 0.08;
+            c += mix(vec3(0.75, 0.84, 1.0), vec3(1.0, 0.88, 0.72), hash3(cell + 11.0)) * mag * open * exp(-dot(g - to, g - to) / (size * size)) * smoothstep(0.03, 0.3, d.y);
+          }
+        }
         c = mix(uFog, c, smoothstep(0.0, uHaze, d.y));
         if (uBoost > 0.5) {
           float l = dot(c, vec3(0.3333));

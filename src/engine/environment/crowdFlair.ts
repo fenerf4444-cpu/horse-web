@@ -8,6 +8,8 @@ const CONFETTI_SECONDS = 20;
 
 export interface CrowdFlair {
   group: THREE.Group;
+  /** A replay of the drive to the line has no paper in the air yet. */
+  holdConfetti: (held: boolean) => void;
   /** Shared with the crowd: 0 relaxed, 1 everyone on their feet. */
   setExcitement: (v: number) => void;
   /** Paper falls over the finish straight, once. */
@@ -203,6 +205,9 @@ export function createCrowdFlair(params: {
 
   return {
     group,
+    holdConfetti: (held) => {
+      paperMesh.visible = !held && uStart.value >= 0 && uTime.value - uStart.value <= CONFETTI_SECONDS;
+    },
     setExcitement: (v) => (uMood.value = v),
     celebrate: () => {
       if (uStart.value >= 0) return;
