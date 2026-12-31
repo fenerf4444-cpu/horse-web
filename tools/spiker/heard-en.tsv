@@ -238,6 +238,426 @@ h-bosphorus_star/wins~1	1.00	3.48s	seed 1	And it is Bosphorus Star! The race is 
 h-bosphorus_star/wins~2	1.00	4.00s	seed 1	Bosphorus Star! Bosphorus Star! First to the line!	Bosphorus Star! Bosphorus Star! First to the line!
 h-bosphorus_star/won	0.83	1.74s	seed 1	The winner is Bosphorus Star!	Though the winner is Bosphorus Star
 h-bosphorus_star/won~1	1.00	2.08s	seed 1	Your winner today, Bosphorus Star!	Your winner today, Bosphorus Star
+h-burgas/alone	1.00	3.36s	seed 1	Burgas is flying! Nobody can catch up!	Burgas is flying nobody can catch up
+h-burgas/ask	1.00	1.28s	seed 2	Is it Burgas?	Is it Burgas?
+h-burgas/back	1.00	2.40s	seed 1	Burgas is further back, in no hurry.	Burgas is further back in no hurry
+h-burgas/back~1	0.97	2.13s	seed 1	Burgas is biding its time at the back.	Burgas is biting its time at the back
+h-burgas/boxed	1.00	2.10s	seed 1	Burgas is boxed in, looking for room.	Burgas is boxed in looking for room
+h-burgas/clear	1.00	2.05s	seed 2	Burgas is drawing clear!	Burgas is drawing clear
+h-burgas/comes	1.00	2.10s	seed 1	Here comes Burgas! Here comes Burgas!	Here comes Burgas, here comes Burgas
+h-burgas/comes~1	1.00	2.42s	seed 1	Burgas is coming like a storm!	Burgas is coming like a storm
+h-burgas/comes~2	1.00	2.24s	seed 1	And Burgas! Burgas is getting there!	And Burgas! Burgas is getting there!
+h-burgas/danger	1.00	2.82s	seed 1	Burgas has crept closer. Keep an eye on this one!	Burgas has crept closer keep an eye on this one
+h-burgas/digs_in	1.00	3.32s	seed 1	Burgas finds more! Refuses to be beaten!	Burgas finds more refuses to be beaten
+h-burgas/easy	0.97	3.20s	seed 1	Burgas leads, and does it easily, on a loose rein.	Burgas leads and does it easily on a loose rain
+h-burgas/fades	1.00	2.30s	seed 1	Burgas is tiring, and dropping back!	Burgas is tiring and dropping back
+h-burgas/fourth	1.00	1.28s	seed 1	Burgas follows them.	Burgas follows them
+h-burgas/gains	1.00	2.97s	seed 1	Burgas is closing on the leader, stride by stride!	Burgas is closing on the leader stride by stride
+h-burgas/holds	1.00	3.15s	seed 1	Burgas is holding on! Will not give in!	Burgas is holding on will not give in
+h-burgas/holds~1	1.00	2.74s	seed 1	Burgas will not give up that place!	Burgas will not give up that place
+h-burgas/inside	1.00	2.14s	seed 1	Burgas squeezes through on the inside!	Burgas squeezes through on the inside
+h-burgas/last_furlong	1.00	3.22s	seed 1	Burgas in front, two hundred to go!	Burgas in front 200 to go
+h-burgas/lead	1.00	1.58s	seed 1	Burgas leads the way.	Burgas leads the way
+h-burgas/lead~1	1.00	2.08s	seed 1	Burgas heads them, towing the field.	Burgas heads them towing the field
+h-burgas/lead~2	1.00	2.24s	seed 1	Right now the lead belongs to Burgas.	Right now, the lead belongs to Burgas
+h-burgas/meet	1.00	1.58s	seed 3	This is Burgas!	This is Burgas
+h-burgas/meet~1	1.00	1.60s	seed 1	Next up, Burgas.	Next up, Burgas
+h-burgas/meet~2	1.00	2.48s	seed 2	And here is Burgas!	And here is Burgas
+h-burgas/moves	1.00	1.54s	seed 2	Burgas makes a move!	Burgas makes a move
+h-burgas/moves~1	1.00	2.24s	seed 4	Burgas shifts up a gear!	Burgas shifts up a gear
+h-burgas/moves~2	1.00	2.08s	seed 3	Look, look! Burgas is on the move!	Look look, Burgas is on the move
+h-burgas/or	0.83	1.59s	seed 1	Or is it Burgas?	Or is it Vargas?
+h-burgas/outside	1.00	1.87s	seed 1	Burgas, down the outside!	Burgas down the outside
+h-burgas/outside~1	1.00	3.16s	seed 1	Burgas comes flying wide on the outside!	Burgas comes flying wide on the outside
+h-burgas/pace	1.00	2.24s	seed 2	Burgas is setting the pace.	Burgas is setting the pace
+h-burgas/patient	1.00	2.72s	seed 1	Burgas is patient, keeping the move for later.	Burgas is patient, keeping the move for later
+h-burgas/place2	1.00	1.88s	seed 1	In second, Burgas.	In second Burgas
+h-burgas/place3	1.00	1.82s	seed 1	In third, Burgas.	In third, Burgas
+h-burgas/place4	1.00	1.92s	seed 1	And in fourth, Burgas.	And in 4th, Burgas
+h-burgas/pressed	1.00	2.72s	seed 1	Burgas leads, but there is breath on that neck!	Burgas leads, but there is breath on that neck
+h-burgas/rail	1.00	2.97s	seed 1	Burgas is on the rail, taking the shortest way.	Burgas is on the rail taking the shortest way
+h-burgas/second	1.00	1.38s	seed 2	Burgas sits in second.	Burgas sits in second
+h-burgas/second_up	1.00	1.92s	seed 2	Burgas moves up into second!	Burgas moves up into second
+h-burgas/second~1	1.00	1.88s	seed 1	Burgas holds second place.	Burgas holds second place
+h-burgas/second~2	1.00	2.46s	seed 1	Burgas, like a shadow, right behind the leader.	Burgas like a shadow right behind the leader
+h-burgas/shelter	1.00	2.72s	seed 1	Burgas is tucked in behind, saving breath.	Burgas is tucked in behind saving breath
+h-burgas/spent	1.00	2.71s	seed 1	Burgas went too soon, and is short of breath!	Burgas went too soon and is short of breath
+h-burgas/storms	1.00	1.60s	seed 1	Burgas hits the front!	Burgas hits the front
+h-burgas/stumbles	1.00	1.90s	seed 1	Burgas stumbled at the start!	Burgas stumbled at the start
+h-burgas/takes	1.00	1.39s	seed 2	Burgas takes the lead!	Burgas takes the lead
+h-burgas/takes~1	1.00	2.78s	seed 1	A new leader! Burgas is in front!	A new leader! Burgas is in front!
+h-burgas/takes~2	1.00	1.50s	seed 1	And Burgas takes command!	And Burgas takes command
+h-burgas/third	0.97	1.54s	seed 2	Burgas is third.	Burgas is third
+h-burgas/third_up	0.94	2.16s	seed 1	Burgas moves up into third!	Burgas moves up into third
+h-burgas/third~1	1.00	2.03s	seed 2	Burgas waits in third.	Burgas waits in third
+h-burgas/turns_first	0.97	2.30s	seed 1	Burgas leads them into the straight!	Burgas leads them into the strait
+h-burgas/whip	1.00	2.78s	seed 1	Burgas answers the whip, and flies!	Burgas answers the whip and flies
+h-burgas/wide	1.00	2.72s	seed 1	Burgas is out wide, covering extra ground.	Burgas is out wide, covering extra ground
+h-burgas/wins	1.00	2.88s	seed 1	Burgas wins it! Burgas!	Burgas wins it! Burgas!
+h-burgas/wins~1	1.00	3.16s	seed 1	And it is Burgas! The race is won!	And it is Burgas! The race is won!
+h-burgas/wins~2	1.00	2.40s	seed 1	Burgas! Burgas! First to the line!	Burgas! Burgas! First to the line!
+h-burgas/won	0.95	1.58s	seed 1	The winner is Burgas!	The winner is Burgas
+h-burgas/won~1	1.00	1.60s	seed 1	Your winner today, Burgas!	Your winner today, Burgas
+h-call_to_victory/alone	1.00	3.01s	seed 1	Call To Victory is flying! Nobody can catch up!	Call To Victory is flying! Nobody can catch up!
+h-call_to_victory/ask	1.00	2.03s	seed 2	Is it Call To Victory?	Is it Call To Victory?
+h-call_to_victory/back	1.00	2.86s	seed 1	Call To Victory is further back, in no hurry.	Call To Victory is further back in No Hurry
+h-call_to_victory/back~1	0.97	2.46s	seed 1	Call To Victory is biding its time at the back.	Call To Victory is biting its time at the back.
+h-call_to_victory/boxed	1.00	2.52s	seed 1	Call To Victory is boxed in, looking for room.	Call To Victory is boxed in, looking for room
+h-call_to_victory/clear	1.00	1.75s	seed 1	Call To Victory is drawing clear!	Call To Victory is drawing clear.
+h-call_to_victory/comes	1.00	3.99s	seed 1	Here comes Call To Victory! Here comes Call To Victory!	Here comes call to victory here comes call to victory
+h-call_to_victory/comes~1	1.00	2.20s	seed 1	Call To Victory is coming like a storm!	Call To Victory is coming like a storm
+h-call_to_victory/comes~2	1.00	3.91s	seed 1	And Call To Victory! Call To Victory is getting there!	And Call To Victory.  Call To Victory is getting there.
+h-call_to_victory/danger	1.00	3.40s	seed 1	Call To Victory has crept closer. Keep an eye on this one!	Call To Victory has crept closer. Keep an eye on this one.
+h-call_to_victory/digs_in	1.00	3.59s	seed 1	Call To Victory finds more! Refuses to be beaten!	Call To Victory Finds More, Refuses To Be Beaten
+h-call_to_victory/easy	0.95	3.88s	seed 1	Call To Victory leads, and does it easily, on a loose rein.	Call To Victory Leads and Does It Easily On A Loose Range
+h-call_to_victory/fades	1.00	3.37s	seed 1	Call To Victory is tiring, and dropping back!	Call To Victory is tiring and dropping back
+h-call_to_victory/fourth	1.00	1.53s	seed 1	Call To Victory follows them.	Call To Victory follows them.
+h-call_to_victory/gains	1.00	3.60s	seed 1	Call To Victory is closing on the leader, stride by stride!	Call To Victory is closing on the leader stride by stride
+h-call_to_victory/holds	1.00	2.80s	seed 1	Call To Victory is holding on! Will not give in!	Call To Victory is holding on will not give in
+h-call_to_victory/holds~1	1.00	2.14s	seed 1	Call To Victory will not give up that place!	Call To Victory will not give up that place
+h-call_to_victory/inside	1.00	2.64s	seed 1	Call To Victory squeezes through on the inside!	Call To Victory squeezes through on the inside.
+h-call_to_victory/last_furlong	1.00	3.01s	seed 1	Call To Victory in front, two hundred to go!	Call To Victory In Front 200 To Go
+h-call_to_victory/lead	1.00	1.78s	seed 1	Call To Victory leads the way.	Call To Victory Leads The Way
+h-call_to_victory/lead~1	1.00	2.71s	seed 1	Call To Victory heads them, towing the field.	Call To Victory heads them, towing the field
+h-call_to_victory/lead~2	1.00	2.45s	seed 1	Right now the lead belongs to Call To Victory.	Right now, the lead belongs to Call To Victory
+h-call_to_victory/meet	1.00	2.14s	seed 3	This is Call To Victory!	This is Call To Victory
+h-call_to_victory/meet~1	1.00	2.03s	seed 2	Next up, Call To Victory.	Next up, Call To Victory
+h-call_to_victory/meet~2	1.00	1.82s	seed 1	And here is Call To Victory!	And here is Call To Victory
+h-call_to_victory/moves	1.00	1.82s	seed 4	Call To Victory makes a move!	Call To Victory makes a move
+h-call_to_victory/moves~1	1.00	2.16s	seed 1	Call To Victory shifts up a gear!	Call To Victory Shifts Up A Gear
+h-call_to_victory/moves~2	1.00	2.97s	seed 1	Look, look! Call To Victory is on the move!	Look look call to victory is on the move
+h-call_to_victory/or	1.00	1.96s	seed 1	Or is it Call To Victory?	or is it call to victory
+h-call_to_victory/outside	1.00	2.24s	seed 1	Call To Victory, down the outside!	Call To Victory Down The Outside
+h-call_to_victory/outside~1	1.00	2.96s	seed 1	Call To Victory comes flying wide on the outside!	Call To Victory comes flying wide on the outside
+h-call_to_victory/pace	1.00	2.31s	seed 1	Call To Victory is setting the pace.	Call To Victory is setting the pace.
+h-call_to_victory/patient	1.00	2.97s	seed 1	Call To Victory is patient, keeping the move for later.	Call To Victory is patient keeping the move for later
+h-call_to_victory/place2	1.00	2.08s	seed 1	In second, Call To Victory.	In Second, Call To Victory
+h-call_to_victory/place3	1.00	1.89s	seed 1	In third, Call To Victory.	In third call to victory
+h-call_to_victory/place4	0.98	2.18s	seed 1	And in fourth, Call To Victory.	And in forth, Call To Victory
+h-call_to_victory/pressed	1.00	3.39s	seed 1	Call To Victory leads, but there is breath on that neck!	Call To Victory Leads, but there is breath on that neck
+h-call_to_victory/rail	1.00	3.43s	seed 1	Call To Victory is on the rail, taking the shortest way.	Call To Victory is on the rail, taking the shortest way.
+h-call_to_victory/second	1.00	1.79s	seed 1	Call To Victory sits in second.	Call To Victory sits in second
+h-call_to_victory/second_up	1.00	2.35s	seed 1	Call To Victory moves up into second!	Call To Victory moves up into second
+h-call_to_victory/second~1	1.00	2.25s	seed 1	Call To Victory holds second place.	Call To Victory Holds Second Place
+h-call_to_victory/second~2	1.00	3.16s	seed 1	Call To Victory, like a shadow, right behind the leader.	Call To Victory, like a shadow, right behind the leader
+h-call_to_victory/shelter	1.00	3.16s	seed 1	Call To Victory is tucked in behind, saving breath.	Call To Victory is tucked in behind, saving breath.
+h-call_to_victory/spent	1.00	3.16s	seed 1	Call To Victory went too soon, and is short of breath!	Call To Victory went too soon and is short of breath.
+h-call_to_victory/storms	1.00	1.91s	seed 1	Call To Victory hits the front!	Call To Victory hits the front
+h-call_to_victory/stumbles	1.00	2.08s	seed 1	Call To Victory stumbled at the start!	Call To Victory Stumbled At The Start
+h-call_to_victory/takes	1.00	1.86s	seed 1	Call To Victory takes the lead!	Call To Victory takes the lead
+h-call_to_victory/takes~1	0.97	2.78s	seed 1	A new leader! Call To Victory is in front!	A new leader called to victory is in front
+h-call_to_victory/takes~2	1.00	2.27s	seed 1	And Call To Victory takes command!	And Call To Victory Takes Command
+h-call_to_victory/third	1.00	1.70s	seed 1	Call To Victory is third.	Call To Victory Is Third
+h-call_to_victory/third_up	1.00	2.60s	seed 1	Call To Victory moves up into third!	Call To Victory moves up into third
+h-call_to_victory/third~1	1.00	2.24s	seed 1	Call To Victory waits in third.	Call To Victory waits in third
+h-call_to_victory/turns_first	1.00	2.32s	seed 1	Call To Victory leads them into the straight!	Call To Victory leads them into the straight
+h-call_to_victory/whip	1.00	3.43s	seed 1	Call To Victory answers the whip, and flies!	Call To Victory answers The Whip and Flies
+h-call_to_victory/wide	1.00	3.37s	seed 1	Call To Victory is out wide, covering extra ground.	Call To Victory is out wide covering extra ground.
+h-call_to_victory/wins	0.91	2.97s	seed 1	Call To Victory wins it! Call To Victory!	Call To Victory wins it. Call To Victory
+h-call_to_victory/wins~1	1.00	2.82s	seed 1	And it is Call To Victory! The race is won!	And it is Call To Victory. The race is won.
+h-call_to_victory/wins~2	0.83	4.64s	seed 2	Call To Victory! Call To Victory! First to the line!	Call To Victory! Call To Victory! First To The Line!
+h-call_to_victory/won	1.00	2.46s	seed 1	The winner is Call To Victory!	The winner is Call To Victory
+h-call_to_victory/won~1	1.00	2.30s	seed 1	Your winner today, Call To Victory!	Your winner today, Call To Victory
+h-deniz_efe/alone	1.00	3.20s	seed 1	Deniz Efe is flying! Nobody can catch up!	Deniz Efe is flying nobody can catch up
+h-deniz_efe/ask	1.00	1.52s	seed 3	Is it Deniz Efe?	Is it Deniz Efe?
+h-deniz_efe/back	1.00	2.97s	seed 1	Deniz Efe is further back, in no hurry.	Deniz Efe is further back in no hurry.
+h-deniz_efe/back~1	1.00	2.78s	seed 1	Deniz Efe is biding its time at the back.	Deniz Efe is biding its time at the back
+h-deniz_efe/boxed	1.00	2.56s	seed 1	Deniz Efe is boxed in, looking for room.	Deniz Efe is boxed in, looking for room
+h-deniz_efe/clear	0.96	3.17s	seed 3	Deniz Efe is drawing clear!	Deniz Efe is drawing clear
+h-deniz_efe/comes	1.00	3.96s	seed 1	Here comes Deniz Efe! Here comes Deniz Efe!	Here comes Deniz Efe  Here comes Deniz Efe
+h-deniz_efe/comes~1	1.00	2.49s	seed 2	Deniz Efe is coming like a storm!	Deniz Efe is coming like a storm
+h-deniz_efe/comes~2	1.00	4.22s	seed 1	And Deniz Efe! Deniz Efe is getting there!	And Deniz Efe. Deniz Efe is getting there!
+h-deniz_efe/danger	1.00	3.48s	seed 1	Deniz Efe has crept closer. Keep an eye on this one!	Deniz Efe has crept closer keep an eye on this one
+h-deniz_efe/digs_in	1.00	3.20s	seed 1	Deniz Efe finds more! Refuses to be beaten!	Deniz Efe finds more, refuses to be beaten
+h-deniz_efe/easy	0.97	4.42s	seed 1	Deniz Efe leads, and does it easily, on a loose rein.	Deniz Efe leads and does it easily on a loose rain
+h-deniz_efe/fades	1.00	3.26s	seed 2	Deniz Efe is tiring, and dropping back!	Deniz Efe is tiring and dropping back.
+h-deniz_efe/fourth	1.00	2.14s	seed 2	Deniz Efe follows them.	Deniz Efe follows them.
+h-deniz_efe/gains	1.00	2.98s	seed 1	Deniz Efe is closing on the leader, stride by stride!	Deniz Efe is closing on the leader stride by stride
+h-deniz_efe/holds	1.00	3.20s	seed 2	Deniz Efe is holding on! Will not give in!	Deniz Efe is holding on will not give in
+h-deniz_efe/holds~1	0.97	2.78s	seed 1	Deniz Efe will not give up that place!	Deniz Efe, it will not give up that place
+h-deniz_efe/inside	1.00	3.05s	seed 2	Deniz Efe squeezes through on the inside!	Deniz Efe squeezes through on the inside
+h-deniz_efe/last_furlong	1.00	2.93s	seed 2	Deniz Efe in front, two hundred to go!	Deniz Efe in front 200 to go
+h-deniz_efe/lead	1.00	2.24s	seed 2	Deniz Efe leads the way.	Deniz Efe leads the way
+h-deniz_efe/lead~1	1.00	2.97s	seed 1	Deniz Efe heads them, towing the field.	Deniz Efe heads them, towing the field.
+h-deniz_efe/lead~2	1.00	2.56s	seed 1	Right now the lead belongs to Deniz Efe.	Right now, the lead belongs to Deniz Efe
+h-deniz_efe/meet	1.00	2.14s	seed 1	This is Deniz Efe!	This is Deniz Efe
+h-deniz_efe/meet~1	1.00	1.88s	seed 1	Next up, Deniz Efe.	Next up, Deniz Efe
+h-deniz_efe/meet~2	1.00	1.99s	seed 1	And here is Deniz Efe!	And here is Deniz Efe
+h-deniz_efe/moves	1.00	2.17s	seed 2	Deniz Efe makes a move!	Deniz Efe makes a move
+h-deniz_efe/moves~1	1.00	2.36s	seed 2	Deniz Efe shifts up a gear!	Deniz Efe shifts up a gear
+h-deniz_efe/moves~2	1.00	2.72s	seed 1	Look, look! Deniz Efe is on the move!	Look look Deniz Efe is on the move
+h-deniz_efe/or	1.00	1.38s	seed 1	Or is it Deniz Efe?	Or is it Deniz Efe
+h-deniz_efe/outside	1.00	2.30s	seed 2	Deniz Efe, down the outside!	Deniz Efe down the outside.
+h-deniz_efe/outside~1	1.00	3.10s	seed 2	Deniz Efe comes flying wide on the outside!	Deniz Efe comes flying wide on the outside
+h-deniz_efe/pace	1.00	2.30s	seed 2	Deniz Efe is setting the pace.	Deniz Efe is setting the pace.
+h-deniz_efe/patient	1.00	3.36s	seed 1	Deniz Efe is patient, keeping the move for later.	Deniz Efe is patient keeping the move for later.
+h-deniz_efe/place2	1.00	2.03s	seed 2	In second, Deniz Efe.	In second, Deniz Efe.
+h-deniz_efe/place3	1.00	2.13s	seed 1	In third, Deniz Efe.	In third, Deniz Efe
+h-deniz_efe/place4	1.00	1.78s	seed 1	And in fourth, Deniz Efe.	And in fourth, Deniz Efe
+h-deniz_efe/pressed	0.94	3.16s	seed 1	Deniz Efe leads, but there is breath on that neck!	Dennis F leads but there is breath on that neck
+h-deniz_efe/rail	1.00	3.42s	seed 2	Deniz Efe is on the rail, taking the shortest way.	Deniz Efe is on the rail taking the shortest way
+h-deniz_efe/second	1.00	2.46s	seed 1	Deniz Efe sits in second.	Deniz Efe sits in second
+h-deniz_efe/second_up	1.00	2.32s	seed 1	Deniz Efe moves up into second!	Deniz Efe moves up into second.
+h-deniz_efe/second~1	1.00	2.36s	seed 2	Deniz Efe holds second place.	Deniz Efe holds second place.
+h-deniz_efe/second~2	1.00	3.52s	seed 1	Deniz Efe, like a shadow, right behind the leader.	Deniz Efe, like a shadow, right behind the leader.
+h-deniz_efe/shelter	1.00	3.48s	seed 2	Deniz Efe is tucked in behind, saving breath.	Deniz Efe is tucked in behind, saving breath.
+h-deniz_efe/spent	1.00	3.20s	seed 1	Deniz Efe went too soon, and is short of breath!	Deniz Efe went too soon and is short of breath
+h-deniz_efe/storms	1.00	2.03s	seed 2	Deniz Efe hits the front!	Deniz Efe hits the front
+h-deniz_efe/stumbles	1.00	2.49s	seed 2	Deniz Efe stumbled at the start!	Deniz Efe, stumbled at the start.
+h-deniz_efe/takes	1.00	2.08s	seed 1	Deniz Efe takes the lead!	Deniz Efe takes the lead
+h-deniz_efe/takes~1	1.00	3.44s	seed 1	A new leader! Deniz Efe is in front!	A new leader! Deniz Efe is in front!
+h-deniz_efe/takes~2	1.00	2.26s	seed 1	And Deniz Efe takes command!	And Deniz Efe takes command
+h-deniz_efe/third	1.00	1.92s	seed 2	Deniz Efe is third.	Deniz Efe is third
+h-deniz_efe/third_up	1.00	2.30s	seed 2	Deniz Efe moves up into third!	Deniz Efe moves up into third
+h-deniz_efe/third~1	0.90	2.31s	seed 1	Deniz Efe waits in third.	Deniz Efe waits in 3rd
+h-deniz_efe/turns_first	1.00	2.49s	seed 2	Deniz Efe leads them into the straight!	Deniz Efe leads them into the straight.
+h-deniz_efe/whip	1.00	3.16s	seed 1	Deniz Efe answers the whip, and flies!	Deniz Efe answers the whip and flies
+h-deniz_efe/wide	1.00	3.48s	seed 1	Deniz Efe is out wide, covering extra ground.	Deniz Efe is out wide covering extra ground.
+h-deniz_efe/wins	1.00	2.84s	seed 2	Deniz Efe wins it! Deniz Efe!	Deniz Efe wins it! Deniz Efe
+h-deniz_efe/wins~1	1.00	2.88s	seed 1	And it is Deniz Efe! The race is won!	And it is Deniz Efe. The race is won.
+h-deniz_efe/wins~2	1.00	4.26s	seed 2	Deniz Efe! Deniz Efe! First to the line!	Deniz Efe Deniz Efe first to the line
+h-deniz_efe/won	1.00	2.03s	seed 2	The winner is Deniz Efe!	The winner is Deniz Efe
+h-deniz_efe/won~1	1.00	1.98s	seed 1	Your winner today, Deniz Efe!	Your winner today Deniz Efe
+h-distant_shining/alone	1.00	2.97s	seed 1	Distant Shining is flying! Nobody can catch up!	Distant Shining is flying. Nobody can catch up.
+h-distant_shining/ask	1.00	1.74s	seed 1	Is it Distant Shining?	Is it Distant Shining?
+h-distant_shining/back	1.00	3.16s	seed 1	Distant Shining is further back, in no hurry.	Distant Shining is further back in No Hurry.
+h-distant_shining/back~1	0.92	2.72s	seed 1	Distant Shining is biding its time at the back.	Distant Shining is fighting its time at the back.
+h-distant_shining/boxed	1.00	3.16s	seed 1	Distant Shining is boxed in, looking for room.	Distant Shining is boxed in looking for room.
+h-distant_shining/clear	0.88	2.10s	seed 1	Distant Shining is drawing clear!	Distant Shining is drawing clear
+h-distant_shining/comes	1.00	3.77s	seed 1	Here comes Distant Shining! Here comes Distant Shining!	Here comes Distant Shining. Here comes Distant Shining.
+h-distant_shining/comes~1	1.00	3.16s	seed 1	Distant Shining is coming like a storm!	Distant Shining is coming like a storm.
+h-distant_shining/comes~2	1.00	3.69s	seed 1	And Distant Shining! Distant Shining is getting there!	And Distant Shining  Distant Shining is getting there
+h-distant_shining/danger	1.00	3.34s	seed 1	Distant Shining has crept closer. Keep an eye on this one!	Distant Shining has crept closer. Keep an eye on this one.
+h-distant_shining/digs_in	1.00	3.34s	seed 1	Distant Shining finds more! Refuses to be beaten!	Distant Shining finds more. Refuses to be beaten.
+h-distant_shining/easy	0.95	4.00s	seed 1	Distant Shining leads, and does it easily, on a loose rein.	Distant Shining Leads and does it easily on a loose range
+h-distant_shining/fades	1.00	2.78s	seed 1	Distant Shining is tiring, and dropping back!	Distant Shining is tiring and dropping back.
+h-distant_shining/fourth	1.00	1.97s	seed 1	Distant Shining follows them.	Distant Shining follows them.
+h-distant_shining/gains	1.00	3.20s	seed 1	Distant Shining is closing on the leader, stride by stride!	Distant Shining is closing on the leader stride by stride.
+h-distant_shining/holds	1.00	2.97s	seed 1	Distant Shining is holding on! Will not give in!	Distant Shining is holding on. Will not give in.
+h-distant_shining/holds~1	1.00	2.72s	seed 1	Distant Shining will not give up that place!	Distant Shining will not give up that place.
+h-distant_shining/inside	1.00	3.04s	seed 1	Distant Shining squeezes through on the inside!	Distant Shining squeezes through on the inside.
+h-distant_shining/last_furlong	1.00	3.04s	seed 1	Distant Shining in front, two hundred to go!	Distant Shining in front 200 to go
+h-distant_shining/lead	1.00	2.14s	seed 1	Distant Shining leads the way.	Distant Shining Leads the Way
+h-distant_shining/lead~1	1.00	2.97s	seed 1	Distant Shining heads them, towing the field.	Distant Shining heads them, towing the field.
+h-distant_shining/lead~2	1.00	2.43s	seed 1	Right now the lead belongs to Distant Shining.	Right now, the lead belongs to Distant Shining
+h-distant_shining/meet	0.90	1.89s	seed 1	This is Distant Shining!	This is Distant Shining
+h-distant_shining/meet~1	1.00	1.92s	seed 1	Next up, Distant Shining.	Next up, Distant Shining
+h-distant_shining/meet~2	1.00	2.08s	seed 1	And here is Distant Shining!	And here is Distant Shining
+h-distant_shining/moves	0.97	2.29s	seed 1	Distant Shining makes a move!	Distant Shining makes a move.
+h-distant_shining/moves~1	1.00	2.56s	seed 1	Distant Shining shifts up a gear!	Distant Shining shifts up a gear.
+h-distant_shining/moves~2	0.96	2.72s	seed 1	Look, look! Distant Shining is on the move!	Look look distance shining is on the move
+h-distant_shining/or	1.00	1.63s	seed 1	Or is it Distant Shining?	Or is it Distant Shining?
+h-distant_shining/outside	1.00	2.40s	seed 1	Distant Shining, down the outside!	Distant Shining. Down the outside.
+h-distant_shining/outside~1	1.00	3.17s	seed 1	Distant Shining comes flying wide on the outside!	Distant Shining comes flying wide on the outside.
+h-distant_shining/pace	1.00	2.40s	seed 1	Distant Shining is setting the pace.	Distant Shining is setting the pace.
+h-distant_shining/patient	1.00	3.20s	seed 1	Distant Shining is patient, keeping the move for later.	Distant Shining is patient, keeping the move for later.
+h-distant_shining/place2	1.00	2.08s	seed 1	In second, Distant Shining.	In second, Distant Shining
+h-distant_shining/place3	1.00	1.79s	seed 1	In third, Distant Shining.	In third, Distant Shining
+h-distant_shining/place4	0.98	1.86s	seed 1	And in fourth, Distant Shining.	And in forth, Distant Shining
+h-distant_shining/pressed	1.00	3.34s	seed 1	Distant Shining leads, but there is breath on that neck!	Distant Shining leads, but there is breath on that neck.
+h-distant_shining/rail	1.00	3.20s	seed 1	Distant Shining is on the rail, taking the shortest way.	Distant Shining is on the rail, taking the shortest way.
+h-distant_shining/second	1.00	2.46s	seed 1	Distant Shining sits in second.	Distant Shining sits in second.
+h-distant_shining/second_up	1.00	2.56s	seed 1	Distant Shining moves up into second!	Distant Shining moves up into second.
+h-distant_shining/second~1	1.00	2.56s	seed 1	Distant Shining holds second place.	Distant Shining holds second place.
+h-distant_shining/second~2	1.00	3.34s	seed 1	Distant Shining, like a shadow, right behind the leader.	Distant Shining, like a shadow, right behind the leader.
+h-distant_shining/shelter	1.00	3.17s	seed 1	Distant Shining is tucked in behind, saving breath.	Distant Shining is tucked in behind, saving breath.
+h-distant_shining/spent	1.00	2.97s	seed 1	Distant Shining went too soon, and is short of breath!	Distant Shining went too soon and is short of breath.
+h-distant_shining/storms	1.00	2.14s	seed 1	Distant Shining hits the front!	Distant Shining hits the front
+h-distant_shining/stumbles	1.00	1.85s	seed 1	Distant Shining stumbled at the start!	Distant Shining, stumbled at the start
+h-distant_shining/takes	1.00	2.37s	seed 1	Distant Shining takes the lead!	Distant Shining takes the lead
+h-distant_shining/takes~1	1.00	3.16s	seed 1	A new leader! Distant Shining is in front!	A new leader. Distant Shining is in front.
+h-distant_shining/takes~2	1.00	2.56s	seed 1	And Distant Shining takes command!	and Distant Shining takes command.
+h-distant_shining/third	1.00	1.99s	seed 1	Distant Shining is third.	Distant Shining is third
+h-distant_shining/third_up	1.00	2.77s	seed 1	Distant Shining moves up into third!	Distant Shining moves up into third.
+h-distant_shining/third~1	0.94	2.31s	seed 1	Distant Shining waits in third.	Distant Shining waits in third
+h-distant_shining/turns_first	1.00	2.97s	seed 1	Distant Shining leads them into the straight!	Distant Shining leads them into the straight.
+h-distant_shining/whip	1.00	3.16s	seed 1	Distant Shining answers the whip, and flies!	Distant Shining answers the whip and flies.
+h-distant_shining/wide	1.00	3.39s	seed 1	Distant Shining is out wide, covering extra ground.	Distant Shining is out wide, covering extra ground.
+h-distant_shining/wins	1.00	3.48s	seed 1	Distant Shining wins it! Distant Shining!	Distant Shining wins it. Distant Shining
+h-distant_shining/wins~1	1.00	3.16s	seed 1	And it is Distant Shining! The race is won!	And it is Distant Shining. The race is won.
+h-distant_shining/wins~2	1.00	3.79s	seed 1	Distant Shining! Distant Shining! First to the line!	Distant Shining. Distant Shining. First to the line.
+h-distant_shining/won	1.00	2.08s	seed 3	The winner is Distant Shining!	The winner is Distant Shining
+h-distant_shining/won~1	1.00	1.92s	seed 1	Your winner today, Distant Shining!	Your winner today, Distant Shining
+h-finesse/alone	1.00	3.62s	seed 1	Finesse is flying! Nobody can catch up!	Finesse is flying. Nobody can catch up.
+h-finesse/ask	1.00	1.54s	seed 2	Is it Finesse?	Is it Finesse?
+h-finesse/back	1.00	2.30s	seed 2	Finesse is further back, in no hurry.	Finesse is further back in no hurry.
+h-finesse/back~1	0.97	2.68s	seed 2	Finesse is biding its time at the back.	Finesse is biting its time at the back
+h-finesse/boxed	1.00	3.04s	seed 1	Finesse is boxed in, looking for room.	Finesse is boxed in looking for room
+h-finesse/clear	0.61	2.97s	seed 1	Finesse is drawing clear!	Hotness is drawing clear!
+h-finesse/comes	0.89	3.15s	seed 1	Here comes Finesse! Here comes Finesse!	Here comes Finesse! Here comes Finesse!
+h-finesse/comes~1	1.00	2.49s	seed 2	Finesse is coming like a storm!	Finesse is coming like a storm
+h-finesse/comes~2	1.00	2.30s	seed 1	And Finesse! Finesse is getting there!	And Finesse. Finesse is getting there.
+h-finesse/danger	1.00	3.48s	seed 2	Finesse has crept closer. Keep an eye on this one!	Finesse has crept closer. Keep an eye on this one
+h-finesse/digs_in	1.00	4.07s	seed 1	Finesse finds more! Refuses to be beaten!	Finesse finds more. Refuses to be beaten.
+h-finesse/easy	0.93	4.38s	seed 1	Finesse leads, and does it easily, on a loose rein.	Five. Finesse leads and does it easily on a loose rain.
+h-finesse/fades	1.00	3.10s	seed 2	Finesse is tiring, and dropping back!	Finesse is tiring and dropping back
+h-finesse/fourth	0.90	1.89s	seed 1	Finesse follows them.	Fine. Finesse follows them.
+h-finesse/gains	1.00	3.97s	seed 2	Finesse is closing on the leader, stride by stride!	Finesse is closing on the leader stride by stride
+h-finesse/holds	1.00	3.39s	seed 1	Finesse is holding on! Will not give in!	Finesse is holding on. Will not give in.
+h-finesse/holds~1	1.00	2.83s	seed 2	Finesse will not give up that place!	Finesse will not give up that place.
+h-finesse/inside	1.00	2.83s	seed 2	Finesse squeezes through on the inside!	Finesse squeezes through on the inside.
+h-finesse/last_furlong	1.00	2.62s	seed 2	Finesse in front, two hundred to go!	Finesse in front. 200 to go.
+h-finesse/lead	1.00	1.42s	seed 3	Finesse leads the way.	Finesse leads the way
+h-finesse/lead~1	0.87	2.72s	seed 1	Finesse heads them, towing the field.	Five. That's heads them, towing the field.
+h-finesse/lead~2	1.00	2.24s	seed 1	Right now the lead belongs to Finesse.	Right now the lead belongs to Finesse
+h-finesse/meet	0.83	1.66s	seed 2	This is Finesse!	This is Finesse
+h-finesse/meet~1	1.00	1.65s	seed 1	Next up, Finesse.	Next up, Finesse
+h-finesse/meet~2	0.93	1.49s	seed 1	And here is Finesse!	And here is Finesse
+h-finesse/moves	0.89	1.92s	seed 2	Finesse makes a move!	Finesse makes a move
+h-finesse/moves~1	0.92	2.19s	seed 1	Finesse shifts up a gear!	Fine as shifts up a gear
+h-finesse/moves~2	1.00	2.30s	seed 1	Look, look! Finesse is on the move!	Look, look! Finesse is on the move!
+h-finesse/or	1.00	1.65s	seed 1	Or is it Finesse?	Or is it finesse?
+h-finesse/outside	1.00	2.24s	seed 1	Finesse, down the outside!	Finesse down the outside
+h-finesse/outside~1	1.00	3.26s	seed 2	Finesse comes flying wide on the outside!	Finesse comes flying wide on the outside
+h-finesse/pace	1.00	2.40s	seed 1	Finesse is setting the pace.	Finesse is setting the pace
+h-finesse/patient	1.00	3.02s	seed 3	Finesse is patient, keeping the move for later.	Finesse is patient keeping the move for later
+h-finesse/place2	1.00	1.60s	seed 1	In second, Finesse.	In Second, Finesse
+h-finesse/place3	0.85	1.70s	seed 3	In third, Finesse.	In third, Finesse
+h-finesse/place4	1.00	1.58s	seed 1	And in fourth, Finesse.	And in fourth, Finesse
+h-finesse/pressed	1.00	3.20s	seed 2	Finesse leads, but there is breath on that neck!	Finesse leads, but there is breath on that neck
+h-finesse/rail	1.00	2.96s	seed 3	Finesse is on the rail, taking the shortest way.	Finesse is on the rail taking the shortest way
+h-finesse/second	0.90	2.31s	seed 1	Finesse sits in second.	Five. Finesse sits in second.
+h-finesse/second_up	1.00	2.72s	seed 1	Finesse moves up into second!	Finesse moves up into second
+h-finesse/second~1	0.94	2.45s	seed 1	Finesse holds second place.	Fine. Ness holds second place.
+h-finesse/second~2	1.00	3.04s	seed 2	Finesse, like a shadow, right behind the leader.	Finesse like a shadow right behind the leader
+h-finesse/shelter	1.00	3.04s	seed 1	Finesse is tucked in behind, saving breath.	Finesse is tucked in behind, saving breath.
+h-finesse/spent	1.00	3.48s	seed 1	Finesse went too soon, and is short of breath!	Finesse went too soon and is short of breath
+h-finesse/storms	1.00	1.76s	seed 2	Finesse hits the front!	Finesse hits the front
+h-finesse/stumbles	1.00	2.02s	seed 2	Finesse stumbled at the start!	Finesse stumbled at the start
+h-finesse/takes	0.94	1.82s	seed 1	Finesse takes the lead!	Finesse takes the lead
+h-finesse/takes~1	1.00	2.56s	seed 1	A new leader! Finesse is in front!	A new leader, Finesse is in front.
+h-finesse/takes~2	1.00	1.44s	seed 1	And Finesse takes command!	And Finesse takes command.
+h-finesse/third	0.88	1.51s	seed 3	Finesse is third.	Finesse is third
+h-finesse/third_up	1.00	2.16s	seed 2	Finesse moves up into third!	Finesse moves up into third
+h-finesse/third~1	0.90	2.10s	seed 1	Finesse waits in third.	Finesse waits in 3rd
+h-finesse/turns_first	1.00	2.68s	seed 2	Finesse leads them into the straight!	Finesse leads them into the straight.
+h-finesse/whip	1.00	2.87s	seed 2	Finesse answers the whip, and flies!	Finesse answers the whip and flies
+h-finesse/wide	1.00	3.08s	seed 3	Finesse is out wide, covering extra ground.	Finesse is out wide covering extra ground
+h-finesse/wins	1.00	2.49s	seed 2	Finesse wins it! Finesse!	Finesse wins it Finesse
+h-finesse/wins~1	1.00	2.10s	seed 1	And it is Finesse! The race is won!	And it is Finesse. The race is won.
+h-finesse/wins~2	1.00	2.97s	seed 1	Finesse! Finesse! First to the line!	Finesse, Finesse, first to the line!
+h-finesse/won	0.80	1.60s	seed 3	The winner is Finesse!	The winner is Finesse
+h-finesse/won~1	1.00	1.59s	seed 1	Your winner today, Finesse!	Your winner today, Finesse
+h-fly_by_me/alone	1.00	2.78s	seed 1	Fly By Me is flying! Nobody can catch up!	Fly By Me is flying nobody can catch up
+h-fly_by_me/ask	1.00	2.03s	seed 2	Is it Fly By Me?	Is it fly by me?
+h-fly_by_me/back	1.00	2.70s	seed 1	Fly By Me is further back, in no hurry.	Fly By Me is further back in no hurry
+h-fly_by_me/back~1	1.00	2.74s	seed 1	Fly By Me is biding its time at the back.	Fly By Me is biding its time at the back
+h-fly_by_me/boxed	1.00	2.56s	seed 1	Fly By Me is boxed in, looking for room.	Fly By Me is boxed in looking for room
+h-fly_by_me/clear	1.00	2.08s	seed 1	Fly By Me is drawing clear!	Fly By Me is drawing clear
+h-fly_by_me/comes	1.00	4.13s	seed 1	Here comes Fly By Me! Here comes Fly By Me!	Here comes fly by me here comes fly by me
+h-fly_by_me/comes~1	1.00	2.24s	seed 1	Fly By Me is coming like a storm!	Fly By Me is coming like a storm
+h-fly_by_me/comes~2	1.00	3.28s	seed 1	And Fly By Me! Fly By Me is getting there!	And Fly By Me. Fly By Me is getting there.
+h-fly_by_me/danger	1.00	3.09s	seed 1	Fly By Me has crept closer. Keep an eye on this one!	Fly By Me has crept closer keep an eye on this one
+h-fly_by_me/digs_in	1.00	3.39s	seed 1	Fly By Me finds more! Refuses to be beaten!	Fly By Me finds more refuses to be beaten
+h-fly_by_me/easy	0.97	3.31s	seed 1	Fly By Me leads, and does it easily, on a loose rein.	Fly By Me leads and does it easily on a loose rain
+h-fly_by_me/fades	1.00	2.78s	seed 1	Fly By Me is tiring, and dropping back!	Fly By Me is tiring and dropping back
+h-fly_by_me/fourth	1.00	1.54s	seed 1	Fly By Me follows them.	Fly By Me follows them
+h-fly_by_me/gains	1.00	3.68s	seed 1	Fly By Me is closing on the leader, stride by stride!	Fly By Me is closing on the leader stride by stride
+h-fly_by_me/holds	1.00	2.96s	seed 1	Fly By Me is holding on! Will not give in!	Fly By Me is holding on will not give in
+h-fly_by_me/holds~1	1.00	2.14s	seed 1	Fly By Me will not give up that place!	Fly By Me will not give up that place
+h-fly_by_me/inside	1.00	2.88s	seed 1	Fly By Me squeezes through on the inside!	Fly By Me squeezes through on the inside
+h-fly_by_me/last_furlong	1.00	2.97s	seed 1	Fly By Me in front, two hundred to go!	Fly By Me In Front 200 To Go
+h-fly_by_me/lead	1.00	1.95s	seed 1	Fly By Me leads the way.	Fly By Me leads the way
+h-fly_by_me/lead~1	1.00	2.19s	seed 1	Fly By Me heads them, towing the field.	Fly By Me heads them towing the field
+h-fly_by_me/lead~2	1.00	2.48s	seed 1	Right now the lead belongs to Fly By Me.	Right now the lead belongs to Fly By Me
+h-fly_by_me/meet	1.00	1.60s	seed 1	This is Fly By Me!	This is Fly By Me
+h-fly_by_me/meet~1	1.00	2.31s	seed 1	Next up, Fly By Me.	Next up, Fly By Me
+h-fly_by_me/meet~2	1.00	2.46s	seed 1	And here is Fly By Me!	And here is Fly By Me
+h-fly_by_me/moves	0.93	1.59s	seed 1	Fly By Me makes a move!	Fly By Me makes a move
+h-fly_by_me/moves~1	1.00	1.87s	seed 1	Fly By Me shifts up a gear!	Fly By Me, Shifts Up A Gear
+h-fly_by_me/moves~2	1.00	2.78s	seed 1	Look, look! Fly By Me is on the move!	Look look fly by me is on the move
+h-fly_by_me/or	1.00	1.44s	seed 1	Or is it Fly By Me?	Or is it Fly By Me?
+h-fly_by_me/outside	1.00	2.04s	seed 1	Fly By Me, down the outside!	Fly By Me Down The Outside
+h-fly_by_me/outside~1	1.00	2.97s	seed 1	Fly By Me comes flying wide on the outside!	Fly By Me comes flying wide on the outside
+h-fly_by_me/pace	1.00	2.26s	seed 1	Fly By Me is setting the pace.	Fly By Me is setting the pace
+h-fly_by_me/patient	1.00	2.97s	seed 1	Fly By Me is patient, keeping the move for later.	Fly By Me is patient, keeping the move for later.
+h-fly_by_me/place2	1.00	2.49s	seed 2	In second, Fly By Me.	In second, Fly By Me
+h-fly_by_me/place3	1.00	2.40s	seed 1	In third, Fly By Me.	In third, Fly By Me
+h-fly_by_me/place4	0.97	2.46s	seed 1	And in fourth, Fly By Me.	And in forth, fly by me
+h-fly_by_me/pressed	1.00	2.46s	seed 1	Fly By Me leads, but there is breath on that neck!	Fly By Me leads but there is breath on that neck
+h-fly_by_me/rail	1.00	3.18s	seed 1	Fly By Me is on the rail, taking the shortest way.	Fly By Me is on the rail taking the shortest way
+h-fly_by_me/second	1.00	1.75s	seed 1	Fly By Me sits in second.	Fly By Me sits in second
+h-fly_by_me/second_up	0.90	1.93s	seed 1	Fly By Me moves up into second!	Fly By Me moves up into second
+h-fly_by_me/second~1	1.00	2.39s	seed 1	Fly By Me holds second place.	Fly By Me holds second place
+h-fly_by_me/second~2	1.00	3.24s	seed 1	Fly By Me, like a shadow, right behind the leader.	Fly by me like a shadow right behind the leader
+h-fly_by_me/shelter	1.00	2.61s	seed 1	Fly By Me is tucked in behind, saving breath.	Fly By Me is tucked in behind saving breath
+h-fly_by_me/spent	1.00	2.97s	seed 1	Fly By Me went too soon, and is short of breath!	Fly By Me went too soon and is short of breath
+h-fly_by_me/storms	1.00	1.61s	seed 1	Fly By Me hits the front!	Fly By Me hits the front
+h-fly_by_me/stumbles	1.00	1.95s	seed 1	Fly By Me stumbled at the start!	Fly By Me stumbled at the start
+h-fly_by_me/takes	0.86	1.86s	seed 1	Fly By Me takes the lead!	Fly By Me takes the lead
+h-fly_by_me/takes~1	0.92	3.34s	seed 1	A new leader! Fly By Me is in front!	A new leader, Fly By Me, is in front!
+h-fly_by_me/takes~2	1.00	2.15s	seed 1	And Fly By Me takes command!	and Fly By Me takes command.
+h-fly_by_me/third	1.00	1.39s	seed 1	Fly By Me is third.	Fly By Me is third
+h-fly_by_me/third_up	0.99	2.18s	seed 1	Fly By Me moves up into third!	Fly By Me moves up into third
+h-fly_by_me/third~1	1.00	2.12s	seed 1	Fly By Me waits in third.	Fly By Me waits in third
+h-fly_by_me/turns_first	1.00	2.27s	seed 1	Fly By Me leads them into the straight!	Fly By Me leads them into the straight
+h-fly_by_me/whip	1.00	3.04s	seed 1	Fly By Me answers the whip, and flies!	Fly By Me answers the whip and flies
+h-fly_by_me/wide	1.00	2.97s	seed 1	Fly By Me is out wide, covering extra ground.	Fly By Me is out wide covering extra ground
+h-fly_by_me/wins	1.00	2.56s	seed 1	Fly By Me wins it! Fly By Me!	Fly By Me wins it fly by me
+h-fly_by_me/wins~1	1.00	2.87s	seed 1	And it is Fly By Me! The race is won!	And it is Fly By Me. The race is won!
+h-fly_by_me/wins~2	0.84	3.31s	seed 1	Fly By Me! Fly By Me! First to the line!	Fly By Me! Fly By Me! First to the line!
+h-fly_by_me/won	0.69	2.72s	seed 1	The winner is Fly By Me!	The winner is Fly By Me
+h-fly_by_me/won~1	1.00	2.40s	seed 1	Your winner today, Fly By Me!	Your winner today, Fly By Me
+h-grand_ekinoks/alone	1.00	3.32s	seed 1	Grand Ekinoks is flying! Nobody can catch up!	Grand Ekinoks is flying nobody can catch up
+h-grand_ekinoks/ask	1.00	1.92s	seed 2	Is it Grand Ekinoks?	Is it Grand Ekinoks?
+h-grand_ekinoks/back	1.00	3.20s	seed 1	Grand Ekinoks is further back, in no hurry.	Grand Ekinoks is further back in no hurry
+h-grand_ekinoks/back~1	1.00	3.39s	seed 1	Grand Ekinoks is biding its time at the back.	Grand Ekinoks is biding its time at the back
+h-grand_ekinoks/boxed	1.00	3.04s	seed 1	Grand Ekinoks is boxed in, looking for room.	Grand Ekinoks is boxed in looking for room
+h-grand_ekinoks/clear	1.00	2.05s	seed 1	Grand Ekinoks is drawing clear!	Grand Ekinoks is drawing clear
+h-grand_ekinoks/comes	1.00	3.75s	seed 1	Here comes Grand Ekinoks! Here comes Grand Ekinoks!	Here comes Grand Ekinoks  Here comes Grand Ekinoks
+h-grand_ekinoks/comes~1	1.00	2.72s	seed 1	Grand Ekinoks is coming like a storm!	Grand Ekinoks is coming like a storm
+h-grand_ekinoks/comes~2	1.00	4.19s	seed 1	And Grand Ekinoks! Grand Ekinoks is getting there!	And Grand Ekinoks  Grand Ekinoks is getting there
+h-grand_ekinoks/danger	1.00	3.84s	seed 1	Grand Ekinoks has crept closer. Keep an eye on this one!	Grand Ekinoks has crept closer. Keep an eye on this one
+h-grand_ekinoks/digs_in	1.00	3.70s	seed 1	Grand Ekinoks finds more! Refuses to be beaten!	Grand Ekinoks finds more refuses to be beaten
+h-grand_ekinoks/easy	0.98	4.07s	seed 1	Grand Ekinoks leads, and does it easily, on a loose rein.	Grand Ekinoks leads and does it easily on a loose rain
+h-grand_ekinoks/fades	1.00	3.34s	seed 1	Grand Ekinoks is tiring, and dropping back!	Grand Ekinoks is tiring and dropping back
+h-grand_ekinoks/fourth	1.00	1.82s	seed 1	Grand Ekinoks follows them.	Grand Ekinoks follows them
+h-grand_ekinoks/gains	1.00	3.88s	seed 1	Grand Ekinoks is closing on the leader, stride by stride!	Grand Ekinoks is closing on the leader stride by stride
+h-grand_ekinoks/holds	1.00	3.34s	seed 1	Grand Ekinoks is holding on! Will not give in!	Grand Ekinoks is holding on will not give in
+h-grand_ekinoks/holds~1	1.00	2.50s	seed 1	Grand Ekinoks will not give up that place!	Grand Ekinoks will not give up that place
+h-grand_ekinoks/inside	1.00	2.88s	seed 1	Grand Ekinoks squeezes through on the inside!	Grand Ekinoks squeezes through on the inside
+h-grand_ekinoks/last_furlong	1.00	3.12s	seed 1	Grand Ekinoks in front, two hundred to go!	Grand Ekinoks in front 200 to go
+h-grand_ekinoks/lead	1.00	1.86s	seed 1	Grand Ekinoks leads the way.	Grand Ekinoks leads the way
+h-grand_ekinoks/lead~1	1.00	2.64s	seed 1	Grand Ekinoks heads them, towing the field.	Grand Ekinoks heads them towing the field
+h-grand_ekinoks/lead~2	1.00	2.70s	seed 1	Right now the lead belongs to Grand Ekinoks.	Right now, the lead belongs to Grand Ekinoks
+h-grand_ekinoks/meet	1.00	1.76s	seed 2	This is Grand Ekinoks!	This is Grand Ekinoks
+h-grand_ekinoks/meet~1	1.00	2.28s	seed 1	Next up, Grand Ekinoks.	Next up, Grand Ekinoks
+h-grand_ekinoks/meet~2	1.00	2.08s	seed 1	And here is Grand Ekinoks!	And here is Grand Ekinoks
+h-grand_ekinoks/moves	1.00	1.91s	seed 1	Grand Ekinoks makes a move!	Grand Ekinoks makes a move
+h-grand_ekinoks/moves~1	1.00	2.06s	seed 1	Grand Ekinoks shifts up a gear!	Grand Ekinoks shifts up a gear
+h-grand_ekinoks/moves~2	1.00	2.72s	seed 1	Look, look! Grand Ekinoks is on the move!	Look look Grand Ekinoks is on the move
+h-grand_ekinoks/or	1.00	1.76s	seed 1	Or is it Grand Ekinoks?	Or is it Grand Ekinoks?
+h-grand_ekinoks/outside	1.00	2.46s	seed 1	Grand Ekinoks, down the outside!	Grand Ekinoks down the outside
+h-grand_ekinoks/outside~1	1.00	2.97s	seed 1	Grand Ekinoks comes flying wide on the outside!	Grand Ekinoks comes flying wide on the outside
+h-grand_ekinoks/pace	1.00	2.32s	seed 1	Grand Ekinoks is setting the pace.	Grand Ekinoks is setting the pace
+h-grand_ekinoks/patient	1.00	3.22s	seed 1	Grand Ekinoks is patient, keeping the move for later.	Grand Ekinoks is patient keeping the move for later
+h-grand_ekinoks/place2	1.00	2.83s	seed 2	In second, Grand Ekinoks.	In second, Grand Ekinoks
+h-grand_ekinoks/place3	1.00	2.31s	seed 1	In third, Grand Ekinoks.	in third Grand Ekinoks
+h-grand_ekinoks/place4	1.00	2.14s	seed 1	And in fourth, Grand Ekinoks.	And in fourth, Grand Ekinoks
+h-grand_ekinoks/pressed	1.00	3.16s	seed 1	Grand Ekinoks leads, but there is breath on that neck!	Grand Ekinoks leads, but there is breath on that neck
+h-grand_ekinoks/rail	1.00	3.47s	seed 1	Grand Ekinoks is on the rail, taking the shortest way.	Grand Ekinoks is on the rail taking the shortest way
+h-grand_ekinoks/second	0.98	1.86s	seed 1	Grand Ekinoks sits in second.	Grand Ekinoks, it's in second
+h-grand_ekinoks/second_up	1.00	2.27s	seed 1	Grand Ekinoks moves up into second!	Grand Ekinoks moves up into second
+h-grand_ekinoks/second~1	0.98	2.40s	seed 1	Grand Ekinoks holds second place.	Grand Ekinoks hold second place
+h-grand_ekinoks/second~2	1.00	3.42s	seed 1	Grand Ekinoks, like a shadow, right behind the leader.	Grand Ekinoks like a shadow right behind the leader
+h-grand_ekinoks/shelter	1.00	3.16s	seed 1	Grand Ekinoks is tucked in behind, saving breath.	Grand Ekinoks is tucked in behind saving breath
+h-grand_ekinoks/spent	1.00	3.16s	seed 1	Grand Ekinoks went too soon, and is short of breath!	Grand Ekinoks went too soon and is short of breath
+h-grand_ekinoks/storms	1.00	2.08s	seed 1	Grand Ekinoks hits the front!	Grand Ekinoks hits the front
+h-grand_ekinoks/stumbles	1.00	2.10s	seed 1	Grand Ekinoks stumbled at the start!	Grand Ekinoks stumbled at the start
+h-grand_ekinoks/takes	1.00	1.99s	seed 1	Grand Ekinoks takes the lead!	Grand Ekinoks takes the lead
+h-grand_ekinoks/takes~1	1.00	3.40s	seed 1	A new leader! Grand Ekinoks is in front!	A new leader!  Grand Ekinoks is in front!
+h-grand_ekinoks/takes~2	1.00	2.25s	seed 1	And Grand Ekinoks takes command!	And Grand Ekinoks takes command
+h-grand_ekinoks/third	1.00	2.05s	seed 2	Grand Ekinoks is third.	Grand Ekinoks is third.
+h-grand_ekinoks/third_up	1.00	2.46s	seed 1	Grand Ekinoks moves up into third!	Grand Ekinoks moves up into third
+h-grand_ekinoks/third~1	1.00	2.14s	seed 1	Grand Ekinoks waits in third.	Grand Ekinoks waits in third
+h-grand_ekinoks/turns_first	1.00	2.31s	seed 1	Grand Ekinoks leads them into the straight!	Grand Ekinoks leads them into the straight
+h-grand_ekinoks/whip	1.00	3.59s	seed 1	Grand Ekinoks answers the whip, and flies!	Grand Ekinoks answers the whip and flies
+h-grand_ekinoks/wide	1.00	3.20s	seed 1	Grand Ekinoks is out wide, covering extra ground.	Grand Ekinoks is out wide covering extra ground
+h-grand_ekinoks/wins	1.00	3.67s	seed 1	Grand Ekinoks wins it! Grand Ekinoks!	Grand Ekinoks wins it Grand Ekinoks
+h-grand_ekinoks/wins~1	1.00	3.22s	seed 1	And it is Grand Ekinoks! The race is won!	And it is Grand Ekinoks. The race is won.
+h-grand_ekinoks/wins~2	1.00	3.20s	seed 1	Grand Ekinoks! Grand Ekinoks! First to the line!	Grand Ekinoks Grand Ekinoks first to the line
+h-grand_ekinoks/won	1.00	2.20s	seed 3	The winner is Grand Ekinoks!	The winner is Grand Ekinoks
+h-grand_ekinoks/won~1	1.00	2.14s	seed 1	Your winner today, Grand Ekinoks!	Your winner today Grand Ekinoks
 h-h-131-zl-131-batur/alone	1.00	2.74s	seed 1	Hızlıbatur is flying! Nobody can catch up!	Hızlıbatur is flying! Nobody can catch up!
 h-h-131-zl-131-batur/ask	1.00	1.08s	seed 2	Is it Hızlıbatur?	Is it Hızlıbatur?
 h-h-131-zl-131-batur/back	1.00	2.75s	seed 3	Hızlıbatur is further back, in no hurry.	Hızlıbatur is further back in No Hurry
@@ -298,6 +718,66 @@ h-h-131-zl-131-batur/wins~1	1.00	3.16s	seed 1	And it is Hızlıbatur! The race i
 h-h-131-zl-131-batur/wins~2	1.00	4.75s	seed 1	Hızlıbatur! Hızlıbatur! First to the line!	Hızlıbatur! Hızlıbatur! First to the line!
 h-h-131-zl-131-batur/won	0.99	2.14s	seed 7	The winner is Hızlıbatur!	The winner is Hızlıbatur
 h-h-131-zl-131-batur/won~1	1.00	1.76s	seed 1	Your winner today, Hızlıbatur!	Your winner today, Hızlıbatur
+h-hasafet/alone	1.00	3.24s	seed 1	Hasafet is flying! Nobody can catch up!	Hasafet is flying nobody can catch up
+h-hasafet/ask	1.00	1.54s	seed 2	Is it Hasafet?	Is it Hasafet?
+h-hasafet/back	1.00	3.26s	seed 2	Hasafet is further back, in no hurry.	Hasafet is further back in no hurry.
+h-hasafet/back~1	1.00	2.83s	seed 2	Hasafet is biding its time at the back.	Hasafet is biding its time at the back.
+h-hasafet/boxed	1.00	2.30s	seed 2	Hasafet is boxed in, looking for room.	Hasafet is boxed in looking for room.
+h-hasafet/clear	1.00	1.80s	seed 2	Hasafet is drawing clear!	Hasafet is drawing clear
+h-hasafet/comes	0.97	2.97s	seed 1	Here comes Hasafet! Here comes Hasafet!	Here comes Asafet. Here comes Asafet
+h-hasafet/comes~1	1.00	2.40s	seed 1	Hasafet is coming like a storm!	Hasafet is coming like a storm.
+h-hasafet/comes~2	1.00	2.40s	seed 1	And Hasafet! Hasafet is getting there!	And Hasafet. Hasafet is getting there.
+h-hasafet/danger	1.00	2.77s	seed 1	Hasafet has crept closer. Keep an eye on this one!	Hasafet has crept closer. Keep an eye on this one
+h-hasafet/digs_in	1.00	3.54s	seed 1	Hasafet finds more! Refuses to be beaten!	Hasafet finds more. Refuses to be beaten.
+h-hasafet/easy	0.97	3.26s	seed 2	Hasafet leads, and does it easily, on a loose rein.	Hasafet leads and does it easily on a loose rain.
+h-hasafet/fades	1.00	2.97s	seed 1	Hasafet is tiring, and dropping back!	Hasafet is tiring and dropping back
+h-hasafet/fourth	1.00	1.76s	seed 2	Hasafet follows them.	Hasafet follows them.
+h-hasafet/gains	1.00	3.34s	seed 1	Hasafet is closing on the leader, stride by stride!	Hasafet is closing on the leader stride by stride
+h-hasafet/holds	1.00	3.20s	seed 1	Hasafet is holding on! Will not give in!	Hasafet is holding on will not give in
+h-hasafet/holds~1	1.00	2.86s	seed 1	Hasafet will not give up that place!	Hasafet will not give up that place
+h-hasafet/inside	1.00	2.96s	seed 1	Hasafet squeezes through on the inside!	Hasafet squeezes through on the inside
+h-hasafet/last_furlong	1.00	2.96s	seed 1	Hasafet in front, two hundred to go!	Hasafet in front 200 to go
+h-hasafet/lead	1.00	1.92s	seed 2	Hasafet leads the way.	Hasafet leads the way.
+h-hasafet/lead~1	1.00	2.56s	seed 1	Hasafet heads them, towing the field.	Hasafet heads them towing the field
+h-hasafet/lead~2	1.00	2.15s	seed 1	Right now the lead belongs to Hasafet.	Right now the lead belongs to Hasafet
+h-hasafet/meet	1.00	1.76s	seed 2	This is Hasafet!	This is Hasafet
+h-hasafet/meet~1	1.00	1.63s	seed 1	Next up, Hasafet.	Next up, Hasafet
+h-hasafet/meet~2	1.00	1.86s	seed 1	And here is Hasafet!	And here is Hasafet
+h-hasafet/moves	1.00	2.14s	seed 2	Hasafet makes a move!	Hasafet makes a move
+h-hasafet/moves~1	0.84	2.31s	seed 1	Hasafet shifts up a gear!	Hasafet shifts up a gear
+h-hasafet/moves~2	1.00	2.46s	seed 1	Look, look! Hasafet is on the move!	Look look hasafet is on the move
+h-hasafet/or	1.00	1.39s	seed 1	Or is it Hasafet?	Or is it Hasafet
+h-hasafet/outside	1.00	2.10s	seed 1	Hasafet, down the outside!	Hasafet down the outside
+h-hasafet/outside~1	1.00	2.97s	seed 1	Hasafet comes flying wide on the outside!	Hasafet comes flying wide on the outside
+h-hasafet/pace	1.00	2.24s	seed 2	Hasafet is setting the pace.	Hasafet is setting the pace.
+h-hasafet/patient	1.00	3.48s	seed 2	Hasafet is patient, keeping the move for later.	Hasafet is patient, keeping the move for later.
+h-hasafet/place2	1.00	1.80s	seed 2	In second, Hasafet.	In second, Hasafet
+h-hasafet/place3	0.87	1.74s	seed 1	In third, Hasafet.	In 3rd, Hasafet
+h-hasafet/place4	1.00	1.74s	seed 1	And in fourth, Hasafet.	And in fourth, Hasafet
+h-hasafet/pressed	0.96	3.15s	seed 1	Hasafet leads, but there is breath on that neck!	Hasafet leads, but there is breath on that neck.
+h-hasafet/rail	1.00	2.83s	seed 2	Hasafet is on the rail, taking the shortest way.	Hasafet is on the rail, taking the shortest way
+h-hasafet/second	1.00	2.30s	seed 2	Hasafet sits in second.	Hasafet sits in second.
+h-hasafet/second_up	0.96	1.97s	seed 1	Hasafet moves up into second!	Hasafet moves up into second
+h-hasafet/second~1	1.00	2.36s	seed 2	Hasafet holds second place.	Hasafet holds second place.
+h-hasafet/second~2	1.00	3.31s	seed 1	Hasafet, like a shadow, right behind the leader.	Hasafet like a shadow right behind the leader
+h-hasafet/shelter	1.00	2.29s	seed 1	Hasafet is tucked in behind, saving breath.	Hasafet is tucked in behind, saving breath.
+h-hasafet/spent	1.00	2.45s	seed 1	Hasafet went too soon, and is short of breath!	Hasafet went too soon and is short of breath.
+h-hasafet/storms	1.00	1.49s	seed 1	Hasafet hits the front!	Hasafet hits the front
+h-hasafet/stumbles	1.00	1.82s	seed 1	Hasafet stumbled at the start!	Hasafet stumbled at the start
+h-hasafet/takes	0.91	1.59s	seed 1	Hasafet takes the lead!	Hasafet takes the lead
+h-hasafet/takes~1	1.00	3.39s	seed 1	A new leader! Hasafet is in front!	A new leader. Hasafet is in front.
+h-hasafet/takes~2	1.00	2.10s	seed 1	And Hasafet takes command!	And hasafet takes command
+h-hasafet/third	1.00	1.75s	seed 2	Hasafet is third.	Hasafet is third
+h-hasafet/third_up	0.82	2.32s	seed 1	Hasafet moves up into third!	Hasafet moves up into third
+h-hasafet/third~1	1.00	2.24s	seed 2	Hasafet waits in third.	Hasafet waits in third.
+h-hasafet/turns_first	0.97	2.46s	seed 1	Hasafet leads them into the straight!	Hasafet leads them into the strait
+h-hasafet/whip	1.00	3.16s	seed 1	Hasafet answers the whip, and flies!	Hasafet answers the whip and flies
+h-hasafet/wide	1.00	3.10s	seed 2	Hasafet is out wide, covering extra ground.	Hasafet is out wide covering extra ground
+h-hasafet/wins	1.00	2.00s	seed 1	Hasafet wins it! Hasafet!	Hasafet wins it. Hasafet
+h-hasafet/wins~1	1.00	2.56s	seed 1	And it is Hasafet! The race is won!	And it is Hasafet. The race is won.
+h-hasafet/wins~2	1.00	3.17s	seed 1	Hasafet! Hasafet! First to the line!	Hasafet! Hasafet! First to the line!
+h-hasafet/won	0.92	1.64s	seed 1	The winner is Hasafet!	The winner is Hasafet
+h-hasafet/won~1	1.00	1.82s	seed 1	Your winner today, Hasafet!	Your winner today, Hasafet
 h-kafkasl-131-/alone	1.00	2.73s	seed 1	Kafkaslı is flying! Nobody can catch up!	Kafkaslı is flying nobody can catch up
 h-kafkasl-131-/ask	1.00	1.60s	seed 1	Is it Kafkaslı?	Is it Kafkaslı
 h-kafkasl-131-/back	1.00	2.56s	seed 1	Kafkaslı is further back, in no hurry.	Kafkaslı is further back in no hurry.
@@ -418,6 +898,66 @@ h-karayel/wins~1	0.88	2.72s	seed 1	And it is Karayel! The race is won!	And it is
 h-karayel/wins~2	0.96	3.15s	seed 1	Karayel! Karayel! First to the line!	Karayel Karayel first of the line
 h-karayel/won	1.00	2.69s	seed 3	The winner is Karayel!	The winner is Karayel
 h-karayel/won~1	1.00	1.64s	seed 1	Your winner today, Karayel!	Your winner today, Karayel
+h-karde-15f-can/alone	1.00	2.67s	seed 1	Kardeşcan is flying! Nobody can catch up!	Kardeşcan is flying. Nobody can catch up.
+h-karde-15f-can/ask	0.81	1.38s	seed 2	Is it Kardeşcan?	Is it Kardashian
+h-karde-15f-can/back	1.00	2.31s	seed 1	Kardeşcan is further back, in no hurry.	Kardeşcan is further back in no hurry
+h-karde-15f-can/back~1	0.97	2.30s	seed 1	Kardeşcan is biding its time at the back.	Kardeşcan is biting its time at the back.
+h-karde-15f-can/boxed	1.00	2.15s	seed 1	Kardeşcan is boxed in, looking for room.	Kardeşcan is boxed in looking for room.
+h-karde-15f-can/clear	1.00	2.49s	seed 2	Kardeşcan is drawing clear!	Kardeşcan is drawing clear.
+h-karde-15f-can/comes	0.84	2.78s	seed 1	Here comes Kardeşcan! Here comes Kardeşcan!	Here comes Kardesh John! Here comes Kardesh John!
+h-karde-15f-can/comes~1	1.00	1.98s	seed 1	Kardeşcan is coming like a storm!	Kardeşcan is coming like a storm
+h-karde-15f-can/comes~2	1.00	3.60s	seed 1	And Kardeşcan! Kardeşcan is getting there!	And Kardeşcan! Kardeşcan is getting there!
+h-karde-15f-can/danger	1.00	3.34s	seed 3	Kardeşcan has crept closer. Keep an eye on this one!	Kardeşcan has crept closer keep an eye on this one
+h-karde-15f-can/digs_in	1.00	3.96s	seed 2	Kardeşcan finds more! Refuses to be beaten!	Kardeşcan finds more refuses to be beaten
+h-karde-15f-can/easy	0.94	3.34s	seed 1	Kardeşcan leads, and does it easily, on a loose rein.	Kardeşcan leads and does it easily on a loose range
+h-karde-15f-can/fades	1.00	2.32s	seed 1	Kardeşcan is tiring, and dropping back!	Kardeşcan is tiring and dropping back
+h-karde-15f-can/fourth	1.00	1.32s	seed 1	Kardeşcan follows them.	Kardeşcan follows them
+h-karde-15f-can/gains	1.00	3.35s	seed 1	Kardeşcan is closing on the leader, stride by stride!	Kardeşcan is closing on the leader stride by stride
+h-karde-15f-can/holds	1.00	2.72s	seed 1	Kardeşcan is holding on! Will not give in!	Kardeşcan is holding on will not give in
+h-karde-15f-can/holds~1	1.00	2.34s	seed 1	Kardeşcan will not give up that place!	Kardeşcan will not give up that place
+h-karde-15f-can/inside	1.00	2.24s	seed 1	Kardeşcan squeezes through on the inside!	Kardeşcan squeezes through on the inside
+h-karde-15f-can/last_furlong	0.90	2.27s	seed 1	Kardeşcan in front, two hundred to go!	Kardesh John in front 200 to go
+h-karde-15f-can/lead	1.00	1.39s	seed 1	Kardeşcan leads the way.	Kardeşcan leads the way
+h-karde-15f-can/lead~1	1.00	2.47s	seed 3	Kardeşcan heads them, towing the field.	Kardeşcan heads them towing the field.
+h-karde-15f-can/lead~2	1.00	2.42s	seed 1	Right now the lead belongs to Kardeşcan.	Right now the lead belongs to Kardeşcan
+h-karde-15f-can/meet	0.81	1.74s	seed 3	This is Kardeşcan!	This is Kardesh John
+h-karde-15f-can/meet~1	0.98	1.54s	seed 2	Next up, Kardeşcan.	Next up, Kardeşcan
+h-karde-15f-can/meet~2	0.89	2.24s	seed 4	And here is Kardeşcan!	And here is Kardasjan
+h-karde-15f-can/moves	0.97	1.57s	seed 1	Kardeşcan makes a move!	Kardeşan makes a move
+h-karde-15f-can/moves~1	0.99	1.85s	seed 1	Kardeşcan shifts up a gear!	Kardeşcan shifts up a gear
+h-karde-15f-can/moves~2	0.90	2.47s	seed 1	Look, look! Kardeşcan is on the move!	Look look Kardesh John is on the move
+h-karde-15f-can/or	1.00	1.73s	seed 1	Or is it Kardeşcan?	Or is it Kardeşcan
+h-karde-15f-can/outside	1.00	2.00s	seed 1	Kardeşcan, down the outside!	Kardeşcan down the outside
+h-karde-15f-can/outside~1	1.00	2.57s	seed 1	Kardeşcan comes flying wide on the outside!	Kardeşcan comes flying wide on the outside.
+h-karde-15f-can/pace	1.00	1.89s	seed 1	Kardeşcan is setting the pace.	Kardeşcan is setting the pace
+h-karde-15f-can/patient	1.00	2.84s	seed 1	Kardeşcan is patient, keeping the move for later.	Kardeşcan is patient keeping the move for later
+h-karde-15f-can/place2	0.83	1.38s	seed 2	In second, Kardeşcan.	In second, Kardesh John
+h-karde-15f-can/place3	0.82	1.73s	seed 1	In third, Kardeşcan.	In third, Kardesh John
+h-karde-15f-can/place4	0.95	1.68s	seed 1	And in fourth, Kardeşcan.	And in forth, Kardeşan
+h-karde-15f-can/pressed	1.00	2.47s	seed 1	Kardeşcan leads, but there is breath on that neck!	Kardeşcan leads but there is breath on that neck
+h-karde-15f-can/rail	1.00	3.27s	seed 1	Kardeşcan is on the rail, taking the shortest way.	Kardeşcan is on the rail taking the shortest way
+h-karde-15f-can/second	1.00	1.56s	seed 1	Kardeşcan sits in second.	Kardeşcan sits in second
+h-karde-15f-can/second_up	1.00	2.62s	seed 2	Kardeşcan moves up into second!	Kardeşcan moves up into second.
+h-karde-15f-can/second~1	1.00	1.82s	seed 1	Kardeşcan holds second place.	Kardeşcan holds second place
+h-karde-15f-can/second~2	1.00	3.35s	seed 1	Kardeşcan, like a shadow, right behind the leader.	Kardeşcan like a shadow right behind the leader
+h-karde-15f-can/shelter	1.00	2.36s	seed 1	Kardeşcan is tucked in behind, saving breath.	Kardeşcan is tucked in behind saving breath
+h-karde-15f-can/spent	1.00	2.82s	seed 1	Kardeşcan went too soon, and is short of breath!	Kardeşcan went too soon and is short of breath
+h-karde-15f-can/storms	1.00	2.08s	seed 2	Kardeşcan hits the front!	Kardeşcan hits the front
+h-karde-15f-can/stumbles	0.98	1.82s	seed 1	Kardeşcan stumbled at the start!	Kardeşcan stumble at the start
+h-karde-15f-can/takes	0.98	1.43s	seed 1	Kardeşcan takes the lead!	Kardeşan takes the lead
+h-karde-15f-can/takes~1	1.00	3.00s	seed 1	A new leader! Kardeşcan is in front!	A new leader, Kardeşcan is in front.
+h-karde-15f-can/takes~2	0.88	2.31s	seed 1	And Kardeşcan takes command!	And Kardesh John takes command
+h-karde-15f-can/third	1.00	1.39s	seed 1	Kardeşcan is third.	Kardeşcan is third
+h-karde-15f-can/third_up	0.88	1.97s	seed 1	Kardeşcan moves up into third!	Kardashian moves up into third
+h-karde-15f-can/third~1	0.82	1.86s	seed 2	Kardeşcan waits in third.	KARDES JOHN WAITS AND THIRD
+h-karde-15f-can/turns_first	1.00	1.83s	seed 1	Kardeşcan leads them into the straight!	Kardeşcan leads them into the straight.
+h-karde-15f-can/whip	1.00	2.97s	seed 1	Kardeşcan answers the whip, and flies!	Kardeşcan answers the whip and flies
+h-karde-15f-can/wide	1.00	3.16s	seed 1	Kardeşcan is out wide, covering extra ground.	Kardeşcan is out wide covering extra ground
+h-karde-15f-can/wins	0.96	2.15s	seed 1	Kardeşcan wins it! Kardeşcan!	Kardeşan wins it! Kardeşan!
+h-karde-15f-can/wins~1	0.90	2.86s	seed 1	And it is Kardeşcan! The race is won!	And it is Kardesh John. The race is won.
+h-karde-15f-can/wins~2	1.00	3.04s	seed 1	Kardeşcan! Kardeşcan! First to the line!	Kardeşcan, Kardeşcan, first to the line
+h-karde-15f-can/won	0.91	1.92s	seed 3	The winner is Kardeşcan!	The winner is Kardeşcan
+h-karde-15f-can/won~1	0.88	1.82s	seed 1	Your winner today, Kardeşcan!	Your winner today, Kardesh John
 h-long_runner/alone	1.00	2.46s	seed 1	Long Runner is flying! Nobody can catch up!	Long Runner is flying nobody can catch up
 h-long_runner/ask	1.00	1.54s	seed 2	Is it Long Runner?	Is it Long Runner?
 h-long_runner/back	1.00	1.86s	seed 1	Long Runner is further back, in no hurry.	Long Runner is further back in no hurry
@@ -538,6 +1078,66 @@ h-piano_sonata/wins~1	1.00	3.20s	seed 1	And it is Piano Sonata! The race is won!
 h-piano_sonata/wins~2	1.00	2.97s	seed 1	Piano Sonata! Piano Sonata! First to the line!	Piano Sonata. Piano Sonata. First to the line.
 h-piano_sonata/won	1.00	2.13s	seed 1	The winner is Piano Sonata!	The winner is Piano Sonata
 h-piano_sonata/won~1	1.00	2.40s	seed 1	Your winner today, Piano Sonata!	Your winner today Piano Sonata
+h-powerman/alone	1.00	2.60s	seed 1	Powerman is flying! Nobody can catch up!	Powerman is flying. Nobody can catch up.
+h-powerman/ask	1.00	1.33s	seed 2	Is it Powerman?	Is it Powerman?
+h-powerman/back	1.00	2.27s	seed 1	Powerman is further back, in no hurry.	Powerman is further back in no hurry.
+h-powerman/back~1	1.00	2.04s	seed 1	Powerman is biding its time at the back.	Powerman is biding its time at the back.
+h-powerman/boxed	1.00	2.08s	seed 1	Powerman is boxed in, looking for room.	Powerman is boxed in looking for room.
+h-powerman/clear	0.81	2.02s	seed 2	Powerman is drawing clear!	Powerman is drawing clear
+h-powerman/comes	1.00	3.00s	seed 1	Here comes Powerman! Here comes Powerman!	Here comes Powerman! Here comes Powerman!
+h-powerman/comes~1	1.00	2.03s	seed 1	Powerman is coming like a storm!	Powerman is coming like a storm
+h-powerman/comes~2	1.00	2.97s	seed 1	And Powerman! Powerman is getting there!	And Powerman! Powerman is getting there!
+h-powerman/danger	0.96	3.27s	seed 1	Powerman has crept closer. Keep an eye on this one!	Powerman is crept closer. Keep an eye on this one.
+h-powerman/digs_in	1.00	3.02s	seed 1	Powerman finds more! Refuses to be beaten!	Powerman finds more. Refuses to be beaten.
+h-powerman/easy	0.94	3.48s	seed 1	Powerman leads, and does it easily, on a loose rein.	Powerman leads, and does it easily on a loose range.
+h-powerman/fades	1.00	2.00s	seed 1	Powerman is tiring, and dropping back!	Powerman is tiring and dropping back
+h-powerman/fourth	1.00	1.71s	seed 1	Powerman follows them.	Powerman follows them.
+h-powerman/gains	1.00	3.04s	seed 1	Powerman is closing on the leader, stride by stride!	Powerman is closing on the leader stride by stride
+h-powerman/holds	1.00	2.32s	seed 1	Powerman is holding on! Will not give in!	Powerman is holding on, will not give in!
+h-powerman/holds~1	1.00	2.70s	seed 1	Powerman will not give up that place!	Powerman will not give up that place.
+h-powerman/inside	1.00	2.37s	seed 1	Powerman squeezes through on the inside!	Powerman squeezes through on the inside
+h-powerman/last_furlong	1.00	2.10s	seed 1	Powerman in front, two hundred to go!	Powerman in front 200 to go
+h-powerman/lead	1.00	1.59s	seed 1	Powerman leads the way.	Powerman leads the way.
+h-powerman/lead~1	1.00	1.87s	seed 1	Powerman heads them, towing the field.	Powerman heads them towing the field
+h-powerman/lead~2	1.00	2.15s	seed 1	Right now the lead belongs to Powerman.	Right now, the lead belongs to Powerman
+h-powerman/meet	1.00	1.82s	seed 4	This is Powerman!	This is Powerman
+h-powerman/meet~1	1.00	1.64s	seed 1	Next up, Powerman.	Next up, Powerman
+h-powerman/meet~2	0.87	1.44s	seed 1	And here is Powerman!	And here is Powerman
+h-powerman/moves	0.85	1.63s	seed 1	Powerman makes a move!	Powerman makes a move
+h-powerman/moves~1	0.83	2.10s	seed 1	Powerman shifts up a gear!	Powerman ships up a gear
+h-powerman/moves~2	1.00	2.24s	seed 1	Look, look! Powerman is on the move!	Look! Look! Powerman is on the move!
+h-powerman/or	1.00	1.58s	seed 1	Or is it Powerman?	Or is it Powerman?
+h-powerman/outside	1.00	2.14s	seed 1	Powerman, down the outside!	Powerman down the outside.
+h-powerman/outside~1	1.00	2.54s	seed 1	Powerman comes flying wide on the outside!	Powerman comes flying wide on the outside.
+h-powerman/pace	1.00	1.47s	seed 1	Powerman is setting the pace.	Powerman is setting the pace
+h-powerman/patient	1.00	2.43s	seed 1	Powerman is patient, keeping the move for later.	Powerman is patient, keeping the move for later.
+h-powerman/place2	1.00	1.89s	seed 1	In second, Powerman.	In Second, Powerman
+h-powerman/place3	1.00	1.65s	seed 1	In third, Powerman.	In third, Powerman
+h-powerman/place4	0.97	1.50s	seed 1	And in fourth, Powerman.	And in forth, Powerman
+h-powerman/pressed	1.00	2.56s	seed 1	Powerman leads, but there is breath on that neck!	Powerman leads, but there is breath on that neck.
+h-powerman/rail	1.00	2.84s	seed 1	Powerman is on the rail, taking the shortest way.	Powerman is on the rail taking the shortest way
+h-powerman/second	1.00	2.27s	seed 1	Powerman sits in second.	Powerman sits in second.
+h-powerman/second_up	0.94	2.08s	seed 3	Powerman moves up into second!	Powerman moves up in a second
+h-powerman/second~1	1.00	2.05s	seed 1	Powerman holds second place.	Powerman holds second place.
+h-powerman/second~2	1.00	3.35s	seed 1	Powerman, like a shadow, right behind the leader.	Powerman, like a shadow, right behind the leader.
+h-powerman/shelter	1.00	2.74s	seed 1	Powerman is tucked in behind, saving breath.	Powerman is tucked in behind saving breath
+h-powerman/spent	1.00	2.64s	seed 1	Powerman went too soon, and is short of breath!	Powerman went too soon and is short of breath.
+h-powerman/storms	1.00	1.40s	seed 1	Powerman hits the front!	Powerman hits the front
+h-powerman/stumbles	1.00	1.58s	seed 1	Powerman stumbled at the start!	Powerman stumbled at the start.
+h-powerman/takes	1.00	1.92s	seed 2	Powerman takes the lead!	Powerman takes the lead
+h-powerman/takes~1	1.00	3.16s	seed 1	A new leader! Powerman is in front!	A new leader. Powerman is in front.
+h-powerman/takes~2	1.00	1.56s	seed 1	And Powerman takes command!	and Powerman takes command
+h-powerman/third	1.00	1.17s	seed 1	Powerman is third.	Powerman is third
+h-powerman/third_up	1.00	1.82s	seed 1	Powerman moves up into third!	Powerman moves up into third
+h-powerman/third~1	1.00	1.68s	seed 1	Powerman waits in third.	Powerman waits in third.
+h-powerman/turns_first	0.97	2.72s	seed 1	Powerman leads them into the straight!	Powerman leads them into the strait.
+h-powerman/whip	1.00	2.80s	seed 1	Powerman answers the whip, and flies!	Powerman answers the whip and flies.
+h-powerman/wide	1.00	2.96s	seed 1	Powerman is out wide, covering extra ground.	Powerman is out wide covering extra ground.
+h-powerman/wins	1.00	2.14s	seed 1	Powerman wins it! Powerman!	Powerman wins it! Powerman!
+h-powerman/wins~1	1.00	2.77s	seed 1	And it is Powerman! The race is won!	And it is Powerman! The race is won!
+h-powerman/wins~2	0.97	3.20s	seed 1	Powerman! Powerman! First to the line!	Powerman! Powerman! First of the line!
+h-powerman/won	1.00	1.92s	seed 3	The winner is Powerman!	The winner is Powerman
+h-powerman/won~1	1.00	1.60s	seed 1	Your winner today, Powerman!	Your winner today, Powerman
 h-ribella/alone	1.00	2.72s	seed 1	Ribella is flying! Nobody can catch up!	Ribella is flying. Nobody can catch up.
 h-ribella/ask	1.00	1.44s	seed 1	Is it Ribella?	Is it Ribella?
 h-ribella/back	1.00	2.86s	seed 2	Ribella is further back, in no hurry.	Ribella is further back in no hurry.
@@ -658,6 +1258,126 @@ h-turbo/wins~1	0.99	2.87s	seed 1	And it is Turbo! The race is won!	And it is Tur
 h-turbo/wins~2	1.00	2.98s	seed 1	Turbo! Turbo! First to the line!	Turbo! Turbo! First to the line
 h-turbo/won	0.85	1.60s	seed 1	The winner is Turbo!	The winner is Turbo
 h-turbo/won~1	1.00	1.44s	seed 1	Your winner today, Turbo!	Your winner today, Turbo
+h-ulan_bator/alone	1.00	3.20s	seed 2	Ulan Bator is flying! Nobody can catch up!	Ulan Bator is flying! Nobody can catch up!
+h-ulan_bator/ask	1.00	2.08s	seed 1	Is it Ulan Bator?	Is it Ulan Bator?
+h-ulan_bator/back	1.00	2.75s	seed 1	Ulan Bator is further back, in no hurry.	Ulan Bator is further back in no hurry.
+h-ulan_bator/back~1	1.00	2.32s	seed 1	Ulan Bator is biding its time at the back.	Ulan Bator is biding its time at the back.
+h-ulan_bator/boxed	1.00	2.78s	seed 1	Ulan Bator is boxed in, looking for room.	Ulan Bator is boxed in looking for room
+h-ulan_bator/clear	1.00	1.72s	seed 3	Ulan Bator is drawing clear!	Ulan Bator is drawing clear
+h-ulan_bator/comes	1.00	4.11s	seed 1	Here comes Ulan Bator! Here comes Ulan Bator!	Here comes Ulan Bator  Here comes Ulan Bator
+h-ulan_bator/comes~1	1.00	2.24s	seed 1	Ulan Bator is coming like a storm!	Ulan Bator is coming like a storm
+h-ulan_bator/comes~2	1.00	3.99s	seed 1	And Ulan Bator! Ulan Bator is getting there!	And Ulan Bator  Ulan Bator is getting there
+h-ulan_bator/danger	1.00	3.25s	seed 1	Ulan Bator has crept closer. Keep an eye on this one!	Ulan Bator has crept closer. Keep an eye on this one.
+h-ulan_bator/digs_in	0.98	3.97s	seed 1	Ulan Bator finds more! Refuses to be beaten!	Ulan Bator finds more! Refuses to be beaten!
+h-ulan_bator/easy	0.98	3.16s	seed 1	Ulan Bator leads, and does it easily, on a loose rein.	Ulan Bator leads and does it easily on a loose rain.
+h-ulan_bator/fades	1.00	2.72s	seed 1	Ulan Bator is tiring, and dropping back!	Ulan Bator is tiring and dropping back
+h-ulan_bator/fourth	1.00	2.24s	seed 2	Ulan Bator follows them.	Ulan Bator follows them.
+h-ulan_bator/gains	1.00	3.63s	seed 1	Ulan Bator is closing on the leader, stride by stride!	Ulan Bator is closing on the leader stride by stride.
+h-ulan_bator/holds	1.00	3.44s	seed 1	Ulan Bator is holding on! Will not give in!	Ulan Bator is holding on. Will not give in.
+h-ulan_bator/holds~1	1.00	2.27s	seed 1	Ulan Bator will not give up that place!	Ulan Bator will not give up that place.
+h-ulan_bator/inside	1.00	2.72s	seed 1	Ulan Bator squeezes through on the inside!	Ulan Bator squeezes through on the inside
+h-ulan_bator/last_furlong	1.00	3.31s	seed 1	Ulan Bator in front, two hundred to go!	Ulan Bator in front, 200 to go!
+h-ulan_bator/lead	0.89	2.49s	seed 2	Ulan Bator leads the way.	Ulan Bator leads the way
+h-ulan_bator/lead~1	1.00	2.30s	seed 1	Ulan Bator heads them, towing the field.	Ulan Bator heads them, towing the field.
+h-ulan_bator/lead~2	1.00	2.74s	seed 1	Right now the lead belongs to Ulan Bator.	Right now the lead belongs to Ulan Bator
+h-ulan_bator/meet	1.00	1.76s	seed 2	This is Ulan Bator!	This is Ulan Bator
+h-ulan_bator/meet~1	0.99	2.03s	seed 2	Next up, Ulan Bator.	Next up, Ulan Bator
+h-ulan_bator/meet~2	1.00	2.62s	seed 2	And here is Ulan Bator!	And here is Ulan Bator
+h-ulan_bator/moves	1.00	1.64s	seed 1	Ulan Bator makes a move!	Ulan Bator makes a move.
+h-ulan_bator/moves~1	0.94	1.92s	seed 1	Ulan Bator shifts up a gear!	Ulan Bator shifts up a gear
+h-ulan_bator/moves~2	1.00	2.78s	seed 1	Look, look! Ulan Bator is on the move!	Look look Ulan Bator is on the move
+h-ulan_bator/or	1.00	2.14s	seed 1	Or is it Ulan Bator?	Or is it Ulan Bator
+h-ulan_bator/outside	1.00	2.02s	seed 1	Ulan Bator, down the outside!	Ulan Bator down the outside
+h-ulan_bator/outside~1	1.00	2.78s	seed 1	Ulan Bator comes flying wide on the outside!	Ulan Bator comes flying wide on the outside.
+h-ulan_bator/pace	1.00	1.92s	seed 1	Ulan Bator is setting the pace.	Ulan Bator is setting the pace
+h-ulan_bator/patient	1.00	2.84s	seed 1	Ulan Bator is patient, keeping the move for later.	Ulan Bator is patient, keeping the move for later.
+h-ulan_bator/place2	1.00	2.04s	seed 1	In second, Ulan Bator.	In second, Ulan Bator
+h-ulan_bator/place3	1.00	1.97s	seed 1	In third, Ulan Bator.	In third, Ulan Bator
+h-ulan_bator/place4	1.00	2.00s	seed 1	And in fourth, Ulan Bator.	and in fourth Ulan Bator
+h-ulan_bator/pressed	1.00	3.16s	seed 1	Ulan Bator leads, but there is breath on that neck!	Ulan Bator leads, but there is breath on that neck.
+h-ulan_bator/rail	1.00	2.74s	seed 1	Ulan Bator is on the rail, taking the shortest way.	Ulan Bator is on the rail taking the shortest way.
+h-ulan_bator/second	1.00	1.54s	seed 1	Ulan Bator sits in second.	Ulan Bator sits in second
+h-ulan_bator/second_up	1.00	1.91s	seed 1	Ulan Bator moves up into second!	Ulan Bator moves up into second
+h-ulan_bator/second~1	1.00	1.90s	seed 1	Ulan Bator holds second place.	Ulan Bator holds second place
+h-ulan_bator/second~2	1.00	3.16s	seed 1	Ulan Bator, like a shadow, right behind the leader.	Ulan Bator, like a shadow, right behind the leader.
+h-ulan_bator/shelter	1.00	2.69s	seed 1	Ulan Bator is tucked in behind, saving breath.	Ulan Bator is tucked in behind, saving breath.
+h-ulan_bator/spent	1.00	3.06s	seed 1	Ulan Bator went too soon, and is short of breath!	Ulan Bator went too soon and is short of breath
+h-ulan_bator/storms	1.00	2.26s	seed 1	Ulan Bator hits the front!	Ulan Bator hits the front
+h-ulan_bator/stumbles	1.00	1.89s	seed 1	Ulan Bator stumbled at the start!	Ulan Bator stumbled at the start
+h-ulan_bator/takes	1.00	1.56s	seed 1	Ulan Bator takes the lead!	Ulan Bator takes the lead
+h-ulan_bator/takes~1	1.00	3.20s	seed 1	A new leader! Ulan Bator is in front!	A new leader, Ulan Bator is in front.
+h-ulan_bator/takes~2	1.00	1.89s	seed 1	And Ulan Bator takes command!	And Ulan Bator takes command
+h-ulan_bator/third	1.00	1.60s	seed 1	Ulan Bator is third.	Ulan Bator is third
+h-ulan_bator/third_up	1.00	1.98s	seed 1	Ulan Bator moves up into third!	Ulan Bator moves up into third
+h-ulan_bator/third~1	1.00	1.86s	seed 1	Ulan Bator waits in third.	Ulan Bator waits in third
+h-ulan_bator/turns_first	0.97	1.92s	seed 1	Ulan Bator leads them into the straight!	Ulan Bator leads them into the strait
+h-ulan_bator/whip	1.00	3.16s	seed 1	Ulan Bator answers the whip, and flies!	Ulan Bator answers the whip and flies
+h-ulan_bator/wide	1.00	3.04s	seed 1	Ulan Bator is out wide, covering extra ground.	Ulan Bator is out wide covering extra ground
+h-ulan_bator/wins	1.00	2.30s	seed 1	Ulan Bator wins it! Ulan Bator!	Ulan Bator wins it! Ulan Bator
+h-ulan_bator/wins~1	1.00	3.17s	seed 1	And it is Ulan Bator! The race is won!	And it is Ulan Bator. The race is won.
+h-ulan_bator/wins~2	1.00	3.42s	seed 3	Ulan Bator! Ulan Bator! First to the line!	Ulan Bator! Ulan Bator! First to the line!
+h-ulan_bator/won	1.00	2.56s	seed 1	The winner is Ulan Bator!	The winner is Ulan Bator
+h-ulan_bator/won~1	1.00	2.08s	seed 1	Your winner today, Ulan Bator!	Your winner today, Ulan Bator
+h-y-131-lmaba-15f-ar/alone	1.00	4.07s	seed 1	Yılmabaşar is flying! Nobody can catch up!	Yılmabaşar is flying nobody can catch up
+h-y-131-lmaba-15f-ar/ask	1.00	1.08s	seed 2	Is it Yılmabaşar?	Is it Yılmabaşar?
+h-y-131-lmaba-15f-ar/back	1.00	3.10s	seed 2	Yılmabaşar is further back, in no hurry.	Yılmabaşar is further back in no hurry.
+h-y-131-lmaba-15f-ar/back~1	1.00	3.84s	seed 1	Yılmabaşar is biding its time at the back.	Yılmabaşar is biding its time at the back
+h-y-131-lmaba-15f-ar/boxed	1.00	2.88s	seed 1	Yılmabaşar is boxed in, looking for room.	Yılmabaşar is boxed in looking for room.
+h-y-131-lmaba-15f-ar/clear	1.00	2.08s	seed 1	Yılmabaşar is drawing clear!	Yılmabaşar is drawing clear
+h-y-131-lmaba-15f-ar/comes	1.00	3.48s	seed 1	Here comes Yılmabaşar! Here comes Yılmabaşar!	Here comes Yılmabaşar. Here comes Yılmabaşar.
+h-y-131-lmaba-15f-ar/comes~1	1.00	2.72s	seed 1	Yılmabaşar is coming like a storm!	Yılmabaşar is coming like a storm
+h-y-131-lmaba-15f-ar/comes~2	1.00	3.62s	seed 1	And Yılmabaşar! Yılmabaşar is getting there!	And Yılmabaşar. Yılmabaşar is getting there.
+h-y-131-lmaba-15f-ar/danger	0.93	2.88s	seed 1	Yılmabaşar has crept closer. Keep an eye on this one!	Yılmabaşar has crept closer. Keep an eye on this one.
+h-y-131-lmaba-15f-ar/digs_in	1.00	3.27s	seed 2	Yılmabaşar finds more! Refuses to be beaten!	Yılmabaşar finds more refuses to be beaten
+h-y-131-lmaba-15f-ar/easy	0.98	4.58s	seed 2	Yılmabaşar leads, and does it easily, on a loose rein.	Yılmabaşar leads and does it easily on a loose rain.
+h-y-131-lmaba-15f-ar/fades	1.00	2.84s	seed 2	Yılmabaşar is tiring, and dropping back!	Yılmabaşar is tiring and dropping back
+h-y-131-lmaba-15f-ar/fourth	1.00	1.92s	seed 2	Yılmabaşar follows them.	Yılmabaşar follows them
+h-y-131-lmaba-15f-ar/gains	1.00	4.60s	seed 1	Yılmabaşar is closing on the leader, stride by stride!	Yılmabaşar is closing on the leader, stride by stride.
+h-y-131-lmaba-15f-ar/holds	1.00	3.84s	seed 1	Yılmabaşar is holding on! Will not give in!	Yılmabaşar is holding on will not give in
+h-y-131-lmaba-15f-ar/holds~1	1.00	3.68s	seed 1	Yılmabaşar will not give up that place!	Yılmabaşar will not give up that place
+h-y-131-lmaba-15f-ar/inside	1.00	3.34s	seed 1	Yılmabaşar squeezes through on the inside!	Yılmabaşar squeezes through on the inside
+h-y-131-lmaba-15f-ar/last_furlong	1.00	2.90s	seed 2	Yılmabaşar in front, two hundred to go!	Yılmabaşar in front 200 to go
+h-y-131-lmaba-15f-ar/lead	0.95	2.56s	seed 1	Yılmabaşar leads the way.	Yılmabaşar leads the way
+h-y-131-lmaba-15f-ar/lead~1	1.00	3.68s	seed 1	Yılmabaşar heads them, towing the field.	Yılmabaşar heads them, towing the field.
+h-y-131-lmaba-15f-ar/lead~2	1.00	2.46s	seed 1	Right now the lead belongs to Yılmabaşar.	Right now, the lead belongs to Yılmabaşar
+h-y-131-lmaba-15f-ar/meet	0.81	1.86s	seed 2	This is Yılmabaşar!	This is Yılmabaşar
+h-y-131-lmaba-15f-ar/meet~1	1.00	1.87s	seed 1	Next up, Yılmabaşar.	Next up Yılmabaşar
+h-y-131-lmaba-15f-ar/meet~2	1.00	2.08s	seed 1	And here is Yılmabaşar!	And here is Yılmabaşar
+h-y-131-lmaba-15f-ar/moves	1.00	2.49s	seed 2	Yılmabaşar makes a move!	Yılmabaşar makes a move
+h-y-131-lmaba-15f-ar/moves~1	1.00	2.69s	seed 2	Yılmabaşar shifts up a gear!	Yılmabaşar shifts up a gear
+h-y-131-lmaba-15f-ar/moves~2	1.00	2.72s	seed 1	Look, look! Yılmabaşar is on the move!	Look look Yılmabaşar is on the move
+h-y-131-lmaba-15f-ar/or	1.00	1.55s	seed 1	Or is it Yılmabaşar?	Or is it Yılmabaşar
+h-y-131-lmaba-15f-ar/outside	1.00	2.69s	seed 2	Yılmabaşar, down the outside!	Yılmabaşar, down the outside.
+h-y-131-lmaba-15f-ar/outside~1	1.00	3.18s	seed 1	Yılmabaşar comes flying wide on the outside!	Yılmabaşar comes flying wide on the outside
+h-y-131-lmaba-15f-ar/pace	0.83	3.16s	seed 1	Yılmabaşar is setting the pace.	Yılmabaşar is setting the pace
+h-y-131-lmaba-15f-ar/patient	1.00	3.16s	seed 1	Yılmabaşar is patient, keeping the move for later.	Yılmabaşar is patient keeping the move for later
+h-y-131-lmaba-15f-ar/place2	1.00	1.75s	seed 1	In second, Yılmabaşar.	In second Yılmabaşar
+h-y-131-lmaba-15f-ar/place3	1.00	1.82s	seed 4	In third, Yılmabaşar.	in third Yılmabaşar
+h-y-131-lmaba-15f-ar/place4	1.00	1.75s	seed 1	And in fourth, Yılmabaşar.	And in fourth Yılmabaşar
+h-y-131-lmaba-15f-ar/pressed	1.00	3.52s	seed 2	Yılmabaşar leads, but there is breath on that neck!	Yılmabaşar leads, but there is breath on that neck.
+h-y-131-lmaba-15f-ar/rail	1.00	3.42s	seed 1	Yılmabaşar is on the rail, taking the shortest way.	Yılmabaşar is on the rail taking the shortest way
+h-y-131-lmaba-15f-ar/second	1.00	1.92s	seed 2	Yılmabaşar sits in second.	Yılmabaşar sits in second.
+h-y-131-lmaba-15f-ar/second_up	1.00	2.46s	seed 1	Yılmabaşar moves up into second!	Yılmabaşar moves up into second
+h-y-131-lmaba-15f-ar/second~1	1.00	3.16s	seed 1	Yılmabaşar holds second place.	Yılmabaşar holds second place
+h-y-131-lmaba-15f-ar/second~2	1.00	3.44s	seed 1	Yılmabaşar, like a shadow, right behind the leader.	Yılmabaşar like a shadow right behind the leader
+h-y-131-lmaba-15f-ar/shelter	1.00	3.68s	seed 1	Yılmabaşar is tucked in behind, saving breath.	Yılmabaşar is tucked in behind saving breath.
+h-y-131-lmaba-15f-ar/spent	1.00	3.36s	seed 2	Yılmabaşar went too soon, and is short of breath!	Yılmabaşar went too soon and is short of breath.
+h-y-131-lmaba-15f-ar/storms	1.00	1.98s	seed 1	Yılmabaşar hits the front!	Yılmabaşar hits the front
+h-y-131-lmaba-15f-ar/stumbles	1.00	2.40s	seed 1	Yılmabaşar stumbled at the start!	Yılmabaşar stumbled at the start
+h-y-131-lmaba-15f-ar/takes	0.98	1.79s	seed 1	Yılmabaşar takes the lead!	Yılabaşar takes the lead
+h-y-131-lmaba-15f-ar/takes~1	1.00	2.88s	seed 1	A new leader! Yılmabaşar is in front!	A NEW leader! Yılmabaşar is in front!
+h-y-131-lmaba-15f-ar/takes~2	1.00	2.48s	seed 1	And Yılmabaşar takes command!	And Yılmabaşar takes command
+h-y-131-lmaba-15f-ar/third	1.00	1.87s	seed 2	Yılmabaşar is third.	Yılmabaşar is third
+h-y-131-lmaba-15f-ar/third_up	1.00	3.04s	seed 1	Yılmabaşar moves up into third!	Yılmabaşar moves up into third
+h-y-131-lmaba-15f-ar/third~1	0.91	2.14s	seed 2	Yılmabaşar waits in third.	Yılmabaşar waits in 3rd
+h-y-131-lmaba-15f-ar/turns_first	1.00	3.48s	seed 1	Yılmabaşar leads them into the straight!	Yılmabaşar leads them into the straight
+h-y-131-lmaba-15f-ar/whip	1.00	3.68s	seed 1	Yılmabaşar answers the whip, and flies!	Yılmabaşar answers the whip and flies
+h-y-131-lmaba-15f-ar/wide	1.00	3.68s	seed 1	Yılmabaşar is out wide, covering extra ground.	Yılmabaşar is out wide, covering extra ground.
+h-y-131-lmaba-15f-ar/wins	1.00	2.72s	seed 2	Yılmabaşar wins it! Yılmabaşar!	Yılmabaşar wins it  Yılmabaşar
+h-y-131-lmaba-15f-ar/wins~1	1.00	3.39s	seed 1	And it is Yılmabaşar! The race is won!	And it is Yılmabaşar  The race is won!
+h-y-131-lmaba-15f-ar/wins~2	1.00	4.60s	seed 1	Yılmabaşar! Yılmabaşar! First to the line!	Yılmabaşar, Yılmabaşar, first to the line
+h-y-131-lmaba-15f-ar/won	0.88	1.55s	seed 1	The winner is Yılmabaşar!	The winner is Yılmabaşar
+h-y-131-lmaba-15f-ar/won~1	1.00	1.87s	seed 1	Your winner today, Yılmabaşar!	Your winner today Yılmabaşar
 h-yavuzstar/alone	1.00	2.88s	seed 1	Yavuzstar is flying! Nobody can catch up!	Yavuzstar is flying nobody can catch up
 h-yavuzstar/ask	1.00	1.59s	seed 1	Is it Yavuzstar?	Is it Yavuzstar?
 h-yavuzstar/back	1.00	2.97s	seed 1	Yavuzstar is further back, in no hurry.	Yavuzstar is further back in No Hurry.
@@ -718,6 +1438,66 @@ h-yavuzstar/wins~1	1.00	3.04s	seed 1	And it is Yavuzstar! The race is won!	And i
 h-yavuzstar/wins~2	1.00	4.00s	seed 1	Yavuzstar! Yavuzstar! First to the line!	Yavuzstar Yavuzstar first to the line
 h-yavuzstar/won	0.93	2.16s	seed 1	The winner is Yavuzstar!	The winner is Yavuzstar
 h-yavuzstar/won~1	0.88	2.14s	seed 1	Your winner today, Yavuzstar!	Your winner today Yavuzstar
+h-zafer_ate-15f-i/alone	1.00	3.35s	seed 1	Zafer Ateşi is flying! Nobody can catch up!	Zafer Ateşi is flying. Nobody can catch up.
+h-zafer_ate-15f-i/ask	1.00	1.22s	seed 2	Is it Zafer Ateşi?	Is it Zafer Ateşi?
+h-zafer_ate-15f-i/back	1.00	2.74s	seed 1	Zafer Ateşi is further back, in no hurry.	Zafer Ateşi is further back in no hurry.
+h-zafer_ate-15f-i/back~1	1.00	3.68s	seed 1	Zafer Ateşi is biding its time at the back.	Zafer Ateşi is biding its time at the back.
+h-zafer_ate-15f-i/boxed	1.00	3.02s	seed 1	Zafer Ateşi is boxed in, looking for room.	Zafer Ateşi is boxed in looking for room
+h-zafer_ate-15f-i/clear	1.00	2.14s	seed 1	Zafer Ateşi is drawing clear!	Zafer Ateşi is drawing clear
+h-zafer_ate-15f-i/comes	1.00	3.20s	seed 1	Here comes Zafer Ateşi! Here comes Zafer Ateşi!	Here comes Zafer Ateşi  Here comes Zafer Ateşi
+h-zafer_ate-15f-i/comes~1	1.00	3.17s	seed 1	Zafer Ateşi is coming like a storm!	Zafer Ateşi is coming like a storm!
+h-zafer_ate-15f-i/comes~2	1.00	4.08s	seed 1	And Zafer Ateşi! Zafer Ateşi is getting there!	And Zafer Ateşi. Zafer Ateşi is getting there.
+h-zafer_ate-15f-i/danger	1.00	3.71s	seed 1	Zafer Ateşi has crept closer. Keep an eye on this one!	Zafer Ateşi has crept closer. Keep an eye on this one.
+h-zafer_ate-15f-i/digs_in	1.00	3.62s	seed 1	Zafer Ateşi finds more! Refuses to be beaten!	Zafer Ateşi finds more. Refuses to be beaten.
+h-zafer_ate-15f-i/easy	0.95	4.44s	seed 2	Zafer Ateşi leads, and does it easily, on a loose rein.	Zafer Ateşi leads and does it easily on a loose rank.
+h-zafer_ate-15f-i/fades	1.00	3.35s	seed 1	Zafer Ateşi is tiring, and dropping back!	Zafer Ateşi is tiring and dropping back
+h-zafer_ate-15f-i/fourth	1.00	1.82s	seed 4	Zafer Ateşi follows them.	Zafer Ateşi follows them
+h-zafer_ate-15f-i/gains	1.00	3.28s	seed 1	Zafer Ateşi is closing on the leader, stride by stride!	Zafer Ateşi is closing on the leader, stride by stride.
+h-zafer_ate-15f-i/holds	1.00	3.34s	seed 1	Zafer Ateşi is holding on! Will not give in!	Zafer Ateşi is holding on. Will not give in.
+h-zafer_ate-15f-i/holds~1	1.00	2.84s	seed 1	Zafer Ateşi will not give up that place!	Zafer Ateşi will not give up that place.
+h-zafer_ate-15f-i/inside	1.00	2.72s	seed 1	Zafer Ateşi squeezes through on the inside!	Zafer Ateşi squeezes through on the inside
+h-zafer_ate-15f-i/last_furlong	1.00	3.39s	seed 1	Zafer Ateşi in front, two hundred to go!	Zafer Ateşi in front 200 to go
+h-zafer_ate-15f-i/lead	1.00	1.86s	seed 1	Zafer Ateşi leads the way.	Zafer Ateşi leads the way.
+h-zafer_ate-15f-i/lead~1	1.00	3.20s	seed 1	Zafer Ateşi heads them, towing the field.	Zafer Ateşi heads them towing the field
+h-zafer_ate-15f-i/lead~2	1.00	2.70s	seed 1	Right now the lead belongs to Zafer Ateşi.	Right now the lead belongs to Zafer Ateşi
+h-zafer_ate-15f-i/meet	1.00	1.76s	seed 2	This is Zafer Ateşi!	This is Zafer Ateşi
+h-zafer_ate-15f-i/meet~1	1.00	2.17s	seed 2	Next up, Zafer Ateşi.	Next up, Zafer Ateşi
+h-zafer_ate-15f-i/meet~2	0.95	1.74s	seed 1	And here is Zafer Ateşi!	And here is Zafer Ateşi
+h-zafer_ate-15f-i/moves	1.00	1.82s	seed 1	Zafer Ateşi makes a move!	Zafer Ateşi makes a move
+h-zafer_ate-15f-i/moves~1	1.00	2.19s	seed 1	Zafer Ateşi shifts up a gear!	Zafer Ateşi shifts up a gear
+h-zafer_ate-15f-i/moves~2	1.00	2.78s	seed 1	Look, look! Zafer Ateşi is on the move!	Look look Zafer Ateşi is on the move
+h-zafer_ate-15f-i/or	1.00	1.86s	seed 1	Or is it Zafer Ateşi?	or is it Zafer Ateşi
+h-zafer_ate-15f-i/outside	1.00	2.30s	seed 1	Zafer Ateşi, down the outside!	Zafer Ateşi down the outside
+h-zafer_ate-15f-i/outside~1	1.00	2.98s	seed 1	Zafer Ateşi comes flying wide on the outside!	Zafer Ateşi comes flying wide on the outside
+h-zafer_ate-15f-i/pace	1.00	2.88s	seed 1	Zafer Ateşi is setting the pace.	Zafer Ateşi is setting the pace
+h-zafer_ate-15f-i/patient	1.00	3.27s	seed 1	Zafer Ateşi is patient, keeping the move for later.	Zafer Ateşi is patient, keeping the move for later.
+h-zafer_ate-15f-i/place2	1.00	1.87s	seed 1	In second, Zafer Ateşi.	In second, Zafer Ateşi
+h-zafer_ate-15f-i/place3	1.00	2.16s	seed 3	In third, Zafer Ateşi.	In third, Zafer Ateşi
+h-zafer_ate-15f-i/place4	0.98	1.86s	seed 1	And in fourth, Zafer Ateşi.	and in forth Zafer Ateşi
+h-zafer_ate-15f-i/pressed	1.00	3.39s	seed 1	Zafer Ateşi leads, but there is breath on that neck!	Zafer Ateşi leads, but there is breath on that neck
+h-zafer_ate-15f-i/rail	1.00	2.56s	seed 1	Zafer Ateşi is on the rail, taking the shortest way.	Zafer Ateşi is on the rail taking the shortest way
+h-zafer_ate-15f-i/second	1.00	2.36s	seed 2	Zafer Ateşi sits in second.	Zafer Ateşi sits in second
+h-zafer_ate-15f-i/second_up	1.00	2.40s	seed 1	Zafer Ateşi moves up into second!	Zafer Ateşi moves up into second
+h-zafer_ate-15f-i/second~1	1.00	1.73s	seed 1	Zafer Ateşi holds second place.	Zafer Ateşi holds second place.
+h-zafer_ate-15f-i/second~2	1.00	3.31s	seed 1	Zafer Ateşi, like a shadow, right behind the leader.	Zafer Ateşi, like a shadow, right behind the leader
+h-zafer_ate-15f-i/shelter	1.00	3.21s	seed 1	Zafer Ateşi is tucked in behind, saving breath.	Zafer Ateşi is tucked in behind, saving breath.
+h-zafer_ate-15f-i/spent	1.00	3.20s	seed 1	Zafer Ateşi went too soon, and is short of breath!	Zafer Ateşi went too soon and is short of breath.
+h-zafer_ate-15f-i/storms	1.00	2.78s	seed 1	Zafer Ateşi hits the front!	Zafer Ateşi hits the front
+h-zafer_ate-15f-i/stumbles	1.00	2.08s	seed 1	Zafer Ateşi stumbled at the start!	Zafer Ateşi stumbled at the start
+h-zafer_ate-15f-i/takes	0.95	1.79s	seed 1	Zafer Ateşi takes the lead!	Zafer Ateşi takes the lead
+h-zafer_ate-15f-i/takes~1	1.00	3.34s	seed 1	A new leader! Zafer Ateşi is in front!	A new leader Zafer Ateşi is in front
+h-zafer_ate-15f-i/takes~2	1.00	2.46s	seed 1	And Zafer Ateşi takes command!	and Zafer Ateşi takes command.
+h-zafer_ate-15f-i/third	1.00	1.74s	seed 3	Zafer Ateşi is third.	Zafer Ateşi is third.
+h-zafer_ate-15f-i/third_up	0.96	2.27s	seed 1	Zafer Ateşi moves up into third!	Zafer Ateşi moves up into third
+h-zafer_ate-15f-i/third~1	1.00	2.46s	seed 1	Zafer Ateşi waits in third.	Zafer Ateşi waits in third
+h-zafer_ate-15f-i/turns_first	1.00	2.52s	seed 1	Zafer Ateşi leads them into the straight!	Zafer Ateşi leads them into the straight.
+h-zafer_ate-15f-i/whip	1.00	3.44s	seed 1	Zafer Ateşi answers the whip, and flies!	Zafer Ateşi answers the whip and flies
+h-zafer_ate-15f-i/wide	1.00	3.39s	seed 1	Zafer Ateşi is out wide, covering extra ground.	Zafer Ateşi is out wide covering extra ground
+h-zafer_ate-15f-i/wins	1.00	2.86s	seed 1	Zafer Ateşi wins it! Zafer Ateşi!	Zafer Ateşi wins it! Zafer Ateşi!
+h-zafer_ate-15f-i/wins~1	0.93	3.16s	seed 1	And it is Zafer Ateşi! The race is won!	And it is Zafer Ateşi  A race is won
+h-zafer_ate-15f-i/wins~2	1.00	4.58s	seed 2	Zafer Ateşi! Zafer Ateşi! First to the line!	Zafer Ateşi! Zafer Ateşi! First to the line!
+h-zafer_ate-15f-i/won	0.72	2.84s	seed 1	The winner is Zafer Ateşi!	The winner is Zafer Ateşi
+h-zafer_ate-15f-i/won~1	1.00	2.36s	seed 2	Your winner today, Zafer Ateşi!	Your winner today Zafer Ateşi
 n1/alone	1.00	3.34s	seed 1	Number one is flying! Nobody can catch up!	Number one is flying nobody can catch up
 n1/ask	1.00	1.64s	seed 1	Is it number one?	Is it number one?
 n1/back	1.00	2.86s	seed 2	Number one is further back, in no hurry.	Number one is further back in no hurry.
