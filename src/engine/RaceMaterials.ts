@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import furUrl from '../assets/race/fur.webp?url';
+import reliefUrl from '../assets/race/relief.webp?url';
 import { loadSilk, SilkImage, silkNow } from './silkImage';
 import { HorseProfile, JockeyProfile } from '../types/game';
 
@@ -16,6 +18,13 @@ vec3 hrsBump(vec3 n, vec3 viewPos, float h, float k){
   float det = dot(dx, r1);
   vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * k;
   return normalize(abs(det) * n - g);
+}
+// The same for a surface whose rise per pixel across and up the screen is already known
+vec3 hrsTilt(vec3 n, vec3 viewPos, vec2 rise){
+  vec3 dx = dFdx(viewPos), dy = dFdy(viewPos);
+  vec3 r1 = cross(dy, n), r2 = cross(n, dx);
+  float det = dot(dx, r1);
+  return normalize(abs(det) * n - sign(det) * (rise.x * r1 + rise.y * r2));
 }
 float hrsDots(vec3 p, float much){
   vec3 id = floor(p), f = fract(p) - .5; float h = hrsHash(id + 3.);
@@ -145,7 +154,36 @@ export const maneColor = (horse: HorseProfile) => {
 
 /* ------------------------------------------------------------------ COAT */
 
+/** What lies under the skin and the hair on top of it, see tools/models/relief.py. Flat until the pictures are here. */
+const flatMap = () => {
+  const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
+  t.needsUpdate = true;
+  return t;
+};
+const uRelief = { value: null as THREE.Texture | null };
+const uFur = { value: null as THREE.Texture | null };
+let coatMaps: Promise<void> | null = null;
+export function loadCoatMaps(): Promise<void> {
+  if (coatMaps) return coatMaps;
+  uRelief.value ??= flatMap();
+  uFur.value ??= flatMap();
+  if (typeof document === 'undefined') return (coatMaps = Promise.resolve());
+  const loader = new THREE.TextureLoader();
+  const load = async (url: string, into: { value: THREE.Texture | null }, wrap: THREE.Wrapping) => {
+    try {
+      const t = await loader.loadAsync(url);
+      t.wrapS = t.wrapT = wrap;
+      t.anisotropy = 4;
+      into.value = t;
+    } catch (err) {
+      console.warn('At dokusu yüklenemedi', err);
+    }
+  };
+  return (coatMaps = Promise.all([load(reliefUrl, uRelief, THREE.ClampToEdgeWrapping), load(furUrl, uFur, THREE.RepeatWrapping)]).then(() => {}));
+}
+
 export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.MeshStandardMaterial {
+  void loadCoatMaps();
   const v = horse.visuals;
   const coat = v.coat;
   const base = new THREE.Color(v.coatHex);
@@ -173,12 +211,14 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
     muzzle.setRGB(0.045, 0.041, 0.043).lerp(new THREE.Color(0.2, 0.155, 0.145), Math.max(0, grey - 0.8) * 5);
   }
 
-  const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.6 });
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.7 });
   patch(
     mat,
-    'hrs-coat-10',
+    'hrs-coat-13',
     {
       ...u,
+      uRelief,
+      uFur,
       uBase: { value: base },
       uSecond: { value: second },
       uDark: { value: dark },
@@ -205,6 +245,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         vec3 nq = (vec3(position.xy, abs(position.z)) - vec3(1.652, 1.487, .052)) * vec3(24., 26., 30.);
         transformed += vec3(.004, .003, sign(position.z) * .011) * exp(-dot(nq, nq)) * (.45 - .55 * uBreath);`,
       fragDecl: /* glsl */ `
+        uniform sampler2D uRelief, uFur;
         uniform vec3 uBase, uSecond, uDark, uMuzzle, uMane; uniform float uManePaint, uPoints, uBlaze, uDapple, uSeed, uGrey, uMealy, uSooty, uMark; uniform vec4 uSocks;
         // Rings of a dappled coat: 1 in the middle of a light spot, 0 on the dark net between them
         float rings(vec3 p){
@@ -217,33 +258,30 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
           return smoothstep(0., .62, sqrt(next) - sqrt(near));
         }
         float seg(vec2 p, vec2 a, vec2 b){ vec2 d = b - a; return distance(p, a + d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }
-        float groove(vec2 p, vec2 a, vec2 b, float w){ float d = seg(p, a, b) / w; return exp(-d * d); }
-        // Furrows between the big muscle groups, 0..1
-        float furrows(vec2 p){
-          float g = groove(p, vec2(.30, 1.44), vec2(.25, 1.10), .034) * .9;            // behind the shoulder
-          g = max(g, groove(p, vec2(.44, 1.50), vec2(.63, 1.20), .026) * .8);           // front of the shoulder blade
-          g = max(g, groove(p, vec2(.46, 1.24), vec2(.34, 1.06), .024) * .7);           // over the triceps
-          g = max(g, groove(p, vec2(1.20, 1.44), vec2(.72, 1.18), .024) * .8);          // jugular groove
-          g = max(g, groove(p, vec2(1.10, 1.62), vec2(.62, 1.46), .030) * .45);         // crest of the neck
-          g = max(g, groove(p, vec2(-.36, 1.42), vec2(-.27, 1.04), .036) * .85);        // flank
-          g = max(g, groove(p, vec2(-.80, 1.40), vec2(-.70, .96), .026) * .8);          // hamstring
-          g = max(g, groove(p, vec2(-.60, 1.46), vec2(-.52, 1.10), .030) * .5);
-          g = max(g, groove(p, vec2(1.36, 1.52), vec2(1.52, 1.47), .014) * .55);        // cheek bone
-          return g;
-        }`,
+        float groove(vec2 p, vec2 a, vec2 b, float w){ float d = seg(p, a, b) / w; return exp(-d * d); }`,
       color: /* glsl */ `
         vec3 b = vBind; float ao = vData.x / 255.0;
         float n1 = hrsNoise(b * 5.0 + uSeed), n2 = hrsNoise(b * 21.0 + uSeed);
         // The coat lies back along the body, down the neck and down the legs
         float down = max(1.0 - smoothstep(.72, .98, b.y), smoothstep(.62, .85, b.x) * (1. - smoothstep(1.15, 1.3, b.x)) * .75);
         vec2 lay = normalize(mix(vec2(1., .28), vec2(.18, 1.), down));
-        vec2 bodyLay = vec2(b.x + .28 * b.y, b.y - .28 * b.x) / 1.04 + .02 * n1, legLay = vec2(b.y + .18 * b.x, .18 * b.y - b.x) / 1.016 + .02 * n1;
-        float furB = hrsNoise(vec3(bodyLay.x * 46., bodyLay.y * 420., b.z * 420.)) * .62 + hrsNoise(vec3(bodyLay.x * 19., bodyLay.y * 170., b.z * 170.)) * .38;
-        float furL = hrsNoise(vec3(legLay.x * 40., legLay.y * 330., b.z * 330.));
-        float fur = mix(furB, furL, down);
-        float sideOn = smoothstep(.35, .75, abs(normalize(vBindN).z));
-        float fold = furrows(b.xy) * sideOn;
-        float ribs = sideOn * smoothstep(-.30, -.18, b.x) * (1. - smoothstep(.10, .22, b.x)) * smoothstep(.92, 1.0, b.y) * (1. - smoothstep(1.18, 1.30, b.y)) * (.5 + .5 * sin((b.x + (b.y - 1.1) * .35) * 78.));
+        vec3 bn = normalize(vBindN);
+        float sideOn = smoothstep(.25, .65, abs(bn.z));
+        // Hair on the flank is laid out from the side, on the back and the breast from above
+        vec2 bodyLay = vec2(b.x + .28 * b.y, b.y - .28 * b.x) / 1.04 + .012 * n1, legLay = vec2(b.y + .18 * b.x, .18 * b.y - b.x) / 1.016 + .012 * n1, backLay = vec2(b.x, b.z) + .012 * n1;
+        const float HAIR = 6.2;
+        vec3 furS = mix(texture2D(uFur, bodyLay * HAIR), texture2D(uFur, legLay * HAIR), down).rgb, furT = texture2D(uFur, backLay * HAIR).rgb;
+        float coarse = mix(texture2D(uFur, mix(bodyLay, legLay, step(.5, down)) * 2.3 + .37).b, .5, .3);
+        float fur = mix(mix(furT.b, furS.b, sideOn), coarse, .35);
+        vec2 furRise = mix(vec2(dot(furT.rg - .5, dFdx(backLay)), dot(furT.rg - .5, dFdy(backLay))),
+          mix(vec2(dot(furS.rg - .5, dFdx(bodyLay)), dot(furS.rg - .5, dFdy(bodyLay))), vec2(dot(furS.rg - .5, dFdx(legLay)), dot(furS.rg - .5, dFdy(legLay))), down), sideOn);
+        // Muscles, tendons and veins, seen from the side; the ones at work stand out more with every stride
+        vec3 relief = texture2D(uRelief, vec2((b.x + .92) / 2.64, b.y / 1.98)).rgb;
+        float swing = 6.2832 * uPhase + (b.z < 0. ? -.35 : .35);
+        float strain = 1. + uSpeed * (.25 + .45 * exp(-dot((b.xy - vec2(-.52, 1.15)) * 2.6, (b.xy - vec2(-.52, 1.15)) * 2.6)) * sin(swing + .63)
+          + .45 * exp(-dot((b.xy - vec2(.46, 1.15)) * 2.8, (b.xy - vec2(.46, 1.15)) * 2.8)) * sin(swing + 3.46) + .25 * smoothstep(.6, .8, b.x) * smoothstep(1.2, 1.05, b.x) * sin(swing + 1.6));
+        vec2 slope = (relief.rg - .50196) * sideOn * strain;
+        float fold = clamp((.5 - relief.b) * 2.2, 0., 1.) * sideOn * strain, crown = clamp((relief.b - .5) * 2., 0., 1.) * sideOn * strain;
         vec3 c = mix(uBase, uSecond, clamp(.18 + .5 * n1 - .55 * (b.y - 1.15) * -1.0, 0.0, .75));
         // sun-bleached flank, darker topline
         c = mix(c, uSecond, smoothstep(1.42, 1.6, b.y) * (1.0 - smoothstep(.45, .7, b.x)) * .55);
@@ -306,8 +344,8 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         float hoof = 1.0 - smoothstep(.080, .086, b.y);
         vec3 hoofC = mix(vec3(.045, .038, .034), vec3(.33, .27, .21), sk * .75) * (.75 + .45 * hrsNoise(vec3(b.x * 6., b.y * 160., b.z * 6.)));
         c = mix(c, hoofC, hoof);
-        c *= mix(1., .62 + .76 * fur, .62 * (1.0 - hoof));
-        c *= 1. - .34 * fold - .07 * ribs;
+        c *= mix(1., .34 + 1.32 * fur, (.55 + .35 * smoothstep(5., 1.5, length(vViewPosition))) * (1.0 - hoof));
+        c *= 1. - .40 * min(fold, 1.) + .14 * crown;
         // lighter where the skin is stretched over muscle, deeper along the back
         c *= 1. + .16 * sideOn * (exp(-dot((b.xy - vec2(-.56, 1.24)) * 4.6, (b.xy - vec2(-.56, 1.24)) * 4.6)) + exp(-dot((b.xy - vec2(.44, 1.18)) * 6., (b.xy - vec2(.44, 1.18)) * 6.)));
         c *= mix(1., .8, smoothstep(1.4, 1.58, b.y) * (1. - smoothstep(.5, .8, b.x)));
@@ -324,7 +362,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
           float reach = .075 + .085 * clump + .03 * strand;
           mane = inMane * smoothstep(-.004, .016, over + .004 * (strand - .5)) * (1. - smoothstep(reach - .02, reach, fall));
           locks = clump * .62 + strand * .38;
-          c = mix(c, uMane * (.46 + .85 * locks * locks), mane);
+          c = mix(c, uMane * (.30 + .62 * locks * locks), mane);
           c *= 1. - .35 * (1. - mane) * inMane * smoothstep(reach + .03, reach, fall) * step(0., over);
         }
         // The track sticks to the legs and the belly first; what the horses in front throw back hits the chest and the face
@@ -334,7 +372,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         float mouthPart = floor(vData.y + .5);
         if (mouthPart > .5) {
           c = mouthPart < 1.5 ? vec3(.07, .014, .017) : mouthPart < 2.5 ? mix(vec3(.60, .17, .19), vec3(.42, .09, .11), smoothstep(.004, .0, abs(b.z)) * .8) * (.86 + .28 * n2) : vec3(.66, .58, .40) * (.8 + .3 * n2);
-          hoof = 0.; fold = 0.; ribs = 0.; fur = .5;
+          hoof = 0.; fur = .5; slope = furRise = vec2(0.);
         }
         float sweatM = (mouthPart > .5 ? 0. : 1.) * uSweat * (smoothstep(.45, .9, n1 + .35 * smoothstep(.55, .9, b.x) * (1. - smoothstep(1.1, 1.2, b.x))));
         c *= 1.0 - .28 * max(sweatM, uWet * .8);
@@ -348,31 +386,29 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         roughnessFactor = mix(roughnessFactor, .34, max(sweatM * .7, uWet * .8));
         // Seen from the saddle the coat is hair, not lacquer
         roughnessFactor += .20 * (1. - smoothstep(1.2, 3., length(vViewPosition)));
-        roughnessFactor = mix(roughnessFactor, .62, mane);
+        roughnessFactor = mix(roughnessFactor, .8, mane);
         roughnessFactor = mix(roughnessFactor, .8, dirt);
         roughnessFactor = mix(roughnessFactor, .55, hoof);
         if (mouthPart > .5) roughnessFactor = .24;`,
       normal: /* glsl */ `
-        float hgt = (fur * .0007 + n2 * .0008) * (1. - smoothstep(3., 9., length(vViewPosition))) * smoothstep(.7, 2.2, length(vViewPosition));
-        hgt -= fold * .0085 + ribs * .0013;
+        float hgt = n2 * .0005 * (1. - smoothstep(3., 9., length(vViewPosition))) * smoothstep(.7, 2.2, length(vViewPosition));
         // Bone under thin skin: the brow, the hollow above it, the long cheek bone and the tendons of the face
         vec2 fe = b.xy - vec2(1.366, 1.631);
         float faceOn = sideOn * smoothstep(1.24, 1.30, b.x);
         hgt += faceOn * (.0055 * exp(-pow((length(fe * vec2(1., 1.25)) - .043) * 58., 2.)) * smoothstep(-.02, .025, fe.y) - .005 * exp(-dot((fe - vec2(-.045, .062)) * 30., (fe - vec2(-.045, .062)) * 30.)));
         hgt += faceOn * .0032 * groove(b.xy, vec2(1.395, 1.575), vec2(1.505, 1.505), .010) - faceOn * .0016 * (groove(b.xy, vec2(1.45, 1.50), vec2(1.57, 1.475), .008) + groove(b.xy, vec2(1.53, 1.56), vec2(1.61, 1.50), .009));
         hgt += mane * (.004 + locks * .011) * smoothstep(.022, .05, b.z);
-        // veins stand out on the shoulder, belly and face of a horse in work
-        vec3 vq = b * vec3(8.3, 7.1, 6.) + vec3(n1, hrsNoise(b * 9. + 7.), 0.) * 1.3;
-        float vn = hrsNoise(vq) * .6 + hrsNoise(vq.yxz * 1.9 + vec3(vq.y, -vq.x, 3.) * .7) * .4;
-        float vein = 1. - smoothstep(.0, .075, abs(vn - .5));
-        float veinArea = smoothstep(1.3, 1.42, b.x) * .6 + exp(-pow((b.x - .5) * 3.6, 2.)) * smoothstep(.85, 1.05, b.y) * .8 + exp(-pow((b.y - .93) * 9., 2.)) * .5;
-        hgt += vein * .0008 * smoothstep(.7, 2.2, length(vViewPosition)) * clamp(veinArea, 0., 1.);
         float vd = length(vViewPosition);
         // Where the flank folds in full stretch the skinned normal can turn inwards: bend it back towards the eye
         float away = dot(normal, normalize(vViewPosition));
         if (away < 0.) normal = normalize(normal - 2. * away * normalize(vViewPosition));
-        normal = hrsBump(normal, -vViewPosition, hgt, 1.0 - smoothstep(9.0, 26.0, vd));`,
+        normal = hrsBump(normal, -vViewPosition, hgt, 1.0 - smoothstep(9.0, 26.0, vd));
+        normal = hrsTilt(normal, -vViewPosition, vec2(dot(slope, dFdx(b.xy)), dot(slope, dFdy(b.xy))) * (1. - mane) + furRise * .9 * (1. - hoof) * (1. - mane) * (1. - smoothstep(5., 14., vd)));`,
       emissive: /* glsl */ `
+        outgoingLight -= .85 * mane * (reflectedLight.directSpecular + reflectedLight.indirectSpecular);
+        // The bright ground and the open sky reach into the shaded side: muscles stay readable against the light
+        float inSun = clamp(dot(reflectedLight.directDiffuse, vec3(.333)) / max(.004, dot(diffuseColor.rgb, vec3(.333)) * .5), 0., 1.);
+        outgoingLight += reflectedLight.indirectDiffuse * 1.05 * (1. - inSun);
         // velvet rim of short hair catching the sky
         vec3 eye = normalize(vViewPosition);
         float rim = pow(1.0 - clamp(dot(normalize(normal), eye), 0.0, 1.0), 3.5);
@@ -735,7 +771,7 @@ export function createHoodMaterial(hex: string, accentHex: string, u: RigUniform
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, side: THREE.DoubleSide });
   patch(
     mat,
-    'hrs-hood-2',
+    'hrs-hood-3',
     { ...u, uCol: { value: new THREE.Color(hex) }, uAccent: { value: new THREE.Color(accentHex) } },
     {
       fragDecl: 'uniform vec3 uCol, uAccent;',
@@ -743,7 +779,7 @@ export function createHoodMaterial(hex: string, accentHex: string, u: RigUniform
         float ed = distance(vBind.xy, vec2(1.372, 1.631));
         if (ed < .036) discard;
         float earD = distance(vec3(vBind.xy, abs(vBind.z)), vec3(1.205, 1.80, .07)); if (earD < .05) discard;
-        vec3 c = mix(uCol, uAccent, 1. - smoothstep(.048, .052, ed));
+        vec3 c = mix(uCol, mix(uCol * .45, uAccent, .22), 1. - smoothstep(.041, .045, ed));
         c = mix(c, uAccent, 1. - smoothstep(.010, .013, abs(vBind.z)));
         diffuseColor.rgb = c * (.82 + .3 * hrsNoise(vBind * 90.));`,
     }
@@ -841,7 +877,7 @@ function getStrandTexture(): THREE.DataTexture {
 export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({
     map: getStrandTexture(),
-    roughness: 0.46,
+    roughness: 0.72,
     side: THREE.DoubleSide,
     alphaTest: 0.34,
     alphaToCoverage: true,
@@ -857,7 +893,7 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   Object.defineProperty(mat, 'blendDstAlpha', { get: () => (HORSES_STAY_SHARP.value ? THREE.OneMinusSrcAlphaFactor : THREE.OneFactor), set: () => {} });
   patch(
     mat,
-    'hrs-hair-6',
+    'hrs-hair-7',
     { ...u, uHair: { value: maneColor(horse) } },
     {
       vertexDecl: 'uniform float uOwn;',
@@ -865,7 +901,7 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         float r = aData.x / 255., rnd = aData.y / 255. * 6.283, tail = aData.z / 255.;
         float k = r * r;
         float gust = sin(uTime * (9. + rnd) + rnd * 3. - r * 4.) ;
-        vec3 mv = vec3(-.075, .070, .0) * (1. - tail) + vec3(-.05, .05, 0.) * tail;
+        vec3 mv = vec3(-.070, .042, .0) * (1. - tail) + vec3(-.05, .05, 0.) * tail;
         // Seen from the saddle the mane lies along the crest instead of whipping at the lens
         float lens = distance((modelMatrix * vec4(position, 1.)).xyz, cameraPosition);
         k *= mix(.22, 1., smoothstep(1.0, 2.4, lens));
@@ -887,11 +923,11 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         lum *= mix(1., .55 + .9 * hairs, lensNear);
         hStrand = clamp(lum * .7 + hairs * .5, 0., 1.);
         // Deep shade at the roots, single sun-bleached hairs towards the tips
-        diffuseColor.rgb = uHair * (.34 + 1.2 * lum) * (.42 + .75 * r) + vec3(.004, .0028, .002) * lum;
-        diffuseColor.rgb += (uHair * .9 + vec3(.006, .004, .002)) * r * smoothstep(.72, .95, fract(vData.y * 3.7 + lum * 1.3));`,
+        diffuseColor.rgb = uHair * (.22 + .95 * lum) * (.40 + .60 * r) + vec3(.002, .0013, .001) * lum;
+        diffuseColor.rgb += (uHair * .45 + vec3(.003, .0018, .001)) * r * smoothstep(.72, .95, fract(vData.y * 3.7 + lum * 1.3));`,
       // Cards borrow the body's normal so hair shades as one mass instead of flat strips
       normal: 'normal = normalize(vNormal);',
-      emissive: 'outgoingLight += hairShine(normal, vMapUv, uHair, hStrand);',
+      emissive: '// Round threads do not gleam like a surface: their own shine takes the place of it\n outgoingLight -= .85 * (reflectedLight.directSpecular + reflectedLight.indirectSpecular); outgoingLight += hairShine(normal, vMapUv, uHair, hStrand);',
     }
   );
   return mat;

@@ -9,6 +9,10 @@ cd tools/models
 for s in legs hd asm mouth jockey tack export; do python3 $s.py; done
 # Göz kapakları ve başlığın son hali (bitmiş dosyanın üzerinden)
 python3 refine.py
+# Boyun, sırt ve sağrının son hali (refine.py'den sonra, bitmiş dosyanın üzerinden)
+python3 sculpt.py
+# Kas, damar ve tüy dokuları: src/assets/race/relief.webp, fur.webp
+python3 relief.py
 # Hikaye kişileri: src/assets/people/ (--draft hızlı deneme)
 python3 people.py
 # Çevre: src/assets/race/
