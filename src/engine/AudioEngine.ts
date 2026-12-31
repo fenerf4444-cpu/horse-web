@@ -18,7 +18,7 @@ import { analyzeRacePerformance } from './AnalysisEngine';
 /** Overall loudness of the race sounds at full volume. */
 const SFX_LEVEL = 0.8;
 /** The recorded menu theme against the orchestra that is played live, so the two sound equally loud. */
-const THEME_LEVEL = 1.5;
+const THEME_LEVEL = 1.9;
 /** Bars the orchestra plays before the recorded theme comes round again. */
 const SYNTH_BARS = 16;
 /** Length of the piano loop written by tools/audio/build.py. */
