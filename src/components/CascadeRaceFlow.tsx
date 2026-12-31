@@ -1,3 +1,4 @@
+import { computePreferenceRewardMultiplier } from '../data/rewardMultiplier';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { OnBack } from '../utils/backStack';
 import { createPortal } from 'react-dom';
@@ -41,7 +42,6 @@ import {
 import { HorsePicker, Suitability } from './HorsePicker';
 import {
   CityCustomRaceConfig,
-  computePreferenceRewardMultiplier,
 } from './TurkeyCareerMapScreen';
 
 type FlowStep = 1 | 2 | 3;

@@ -62,8 +62,14 @@ const FILMS: Take[][] = [
 const EARLIER: DirectorAngle[] = ['chase', 'heli', 'hooves', 'rail', 'jockey', 'front', 'arc', 'low', 'flyby', 'drone', 'hero', 'crane'];
 const EARLIER_METERS = 46;
 
-/** The television replay: down in the grass, head on, and then the wide lens on the post as they come into it. */
-const LINE_PROGRAMME: [number, CameraMode][] = [[66, 'low'], [40, 'rail'], [12, 'front']];
+/** The television replay of the last 100 metres: three pictures, and then the wide lens on the post as they come into it. */
+const LINE_FILMS: Take[][] = [
+  [[70, 'heli', 'leader'], [40, 'hero'], [11, 'front', 'leader']],
+  [[72, 'arc'], [40, 'rail'], [11, 'front', 'leader']],
+  [[72, 'crane'], [42, 'hooves'], [11, 'front', 'leader']],
+];
+/** How much of life's speed that replay has on average, for the length of its camera moves. */
+const LINE_PACE = 0.48;
 /** Seconds the picture stands still with the first nose on the line. */
 export const LINE_HOLD = 2.6;
 
@@ -115,7 +121,8 @@ export class ReplayStage {
 
   start(scope: ReplayScope, focus: 'player' | 'leader' = 'player') {
     this.tape.start(scope);
-    this.takes = FILMS[Math.floor(Math.random() * FILMS.length)];
+    const films = scope === 'line' ? LINE_FILMS : FILMS;
+    this.takes = films[Math.floor(Math.random() * films.length)];
     this.take = '';
     this.held = 0;
     this.tape.autoSpeed = true;
@@ -178,10 +185,15 @@ export class ReplayStage {
     const leader = order[0];
     const player = horses.find((h) => h.isPlayer) ?? leader;
     const remaining = this.tape.frame.leaderRemainingMeters;
-    const programme = this.tape.scope === 'line' ? LINE_PROGRAMME : PROGRAMME;
-    const directed = this.filming && this.autoCamera && this.shoot(remaining, player, leader, horses);
+    const cut = this.filming || this.tape.scope === 'line';
+    if (this.take && !(cut && this.autoCamera)) {
+      this.take = '';
+      this.tape.ramp = 1;
+      director.uncue();
+    }
+    const directed = cut && this.autoCamera && this.shoot(remaining, player, leader, horses);
     const subject = (directed ? this.takeOf : this.tape.focus) === 'leader' ? leader : player;
-    if (this.autoCamera && !directed) director.mode = programme.find(([m]) => remaining > m)?.[1] ?? 'photofinish';
+    if (this.autoCamera && !directed) director.mode = PROGRAMME.find(([m]) => remaining > m && this.tape.scope !== 'line')?.[1] ?? 'photofinish';
 
     // The finish-line lens stands behind the inner post, as the real one does; take the post out of its way.
     director.wideLine = this.tape.scope === 'line' || this.tape.scope === 'clip';
@@ -236,7 +248,7 @@ export class ReplayStage {
       this.takeOf = of ?? (leader.distance - player.distance > 30 && i % 2 ? 'leader' : 'player');
       this.tape.ramp = ramp ?? 1;
       const who = this.takeOf === 'leader' ? leader : player;
-      director.cue(angle, Math.max(1.2, (remaining - until) / Math.max(8, leader.speedMs) / this.tape.ramp), who, field, track);
+      director.cue(angle, Math.max(1.2, (remaining - until) / Math.max(8, leader.speedMs) / (this.tape.scope === 'line' ? LINE_PACE : this.tape.ramp)), who, field, track);
     }
     return true;
   }

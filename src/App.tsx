@@ -1,9 +1,11 @@
+import { lazyPart, warmUp } from './utils/lazyPart';
+import { AD_TOKENS } from './data/adTokens';
 import { setHaptics } from './utils/haptics';
 import { breakBetweenRaces, countRace, startAds, useAds, watchForReward } from './utils/ads';
 import { connectPhone, IS_APP, leaveApp, onSignedIn } from './utils/platform';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { wearing } from './data/legends';
-import { inOwnColours } from './engine/silkImage';
+import { inOwnColours } from './engine/silkNames';
 import { OnBack, useRootBack } from './utils/backStack';
 import {
   Award,
@@ -36,51 +38,25 @@ import {
   Volume2,
   X,
   Users,
+  CalendarDays,
 } from 'lucide-react';
 import { CinematicIntroOverlay } from './components/CinematicIntroOverlay';
 import { CAREER_STAGES, HIPPODROMES, HORSES, JOCKEYS, getRegionalRaces } from './data/roster';
 import { formatRaceTime } from './utils/timeFormat';
-import {
-  HudSnapshot,
-  RaceCanvas3D,
-  RaceControllerHandle,
-} from './components/RaceCanvas3D';
-import { LiveRaceHud } from './components/LiveRaceHud';
-import { FilmMaker, ShareClip } from './components/ShareClip';
+import type { HudSnapshot, RaceControllerHandle } from './components/RaceCanvas3D';
+import type { FilmMaker } from './components/ShareClip';
 import { clipCaption } from './engine/raceNewspaper';
-import { ReplayHud } from './components/ReplayHud';
 import { ControlsPanel, RaceViewPanel } from './components/ControlsPanel';
 import { SoundPanel } from './components/SoundPanel';
 import { ReplayHud as ReplayState } from './engine/ReplayStage';
-import { PostRaceModal } from './components/PostRaceModal';
-import { SelectionStudioScreen } from './components/SelectionStudioScreen';
-import { Showcase3DCanvas } from './components/Showcase3DCanvas';
-import {
-  FreeRaceScreen,
-  HistoryAndRecordsScreen,
-  PhotoFinishArchiveScreen,
-  TrophiesAndScenariosScreen,
-} from './components/SubScreens';
-import {
-  CityCustomRaceConfig,
-  TurkeyCareerMapScreen,
-  computePreferenceRewardMultiplier,
-} from './components/TurkeyCareerMapScreen';
-import {
-  AD_TOKENS,
-  CosmeticShopScreen,
-  DailyBonusModal,
-  TrophyGalleryScreen,
-} from './components/GalleryAndShopScreens';
-import { TjkLaunchPayload, TjkLiveModeScreen } from './components/TjkLiveModeScreen';
+import type { CityCustomRaceConfig } from './components/TurkeyCareerMapScreen';
+import { computePreferenceRewardMultiplier } from './data/rewardMultiplier';
+import type { TjkLaunchPayload } from './components/TjkLiveModeScreen';
 import { GuideHost, showGuide } from './components/RideGuide';
 import { Card, Choice } from './components/settingsBits';
-import { SettingsScreen } from './components/SettingsScreen';
-import { HorsePicker } from './components/HorsePicker';
-import { CareerScreen } from './components/CareerScreen';
 import { careerHorseId, careOf, leaveCareerRace, raceShape } from './engine/careerStable';
 import { chapterNo, chapterOf, prepRace, recordStoryRace, rivalOf, rivalStrength, stageOf, StoryOutcome, twistOf } from './engine/careerStory';
-import { CascadeRaceFlow, SelectedRaceSelection } from './components/CascadeRaceFlow';
+import type { SelectedRaceSelection } from './components/CascadeRaceFlow';
 import { menuMusicEngine, playUiSound, unlockSharedAudioContext } from './engine/AudioEngine';
 import { applyUpgradesToStats, RaceConfig } from './engine/RaceSimulationEngine';
 import { horsePoints } from './engine/raceRating';
@@ -123,17 +99,49 @@ import {
 } from './types/game';
 import { OWN_ID, isOwn } from './data/ownHorse';
 import { dressFor, findHorse, openStable, trainingFor } from './data/stable';
-import { MyHorseScreen } from './components/MyHorseScreen';
 import { followPhone } from './utils/orientation';
 import { hall } from './online/HallClient';
 import { onCalledByPhone } from './online/phone';
-import { googleTicket, invitedTo, OnlineResult, OnlineScreen } from './online/OnlineScreen';
+import { googleTicket, invitedTo } from './online/address';
 import { onlineRaceConfig } from './online/raceConfig';
+import { DailyScreen } from './components/DailyScreen';
+import { FirstRaceHud, FirstRaceOffer } from './components/FirstRace';
+import { GhostGap } from './components/GhostGap';
+import { dailyConfig, dailyRecord, dayNumber, finishDaily, startDaily } from './engine/dailyRace';
+import { firstRaceConfig, firstRaceSeen, isNewPlayer } from './engine/firstRace';
+import { Ghost, ghostFromAddress } from './engine/ghost';
+import { count, countVisit } from './utils/metrics';
 import { online } from './online/RoomClient';
 import { deleteRaceReplay10s, loadRaceReplay10s, saveRaceReplay10s } from './utils/replayStorage';
 
+// Everything the title screen does not show is fetched when first needed, or quietly once the menu is up
+const RaceCanvas3D = lazyPart(() => import('./components/RaceCanvas3D').then((m) => m.RaceCanvas3D));
+const LiveRaceHud = lazyPart(() => import('./components/LiveRaceHud').then((m) => m.LiveRaceHud), null);
+const ShareClip = lazyPart(() => import('./components/ShareClip').then((m) => m.ShareClip), null);
+const ReplayHud = lazyPart(() => import('./components/ReplayHud').then((m) => m.ReplayHud), null);
+const PostRaceModal = lazyPart(() => import('./components/PostRaceModal').then((m) => m.PostRaceModal), null);
+const SelectionStudioScreen = lazyPart(() => import('./components/SelectionStudioScreen').then((m) => m.SelectionStudioScreen));
+const Showcase3DCanvas = lazyPart(() => import('./components/Showcase3DCanvas').then((m) => m.Showcase3DCanvas), null);
+const FreeRaceScreen = lazyPart(() => import('./components/SubScreens').then((m) => m.FreeRaceScreen));
+const HistoryAndRecordsScreen = lazyPart(() => import('./components/SubScreens').then((m) => m.HistoryAndRecordsScreen));
+const PhotoFinishArchiveScreen = lazyPart(() => import('./components/SubScreens').then((m) => m.PhotoFinishArchiveScreen));
+const TrophiesAndScenariosScreen = lazyPart(() => import('./components/SubScreens').then((m) => m.TrophiesAndScenariosScreen));
+const TurkeyCareerMapScreen = lazyPart(() => import('./components/TurkeyCareerMapScreen').then((m) => m.TurkeyCareerMapScreen));
+const CosmeticShopScreen = lazyPart(() => import('./components/GalleryAndShopScreens').then((m) => m.CosmeticShopScreen));
+const DailyBonusModal = lazyPart(() => import('./components/GalleryAndShopScreens').then((m) => m.DailyBonusModal), null);
+const TrophyGalleryScreen = lazyPart(() => import('./components/GalleryAndShopScreens').then((m) => m.TrophyGalleryScreen));
+const TjkLiveModeScreen = lazyPart(() => import('./components/TjkLiveModeScreen').then((m) => m.TjkLiveModeScreen));
+const SettingsScreen = lazyPart(() => import('./components/SettingsScreen').then((m) => m.SettingsScreen));
+const HorsePicker = lazyPart(() => import('./components/HorsePicker').then((m) => m.HorsePicker), null);
+const CareerScreen = lazyPart(() => import('./components/CareerScreen').then((m) => m.CareerScreen));
+const CascadeRaceFlow = lazyPart(() => import('./components/CascadeRaceFlow').then((m) => m.CascadeRaceFlow));
+const MyHorseScreen = lazyPart(() => import('./components/MyHorseScreen').then((m) => m.MyHorseScreen));
+const OnlineScreen = lazyPart(() => import('./online/OnlineScreen').then((m) => m.OnlineScreen));
+const OnlineResult = lazyPart(() => import('./online/OnlineScreen').then((m) => m.OnlineResult), null);
+
 type ScreenId =
   | 'title'
+  | 'daily'
   | 'hub'
   | 'career'
   | 'calendar'
@@ -218,6 +226,10 @@ export default function App() {
   return <><Game /><GuideHost /></>;
 }
 
+/** Read once, before the game writes anything of its own. */
+const NEW_PLAYER = isNewPlayer();
+const SENT_GHOST = ghostFromAddress();
+
 function Game() {
   const [save, setSave] = useState<CareerSaveData>(() => loadCareerSave() ?? createInitialCareerSave());
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
@@ -228,11 +240,13 @@ function Game() {
   /** The room a tapped notification leads to. */
   const [calledTo, setCalledTo] = useState<string | null>(null);
   const [filmingOnline, setFilmingOnline] = useState(false);
-  const [screen, setScreen] = useState<ScreenId>(() => (invitation || ticket ? 'online' : 'title'));
+  const [screen, setScreen] = useState<ScreenId>(() => (invitation || ticket ? 'online' : SENT_GHOST ? 'daily' : 'title'));
+  const [ghost, setGhost] = useState<Ghost | null>(SENT_GHOST);
+  const [offerFirst, setOfferFirst] = useState(() => NEW_PLAYER && !SENT_GHOST && !invitation && !ticket);
   const [pickingHorse, setPickingHorse] = useState(false);
   const ads = useAds();
-  // The opening film plays on the first visit only; afterwards the menu is there at once
-  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes || invitation !== null || ticket !== null || localStorage.getItem('hf_intro_seen') === '1');
+  // The opening film plays on the first visit only; a new player goes straight to the first race instead
+  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes || invitation !== null || ticket !== null || NEW_PLAYER || SENT_GHOST !== null || localStorage.getItem('hf_intro_seen') === '1');
   const [lastExitHint, setLastExitHint] = useState(false);
   const [titleRevealKey, setTitleRevealKey] = useState(1);
   const [musicRunning, setMusicRunning] = useState(() => menuMusicEngine.isRunning());
@@ -279,6 +293,8 @@ function Game() {
   } | null>(null);
 
   const controllerRef = useRef<RaceControllerHandle | null>(null);
+  /** The race of the day's result was asked for before the race had handed it in. */
+  const toDaily = useRef(false);
 
   openStable(save);
   const currentHorse = findHorse(save.selectedHorseId) ?? HORSES[2];
@@ -386,6 +402,14 @@ function Game() {
     saveCareerData(next);
   }, []);
 
+  // With the menu up, the rest of the game is fetched quietly, so that the first race does not have to wait for it
+  useEffect(() => {
+    if (!introDone) return;
+    const later = window.setTimeout(() => {
+      void warmUp().then(() => import('./engine/HorseMeshBuilder').then((m) => m.preloadHorseGlbModel())).catch(() => {});
+    }, 800);
+    return () => window.clearTimeout(later);
+  }, [introDone]);
   useEffect(() => {
     if (introDone) void startAds();
   }, [introDone]);
@@ -407,6 +431,22 @@ function Game() {
 
   useEffect(() => setHaptics(settings.vibrationEnabled), [settings.vibrationEnabled]);
 
+  // Where players stop, counted by name only
+  const screenNow = useRef(screen);
+  screenNow.current = screen;
+  useEffect(() => {
+    countVisit(NEW_PLAYER);
+    if (offerFirst) count('first_offer');
+    if (SENT_GHOST) count('ghost_open');
+    const onHide = () => {
+      if (document.visibilityState !== 'hidden') return;
+      const at = screenNow.current;
+      count(`left_${['title', 'hub', 'career', 'racing', 'daily', 'online'].includes(at) ? at : 'other'}`);
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, []);
+
   /** The pictures that explain the riding, once per visit on the way into a race, or from the settings. */
   const guided = useRef(false);
   const guide = (cta: string, go?: () => void) =>
@@ -414,7 +454,7 @@ function Game() {
 
   const launchRace = useCallback(
     (cfg: RaceConfig, opts?: { scenarioId?: string; tutorial?: boolean }) => {
-      if (!guided.current && settings.rideGuide !== false && !cfg.online) {
+      if (!guided.current && settings.rideGuide !== false && !cfg.online && !cfg.firstRace) {
         guided.current = true;
         guide('Yarışa gir', () => launchRef.current(cfg, opts));
         return;
@@ -430,6 +470,11 @@ function Game() {
         // Safe fallback
       }
 
+      toDaily.current = false;
+      if (cfg.daily?.counts) {
+        startDaily(cfg.daily.day);
+        count('daily_start');
+      }
       setActiveRaceConfig({
         ...cfg,
         jockeyRatingBefore: cfg.jockeyRatingBefore ?? save.jockeyRating ?? 500,
@@ -847,6 +892,18 @@ function Game() {
     [save, launchRace]
   );
 
+  const startFirstRace = useCallback(() => {
+    firstRaceSeen();
+    setOfferFirst(false);
+    count('first_start');
+    launchRace(firstRaceConfig(currentHorse));
+  }, [currentHorse, launchRace]);
+
+  const startDailyRace = useCallback(
+    (day: number, rival: Ghost | null) => launchRace(dailyConfig(day, rival, day === dayNumber() && dailyRecord()?.day !== day)),
+    [launchRace]
+  );
+
   const handleTutorialHook = useCallback(
     (snap: HudSnapshot) => {
       if (!isTutorialRace || snap.phase !== 'racing') return;
@@ -880,8 +937,20 @@ function Game() {
         return;
       }
 
+      // The first race only teaches, and the race of the day is kept apart from the career
+      if (activeRaceConfig.firstRace) return;
       countRace();
       const cfg = activeRaceConfig;
+      if (cfg.daily) {
+        if (cfg.daily.counts) {
+          finishDaily(cfg.daily.day, summary.totalTimeSec, summary.playerRank, controllerRef.current?.trail() ?? []);
+          count('daily_finish');
+        }
+        if (cfg.daily.ghost) count('ghost_finish');
+        setRaceResult({ summary, photoEntry });
+        if (toDaily.current) setScreen('daily');
+        return;
+      }
       const updated = recordRaceOutcome(save, {
         mode: cfg.mode,
         stageLevel: cfg.stage?.level,
@@ -996,7 +1065,7 @@ function Game() {
     setResultsModalOpen(false);
     setInReplay(false);
     setPaused(false);
-    setScreen(activeRaceConfig?.mode === 'tjk_live' ? 'tjk_live' : activeRaceConfig?.story ? 'career' : 'hub');
+    setScreen(activeRaceConfig?.daily ? 'daily' : activeRaceConfig?.mode === 'tjk_live' ? 'tjk_live' : activeRaceConfig?.story ? 'career' : 'hub');
   }, [activeRaceConfig, backToRoom, save, raceResult, hud.phase, updateSave]);
 
   const leaveReplay = useCallback(() => {
@@ -1047,6 +1116,7 @@ function Game() {
         if (inReplay) leaveReplay();
         else if (resultsModalOpen || paused) leaveRace();
         else if (hud.phase !== 'cooldown') togglePause();
+        else if (activeRaceConfig?.daily || activeRaceConfig?.firstRace) leaveRace();
         else if (raceResult) setResultsModalOpen(true);
         return true;
       }
@@ -1092,6 +1162,7 @@ function Game() {
         <div className="absolute inset-0 overflow-hidden">
           <video
             src="./media/intro.mp4"
+            poster="./media/intro.jpg"
             autoPlay
             loop
             muted
@@ -1119,6 +1190,16 @@ function Game() {
           />
         )}
 
+        {introDone && offerFirst && (
+          <FirstRaceOffer
+            onRace={startFirstRace}
+            onSkip={() => {
+              firstRaceSeen();
+              setOfferFirst(false);
+              count('first_skip');
+            }}
+          />
+        )}
         {introDone && quickSettings && (
           <div className="absolute inset-0 z-30 bg-[#0d1c38]/75 flex items-center justify-center p-4" onClick={() => setQuickSettings(false)}>
             <OnBack run={() => setQuickSettings(false)} />
@@ -1204,6 +1285,18 @@ function Game() {
                 >
                   <Play className="w-5 h-5 fill-current" />
                   <span>{save.story ? 'KARİYERE DEVAM' : 'KARİYERE BAŞLA'}</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    unlockSharedAudioContext();
+                    menuMusicEngine.unlock();
+                    setScreen('daily');
+                  }}
+                  className="min-h-[52px] px-6 py-3 clay-btn-violet clay-press font-display-turf text-xl font-black tracking-wide flex items-center gap-2 whitespace-nowrap shrink-0"
+                >
+                  <CalendarDays className="w-5 h-5" />
+                  <span>GÜNÜN KOŞUSU</span>
                 </button>
 
                 <button
@@ -2428,6 +2521,21 @@ function Game() {
     );
   }
 
+  if (screen === 'daily') {
+    return (
+      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-y-auto">
+        <DailyScreen
+          ghost={ghost}
+          onRace={startDailyRace}
+          onBack={() => {
+            setGhost(null);
+            navigateScreen('title', 'back');
+          }}
+        />
+      </div>
+    );
+  }
+
   // ------------------ RACING SCREEN ------------------
   const currentStageLevel = activeRaceConfig?.stage?.level;
   const nextStageObj =
@@ -2473,6 +2581,15 @@ function Game() {
             onExit={leaveReplay}
           />
         )
+      ) : activeRaceConfig?.firstRace ? (
+        <FirstRaceHud
+          hud={hud}
+          controllerRef={controllerRef}
+          onPause={togglePause}
+          onCareer={() => { controllerRef.current?.silenceCommentaryAndSfx(); setScreen('career'); }}
+          onDaily={() => { controllerRef.current?.silenceCommentaryAndSfx(); setScreen('daily'); }}
+          onMenu={() => { controllerRef.current?.silenceCommentaryAndSfx(); setScreen('title'); }}
+        />
       ) : (
         <LiveRaceHud
           hud={hud}
@@ -2482,6 +2599,13 @@ function Game() {
           onOpenResults={() => {
             controllerRef.current?.silenceCommentaryAndSfx();
             menuMusicEngine.unlock();
+            if (activeRaceConfig?.daily) {
+              // Its result has a page of its own
+              controllerRef.current?.skipPostFinishCooldown();
+              toDaily.current = true;
+              if (raceResult) setScreen('daily');
+              return;
+            }
             if (raceResult) {
               setResultsModalOpen(true);
             } else {
@@ -2492,6 +2616,8 @@ function Game() {
           tutorialStep={tutorialHint}
         />
       )}
+
+      {activeRaceConfig?.daily?.ghost && !inReplay && <GhostGap ghost={activeRaceConfig.daily.ghost} hud={hud} />}
 
       {transitionBanner && (
         <div className="absolute inset-0 z-40 bg-[#17305b]/92 flex flex-col items-center justify-center text-center p-6">
@@ -2521,7 +2647,7 @@ function Game() {
             >
               <Play className="w-4 h-4 fill-current" /> Yarışa Devam Et
             </button>
-            {!activeRaceConfig?.online && !(activeRaceConfig?.story && hud.phase === 'racing') && (
+            {!activeRaceConfig?.online && !activeRaceConfig?.daily?.counts && !(activeRaceConfig?.story && hud.phase === 'racing') && (
               <button
                 onClick={() =>
                   activeRaceConfig &&

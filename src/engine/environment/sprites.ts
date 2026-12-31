@@ -162,6 +162,12 @@ export function createTrees(params: {
         float cover = t.a * (1.0 + lod * 0.28);
         float a = (cover - 0.42) / max(fwidth(cover), 0.0001) + 0.5;
         if (a < 0.5) discard;
+        // Bark is grey-brown, never red
+        float bark = smoothstep(1.02, 1.35, t.r / max(t.g, 0.004));
+        t.rgb = mix(t.rgb, dot(t.rgb, vec3(0.45, 0.45, 0.10)) * vec3(1.16, 0.98, 0.80), bark * 0.82);
+        // Sun sifts through the thin leaves of the upper crown, the inside of it stays cool and dark
+        float leafLight = dot(t.rgb, vec3(0.35, 0.5, 0.15));
+        t.rgb *= mix(mix(vec3(0.72, 0.80, 0.86), vec3(1.14, 1.10, 0.84), smoothstep(0.04, 0.26, leafLight)), vec3(1.0), bark);
         vec3 c = t.rgb * uLight * mix(vec3(0.84, 0.92, 0.86), vec3(1.18, 1.08, 0.88), vTint.x) * (0.84 + 0.3 * vTint.y);
         c *= 0.72 + 0.42 * smoothstep(0.0, 0.8, vY);
         if (uSnow > 0.5) {
@@ -287,19 +293,20 @@ export function createCrowd(params: {
       varying vec2 vUv; varying vec3 vShirt, vPants, vSkin; varying float vShade;
       void main() {
         ${BILLBOARD}
-        // A Mexican wave rolls along the stand while the race is still far away.
-        float roll = (fract((iPos.x - uTime * 15.0) / 190.0) - 0.5) * 190.0 / 5.5;
-        float wave = exp(-roll * roll) * (1.0 - smoothstep(0.3, 0.45, uMood));
-        float up = max(step(iDat.z, uMood * 1.15 - 0.12), step(0.4, wave));
-        // cheering people swap between two poses
-        float flip = step(0.0, sin(uTime * (3.0 + iDat.z * 3.0) + iDat.z * 40.0));
-        float alt = mix(iDat.y, 6.0 + floor(fract(iDat.z * 13.7) * 2.0), max(flip * step(0.55, uMood), step(0.4, wave)));
+        // Everybody gets up in their own time, one here, a few there; nobody moves in step with the row
+        float up = step(iDat.z, uMood * 1.15 - 0.12);
+        float own = fract(iDat.z * 71.3);
+        // Some throw their arms up for a moment and take them down again
+        float cheer = step(0.62, sin(uTime * (0.55 + own * 0.8) + iDat.z * 40.0)) * step(0.5, uMood) * step(own, 0.65);
+        float alt = mix(iDat.y, 6.0 + floor(fract(iDat.z * 13.7) * 2.0), cheer);
         float cell = floor(mix(iDat.x, alt, up) + 0.5);
-        float hop = wave * 0.22 + up * uMood * 0.2 * abs(sin(uTime * (4.2 + iDat.z * 2.0) + iDat.z * 31.0));
+        float hop = up * cheer * uMood * 0.09 * abs(sin(uTime * (4.2 + iDat.z * 2.0) + iDat.z * 31.0));
         float size = 0.93 + 0.14 * fract(iDat.z * 5.1);
         float mir = fract(iDat.z * 9.7) < 0.5 ? uv.x : 1.0 - uv.x;
         vUv = (vec2(mod(cell, 8.0), 1.0 - floor(cell / 8.0)) + vec2(mir * 0.98 + 0.01, uv.y * 0.99 + 0.005)) * vec2(0.125, 0.5);
-        vec3 w = iPos + side * position.x * size + vec3(0.0, position.y * 2.0 * size + hop, 0.0);
+        // Weight goes from one foot to the other: the feet stay where they are
+        float lean = sin(uTime * (0.5 + own * 0.7) + iDat.z * 53.0) * (0.02 + 0.045 * up * uMood) * position.y;
+        vec3 w = iPos + side * (position.x * size + lean) + vec3(0.0, position.y * 2.0 * size + hop, 0.0);
         vShirt = iShirt; vPants = iPants; vShade = iDat.w;
         vSkin = mix(vec3(0.78, 0.50, 0.36), vec3(0.45, 0.25, 0.16), pow(fract(iDat.z * 17.0), 2.0));
         vec4 mvPosition = viewMatrix * vec4(w, 1.0);
@@ -312,7 +319,9 @@ export function createCrowd(params: {
       uniform sampler2D tMap; uniform vec3 uLight; varying vec2 vUv; varying vec3 vShirt, vPants, vSkin; varying float vShade;
       void main() {
         vec4 t = texture2D(tMap, vUv);
-        if (t.a < 0.45) discard;
+        // Far away a figure is a few pixels wide: it keeps its body instead of flickering in and out
+        vec2 px = max(fwidth(vUv) * vec2(1024.0, 512.0), vec2(1.0));
+        if (t.a * (1.0 + log2(max(px.x, px.y)) * 0.3) < 0.45) discard;
         vec3 m = t.rgb / max(t.a, 0.5);
         vec3 c = m.r * vShirt + m.g * vPants + m.b * vSkin + vec3(0.012);
         // Under the roof a full stand reads as one dusky mass with a few bright coats in it, not as confetti
