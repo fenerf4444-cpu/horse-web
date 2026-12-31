@@ -435,4 +435,7 @@ export const HORSE_PRICES: Record<string, number> = {
   long_runner: 550_000, hizlibatur: 600_000, sahbatur: 700_000, kafkasli: 850_000,
   bosphorus_star: 950_000, piano_sonata: 1_100_000, yavuzstar: 1_200_000, ribella: 1_300_000,
   ayabakan: 1_450_000, turbo: 1_800_000, karayel: 2_400_000, bold_pilot: 2_400_000,
+  deniz_efe: 900_000, kardescan: 950_000, finesse: 1_000_000, hasafet: 1_100_000, powerman: 1_150_000, burgas: 1_250_000,
+  ulan_bator: 1_250_000, call_to_victory: 1_400_000, distant_shining: 1_450_000, zafer_atesi: 1_500_000, fly_by_me: 1_550_000,
+  yilmabasar: 1_600_000, grand_ekinoks: 2_200_000,
 };

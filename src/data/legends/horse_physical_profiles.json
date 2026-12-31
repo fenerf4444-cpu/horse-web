@@ -1,0 +1,491 @@
+{
+ "bold_pilot": {
+  "breed": "Thoroughbred",
+  "coat_color": "Doru",
+  "coat_hex": "#6e3419",
+  "coat_source": "user",
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "grand_ekinoks": {
+  "breed": "Thoroughbred",
+  "coat_color": "Doru",
+  "coat_hex": "#6e3419",
+  "coat_source": "PedigreeAll (bay)",
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "dinyeper": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "trapper": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "karayel": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "nadas": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "popular_demand": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "ribella": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "yavuzstar": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "win_river_win": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "sabirli": {
+  "breed": "Thoroughbred",
+  "coat_color": "Doru",
+  "coat_hex": "#6e3419",
+  "coat_source": "Wikipedia (bay, işaretsiz)",
+  "markings": {
+   "face": "none",
+   "legs": "none"
+  },
+  "mane_length": null,
+  "tail": null
+ },
+ "inspector": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "devir": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "johny_guitar": {
+  "breed": "Thoroughbred",
+  "coat_color": "Doru",
+  "coat_hex": "#6e3419",
+  "coat_source": "Socrates (siyaha dönük doru)",
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "airman": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "call_to_victory": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "burgas": {
+  "breed": "Thoroughbred",
+  "coat_color": "Doru",
+  "coat_hex": "#6e3419",
+  "coat_source": "user",
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "long_runner": {
+  "breed": "Thoroughbred",
+  "coat_color": "Doru",
+  "coat_hex": "#6e3419",
+  "coat_source": "user",
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "finesse": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "hasafet": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "kurtiniadis": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "fly_by_me": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "graystorm": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "piano_sonata": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "hep_beraber": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "powerman": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "zafer_atesi": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "ulan_bator": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "distant_shining": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "turbo": {
+  "breed": "Arabian",
+  "coat_color": "Kır",
+  "coat_hex": "#c8ccd1",
+  "coat_source": "TİGEM aygır kataloğu",
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "kafkasli": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "yavuzhan": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "cas": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "ayabakan": {
+  "breed": "Arabian",
+  "coat_color": "Al",
+  "coat_hex": "#9d431c",
+  "coat_source": "TİGEM aygır kataloğu",
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "haberbatur": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "devirhan": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "yilmabasar": {
+  "breed": "Arabian",
+  "coat_color": "Kır",
+  "coat_hex": "#c8ccd1",
+  "coat_source": "user",
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "asemez": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "ucanoglu": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "ozgunhan": {
+  "breed": "Arabian",
+  "coat_color": "Al",
+  "coat_hex": "#9d431c",
+  "coat_source": "TİGEM aygır kataloğu",
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "odin": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "toraman": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "minimo": {
+  "breed": "Thoroughbred",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "volga_2": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "tunca": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "yelhan": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "timurhan": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "mirhat": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "tansel": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "bozdag": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "kardescan": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "deniz_efe": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "ozmen_bey": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ },
+ "oguzboylu": {
+  "breed": "Arabian",
+  "coat_color": "Unknown",
+  "coat_hex": null,
+  "coat_source": null,
+  "markings": null,
+  "mane_length": null,
+  "tail": null
+ }
+}

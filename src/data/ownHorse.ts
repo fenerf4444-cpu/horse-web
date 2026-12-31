@@ -1,10 +1,12 @@
 /** The horse a player breeds and names. The room server checks what phones send with this file, so it imports nothing of the game. */
-import { isRude } from '../online/protocol';
+import { HORSE_IDS, isRude } from '../online/protocol';
 import { HorseLook, readLook } from './look';
 
 export const OWN_ID = 'own_horse';
 /** In a race several own horses can meet; each then carries its place in the field behind the id. */
 export const isOwn = (id: string) => id.startsWith(OWN_ID);
+/** The horse to ride online: the room server knows only some of the stable by name, the first of them stands in for the rest. */
+export const onlineHorseId = (id: string): string => (isOwn(id) || (HORSE_IDS as readonly string[]).includes(id) ? id : HORSE_IDS[0]);
 
 export const OWN_COATS = ['doru', 'koyu_doru', 'al', 'sari_al', 'kir', 'siyah', 'yagiz', 'kula', 'boz'] as const;
 export const OWN_STYLES = ['front_runner', 'stalker', 'balanced', 'closer'] as const;

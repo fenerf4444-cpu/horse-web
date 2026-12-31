@@ -38,7 +38,7 @@ export function firstRaceConfig(horse: HorseProfile): RaceConfig {
     playerJockey: JOCKEYS[0],
     opponentCount: 5,
     aiDifficulty: 0.45,
-    seed: 4117,
+    seed: 4124,
     firstRace: true,
   };
 }

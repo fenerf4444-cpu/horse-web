@@ -107,7 +107,20 @@ export interface HorseVisuals {
   dappleIntensity: number;
 }
 
+/** The colours of a stable, worn by whoever rides the horse. */
+export interface HorseSilks {
+  primary: string;
+  secondary: string;
+  cap: string;
+  pattern: NonNullable<JockeyProfile['extraSilkPattern']>;
+}
+
 export interface HorseProfile {
+  silks?: HorseSilks;
+  /** The figures are the game's estimate of a horse from history. */
+  estimated?: boolean;
+  /** Nobody knows its colour; the bay it is drawn in is not a fact. */
+  coatUnknown?: boolean;
   /** Points out of 100 from the real programme; the game's own horses are judged by their figures. */
   points?: number;
   id: string;

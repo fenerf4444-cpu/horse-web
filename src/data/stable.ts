@@ -8,7 +8,7 @@ type Coat = Omit<HorseVisuals, 'hasBlaze' | 'socks'> & { label: string; /** Whos
 export const COATS: Record<(typeof OWN_COATS)[number], Coat> = {
   doru: { label: 'Doru', like: 'bold_pilot', coat: 'doru', coatHex: '#6e3419', secondaryCoatHex: '#4b200d', maneHex: '#151210', muzzleHex: '#26140c', dappleIntensity: 0.12 },
   koyu_doru: { label: 'Koyu doru', like: 'bosphorus_star', coat: 'doru', coatHex: '#3e1e11', secondaryCoatHex: '#241008', maneHex: '#0f0c0a', muzzleHex: '#180c07', dappleIntensity: 0.16 },
-  al: { label: 'Al', like: 'turbo', coat: 'al', coatHex: '#9d431c', secondaryCoatHex: '#7d3011', maneHex: '#b86832', muzzleHex: '#59230e', dappleIntensity: 0.18 },
+  al: { label: 'Al', like: 'ayabakan', coat: 'al', coatHex: '#9d431c', secondaryCoatHex: '#7d3011', maneHex: '#b86832', muzzleHex: '#59230e', dappleIntensity: 0.18 },
   sari_al: { label: 'Sarı yeleli al', like: 'sahbatur', coat: 'al', coatHex: '#c26a28', secondaryCoatHex: '#964a16', maneHex: '#f0d3a0', muzzleHex: '#733510', dappleIntensity: 0.22 },
   kir: { label: 'Kır', like: 'kafkasli', coat: 'kir', coatHex: '#d3d7dc', secondaryCoatHex: '#a0a6b0', maneHex: '#ebedf0', muzzleHex: '#646b75', dappleIntensity: 0.42 },
   siyah: { label: 'Siyah', like: 'piano_sonata', coat: 'siyah', coatHex: '#25262b', secondaryCoatHex: '#15161a', maneHex: '#0d0e11', muzzleHex: '#18181b', dappleIntensity: 0.15 },
