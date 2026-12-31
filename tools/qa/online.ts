@@ -433,8 +433,11 @@ async function social() {
   await until('the silence in the room', () => ada.client.view.unsaid !== null, 4000);
   check('who is silenced is silent in rooms, too', ada.client.view.unsaid!.why === 'silenced');
   for (const r of [cem, defne, ada]) r.client.quit();
-  await sleep(600);
-  check('a member sees who is in the room', (await league<MyRoom[]>('rooms', { key: cem.key })).find((r) => r.code === code)?.here === 1);
+  // The room tells the hall once it has noticed the others leave; on the live server that can take longer than a moment
+  const here = async () => (await league<MyRoom[]>('rooms', { key: cem.key })).find((r) => r.code === code)?.here;
+  let inRoom = await here();
+  for (const end = performance.now() + 8000; inRoom !== 1 && performance.now() < end; inRoom = await here()) await sleep(300);
+  check('a member sees who is in the room', inRoom === 1, `${inRoom}`);
   await league('hide', { key: defne.key, code });
   bora.client.call();
   await until('the call', () => cem.hall.view.calls.some((c) => c.code === code && c.by === bora.name), 4000);
