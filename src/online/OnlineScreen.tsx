@@ -3,7 +3,7 @@ import { ArrowLeft, BellRing, Check, ChevronLeft, ChevronRight, Copy, Crown, Doo
 import { Share } from '@capacitor/share';
 import { portraitOf } from '../components/horsePortraits';
 import { ShareCard } from '../components/ShareCard';
-import { Dress, isOwn } from '../data/ownHorse';
+import { Dress, isOwn, onlineHorseId } from '../data/ownHorse';
 import { HIPPODROMES, HORSES } from '../data/roster';
 import { findHorse, horseName, stableHorses, trainingFor } from '../data/stable';
 import { WEATHER_NAMES } from '../data/weather';
@@ -78,7 +78,8 @@ interface OnlineScreenProps {
   onMyHorse: () => void;
 }
 
-export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, masterVolume, invitation, called, onCalledIn, ticket, onTicketUsed, onHorse, onBack, onMyHorse }) => {
+export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId: chosen, dress, masterVolume, invitation, called, onCalledIn, ticket, onTicketUsed, onHorse, onBack, onMyHorse }) => {
+  const horseId = onlineHorseId(chosen);
   const view = useSyncExternalStore(online.subscribe, online.snapshot);
   const place = useSyncExternalStore(hall.subscribe, hall.snapshot);
   const [tab, setTab] = useState<Tab>(lastTab);
