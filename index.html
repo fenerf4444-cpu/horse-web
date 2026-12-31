@@ -17,7 +17,13 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body class="bg-[#06090e] text-slate-100 font-sans antialiased overflow-hidden select-none">
-    <div id="root"></div>
+    <!-- On screen before any script has arrived; the game replaces it -->
+    <div id="root">
+      <div role="status" style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101c34;color:#fcd34d;font:800 15px system-ui,sans-serif">
+        <div style="font:italic 900 44px system-ui,sans-serif;color:#fff">horse<span style="color:#fbbf24">fun</span></div>
+        <div>Yükleniyor…</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

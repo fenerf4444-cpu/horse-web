@@ -1,3 +1,4 @@
+import { AD_TOKENS } from '../data/adTokens';
 import React, { useMemo, useState } from 'react';
 import { OnBack } from '../utils/backStack';
 import {
@@ -213,7 +214,6 @@ export const DailyBonusModal: React.FC<DailyBonusModalProps> = ({
 };
 
 /** What one video pays in the shop. */
-export const AD_TOKENS = 40;
 
 interface CosmeticShopScreenProps {
   save: CareerSaveData;

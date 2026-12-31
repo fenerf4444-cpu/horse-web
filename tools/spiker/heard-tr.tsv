@@ -830,7 +830,7 @@ n10/turns_first	0.96	2.11s	seed 1	Düzlüğe on numara önde giriyor!	Düzle 10 
 n10/whip	1.00	2.81s	seed 1	On numara kamçıya cevap verdi, uçuyor!	10 numara kamçıya cevap verdi. Uçuyor.
 n10/wide	1.00	2.77s	seed 1	On numara dıştan dönüyor, yolu uzadı.	10 numara dıştan dönüyor. Yolu uzadı.
 n10/wins	1.00	1.90s	seed 1	On numara kazanıyor! on numara!	10 numara kazanıyor 10 numara
-n10/wins~1	0.69	2.26s	seed 3	Ve on numara! Yarış onun!	Ve on numara, yarış onun!
+n10/wins~1	0.75	2.32s	seed 3	Ve on numara! Yarış onun!	Ve on numara, yarış onun!
 n10/wins~2	1.00	3.73s	seed 1	On numara! on numara! Çizgiye ilk o gidiyor!	On numara! On numara!  Çizgiye ilk o gidiyor.
 n10/won	1.00	1.49s	seed 3	Kazanan on numara!	Kazanan on numara.
 n10/won~1	1.00	1.54s	seed 4	Günün galibi on numara!	Günün galibi 10 numara.
@@ -1462,7 +1462,7 @@ n20/takes	0.91	1.73s	seed 3	Yirmi numara öne geçti!	20 numara öne geçti.
 n20/takes~1	1.00	3.24s	seed 1	Liderlik el değiştirdi, yirmi numara en önde!	Liderlik el değiştirdi, yirmi numara en önde!
 n20/takes~2	1.00	2.63s	seed 3	Ve yirmi numara dizginleri ele aldı!	ve 20 numara dizginleri ele aldı.
 n20/third	0.90	1.38s	seed 2	Üçüncü sırada yirmi numara.	3. sırada 20 numara
-n20/third_up	0.67	2.20s	seed 3	Yirmi numara üçüncü sıraya çıktı!	Yirmi numara üçüncü sıraya çıktı.
+n20/third_up	0.66	2.39s	seed 1	Yirmi numara üçüncü sıraya çıktı!	Yirmi numara üçüncü sıraya çıktı.
 n20/third~1	0.93	2.70s	seed 3	Yirmi numara üçüncü sırada bekliyor.	20 numara 3. sırada bekliyor.
 n20/turns_first	1.00	2.53s	seed 1	Düzlüğe yirmi numara önde giriyor!	Düzlüğe 20 numara ön de giriyor.
 n20/whip	1.00	2.48s	seed 1	Yirmi numara kamçıya cevap verdi, uçuyor!	20 numara kamçıya cevap verdi uçuyor
@@ -1866,7 +1866,7 @@ n9/storms	0.95	2.15s	seed 1	Dokuz numara öne fırladı!	Dokuz numara üne fırl
 n9/stumbles	1.00	2.10s	seed 3	Dokuz numara çıkışta tökezledi!	9 numara çıkışta tök ezledi.
 n9/takes	0.95	1.60s	seed 3	Dokuz numara öne geçti!	9 numara öve geçti.
 n9/takes~1	0.96	3.04s	seed 1	Liderlik el değiştirdi, dokuz numara en önde!	liderlik elde içtirdi dokuz numara en önde
-n9/takes~2	0.62	2.56s	seed 1	Ve dokuz numara dizginleri ele aldı!	Ve 9 numara dizginleri ele aldı.
+n9/takes~2	0.73	2.72s	seed 1	Ve dokuz numara dizginleri ele aldı!	Ve 9 numara dizginleri ele aldı.
 n9/third	0.90	1.75s	seed 2	Üçüncü sırada dokuz numara.	3. sırada 9 numara
 n9/third_up	0.92	2.18s	seed 3	Dokuz numara üçüncü sıraya çıktı!	9 numara 3. sıraya çıktı
 n9/third~1	0.93	2.92s	seed 1	Dokuz numara üçüncü sırada bekliyor.	9 numara 3. sırada bekliyor.

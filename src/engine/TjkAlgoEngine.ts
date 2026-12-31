@@ -1,4 +1,4 @@
-import { silkIdOf } from './silkImage';
+import { silkIdOf } from './silkNames';
 import {
   JockeyLicenseTier,
   TjkComputedRunner,
