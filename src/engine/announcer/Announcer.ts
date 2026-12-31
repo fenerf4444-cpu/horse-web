@@ -1,7 +1,7 @@
 import type { RaceShape } from '../raceDay';
 import { HorseSimState, SurfaceType } from '../../types/game';
 import { raceRating } from '../raceRating';
-import { AnnouncerLanguage, CALLS, CallId, callText, Clip, clipOfDistance, clipOfPhrase, clipOfTown, clipOfVenue, packOfHorse, packOfNumber, PhraseId, PHRASES, STALL, TOWNS } from './phrases';
+import { AnnouncerLanguage, CallId, callText, Clip, clipOfDistance, clipOfPhrase, clipOfTown, clipOfVenue, isCall, keysOfCall, packOfHorse, packOfNumber, PhraseId, PHRASES, STALL, TOWNS } from './phrases';
 import { Voice } from './Voice';
 
 export interface RaceMoment {
@@ -183,7 +183,8 @@ export class Announcer {
     const heat = this.heat(now);
     while (this.step < call.says.length && (!call.holds || call.holds(now))) {
       const clip = call.says[this.step++](now);
-      const length = clip ? this.voice.play(clip, 1 + heat * 0.04) : 0;
+      // Nobody says two sentences at quite the same pitch
+      const length = clip ? this.voice.play(clip, 1 + heat * 0.04 + (Math.random() - 0.5) * 0.03) : 0;
       if (length === 0) continue;
       const words = this.onLine && inWords(this.language, clip!, now.horses, this.byRider);
       if (words) this.onLine!(words);
@@ -215,12 +216,25 @@ export class Announcer {
     };
   }
 
-  /** The sentence about this horse; its name and its number take turns, and an important moment prefers the name. */
+  /**
+   * The sentence about this horse; its name and its number take turns, and an important moment prefers the name.
+   * The ways of saying it take turns too.
+   */
   private about(h: HorseSimState, id: CallId, named = false): Clip | null {
-    const name: Clip = { pack: packOfHorse(nameOf(h)), key: id };
-    const number: Clip = { pack: packOfNumber(numberOf(h)), key: id };
     if (!named) this.byNumber = !this.byNumber;
-    return (named || !this.byNumber ? [name, number] : [number, name]).find((c) => this.voice.has(c)) ?? null;
+    const packs = [packOfHorse(nameOf(h)), packOfNumber(numberOf(h))];
+    if (!named && this.byNumber) packs.reverse();
+    const keys = keysOfCall(id);
+    const n = this.turn.get(`call ${id}`) ?? Math.floor(Math.random() * keys.length);
+    this.turn.set(`call ${id}`, n + 1);
+    for (const pack of packs) {
+      // The wording whose turn it is, or the next one that has been recorded
+      for (let i = 0; i < keys.length; i++) {
+        const clip = { pack, key: keys[(n + i) % keys.length] };
+        if (this.voice.has(clip)) return clip;
+      }
+    }
+    return null;
   }
   private the(h: HorseSimState, id: CallId, named = false): Sentence {
     return () => this.about(h, id, named);
@@ -544,9 +558,9 @@ export class Announcer {
 /** What a clip says. */
 function inWords(lang: AnnouncerLanguage, { pack, key }: Clip, horses: readonly HorseSimState[], byRider: boolean): string | null {
   if (key === STALL) return null;
-  if (key in CALLS) {
+  if (isCall(key)) {
     const h = horses.find((o) => pack === packOfHorse(nameOf(o)) || pack === packOfNumber(numberOf(o)));
-    return h ? callText(lang, key as CallId, byRider ? h.profile.name : nameOf(h)) : null;
+    return h ? callText(lang, key, byRider ? h.profile.name : nameOf(h)) : null;
   }
   const [id, wording, which] = key.split('.');
   if (id === 'town') return TOWNS[wording]?.[lang][Number(which)] ?? null;

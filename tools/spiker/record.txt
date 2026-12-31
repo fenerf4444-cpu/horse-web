@@ -1,3 +1,4 @@
 # Languages to record, in this order. A change to this file starts .github/workflows/voices.yml
 tr en ku
 # Each town and its track, pace, gaps and traffic, one horse's way round and breath
+# More ways of naming a horse
