@@ -24,6 +24,7 @@ import { makeDare, RaceDare, settleDare } from '../engine/raceDare';
 import { BanterDirector } from '../engine/BanterDirector';
 import { skyFor } from '../engine/environment/atmosphere';
 import { buildRaceEnvironment } from '../engine/RaceEnvironment';
+import { HORSES_STAY_SHARP } from '../engine/RaceMaterials';
 import { HorseRig, preloadHorseGlbModel } from '../engine/HorseMeshBuilder';
 import { RaceView } from '../engine/RaceView';
 import { LINE_HOLD, ReplayControls, ReplayHud, ReplayStage } from '../engine/ReplayStage';
@@ -370,6 +371,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       antialias: !isSoftwareGl,
       powerPreference: 'high-performance',
     });
+    // Asking the driver whether each shader compiled stops the frame until it has; only worth it while developing
+    renderer.debug.checkShaderErrors = import.meta.env.DEV;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.setPixelRatio(
@@ -958,7 +961,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       encore = 'winner';
       winnerUntil = elapsedTotal + WINNER_SECONDS;
       sim.salute();
-      camDirector.playShot({ kind: 'winner', subject: first, railAt: sim.track.laneToLateralOffset(first.lane) + sim.track.config.trackWidth / 2 }, WINNER_SECONDS + 0.1, true);
+      camDirector.playShot({ kind: 'winner', subject: first, railAt: sim.track.laneToLateralOffset(first.lane) + sim.track.config.trackWidth / 2 }, WINNER_SECONDS + 0.1, false);
       audio.playHorseCall('whinny');
     };
     let signature: HudSnapshot['signature'] = null;
@@ -1720,8 +1723,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             leftGate = true;
             camDirector.kick(1);
           }
-          const airborne = settingsRef.current.reducedCameraMotion || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.thrill;
-          streaks.update(dt * timeScale, airborne * (camDirector.pov ? 0.35 : 1), player.speedMs, camera.aspect);
+          const airborne = settingsRef.current.reducedCameraMotion || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.wind;
+          streaks.update(dt * timeScale, airborne * (camDirector.pov ? 0.55 : 1), player.speedMs, camera.aspect);
           raceController.updateFrame(dt, camDirector, camera.position);
           const sinceBolt = sceneBundle.lastBolt();
           if (sinceBolt < boltAge) audio.playThunder(0.8 + Math.random());
@@ -1774,7 +1777,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       }
       rigs.draw(camera);
       if (liveScreen && !replayRef.current && sim.phase === 'racing' && ++screenTick % 5 === 0) sceneBundle.broadcast(sim.getLeader(), camera);
+      HORSES_STAY_SHARP.value = picture ? 1 : 0;
       renderer.render(sceneBundle.scene, camera);
+      HORSES_STAY_SHARP.value = 0;
       const lens = onLens();
       const still = settingsRef.current.reducedCameraMotion;
       lensRain += (sceneBundle.rainfall() * lens - lensRain) * (lens > 0 ? 0.03 : 1);
@@ -1788,7 +1793,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         flakes: still ? 0 : lensSnow,
         splash: still || lens === 0 ? 0 : goggles.splash,
         lit: Math.min(1, 0.25 + 0.75 * Math.sqrt(day.r * 0.3 + day.g * 0.55 + day.b * 0.15)),
-        rush: settingsRef.current.reducedCameraMotion || replayRef.current || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.thrill,
+        rush: settingsRef.current.reducedCameraMotion || replayRef.current || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.wind,
         time: elapsedTotal,
         grit: lens > 0 && !still ? { texture: goggles.texture, haze: goggles.haze, color: goggles.air(gritColor, sceneBundle.mood, sim.dynamicWeather.trackWetness) } : null,
       });
@@ -1950,13 +1955,15 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       // Dynamic adaptive resolution scaling: keeps frame budget steady on heavy mobile GPUs
       if (!isSoftwareGl && !film && !camDirector.activeShot && settingsRef.current.adaptiveResolution && rawDt > 0 && rawDt < 0.25) {
         frameTimeEmaMs = frameTimeEmaMs * 0.92 + rawDt * 1000 * 0.08;
-        if (frameTick % 90 === 0 && frameTick > 0) {
+        if (frameTick % 45 === 0 && frameTick > 0) {
+          // The same ceiling as at the start: a 90 or 120 Hz phone must not be pushed past what it was given
           const maxTargetDpr = Math.min(
             window.devicePixelRatio || 1,
-            settingsRef.current.graphicsQuality === 'low' ? 1 : 2
+            settingsRef.current.graphicsQuality === 'low' ? 1 : maxDprCap
           );
           if (frameTimeEmaMs > 22.5 && currentDprScale > 0.78) {
-            currentDprScale = Math.max(0.75, Math.round((currentDprScale - 0.15) * 100) / 100);
+            // A phone that is far behind gets there in one step instead of stuttering through several
+            currentDprScale = Math.max(0.75, Math.round((currentDprScale - (frameTimeEmaMs > 28 ? 0.3 : 0.15)) * 100) / 100);
             renderer.setPixelRatio(currentDprScale);
           } else if (frameTimeEmaMs < 13.0 && currentDprScale < maxTargetDpr) {
             currentDprScale = Math.min(maxTargetDpr, Math.round((currentDprScale + 0.1) * 100) / 100);

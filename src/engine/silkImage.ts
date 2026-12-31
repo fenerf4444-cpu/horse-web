@@ -1,19 +1,13 @@
-import { apiUrl } from '../utils/platform';
 import * as THREE from 'three';
-import { JockeyProfile } from '../types/game';
+import { ready, silkNow, silkUrl, type SilkImage } from './silkNames';
+
+export * from './silkNames';
 
 /**
  * The owner's colours exactly as the Jockey Club draws them. Each official picture is a small
  * drawing of a cap above a jacket; it is cleaned of its black outlines and laid out in a texture
  * the rider's jersey and helmet read from.
  */
-export interface SilkImage {
-  texture: THREE.CanvasTexture;
-  body: string;
-  accent: string;
-  sleeve: string;
-  cap: string;
-}
 
 const SIZE = 256;
 /** Darker than this can be the pen. */
@@ -21,20 +15,8 @@ const INK = 62;
 /** Share of the texture height given to the jacket; the cap sits underneath. */
 export const JACKET_SHARE = 0.75;
 const cache = new Map<string, Promise<SilkImage | null>>();
-const ready = new Map<string, SilkImage>();
 
-/** Number of the official drawing in a link such as .../formaftp/1027.jpg, or null for anything else. */
-export function silkIdOf(forma: string): string | null {
-  return /\/formaftp\/(\d{1,8})\.jpg$/i.exec(forma.trim())?.[1] ?? null;
-}
-export const silkUrl = (id: string) => apiUrl(`/api/tjk/silk?id=${id}`);
-export const silkNow = (id: string | undefined): SilkImage | null => (id ? (ready.get(id) ?? null) : null);
 
-/** The drawing also decides the colours around the rider: saddle cloth, running order, speech bubbles. */
-export function inOwnColours(j: JockeyProfile): JockeyProfile {
-  const silk = silkNow(j.silkImage);
-  return silk ? { ...j, silkPrimary: silk.body, silkSecondary: silk.accent, sleeveColor: silk.sleeve, sleeveSecondary: silk.sleeve, helmetColor: silk.cap } : j;
-}
 
 type Box = [x0: number, y0: number, x1: number, y1: number];
 type Rgb = [number, number, number];

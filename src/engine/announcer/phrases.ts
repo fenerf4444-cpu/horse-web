@@ -211,6 +211,31 @@ export const CALLS = {
   meet: { tone: 'warm', tr: 'Karşınızda {N}!', en: 'This is {N}!', ku: 'Li pêşberî we {N}!' },
 } satisfies Record<string, Said<string>>;
 export type CallId = keyof typeof CALLS;
+/**
+ * Other ways of saying the same about a horse, taken in turn with the sentence in CALLS so that no two names sound alike.
+ * A clip of one is stored as `lead~1`.
+ */
+export const MORE_CALLS: Partial<Record<CallId, Said<string>[]>> = {
+  meet: [{ tone: 'calm', tr: 'Sırada {N}.', en: 'Next up, {N}.', ku: 'Niha jî {N}.' }, { tone: 'warm', tr: 'Ve işte {N}!', en: 'And here is {N}!', ku: 'Va ye {N}!' }],
+  lead: [{ tone: 'calm', tr: '{N} en önde, grubu o çekiyor.', en: '{N} heads them, towing the field.', ku: '{N} li pêş e, komê ew dikişîne.' }, { tone: 'warm', tr: 'Liderlik şu an {N} üzerinde.', en: 'Right now the lead belongs to {N}.', ku: 'Niha pêşengî ya {N} e.' }],
+  second: [{ tone: 'calm', tr: 'İkinci sırayı {N} tutuyor.', en: '{N} holds second place.', ku: 'Rêza duyem {N} digire.' }, { tone: 'warm', tr: '{N} liderin gölgesi gibi, hemen peşinde.', en: '{N}, like a shadow, right behind the leader.', ku: '{N} wek siyê li pey pêşeng e.' }],
+  third: [{ tone: 'calm', tr: '{N} üçüncü sırada bekliyor.', en: '{N} waits in third.', ku: '{N} di rêza sêyem de li bendê ye.' }],
+  back: [{ tone: 'calm', tr: '{N} geride, gücünü saklıyor.', en: '{N} is biding its time at the back.', ku: '{N} li paş e, hêza xwe diparêze.' }],
+  takes: [{ tone: 'hot', tr: 'Liderlik el değiştirdi, {N} en önde!', en: 'A new leader! {N} is in front!', ku: 'Pêşeng guherî, {N} li pêş e!' }, { tone: 'warm', tr: 'Ve {N} dizginleri ele aldı!', en: 'And {N} takes command!', ku: 'Û {N} dizgîn girt dest!' }],
+  moves: [{ tone: 'warm', tr: '{N} vites büyüttü!', en: '{N} shifts up a gear!', ku: '{N} leza xwe zêde kir!' }, { tone: 'hot', tr: 'Bakın bakın, {N} harekete geçti!', en: 'Look, look! {N} is on the move!', ku: 'Binêrin, {N} liviya!' }],
+  comes: [{ tone: 'hot', tr: '{N} fırtına gibi geliyor!', en: '{N} is coming like a storm!', ku: '{N} wek bahozê tê!' }, { tone: 'hot', tr: 'Ve {N}! {N} yetişiyor!', en: 'And {N}! {N} is getting there!', ku: 'Û {N}! {N} digihîje!' }],
+  outside: [{ tone: 'hot', tr: '{N} dış kulvardan uçarak geliyor!', en: '{N} comes flying wide on the outside!', ku: '{N} ji derve difire tê!' }],
+  holds: [{ tone: 'hot', tr: '{N} yerini kimseye vermiyor!', en: '{N} will not give up that place!', ku: '{N} cihê xwe nade kesî!' }],
+  wins: [{ tone: 'hot', tr: 'Ve {N}! Yarış onun!', en: 'And it is {N}! The race is won!', ku: 'Û {N}! Pêşbazî ya wî ye!' }, { tone: 'hot', tr: '{N}! {N}! Çizgiye ilk o gidiyor!', en: '{N}! {N}! First to the line!', ku: '{N}! {N}! Yekem ew diçe ser xetê!' }],
+  won: [{ tone: 'warm', tr: 'Günün galibi {N}!', en: 'Your winner today, {N}!', ku: 'Serketiyê îro {N}!' }],
+};
+/** The keys under which one call is recorded, the plain one first. */
+export const keysOfCall = (id: CallId): string[] => [id, ...(MORE_CALLS[id] ?? []).map((_, i) => `${id}~${i + 1}`)];
+export const isCall = (key: string) => key.split('~')[0] in CALLS;
+function callLine(key: string): Said<string> {
+  const [id, n] = key.split('~') as [CallId, string?];
+  return n ? MORE_CALLS[id]![Number(n) - 1] : CALLS[id];
+}
 /** What is recorded for the horses of the live races, whose names change every day; for the rest they go by their number. */
 export const DAILY_CALLS: CallId[] = ['meet', 'lead', 'second', 'takes', 'moves', 'comes', 'holds', 'wins', 'won'];
 
@@ -226,10 +251,10 @@ export function numberWords(lang: AnnouncerLanguage, n: number): string {
 }
 
 /** The sentence with this horse in it. Turkish asks with a word that follows the last vowel. */
-export function callText(lang: AnnouncerLanguage, id: CallId, who: string): string {
+export function callText(lang: AnnouncerLanguage, key: string, who: string): string {
   const vowel = [...who.toLocaleLowerCase('tr-TR')].filter((c) => 'aeıioöuüâî'.includes(c)).pop() ?? 'i';
   const mi = 'aıâ'.includes(vowel) ? 'mı' : 'ou'.includes(vowel) ? 'mu' : 'öü'.includes(vowel) ? 'mü' : 'mi';
-  const text = CALLS[id][lang].replaceAll('{N}', who).replace('{MI}', mi);
+  const text = callLine(key)[lang].replaceAll('{N}', who).replace('{MI}', mi);
   return text.charAt(0).toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US') + text.slice(1);
 }
 
@@ -293,7 +318,7 @@ export interface Job extends Clip {
 export function jobsOfHorse(lang: AnnouncerLanguage, fullName: string, calls = Object.keys(CALLS) as CallId[]): Job[] {
   // Capitals are spelled out letter by letter
   const said = fullName.replace(/\p{Lu}{2,}/gu, (w) => w.charAt(0) + w.slice(1).toLocaleLowerCase('tr-TR'));
-  return calls.map((id) => ({ pack: packOfHorse(fullName), key: id, text: callText(lang, id, said), tone: CALLS[id].tone, name: said }));
+  return calls.flatMap(keysOfCall).map((key) => ({ pack: packOfHorse(fullName), key, text: callText(lang, key, said), tone: callLine(key).tone, name: said }));
 }
 /** Everything that is recorded once and for all. */
 export function allJobs(lang: AnnouncerLanguage): Job[] {
@@ -304,7 +329,8 @@ export function allJobs(lang: AnnouncerLanguage): Job[] {
   for (const surface of SURFACES) for (const m of DISTANCES) jobs.push({ ...clipOfDistance(m, surface), text: distanceText(lang, m, surface), tone: 'calm' });
   for (let n = 1; n <= HIGHEST_NUMBER; n++) {
     jobs.push({ pack: packOfNumber(n), key: STALL, text: stallText(lang, n), tone: 'calm' });
-    for (const id of Object.keys(CALLS) as CallId[]) if (id !== 'meet') jobs.push({ pack: packOfNumber(n), key: id, text: callText(lang, id, numberWords(lang, n)), tone: CALLS[id].tone });
+    for (const key of (Object.keys(CALLS) as CallId[]).filter((id) => id !== 'meet').flatMap(keysOfCall))
+      jobs.push({ pack: packOfNumber(n), key, text: callText(lang, key, numberWords(lang, n)), tone: callLine(key).tone });
   }
   return jobs;
 }

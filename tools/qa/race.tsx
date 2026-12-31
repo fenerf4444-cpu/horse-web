@@ -90,6 +90,8 @@ const aim = CameraDirector.prototype.update;
 CameraDirector.prototype.update = function (p) {
   w.director = this;
   aim.call(this, p);
+  // A page may put its own lens somewhere, to look at a horse from close by
+  w.eye?.(p);
 };
 
 let drove = false;
