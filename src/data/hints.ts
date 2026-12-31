@@ -77,5 +77,7 @@ export const RIDE_TEXT: Partial<Record<RideEvent, { text: readonly string[]; ton
   launch_early: { text: ['Erken kalktın!', 'Biraz aceleci oldu!', 'Finiş daha uzak!'], tone: 'bad' },
   launch_late: { text: ['Geç kalktın', 'An kaçtı, yine de bas', 'Biraz daha erken olmalıydı'], tone: 'bad' },
   deep_breath: { text: ['Derin nefes! At açıldı', 'Üçte üç! Ciğerler doldu', 'Göğsü açıldı, uçuyor!', 'Tam üç nefes! Harika'], tone: 'good' },
+  luck_wind: { text: ['Şans yanında: at ikinci nefesini buldu!', 'Talih güldü! Nefesi tazelendi', 'At keyiflendi, soluk tazeledi!'], tone: 'good' },
+  luck_slip: { text: ['Talihsizlik! Ayağı kaydı', 'Tökezledi! Toparla', 'Şanssız adım! Biraz hız gitti'], tone: 'bad' },
   sling: { text: ['Siperden fırladın!', 'Sapan gibi çıktın!', 'Rüzgârı deldin!', 'Saklandın, dinlendin, fırladın!'], tone: 'good' },
 };

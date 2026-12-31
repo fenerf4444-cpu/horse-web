@@ -123,6 +123,11 @@ export class RaceController {
         this.audio.playSaddleCreak(0.9);
         camDirector.triggerShake(0.14, 0.3);
       } else if (e === 'threaded') this.audio.playSprintWhoosh();
+      else if (e === 'luck_wind') this.audio.playHorseSnort(1, 0);
+      else if (e === 'luck_slip') {
+        this.audio.playSaddleCreak(0.9);
+        camDirector.triggerShake(0.14, 0.3);
+      }
       if (e === 'perfect' || e === 'breath_perfect' || e === 'gauge_perfect') buzz('beat');
       else if (e === 'deep_breath') buzz('deep');
       else if (e === 'barged' || e === 'crowded') buzz('bump');

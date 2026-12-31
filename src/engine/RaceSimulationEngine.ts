@@ -46,6 +46,7 @@ import {
 } from './riding';
 import { followGauge, rideGauge } from './gauge';
 import type { RaceLink } from '../online/RaceLink';
+import { drawLuck, LUCK_BREATH, LUCK_MOMENTS, luckAt, SLIP_KMH, SLIP_SEC } from './raceLuck';
 import { dayKmh, drawDay, drawStory, jumpOf, partKmh, RaceStory, shapeEffort, shapeSpread, SURPRISE_KMH, SURPRISE_METERS } from './raceDay';
 import { guide, placesOf, plansFor } from './tactics';
 import { TjkComputedRunner, TjkRaceEntry, TjkSaveState } from '../types/tjk';
@@ -1637,7 +1638,34 @@ export class RaceSimulationEngine {
     return h.pace.stretch ? 0 : Math.max(0, Math.min(1, (h.pace.effort - h.pace.center - h.pace.half) / 22));
   }
 
+  /** Luck moments already behind each horse, and seconds left of a slip. */
+  private readonly luckSeen = new Map<string, number>();
+  private readonly slipping = new Map<string, number>();
+
+  /** Online every phone rides its own horse and only the riding counts; the first race only teaches. */
+  private updateLuck(h: HorseSimState, dt: number) {
+    const slip = this.slipping.get(h.id);
+    if (slip !== undefined) {
+      if (slip > dt) this.slipping.set(h.id, slip - dt);
+      else this.slipping.delete(h.id);
+    }
+    const moment = this.luckSeen.get(h.id) ?? 0;
+    if (this.config.online || this.config.firstRace || moment >= LUCK_MOMENTS || this.phase === 'countdown') return;
+    if (h.distance < this.config.distanceMeters * luckAt(this.seed, h.id, moment)) return;
+    this.luckSeen.set(h.id, moment + 1);
+    const luck = drawLuck(this.seed, h.id, moment, {
+      // The rider's own skill is the breath won by good timing; the others ride as well as the race is hard
+      skill: h.isPlayer ? Math.min(1, h.ride.windWon / 8 + h.ride.deepBreaths * 0.35) : 0.3 + this.config.aiDifficulty * 0.4,
+      strained: this.overpace(h) > 0.4 || h.stamina < 25,
+      wet: this.dynamicWeather.trackWetness > 0.3,
+    });
+    if (luck === 'wind') h.stamina = Math.min(100, h.stamina + LUCK_BREATH);
+    else if (luck === 'slip') this.slipping.set(h.id, SLIP_SEC);
+    if (luck && h.isPlayer) this.events.rideEvents.push(luck === 'wind' ? 'luck_wind' : 'luck_slip');
+  }
+
   private updateRhythmAndSprint(h: HorseSimState, dt: number) {
+    this.updateLuck(h, dt);
     this.updatePace(h, dt);
     const told = updateRide(h, dt);
     if (told && h.isPlayer) this.events.rideEvents.push(told);
@@ -2197,6 +2225,7 @@ export class RaceSimulationEngine {
         surfacePenalty -
         contactPenalty -
         rideDrag(h.ride) -
+        (this.slipping.has(h.id) ? SLIP_KMH : 0) -
         turnPenalty) *
       harmonyFactor;
 

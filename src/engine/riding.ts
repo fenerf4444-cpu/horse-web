@@ -24,7 +24,7 @@ const RECOVERED = 12;
 
 export type BeatQuality = 'perfect' | 'good' | 'miss';
 export type RideEvent =
-  | BeatQuality | 'whip_perfect' | 'whip_off' | 'whip_empty' | 'balk' | 'burnout' | 'recovered' | 'foul' | 'threaded'
+  | BeatQuality | 'whip_perfect' | 'whip_off' | 'whip_empty' | 'balk' | 'burnout' | 'recovered' | 'foul' | 'threaded' | 'luck_wind' | 'luck_slip'
   /** Leaned a rival out of the way, or is being leaned on. */
   | 'barged' | 'crowded'
   | 'breath_perfect' | 'breath_good' | 'breath_miss'
