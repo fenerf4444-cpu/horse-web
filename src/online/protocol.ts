@@ -24,6 +24,16 @@ export const HORSE_IDS = [
   'bold_pilot', 'karayel', 'turbo', 'kafkasli', 'ribella', 'yavuzstar',
   'hizlibatur', 'ayabakan', 'long_runner', 'piano_sonata', 'sahbatur', 'bosphorus_star',
 ] as const;
+/** Every horse of the roster a rider may bring. Written out so that the room server does not carry the roster; tools/qa/online.ts holds it to the roster. */
+export const RIDEABLE_IDS: readonly string[] = [
+  ...HORSE_IDS,
+  'grand_ekinoks', 'dinyeper', 'trapper', 'nadas', 'popular_demand', 'win_river_win', 'sabirli', 'inspector', 'devir', 'johny_guitar', 'airman',
+  'call_to_victory', 'burgas', 'finesse', 'hasafet', 'kurtiniadis', 'fly_by_me', 'graystorm', 'hep_beraber', 'powerman', 'zafer_atesi', 'ulan_bator',
+  'distant_shining', 'yavuzhan', 'cas', 'haberbatur', 'devirhan', 'yilmabasar', 'asemez', 'ucanoglu', 'ozgunhan', 'odin', 'toraman', 'minimo',
+  'volga_2', 'tunca', 'yelhan', 'timurhan', 'mirhat', 'tansel', 'bozdag', 'kardescan', 'deniz_efe', 'ozmen_bey', 'oguzboylu', 'son_of_cooger',
+  'dragon_flame', 'bay_nalcakan', 'dapper_man', 'charabanc', 'cutha', 'borrego', 'al_tan', 'general_briella', 'upamecano', 'poetry_in_motion',
+  'truely', 'the_protecter', 'caboose', 'loco_sugar', 'rattlesnake', 'whizbang',
+];
 
 export interface OnlineCourse {
   name: string;
@@ -142,7 +152,7 @@ export type ClientMessage =
   | { t: 'again' };
 
 export type ServerMessage =
-  | { t: 'room'; you: number; open: boolean; /** What friends type in; for an open race the slot and table to come back to. */ code: string; owner: number; course: number; leavesAt: number | null; racing: boolean; players: RoomPlayer[] }
+  | { t: 'room'; you: number; open: boolean; /** What friends type in; for an open race the slot and table to come back to. */ code: string; owner: number; course: number; leavesAt: number | null; racing: boolean; players: RoomPlayer[]; /** This server takes every horse of the roster, not only HORSE_IDS. */ stable?: true }
   | { t: 'go'; now: number; pacer: number; gone: number[]; race: RaceCard }
   | { t: 'clock'; c: number; now: number }
   | { t: 's'; r: number; c: number; h: HorseReport[] }

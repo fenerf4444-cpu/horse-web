@@ -1,6 +1,6 @@
 .cs-top b { text-align: right; } .cs-top b small { display: block; font: 700 12.5px/1.2 var(--font-sans); color: #a83210; text-align: right; }
 .cy-main { min-height: 0; overflow-y: auto; padding: 0 12px max(20px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
-.cy-tabs { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 18px; background: #cddcf2; }
+.cy-tabs { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 18px; background: #cddcf2; }
 .cy .cy-tabs button { min-height: 44px; border: 0; border-radius: 14px; background: none; color: #33425f; font-size: 16px; font-weight: 800; } .cy .cy-tabs button[aria-pressed='true'] { background: #fff; color: #14213d; box-shadow: 0 2px 6px rgba(30, 60, 110, 0.2); }
 .cy-said { position: sticky; top: 58px; z-index: 2; margin: 0; padding: 11px 14px; border-radius: 14px; background: #fff1d0; color: #5a2c00; font-size: 15px; font-weight: 700; line-height: 1.35; } .cy .cy-said:empty { display: none; }
 .cy .cs-horses { padding: 2px; min-height: 94px; }

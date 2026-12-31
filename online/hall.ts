@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { KEY_LENGTH, sameName } from '../src/online/league';
-import { COURSES, FIELD_SIZE, HORSE_IDS, isCode, Line, LineRefusal } from '../src/online/protocol';
+import { COURSES, FIELD_SIZE, HORSE_IDS, isCode, Line, LineRefusal, RIDEABLE_IDS } from '../src/online/protocol';
 import { cleanLine, Friend, FRIENDS, HallAsk, HallTell, Invitation, LAST_CALL_SECONDS, OPEN_WAIT_SECONDS, Report, REPORTS_TO_HIDE, SILENCE_MS } from '../src/online/social';
 import type { League } from './league';
 import { Push, pushReady, tellPhone } from './push';
@@ -268,7 +268,7 @@ export class Hall extends DurableObject<HallEnv> {
     this.sql.exec('DELETE FROM reports WHERE at < ?', Date.now() - REPORT_AGE_MS);
     ws.serializeAttachment(me);
     if (name) {
-      const horse = (HORSE_IDS as readonly string[]).includes(m.horse) ? m.horse : HORSE_IDS[0];
+      const horse = RIDEABLE_IDS.includes(m.horse) ? m.horse : HORSE_IDS[0];
       this.sql.exec('INSERT OR REPLACE INTO people (id, name, horse, seen) VALUES (?, ?, ?, ?)', id, name, horse, Date.now());
     }
     const lines = this.sql.exec<Line & Record<string, SqlStorageValue>>(`SELECT id, at, name, text FROM chat ORDER BY id DESC LIMIT ${LINES_SHOWN}`).toArray().reverse();

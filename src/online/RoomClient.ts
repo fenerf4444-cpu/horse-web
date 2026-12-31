@@ -1,5 +1,5 @@
 import { ClientMessage, CODE_LETTERS, Line, LineRefusal, Member, News, Placing, PROTOCOL, RaceCard, ROOM_CODE_LENGTH, ServerMessage } from './protocol';
-import { onlineHorseId, type Dress } from '../data/ownHorse';
+import type { Dress } from '../data/ownHorse';
 import { riderKey, SERVER } from './identity';
 import { RaceLink } from './RaceLink';
 
@@ -107,7 +107,7 @@ export class RoomClient {
   join(door: Door, name: string, horse: string, dress?: Dress) {
     this.quit();
     this.door = door;
-    this.who = { name, horse: onlineHorseId(horse), dress };
+    this.who = { name, horse, dress };
     this.table = 0;
     this.tries = 0;
     this.lostAt = 0;

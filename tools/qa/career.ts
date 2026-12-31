@@ -1,10 +1,11 @@
 /** `npx tsx tools/qa/career.ts` checks the money and health rules of the career and prints how a season goes for good and bad riders. */
 import { CHAPTERS } from '../../src/data/story';
 import {
-  borrow, careOf, debtOf, injuryRisk, leaveCareerRace, passWeek, RACE_RISK, raceShape, repay, resaleOf, restWeek, sellCup, sellHorse, settleRace, tradeHorse, train, treat, vetCheck,
+  borrow, careOf, debtOf, injuryRisk, insure, mishapChance, strike, upkeep, leaveCareerRace, passWeek, RACE_RISK, raceShape, repay, resaleOf, restWeek, sellCup, sellHorse, settleRace, tradeHorse, train, treat, vetCheck,
 } from '../../src/engine/careerStable';
 import { buyHorse, nextSeason, priceOf, readStory, recordStoryRace, rightsLeft, startStory } from '../../src/engine/careerStory';
 import { StorySave } from '../../src/types/game';
+import { MISHAPS } from '../../src/data/yard';
 
 let failed = 0;
 const check = (name: string, ok: boolean, detail: unknown = '') => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`, ok ? '' : detail); };
@@ -62,6 +63,15 @@ const read = readStory(old)!;
 check('an older career opens with its money and its cup', read.money === 500_000 && read.cups.length === 1 && read.week === 1 && debtOf(read) === 0, read);
 check('nonsense in a save is ignored', readStory({ ...old, bank: 'x', care: { turbo: { fit: 1e9, injury: { kind: 'zz', weeks: 3 } } }, cups: 5, plan: 'q', ledger: {}, sharkWeeks: NaN })?.plan === 'steady');
 
+const bare: StorySave = { ...start, farm: { roof: 0, clean: 0, store: 0, insured: false } };
+check('a neglected farm invites trouble and injuries', mishapChance(bare) > mishapChance(start) * 4 && injuryRisk(bare, H, RACE_RISK) > injuryRisk(start, H, RACE_RISK));
+const fixed = upkeep(bare, 'roof')!;
+check('upkeep costs money and mends', fixed.farm.roof === 40 && fixed.money < bare.money);
+const fire = MISHAPS.find((m) => m.insured)!;
+check('insurance gives most of a loss back', strike(insure(start, true), H, fire).money > strike(start, H, fire).money);
+const yearOld = passWeek({ ...bare, week: 10 }, H, () => 0).story;
+check('trouble is told', yearOld.news.length > 0 && JSON.stringify(readStory(JSON.parse(JSON.stringify(yearOld)))!.farm) === JSON.stringify(yearOld.farm));
+
 /** Rider → chance of each place; the manager sees to the horse sensibly. */
 const PLACES: Record<string, number[]> = { iyi: [0.35, 0.25, 0.2, 0.1, 0.1], orta: [0.12, 0.18, 0.2, 0.2, 0.3], kötü: [0.02, 0.05, 0.1, 0.18, 0.65] };
 for (const [name, odds] of Object.entries(PLACES)) {
@@ -75,6 +85,7 @@ for (const [name, odds] of Object.entries(PLACES)) {
         const c = careOf(s, H);
         if (c.injury) { if (!c.injury.treated) s = treat(s, H)!; s = restWeek(s, H, rand); continue; }
         if (care) {
+          for (const part of ['roof', 'clean', 'store'] as const) if (s.farm[part] < 45) s = upkeep(s, part) ?? s;
           s = train(s, H, c.tired > 25 ? 2 : 0, rand)?.story ?? s;
           if (careOf(s, H).injury) continue;
           if (careOf(s, H).tired > 45) { s = restWeek(s, H, rand); continue; }

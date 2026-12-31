@@ -38,7 +38,6 @@ import {
   Volume2,
   X,
   Users,
-  CalendarDays,
 } from 'lucide-react';
 import { CinematicIntroOverlay } from './components/CinematicIntroOverlay';
 import { CAREER_STAGES, HIPPODROMES, HORSES, JOCKEYS, getRegionalRaces } from './data/roster';
@@ -104,12 +103,8 @@ import { hall } from './online/HallClient';
 import { onCalledByPhone } from './online/phone';
 import { googleTicket, invitedTo } from './online/address';
 import { onlineRaceConfig } from './online/raceConfig';
-import { DailyScreen } from './components/DailyScreen';
 import { FirstRaceHud, FirstRaceOffer } from './components/FirstRace';
-import { GhostGap } from './components/GhostGap';
-import { dailyConfig, dailyRecord, dayNumber, finishDaily, startDaily } from './engine/dailyRace';
 import { firstRaceConfig, firstRaceSeen, isNewPlayer } from './engine/firstRace';
-import { Ghost, ghostFromAddress } from './engine/ghost';
 import { count, countVisit } from './utils/metrics';
 import { online } from './online/RoomClient';
 import { deleteRaceReplay10s, loadRaceReplay10s, saveRaceReplay10s } from './utils/replayStorage';
@@ -141,7 +136,6 @@ const OnlineResult = lazyPart(() => import('./online/OnlineScreen').then((m) => 
 
 type ScreenId =
   | 'title'
-  | 'daily'
   | 'hub'
   | 'career'
   | 'calendar'
@@ -228,7 +222,6 @@ export default function App() {
 
 /** Read once, before the game writes anything of its own. */
 const NEW_PLAYER = isNewPlayer();
-const SENT_GHOST = ghostFromAddress();
 
 function Game() {
   const [save, setSave] = useState<CareerSaveData>(() => loadCareerSave() ?? createInitialCareerSave());
@@ -240,13 +233,12 @@ function Game() {
   /** The room a tapped notification leads to. */
   const [calledTo, setCalledTo] = useState<string | null>(null);
   const [filmingOnline, setFilmingOnline] = useState(false);
-  const [screen, setScreen] = useState<ScreenId>(() => (invitation || ticket ? 'online' : SENT_GHOST ? 'daily' : 'title'));
-  const [ghost, setGhost] = useState<Ghost | null>(SENT_GHOST);
-  const [offerFirst, setOfferFirst] = useState(() => NEW_PLAYER && !SENT_GHOST && !invitation && !ticket);
+  const [screen, setScreen] = useState<ScreenId>(() => (invitation || ticket ? 'online' : 'title'));
+  const [offerFirst, setOfferFirst] = useState(() => NEW_PLAYER && !invitation && !ticket);
   const [pickingHorse, setPickingHorse] = useState(false);
   const ads = useAds();
   // The opening film plays on the first visit only; a new player goes straight to the first race instead
-  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes || invitation !== null || ticket !== null || NEW_PLAYER || SENT_GHOST !== null || localStorage.getItem('hf_intro_seen') === '1');
+  const [introDone, setIntroDone] = useState(() => !settings.cinematicOvertakes || invitation !== null || ticket !== null || NEW_PLAYER || localStorage.getItem('hf_intro_seen') === '1');
   const [lastExitHint, setLastExitHint] = useState(false);
   const [titleRevealKey, setTitleRevealKey] = useState(1);
   const [musicRunning, setMusicRunning] = useState(() => menuMusicEngine.isRunning());
@@ -293,8 +285,6 @@ function Game() {
   } | null>(null);
 
   const controllerRef = useRef<RaceControllerHandle | null>(null);
-  /** The race of the day's result was asked for before the race had handed it in. */
-  const toDaily = useRef(false);
 
   openStable(save);
   const currentHorse = findHorse(save.selectedHorseId) ?? HORSES[2];
@@ -437,11 +427,11 @@ function Game() {
   useEffect(() => {
     countVisit(NEW_PLAYER);
     if (offerFirst) count('first_offer');
-    if (SENT_GHOST) count('ghost_open');
+
     const onHide = () => {
       if (document.visibilityState !== 'hidden') return;
       const at = screenNow.current;
-      count(`left_${['title', 'hub', 'career', 'racing', 'daily', 'online'].includes(at) ? at : 'other'}`);
+      count(`left_${['title', 'hub', 'career', 'racing', 'online'].includes(at) ? at : 'other'}`);
     };
     document.addEventListener('visibilitychange', onHide);
     return () => document.removeEventListener('visibilitychange', onHide);
@@ -470,11 +460,6 @@ function Game() {
         // Safe fallback
       }
 
-      toDaily.current = false;
-      if (cfg.daily?.counts) {
-        startDaily(cfg.daily.day);
-        count('daily_start');
-      }
       setActiveRaceConfig({
         ...cfg,
         jockeyRatingBefore: cfg.jockeyRatingBefore ?? save.jockeyRating ?? 500,
@@ -899,11 +884,6 @@ function Game() {
     launchRace(firstRaceConfig(currentHorse));
   }, [currentHorse, launchRace]);
 
-  const startDailyRace = useCallback(
-    (day: number, rival: Ghost | null) => launchRace(dailyConfig(day, rival, day === dayNumber() && dailyRecord()?.day !== day)),
-    [launchRace]
-  );
-
   const handleTutorialHook = useCallback(
     (snap: HudSnapshot) => {
       if (!isTutorialRace || snap.phase !== 'racing') return;
@@ -937,20 +917,10 @@ function Game() {
         return;
       }
 
-      // The first race only teaches, and the race of the day is kept apart from the career
+      // The first race only teaches
       if (activeRaceConfig.firstRace) return;
       countRace();
       const cfg = activeRaceConfig;
-      if (cfg.daily) {
-        if (cfg.daily.counts) {
-          finishDaily(cfg.daily.day, summary.totalTimeSec, summary.playerRank, controllerRef.current?.trail() ?? []);
-          count('daily_finish');
-        }
-        if (cfg.daily.ghost) count('ghost_finish');
-        setRaceResult({ summary, photoEntry });
-        if (toDaily.current) setScreen('daily');
-        return;
-      }
       const updated = recordRaceOutcome(save, {
         mode: cfg.mode,
         stageLevel: cfg.stage?.level,
@@ -1065,7 +1035,7 @@ function Game() {
     setResultsModalOpen(false);
     setInReplay(false);
     setPaused(false);
-    setScreen(activeRaceConfig?.daily ? 'daily' : activeRaceConfig?.mode === 'tjk_live' ? 'tjk_live' : activeRaceConfig?.story ? 'career' : 'hub');
+    setScreen(activeRaceConfig?.mode === 'tjk_live' ? 'tjk_live' : activeRaceConfig?.story ? 'career' : 'hub');
   }, [activeRaceConfig, backToRoom, save, raceResult, hud.phase, updateSave]);
 
   const leaveReplay = useCallback(() => {
@@ -1116,7 +1086,7 @@ function Game() {
         if (inReplay) leaveReplay();
         else if (resultsModalOpen || paused) leaveRace();
         else if (hud.phase !== 'cooldown') togglePause();
-        else if (activeRaceConfig?.daily || activeRaceConfig?.firstRace) leaveRace();
+        else if (activeRaceConfig?.firstRace) leaveRace();
         else if (raceResult) setResultsModalOpen(true);
         return true;
       }
@@ -1285,18 +1255,6 @@ function Game() {
                 >
                   <Play className="w-5 h-5 fill-current" />
                   <span>{save.story ? 'KARİYERE DEVAM' : 'KARİYERE BAŞLA'}</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    unlockSharedAudioContext();
-                    menuMusicEngine.unlock();
-                    setScreen('daily');
-                  }}
-                  className="min-h-[52px] px-6 py-3 clay-btn-violet clay-press font-display-turf text-xl font-black tracking-wide flex items-center gap-2 whitespace-nowrap shrink-0"
-                >
-                  <CalendarDays className="w-5 h-5" />
-                  <span>GÜNÜN KOŞUSU</span>
                 </button>
 
                 <button
@@ -2521,21 +2479,6 @@ function Game() {
     );
   }
 
-  if (screen === 'daily') {
-    return (
-      <div key={screen} className="anim-screen-enter w-full h-[100dvh] overflow-y-auto">
-        <DailyScreen
-          ghost={ghost}
-          onRace={startDailyRace}
-          onBack={() => {
-            setGhost(null);
-            navigateScreen('title', 'back');
-          }}
-        />
-      </div>
-    );
-  }
-
   // ------------------ RACING SCREEN ------------------
   const currentStageLevel = activeRaceConfig?.stage?.level;
   const nextStageObj =
@@ -2587,7 +2530,6 @@ function Game() {
           controllerRef={controllerRef}
           onPause={togglePause}
           onCareer={() => { controllerRef.current?.silenceCommentaryAndSfx(); setScreen('career'); }}
-          onDaily={() => { controllerRef.current?.silenceCommentaryAndSfx(); setScreen('daily'); }}
           onMenu={() => { controllerRef.current?.silenceCommentaryAndSfx(); setScreen('title'); }}
         />
       ) : (
@@ -2599,13 +2541,6 @@ function Game() {
           onOpenResults={() => {
             controllerRef.current?.silenceCommentaryAndSfx();
             menuMusicEngine.unlock();
-            if (activeRaceConfig?.daily) {
-              // Its result has a page of its own
-              controllerRef.current?.skipPostFinishCooldown();
-              toDaily.current = true;
-              if (raceResult) setScreen('daily');
-              return;
-            }
             if (raceResult) {
               setResultsModalOpen(true);
             } else {
@@ -2617,7 +2552,6 @@ function Game() {
         />
       )}
 
-      {activeRaceConfig?.daily?.ghost && !inReplay && <GhostGap ghost={activeRaceConfig.daily.ghost} hud={hud} />}
 
       {transitionBanner && (
         <div className="absolute inset-0 z-40 bg-[#17305b]/92 flex flex-col items-center justify-center text-center p-6">
@@ -2647,7 +2581,7 @@ function Game() {
             >
               <Play className="w-4 h-4 fill-current" /> Yarışa Devam Et
             </button>
-            {!activeRaceConfig?.online && !activeRaceConfig?.daily?.counts && !(activeRaceConfig?.story && hud.phase === 'racing') && (
+            {!activeRaceConfig?.online && !(activeRaceConfig?.story && hud.phase === 'racing') && (
               <button
                 onClick={() =>
                   activeRaceConfig &&

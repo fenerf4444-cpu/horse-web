@@ -6,7 +6,7 @@ import { HORSE_PRICES } from '../data/story';
 import { OWN_ID } from '../data/ownHorse';
 import { findHorse } from '../data/stable';
 import { CHAPTERS, NEW_HORSE, PROLOGUE, StoryLine, StoryOption, TWIST_TEXT } from '../data/story';
-import { INJURIES } from '../data/yard';
+import { FARM_POOR, INJURIES } from '../data/yard';
 import { playUiSound } from '../engine/AudioEngine';
 import { careerHorseId, careerHorses, careOf, debtOf, total, tradeHorse, tradePrice } from '../engine/careerStable';
 import {
@@ -88,6 +88,7 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
   const twist = !done && story.heard >= no ? twistOf(story) : undefined;
   const stable = careerHorses(story, ownsOne);
   const care = careOf(story, horse.id);
+  const farmPoor = Math.min(story.farm.roof, story.farm.clean, story.farm.store) < FARM_POOR;
   const debt = debtOf(story);
   const winsOf = (id: string) => save.horseRecords[id]?.wins ?? 0;
   const closeMarket = () => { playUiSound('back', masterVolume, false); setMarket(false); setAsking(null); setTrading(null); };
@@ -144,6 +145,7 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
         <p className="money">{outcome.prize ? `+${lira(outcome.prize)}` : 'Tabela dışı, ödül yok'}</p>
         <ul>
           {outcome.bonus && <li className={outcome.bonus.won ? 'good' : ''}>{outcome.bonus.text}: {outcome.bonus.won ? `+${lira(outcome.bonus.money)}` : 'olmadı'}</li>}
+          {story.news && <li>{story.news.replaceAll('{at}', horse.name)}</li>}
           {outcome.cup && <li className="good">{outcome.cup} dolabına girdi</li>}
           {outcome.hurt && <li className="bad">{horse.name} sakatlandı: {INJURIES[outcome.hurt].name}</li>}
           <li className={net < 0 ? 'bad' : 'good'}>Giderler {lira(total(outcome.bill))}, haftayı {lira(Math.abs(net))} {net < 0 ? 'zararla' : 'kârla'} kapattın</li>
@@ -260,7 +262,7 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({ save, masterVolume, 
             <HeartPulse size={26} aria-hidden="true" />
             <span>
               <b>Ahır işleri</b>
-              {care.injury ? `${INJURIES[care.injury.kind].name}, ${care.injury.weeks} hafta koşamaz` : `${story.week}. hafta. Kondisyon ${shapeWord(care.fit)}, ${horse.name} ${tiredWord(care.tired)}`}
+              {care.injury ? `${INJURIES[care.injury.kind].name}, ${care.injury.weeks} hafta koşamaz` : farmPoor ? 'Çiftlik bakım istiyor!' : `${story.week}. hafta. Kondisyon ${shapeWord(care.fit)}, ${horse.name} ${tiredWord(care.tired)}`}
             </span>
             <ChevronRight size={22} aria-hidden="true" />
           </button>

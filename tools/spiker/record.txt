@@ -4,3 +4,4 @@ tr en ku
 # More ways of naming a horse
 # The legends of the stable
 # The champions scored by the owner of the game
+# Longer list of introductions and more wordings of the routine lines

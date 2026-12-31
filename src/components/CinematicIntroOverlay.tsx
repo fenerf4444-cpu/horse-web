@@ -14,7 +14,7 @@ export const CinematicIntroOverlay: React.FC<CinematicIntroOverlayProps> = ({
   onComplete,
 }) => {
   const [exiting, setExiting] = useState(false);
-  const [audioStarted, setAudioStarted] = useState(false);
+  const [audioStarted, setAudioStarted] = useState(() => menuMusicEngine.isRunning());
   const [progress, setProgress] = useState(0);
   const doneRef = useRef(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -26,9 +26,6 @@ export const CinematicIntroOverlay: React.FC<CinematicIntroOverlayProps> = ({
     }
     if (doneRef.current) return;
     doneRef.current = true;
-    if (videoRef.current) {
-      videoRef.current.muted = true;
-    }
     setExiting(true);
     window.setTimeout(() => {
       onComplete();
@@ -36,19 +33,10 @@ export const CinematicIntroOverlay: React.FC<CinematicIntroOverlayProps> = ({
   };
 
   useEffect(() => {
-    const vid = videoRef.current;
-    if (vid) {
-      // The app may open with sound; a browser only after the first touch, and then the film starts silent
-      vid.muted = masterVolume <= 0.01;
-      vid.volume = Math.max(0.2, Math.min(1, masterVolume));
-      vid.play().then(
-        () => setAudioStarted(!vid.muted),
-        () => {
-          vid.muted = true;
-          vid.play().catch(() => {});
-        }
-      );
-    }
+    // The film is silent; the menu music opens the game. A browser lets it in at the first touch.
+    videoRef.current?.play().catch(() => {});
+    menuMusicEngine.setState(true, masterVolume, 'intro');
+    menuMusicEngine.unlock();
 
     // 10.0s source video + safety margin
     const tExit = window.setTimeout(() => {
@@ -70,37 +58,14 @@ export const CinematicIntroOverlay: React.FC<CinematicIntroOverlayProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleToggleSound = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const vid = videoRef.current;
+  const startMusic = () => {
     menuMusicEngine.unlock();
-    if (!vid) return;
-
-    const nextUnmuted = !audioStarted;
-    vid.muted = !nextUnmuted;
-    vid.volume = Math.max(0.2, Math.min(1, masterVolume || 0.7));
-    if (vid.paused) {
-      vid.play().catch(() => {});
-    }
-    setAudioStarted(nextUnmuted);
-  };
-
-  const handleStageTap = () => {
-    const vid = videoRef.current;
-    menuMusicEngine.unlock();
-    if (vid && !audioStarted) {
-      vid.muted = false;
-      vid.volume = Math.max(0.2, Math.min(1, masterVolume || 0.7));
-      if (vid.paused) {
-        vid.play().catch(() => {});
-      }
-      setAudioStarted(true);
-    }
+    window.setTimeout(() => setAudioStarted(menuMusicEngine.isRunning()), 80);
   };
 
   return (
     <div
-      onPointerDown={handleStageTap}
+      onPointerDown={startMusic}
       className={`fixed inset-0 z-50 flex flex-col justify-between overflow-hidden select-none bg-[#0d182d] ${
         exiting ? 'anim-intro-exit pointer-events-none' : ''
       }`}
@@ -110,6 +75,7 @@ export const CinematicIntroOverlay: React.FC<CinematicIntroOverlayProps> = ({
         ref={videoRef}
         poster="./media/intro.jpg"
         src={INTRO_VIDEO_SRC}
+        muted
         playsInline
         preload="auto"
         onTimeUpdate={(e) => {
@@ -152,7 +118,7 @@ export const CinematicIntroOverlay: React.FC<CinematicIntroOverlayProps> = ({
         <div className="px-4 sm:px-10 pb-3 sm:pb-5 flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={handleToggleSound}
+            onClick={startMusic}
             className="clay-btn-cream clay-press min-h-[44px] px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-2 whitespace-nowrap shrink-0"
           >
             {audioStarted ? (
@@ -160,7 +126,7 @@ export const CinematicIntroOverlay: React.FC<CinematicIntroOverlayProps> = ({
             ) : (
               <VolumeX className="w-4 h-4 text-amber-600" />
             )}
-            <span>{audioStarted ? 'Video Sesi Açık' : 'Sesi Aç'}</span>
+            <span>{audioStarted ? 'Müzik Açık' : 'Müziği Aç'}</span>
           </button>
 
           <button

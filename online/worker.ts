@@ -7,7 +7,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { Dress, OWN_ID, readDress } from '../src/data/ownHorse';
 import { KEY_LENGTH, LEAGUE_RIDERS, pointsFor } from '../src/online/league';
 import {
-  CODE_LETTERS, COURSES, ClientMessage, FIELD_SIZE, HORSE_IDS, HorseReport, LOADING_SECONDS, Line, LineRefusal, Member, News, OLDEST_PROTOCOL, PROTOCOL, Placing, ROOM_CODE_LENGTH, RaceCard, ServerMessage,
+  CODE_LETTERS, COURSES, ClientMessage, FIELD_SIZE, HORSE_IDS, HorseReport, LOADING_SECONDS, Line, LineRefusal, Member, News, OLDEST_PROTOCOL, PROTOCOL, Placing, RIDEABLE_IDS, ROOM_CODE_LENGTH, RaceCard, ServerMessage,
   cleanCode, cleanName, cleanTitle, isCode,
 } from '../src/online/protocol';
 import { formatRaceTime } from '../src/utils/timeFormat';
@@ -888,7 +888,7 @@ export class Room extends DurableObject<Env> {
     const players = this.seats().sort((a, b) => a.seat - b.seat).map(({ seat, name, horse, dress, ready }) => ({ seat, name, horse, dress, ready }));
     for (const ws of this.sockets()) {
       const me = seatOf(ws);
-      if (me) this.send(ws, { t: 'room', you: me.seat, open: room.open, code: room.code, owner: room.owner, course: room.course, leavesAt: room.leavesAt, racing: !!room.race && !room.race.ended, players });
+      if (me) this.send(ws, { t: 'room', you: me.seat, open: room.open, code: room.code, stable: true, owner: room.owner, course: room.course, leavesAt: room.leavesAt, racing: !!room.race && !room.race.ended, players });
     }
   }
 
@@ -931,7 +931,7 @@ export class Room extends DurableObject<Env> {
 const clockOf = (seconds: number) => formatRaceTime(seconds).replace(' dk', '');
 const seatOf = (ws: WebSocket) => (ws.deserializeAttachment() as Seat | null) ?? null;
 /** Any horse of the stable, or a home-bred one that came along with its papers. */
-const canRide = (id: unknown, dress: Dress | undefined): id is string => (HORSE_IDS as readonly string[]).includes(id as string) || (id === OWN_ID && !!dress?.own);
+const canRide = (id: unknown, dress: Dress | undefined): id is string => RIDEABLE_IDS.includes(id as string) || (id === OWN_ID && !!dress?.own);
 /** There is one Karayel in a race, but everybody can bring a horse of their own. */
 const isTaken = (s: { horse: string }, horse: string) => horse !== OWN_ID && s.horse === horse;
 

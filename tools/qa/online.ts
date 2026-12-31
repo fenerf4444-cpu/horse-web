@@ -5,6 +5,8 @@
  */
 import { FIXED_DT, RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
 import type { Dress } from '../../src/data/ownHorse';
+import { HORSES } from '../../src/data/roster';
+import { RIDEABLE_IDS } from '../../src/online/protocol';
 import { Career, CourseBoard, LeagueTable, MyRoom, pointsFor } from '../../src/online/league';
 import { HallClient } from '../../src/online/HallClient';
 import { newCode, RoomClient } from '../../src/online/RoomClient';
@@ -117,6 +119,7 @@ async function main() {
   for (const r of [oya, can, eda]) r.client.join({ kind: 'friends', code, create: false }, r === can ? names.get(ali)! : r.name, 'karayel');
   await until('everybody in the room', () => [ali, oya, can, eda].every((r) => r.client.view.room?.players.length === 4), 5000);
   const seated = ali.client.view.room!.players;
+  check('the server takes every horse of the roster', HORSES.every((h) => RIDEABLE_IDS.includes(h.id)) && RIDEABLE_IDS.length === HORSES.length, `${RIDEABLE_IDS.length} of ${HORSES.length}`);
   check('everyone has a horse of their own', new Set(seated.map((p) => p.horse)).size === 4, seated.map((p) => `${p.name}:${p.horse}`).join(' '));
   oya.client.pick('karayel');
   await until('the refusal', () => oya.client.view.taken === 1, 3000);
