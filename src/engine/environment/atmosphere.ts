@@ -203,7 +203,8 @@ const LOOKS: Record<SkyLook, Atmosphere> = {
 
 /** Which skies suit the weather of the day. Nothing here claims rain on a dry day or the other way round. */
 const SKIES: Partial<Record<WeatherType, SkyLook[]>> = {
-  sunny: ['blue', 'cumulus', 'gold', 'cumulus', 'breezy'],
+  // Mostly a low sun: long shadows over the grass and a shine on the coats
+  sunny: ['breezy', 'cumulus', 'gold', 'morning', 'breezy', 'blue'],
   sunset: ['crimson', 'gold'],
   partly_cloudy: ['cumulus', 'breezy', 'blue', 'storm-gold'],
   overcast: ['grey', 'storm-crimson', 'grey-crimson'],
@@ -414,11 +415,11 @@ export function createSkyDome(
           // On a dome of d, not on the flat picture, so that the grain is as fine overhead as at the horizon
           vec2 q = d.xz / (0.22 + max(d.y, 0.0)) * 46.0;
           vec2 tear = vec2(wisp(q) * 0.5 + wisp(q * 2.3 + 7.0) * 0.3 + wisp(q * 5.1 + 3.0) * 0.2, wisp(q + 31.0) * 0.5 + wisp(q * 2.3 + 19.0) * 0.3 + wisp(q * 5.1 + 11.0) * 0.2) - 0.5;
-          vec2 to = at + tear * uTexel * 10.0, w = uTexel * 5.0;
+          vec2 to = at + tear * uTexel * 5.0, w = uTexel * 5.0;
           vec3 sharp = look(to) * uGain;
           vec3 round_ = (look(to + vec2(w.x, 0.0)) + look(to - vec2(w.x, 0.0)) + look(to + vec2(0.0, w.y)) + look(to - vec2(0.0, w.y))) * 0.25 * uGain;
           float white = smoothstep(0.55, 0.12, (sharp.b - sharp.r) / max(0.05, sharp.b));
-          c = max(vec3(0.0), sharp + (sharp - round_) * 0.5 + (tear.x * 0.16) * sharp * white * smoothstep(0.02, 0.2, d.y));
+          c = max(vec3(0.0), sharp + (sharp - round_) * 0.5 + (tear.x * 0.045) * sharp * white * smoothstep(0.02, 0.2, d.y));
         }
         if (uNight > 0.5) {
           // The painted stars are as big as lamps: take them out, keep the clouds, and set fine ones of many strengths behind those

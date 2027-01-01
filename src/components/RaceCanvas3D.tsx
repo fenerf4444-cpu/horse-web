@@ -1812,6 +1812,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         lit: Math.min(1, 0.25 + 0.75 * Math.sqrt(day.r * 0.3 + day.g * 0.55 + day.b * 0.15)),
         rush: replayRef.current && lens > 0 && !still ? 0.6 : settingsRef.current.reducedCameraMotion || replayRef.current || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.wind,
         time: elapsedTotal,
+        film: replayRef.current ? 1 : camDirector.activeShot || sim.phase !== 'racing' ? 0.7 : 0.25,
         focus: picture ? puller.pull(camera, view.horses, longLens(), dt, still ? 0 : 0.15) : null,
         grit: lens > 0 && !still ? { texture: goggles.texture, haze: goggles.haze, color: goggles.air(gritColor, sceneBundle.mood, sim.dynamicWeather.trackWetness) } : null,
       });

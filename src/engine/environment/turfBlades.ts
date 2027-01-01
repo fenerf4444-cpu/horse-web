@@ -137,6 +137,8 @@ export function createTurfBlades(params: {
           float n1 = gNoise(p * 0.11), n2 = gNoise(p * 0.9), n3 = gNoise(p * 0.021), churn = gNoise(p * 5.2);
           float macro = n1 * 0.55 + n3 * 0.45;
           // Mown short on the courses, left longer beside them; nowhere the same for two steps
+          vec2 worn = gWorn(p, lat, n2) * mown * mix(0.3, 1.0, uTurfRace);
+          keep *= step(worn.y * 0.95, fract(iOwn.w * 41.7));
           float high = mix(0.085 + 0.055 * n2, 0.050 + 0.026 * churn, mown) * (0.7 + 0.6 * iOwn.z) * mix(1.0, 0.55, uSnowy) * keep;
           float a = iOwn.w * 6.2832; mat2 turn = mat2(cos(a), sin(a), -sin(a), cos(a));
           vec2 sideways = turn * aSide;
@@ -153,7 +155,8 @@ export function createTurfBlades(params: {
           vec3 turf = vec3(TURF_R, TURF_G, TURF_B) * (0.324 + 2.86 * vec3(TURF_R, TURF_G, TURF_B)) * (0.78 + 0.4 * macro);
           float mow = mix(0.5 + 0.5 * sin(p.x * 0.16) * sin(p.y * 0.16), abs(smoothstep(-0.12, 0.12, spot.b) - smoothstep(-0.1, 0.1, sin(lat * 0.9)) * 0.45), mown);
           turf = mix(vec3(dot(turf, vec3(0.3, 0.6, 0.1))), turf, 0.86) * 0.78;
-          turf *= mix(0.84, 1.15, mow) * mix(vec3(1.0), vec3(1.04, 1.06, 0.92), mown) * mix(vec3(0.84, 0.84, 0.80), vec3(0.82, 0.86, 0.84), mown) * uLush * mix(vec3(0.62, 0.90, 0.52), vec3(0.70, 0.95, 0.50), mown);
+          turf *= mix(0.84, 1.15, mow) * mix(vec3(1.0), vec3(1.04, 1.06, 0.92), mown) * mix(vec3(0.84, 0.84, 0.80), vec3(0.82, 0.86, 0.84), mown) * uLush * mix(vec3(0.62, 0.90, 0.52), vec3(0.80, 0.94, 0.52), mown);
+          turf = mix(turf, vec3(dot(turf, vec3(0.3, 0.6, 0.1))) * vec3(1.26, 1.10, 0.60), worn.x * 0.62);
           float wild = 1.0 - mown;
           float tired = smoothstep(0.50, 0.78, gNoise(p * 0.17 + 40.0) * 0.55 + gNoise(p * 1.1 + 3.0) * 0.45);
           turf = mix(turf, vec3(dot(turf, vec3(0.3, 0.6, 0.1))) * vec3(1.16, 1.12, 0.62), wild * (0.18 + 0.34 * tired));
