@@ -12,7 +12,7 @@ import { WindStreaks } from '../engine/environment/windStreaks';
 import { MOMENT_SEC, RideEvent, SHELTERED_SEC, DEEP_SEC } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
 import { Kickback, sprayOn } from '../engine/Kickback';
-import { CLIP_HEIGHT, CLIP_WIDTH, ClipCaption, FinishClip } from '../engine/FinishClip';
+import { ClipCaption, ClipShape, clipSize, FinishClip } from '../engine/FinishClip';
 import { FocusPuller, RacePicture } from '../engine/RacePicture';
 import { planFor, rememberPlan } from '../engine/racePlans';
 import { placesOf, plansFor } from '../engine/tactics';
@@ -217,7 +217,7 @@ export interface RaceControllerHandle {
   startReplay: (scope?: ReplayScope) => void;
   stopReplay: () => void;
   /** Films the last 400 metres, or the given stretch, into `canvas`; null when it was called off. */
-  filmRace: (canvas: HTMLCanvasElement, caption: ClipCaption, onProgress: (done: number) => void, cut?: ReplayCut, voice?: boolean) => Promise<Blob | null>;
+  filmRace: (canvas: HTMLCanvasElement, caption: ClipCaption, onProgress: (done: number) => void, cut?: ReplayCut, voice?: boolean, shape?: ClipShape) => Promise<Blob | null>;
   cancelFilm: () => void;
   replay: ReplayControls | null;
   toggleMute: () => boolean;
@@ -813,7 +813,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       },
       startReplay,
       stopReplay,
-      filmRace: async (canvas, caption, onProgress, cut, voice = true) => {
+      filmRace: async (canvas, caption, onProgress, cut, voice = true, shape = 'wide') => {
         const run = ++filmRun;
         const before = studio;
         let packedUp = () => {};
@@ -826,17 +826,20 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         const sound = audio.openTap(voice);
         let caller: Announcer | null = null;
         const density = renderer.getPixelRatio();
+        // A phone that keeps up with the race with time to spare films it in Full HD
+        const fullHd = !isSoftwareGl && !isConstrainedCaps && frameTimeEmaMs < 21;
         try {
           if (voice) caller = await raceController.callFilm(settingsRef.current);
-          const clip = await FinishClip.create(canvas, caption, sound?.stream ?? null);
+          const clip = await FinishClip.create(canvas, caption, sound?.stream ?? null, shape, fullHd);
           if (disposed || run !== filmRun) {
             clip.cancel();
             return null;
           }
           // The film has its own shape, whatever the phone's screen looks like
           renderer.setPixelRatio(1);
-          renderer.setSize(CLIP_WIDTH, CLIP_HEIGHT, false);
-          camera.aspect = CLIP_WIDTH / CLIP_HEIGHT;
+          const [width, height] = clipSize(shape, fullHd);
+          renderer.setSize(width, height, false);
+          camera.aspect = width / height;
           camera.updateProjectionMatrix();
           if (cut && replayRef.current) replayRef.current.startCut(cut);
           else startReplay('clip');
@@ -1809,6 +1812,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         lit: Math.min(1, 0.25 + 0.75 * Math.sqrt(day.r * 0.3 + day.g * 0.55 + day.b * 0.15)),
         rush: replayRef.current && lens > 0 && !still ? 0.6 : settingsRef.current.reducedCameraMotion || replayRef.current || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.wind,
         time: elapsedTotal,
+        film: replayRef.current ? 1 : camDirector.activeShot || sim.phase !== 'racing' ? 0.7 : 0.25,
         focus: picture ? puller.pull(camera, view.horses, longLens(), dt, still ? 0 : 0.15) : null,
         grit: lens > 0 && !still ? { texture: goggles.texture, haze: goggles.haze, color: goggles.air(gritColor, sceneBundle.mood, sim.dynamicWeather.trackWetness) } : null,
       });

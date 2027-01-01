@@ -206,7 +206,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   const hsl = { h: 0, s: 0, l: 0 };
   base.getHSL(hsl);
   // Chestnuts and bays read as paint when they are this pure: real coats are browner and deeper.
-  base.setHSL(hsl.h + (hsl.h < 0.09 ? (coat === 'al' ? 0.026 : 0.012) : 0), hsl.s * (coat === 'al' ? 0.9 : 0.92), Math.min(hsl.l, 0.78) * (coat === 'kir' ? 0.92 : coat === 'al' ? 0.68 : 0.92));
+  base.setHSL(hsl.h + (hsl.h < 0.09 ? (coat === 'al' ? 0.026 : 0.012) : 0), hsl.s * (coat === 'al' ? 0.88 : coat === 'doru' ? 0.84 : 0.92), Math.min(hsl.l, 0.78) * (coat === 'kir' ? 0.92 : coat === 'al' ? 0.66 : coat === 'doru' ? 0.78 : 0.92));
   second.getHSL(hsl);
   const grey = greyOf(horse);
   second.setHSL(hsl.h + (coat === 'al' ? 0.018 : 0), hsl.s * 0.8, hsl.l * (coat === 'kir' ? 0.96 : coat === 'al' ? 0.72 : 0.9));
@@ -222,7 +222,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.55 });
   patch(
     mat,
-    'hrs-coat-15',
+    'hrs-coat-17',
     {
       ...u,
       uRelief,
@@ -282,6 +282,20 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         float fur = mix(mix(furT.b, furS.b, sideOn), coarse, .35);
         vec2 furRise = mix(vec2(dot(furT.rg - .5, dFdx(backLay)), dot(furT.rg - .5, dFdy(backLay))),
           mix(vec2(dot(furS.rg - .5, dFdx(bodyLay)), dot(furS.rg - .5, dFdy(bodyLay))), vec2(dot(furS.rg - .5, dFdx(legLay)), dot(furS.rg - .5, dFdy(legLay))), down), sideOn);
+        // Up close the coat is made of single hairs: thinner than the tile, lying in small tufts that part over the muscles
+        float hairNear = 1. - smoothstep(2.2, 7.5, length(vViewPosition));
+        if (hairNear > .01) {
+          // Which way the hair lies changes at a line: the slopes are taken before it, or the line would show as a seam
+          vec2 tuftLay = sideOn < .5 ? backLay : down < .5 ? bodyLay : legLay;
+          vec2 layX = sideOn < .5 ? dFdx(backLay) : down < .5 ? dFdx(bodyLay) : dFdx(legLay), layY = sideOn < .5 ? dFdy(backLay) : down < .5 ? dFdy(bodyLay) : dFdy(legLay);
+          float seam = min(abs(sideOn - .5) , mix(1., abs(down - .5), step(.5, sideOn)));
+          hairNear *= smoothstep(.0, .12, seam);
+          vec2 wave = tuftLay + .006 * vec2(0., hrsNoise(vec3(tuftLay * 23., 3.)) - .5);
+          vec3 fine = textureGrad(uFur, wave * 15.7 + .21, layX * 15.7, layY * 15.7).rgb;
+          float tufts = hrsNoise(vec3(wave * vec2(34., 150.), 1.7)) * .6 + hrsNoise(vec3(wave * vec2(60., 330.), 5.1)) * .4;
+          fur = mix(fur, clamp(fur * .45 + fine.b * .40 + tufts * .34 - .09, 0., 1.), hairNear);
+          furRise += hairNear * .55 * vec2(dot(fine.rg - .5, layX), dot(fine.rg - .5, layY));
+        }
         // Muscles, tendons and veins, seen from the side; the ones at work stand out more with every stride
         vec3 relief = texture2D(uRelief, vec2((b.x + .92) / 2.64, b.y / 1.98)).rgb;
         float swing = 6.2832 * uPhase + (b.z < 0. ? -.35 : .35);
@@ -387,9 +401,11 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         float rub = exp(-pow((b.x - .86 - .5 * (b.y - 1.42)) * 7., 2.)) * smoothstep(1.18, 1.3, b.y) * (1. - smoothstep(1.5, 1.6, b.y)) + exp(-pow((b.x - .40) * 11., 2.)) * smoothstep(1.0, 1.1, b.y) * (1. - smoothstep(1.3, 1.42, b.y)) * .8;
         float foam = smoothstep(.55, .85, uSweat) * sideOn * rub * smoothstep(.35, .75, hrsNoise(b * vec3(18., 26., 18.)) * .55 + hrsNoise(b * 95.) * .45) * (1. - uWet) * (mouthPart > .5 ? 0. : 1.);
         c = mix(c, c * .6 + vec3(.26, .25, .235), foam * .2);
+        // Groomed and fit: the colour is deep, not chalky
+        c = max(vec3(0.), mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.12));
         diffuseColor.rgb = c;`,
       rough: /* glsl */ `
-        roughnessFactor = mix(.64, .55, n1) + (fur - .5) * .08;
+        roughnessFactor = mix(.60, .50, n1) + (fur - .5) * .08;
         roughnessFactor = mix(roughnessFactor, .34, max(sweatM * .7, uWet * .8));
         // Seen from the saddle the coat is hair, not lacquer
         roughnessFactor += .20 * (1. - smoothstep(1.2, 3., length(vViewPosition)));
@@ -428,7 +444,9 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
           vec3 sunDir = directionalLights[0].direction;
           float th = dot(strand, normalize(sunDir + eye)) + (fur - .5) * .22;
           float lit = clamp(dot(reflectedLight.directDiffuse, vec3(.333)) / max(.02, dot(diffuseColor.rgb, vec3(.333))) , 0., 1.6);
-          float gloss = pow(max(0., 1. - th * th), 26.) * .38 + pow(max(0., 1. - th * th), 130.) * .30;
+          float gloss = pow(max(0., 1. - th * th), 26.) * .50 * (.8 + .6 * crown) + pow(max(0., 1. - th * th), 130.) * .44;
+          // The shine sits on the hairs, not between them
+          gloss *= mix(1., .35 + 1.3 * fur, hairNear);
           gloss *= 1. - .7 * max(mane, 1. - smoothstep(1., 2.6, length(vViewPosition)));
           outgoingLight += (diffuseColor.rgb * 1.15 + .035) * gloss * lit * (1. + .8 * max(sweatM, uWet)) * (1. - hoof) * (1. - legs * .6);
         #endif`,
