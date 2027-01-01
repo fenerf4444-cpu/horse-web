@@ -1199,6 +1199,8 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     const give = clamp((saddleDy - s.seatY) * 0.5, -0.03, 0.03) * s.move;
     _target.y += give;
     _target.x -= 0.018 * drive * beat;
+    // The boot hangs beside the barrel, not in it
+    _target.z += 0.062 * sd;
     _pole.set(0.9, 0.35, (0.34 + 0.05 * drive * beat) * sd);
     solveLimb(s, th, ix[`jsh${side}`], ft, _target, _pole.clone());
     s.rot[ft].setFromAxisAngle(Z_AXIS, horsePitch * 0.5 + 0.04 - give * 6 + 0.05 * drive * beat);

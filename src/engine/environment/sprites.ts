@@ -416,7 +416,7 @@ export function createGrass(params: {
     vertexShader: /* glsl */ `
       #include <common>
       #include <fog_pars_vertex>
-      attribute vec4 iRnd; uniform float uTime, uWind; uniform sampler2D tLateral; uniform vec2 uReach; uniform float uHalfW; uniform vec2 uApron; varying vec2 vUv; varying float vV;
+      attribute vec4 iRnd; uniform float uTime, uWind, uSnow; uniform sampler2D tLateral; uniform vec2 uReach; uniform float uHalfW; uniform vec2 uApron; varying vec2 vUv; varying float vV;
       void main() {
         const float R = 19.0;
         vec2 fwd = -normalize(vec2(viewMatrix[0][2], viewMatrix[2][2]) + 1e-5);
@@ -432,6 +432,8 @@ export function createGrass(params: {
         keep *= 1.0 - smoothstep(R * 1.2, R * 1.75, d);
         float edge = exp(-pow((abs(lat) - uHalfW - 0.9) / 1.1, 2.0));
         float clump = 0.72 + 0.20 * sin(p.x * 1.3 + 2.0 * sin(p.y * 0.7)) + 0.16 * sin(p.y * 2.1 + p.x * 0.4);
+        // Snow buries most of it; only the tallest bunches still look out
+        keep *= mix(1.0, step(0.86, fract(iRnd.z * 7.3)), uSnow);
         float h = (0.10 + 0.15 * edge) * clump * (0.6 + 0.7 * iRnd.z) * step(0.05, keep) * keep;
         float a = iRnd.w * 3.14159;
         vec3 side = vec3(cos(a), 0.0, sin(a));
@@ -451,7 +453,7 @@ export function createGrass(params: {
         if (t.a < 0.4) discard;
         vec3 c = mix(vec3(0.052, 0.112, 0.024), vec3(0.112, 0.160, 0.046), vV) * (0.34 + 1.05 * vUv.y) * (0.55 + t.r * 0.75);
         c = mix(c, vec3(0.20, 0.17, 0.085) * (0.45 + 0.7 * vUv.y), t.b * 0.8);
-        c = mix(c, vec3(0.62, 0.67, 0.74), uSnow * smoothstep(0.25, 0.8, vUv.y) * 0.85);
+        c = mix(c, vec3(0.62, 0.67, 0.74), uSnow * (0.55 + 0.4 * smoothstep(0.1, 0.7, vUv.y)));
         gl_FragColor = vec4(c * uLight * uLamp, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

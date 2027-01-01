@@ -14,6 +14,7 @@ import { HudSnapshot, RaceCanvas3D, RaceControllerHandle } from '../../src/compo
 import { courseFor } from '../../src/data/tracks';
 import { HIPPODROMES, HORSES, JOCKEYS } from '../../src/data/roster';
 import { createDefaultSettings } from '../../src/engine/SaveGameManager';
+import { CLIP_HEIGHT } from '../../src/engine/FinishClip';
 import { clipCaption } from '../../src/engine/raceNewspaper';
 import { RaceSimulationEngine } from '../../src/engine/RaceSimulationEngine';
 import { CameraDirector } from '../../src/engine/CameraDirector';
@@ -40,7 +41,8 @@ let draw = true;
 for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced'] as const) {
   const orig = WebGL2RenderingContext.prototype[name] as (...a: unknown[]) => void;
   (WebGL2RenderingContext.prototype as any)[name] = function (...a: unknown[]) {
-    if (draw || (this.canvas as HTMLCanvasElement).width === 1280) orig.apply(this, a);
+    // Stills are 1280 wide; so is the film, of which the last picture is enough
+    if (draw || ((this.canvas as HTMLCanvasElement).width === 1280 && (this.canvas as HTMLCanvasElement).height !== CLIP_HEIGHT)) orig.apply(this, a);
   };
 }
 

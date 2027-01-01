@@ -503,7 +503,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
   }
   patch(
     mat,
-    'hrs-silk-16',
+    'hrs-silk-17',
     {
       ...u,
       uSilk,
@@ -645,6 +645,8 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
       normal: /* glsl */ `
         float vd = length(vViewPosition);
         float hg = (part <= 1 ? w1 * (part == 1 ? .0060 : .0078) + hrsNoise(vBind * 620.) * .00022 : part == 2 ? w1 * .0034 + hrsNoise(vBind * 700.) * .0002 : part == 3 ? w1 * .0015 : part == 8 ? (abs(hrsNoise(vBind * vec3(46., 70., 58.)) * 2. - 1.) * .65 + abs(hrsNoise(vBind * 135. + 3.) * 2. - 1.) * .35) * .0032 : 0.);
+        // Two cloths of different make meet at the waist: no step between their folds, or the seam sparkles
+        if (part == 0 || part == 2) hg *= smoothstep(.0, .014, abs(waist - 1.118));
         normal = hrsBump(normal, -vViewPosition, hg, 1. - smoothstep(6., 18., vd));`,
       emissive: /* glsl */ `
         // The gloves in front of the lens face away from the sun: sky light along the knuckles keeps their creases readable
