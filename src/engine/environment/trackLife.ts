@@ -4,6 +4,42 @@ import { TrackGeometryEngine } from '../TrackGeometryEngine';
 import { INNER_COURSE_GAP, INNER_COURSE_WIDTH } from './ground';
 import { hashString, MeshBuilder, seededRandom } from './meshBuilder';
 
+/** Bodywork whose windows, pillars, door gaps and stripe are drawn per pixel: clean edges, and glass that mirrors the sky. */
+function bodywork(paint: THREE.Color, stripe: THREE.Color, band: [number, number], glass: [number, number], wheels: number[], van: boolean) {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0, envMapIntensity: 1.1 });
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, {
+      uPaint: { value: paint }, uStripe: { value: stripe }, uBand: { value: new THREE.Vector2(...band) }, uGlass: { value: new THREE.Vector2(...glass) }, uAxles: { value: new THREE.Vector2(wheels[0], wheels[1]) },
+    });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying vec2 vShell;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position; vShell = uv;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying vec2 vShell; uniform vec3 uPaint, uStripe; uniform vec2 uBand, uGlass, uAxles; float pane = 0.0, hollow = 0.0;')
+      .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+        if (vShell.x > 5.0) {
+          float roof = vShell.x - 10.0, side = abs(vShell.y), w = fwidth(vAt.y) + 0.004, wx = fwidth(vAt.x) + 0.004;
+          float tall = smoothstep(uGlass.x - w, uGlass.x + w, vAt.y) * (1.0 - smoothstep(uGlass.y - w, uGlass.y + w, vAt.y));
+          float run = vAt.x - ${van ? '0.62' : '-0.72'};
+          float pillar = smoothstep(0.045 - wx, 0.045 + wx, abs(mod(run + 0.58, 1.16) - 0.58));
+          float doors = ${van ? 'smoothstep(0.55, 0.6, vAt.x)' : 'smoothstep(-1.95, -1.9, vAt.x)'};
+          pane = tall * pillar * doors * step(1.42, roof) * smoothstep(0.72, 0.76, side);
+          pane = max(pane, smoothstep(uGlass.x - w, uGlass.x + w, vAt.y) * smoothstep(1.16, 1.2, roof) * (1.0 - smoothstep(1.66, 1.7, roof)) * (1.0 - smoothstep(0.84, 0.88, side)));
+          vec3 c = mix(uPaint, uStripe, smoothstep(uBand.x - w, uBand.x + w, vAt.y) * (1.0 - smoothstep(uBand.y - w, uBand.y + w, vAt.y)) * step(0.6, side));
+          // Gaps round the doors, and the handle under each window
+          float gap = (1.0 - smoothstep(0.008, 0.008 + wx, abs(mod(run + 0.58, 1.16) - 0.58))) * step(0.72, side) * doors * step(0.45, vAt.y) * (1.0 - step(uGlass.x, vAt.y));
+          c *= 1.0 - 0.6 * gap;
+          c = mix(c, vec3(0.03), step(abs(mod(run + 0.58, 1.16) - 0.20), 0.07) * step(abs(vAt.y - uGlass.x + 0.13), 0.014) * step(0.72, side) * doors);
+          float arch = min(length(vec2(vAt.x - uAxles.x, vAt.y - 0.36)), length(vec2(vAt.x - uAxles.y, vAt.y - 0.36)));
+          hollow = max(1.0 - smoothstep(0.415 - w, 0.415 + w, arch), 1.0 - smoothstep(0.40, 0.42, vAt.y));
+          c = mix(c, vec3(0.012), hollow);
+          c *= 1.0 - 0.25 * smoothstep(0.9, 0.35, vAt.y);
+          diffuseColor.rgb = mix(c, vec3(0.012, 0.018, 0.022), pane);
+        }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vShell.x > 5.0) roughnessFactor = mix(mix(0.30, 0.95, hollow), 0.06, pane);');
+  };
+  mat.customProgramCacheKey = () => `bodywork-${van}`;
+  return mat;
+}
+
 const TYRE = '#15171a';
 const GLASS = '#26333f';
 
@@ -13,6 +49,7 @@ function shell(sections: [number, number, number, number][], colours: { body: st
   const pos: number[] = [];
   const idx: number[] = [];
   const col: number[] = [];
+  const uv: number[] = [];
   const [body, stripe, glass, dark] = [colours.body, colours.stripe, GLASS, '#1b1e22'].map((c) => new THREE.Color(c));
   const fine: [number, number, number, number][] = [];
   sections.forEach((a, i) => {
@@ -37,6 +74,7 @@ function shell(sections: [number, number, number, number][], colours: { body: st
       const arch = wheels.some((w) => Math.hypot(x - w, y - 0.36) < 0.44);
       const tone = arch || y < sill + 0.06 ? dark : window || screen ? glass : y > colours.band[0] && y < colours.band[1] ? stripe : body;
       col.push(tone.r, tone.g, tone.b);
+      uv.push(10 + roof, u);
       if (i) {
         const a = (i - 1) * ring + k;
         const b = (i - 1) * ring + ((k + 1) % ring);
@@ -48,6 +86,7 @@ function shell(sections: [number, number, number, number][], colours: { body: st
     const mid = pos.length / 3;
     pos.push(fine[at][0], (fine[at][1] + fine[at][2]) / 2, 0);
     col.push(body.r, body.g, body.b);
+    uv.push(12, 0);
     for (let k = 0; k < ring; k++) {
       const a = at * ring + k;
       const b = at * ring + ((k + 1) % ring);
@@ -57,7 +96,7 @@ function shell(sections: [number, number, number, number][], colours: { body: st
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array((pos.length / 3) * 2).fill(0), 2));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
@@ -105,11 +144,16 @@ function vehicle(kind: 'camera' | 'ambulance') {
 }
 
 /** What moves around a race besides the horses: the camera car, the following ambulance and a flock of birds. */
-export function createTrackLife(track: TrackGeometryEngine, paint: THREE.Material, uTime: { value: number }, night: boolean) {
+export function createTrackLife(track: TrackGeometryEngine, uTime: { value: number }, night: boolean) {
   const group = new THREE.Group();
   const lat = -track.config.trackWidth / 2 - INNER_COURSE_GAP - INNER_COURSE_WIDTH / 2 - 2.5; // well behind the inner cameras
   const cars = (['camera', 'ambulance'] as const).map((kind) => {
-    const mesh = new THREE.Mesh(vehicle(kind), paint);
+    const mesh = new THREE.Mesh(
+      vehicle(kind),
+      kind === 'ambulance'
+        ? bodywork(new THREE.Color('#e4e6e3'), new THREE.Color('#c8102e'), [1.0, 1.24], [1.36, 1.98], [-1.55, 1.6], true)
+        : bodywork(new THREE.Color('#dfe3e6'), new THREE.Color('#c8871a'), [0.72, 0.8], [1.1, 1.58], [-1.4, 1.45], false)
+    );
     mesh.castShadow = true;
     // Broadcast lenses share this ground; a car right in front of one is left out of its picture.
     mesh.onBeforeRender = (_r, _s, camera) => {

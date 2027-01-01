@@ -8,6 +8,7 @@ import { createSkyDome, getAtmosphere, type SkyLook, SkyMood, sunDirection } fro
 import { SkyReflections } from './environment/reflections';
 import { TrackEffects } from './environment/effects';
 import { createGround } from './environment/ground';
+import { createTurfBlades } from './environment/turfBlades';
 import { createCrowd, createGrass, createTrees } from './environment/sprites';
 import {
   createBoards,
@@ -74,9 +75,11 @@ export function buildRaceEnvironment(params: {
   /** The sky picked for this race; left out, the plain one of the weather. */
   look?: SkyLook;
   isSoftwareGl: boolean;
+  /** A phone: fewer blades of grass, the picture is small. */
+  isCompactGpu?: boolean;
   quality: GraphicsQuality;
 }): RaceEnvironment {
-  const { renderer, track, surface, weather, quality, isSoftwareGl } = params;
+  const { renderer, track, surface, weather, quality, isSoftwareGl, isCompactGpu } = params;
   const hippo = track.config;
   const atm = getAtmosphere(weather, params.look);
   const detail = quality === 'low' ? 0.45 : quality === 'medium' ? 0.75 : 1;
@@ -124,6 +127,14 @@ export function buildRaceEnvironment(params: {
   const texel = (2 * shadowRange) / shadowSize;
   const hemi = new THREE.HemisphereLight(atm.fogColor, atm.bounce, atm.night ? 0.5 : 0.32);
   scene.add(hemi);
+  if (atm.night) {
+    // Masts stand all round the course: what one leaves dark another lights from the far side
+    for (const [turn, high, strength] of [[2.5, 0.42, 1.25], [-1.9, 0.55, 0.7]]) {
+      const fill = new THREE.DirectionalLight(atm.sunColor, strength);
+      fill.position.set(Math.cos(atm.sunAzimuth + turn), high, Math.sin(atm.sunAzimuth + turn));
+      scene.add(fill);
+    }
+  }
 
   const skyTex = loadTexture(atm.skyUrl, true);
   const openingTex = atm.opening && atm.opening.skyUrl !== atm.skyUrl ? loadTexture(atm.opening.skyUrl, true) : skyTex;
@@ -137,7 +148,7 @@ export function buildRaceEnvironment(params: {
   // ---------------------------------------------------------------- built world
   const soil = atm.snow ? '#b9c0c8' : surface === 'turf' ? '#4a4a2c' : '#6b4f36';
   const paint = weathered(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0.02 }), soil, 0.05);
-  const concrete = weathered(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), '#6f6a60', 0.12);
+  const concrete = weathered(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), '#6f6a60', 0.12, true);
   const glass = createGlassMaterial(atm.night);
   textures.push(glass.texture);
   const stand = createGrandstand({ track, material: concrete, glass: glass.material, night: atm.night });
@@ -187,8 +198,9 @@ export function buildRaceEnvironment(params: {
     });
     textures.push(grass.userData.texture as THREE.Texture);
     scene.add(grass);
+    scene.add(createTurfBlades({ track, surface, ground: ground.uniforms, wind, apron: [stand.from, stand.to], density: (quality === 'ultra' ? 1.5 : quality === 'high' ? 1 : 0.6) * (isCompactGpu ? 0.55 : 1) }));
   }
-  const life = createTrackLife(track, paint, wind.uTime, atm.night);
+  const life = createTrackLife(track, wind.uTime, atm.night);
   scene.add(life.group);
   const effects = new TrackEffects(surface, atm, detail, wind.uLight);
   scene.add(effects.group);
@@ -258,7 +270,7 @@ export function buildRaceEnvironment(params: {
       hemi.color.copy(mood.sprite.value);
       hemi.intensity = mood.skyFill;
     } else hemi.color.copy(mood.fog);
-    ground.uniforms.uMotion.value.set(effects.travel.x, effects.travel.z).multiplyScalar(0.006);
+    ground.uniforms.uMotion.value.set(effects.travel.x, effects.travel.z).multiplyScalar(0.0022);
 
     // Shadow frustum follows the field in whole texels so edges never shimmer.
     const a = Math.round(focus.dot(lightRight) / texel) * texel;

@@ -1007,12 +1007,19 @@ function hillside(snow: boolean) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 at = vec2(atan(vHill.z, vHill.x) * 700.0, vHill.y * 1.7);
         float gully = hGully(at), slope = hGully(at + vec2(7.0, 5.0)) - gully;
-        float crowns = hNoise(at * 0.30) * 0.55 + hNoise(at * 0.71) * 0.45;
+        float soft = length(fwidth(at));
+        // Woods up close, a grain of them in the middle distance, never a shimmer
+        float fine = hNoise(at * 1.9) * (1.0 - smoothstep(0.25, 0.7, soft)) + 0.5 * smoothstep(0.25, 0.7, soft);
+        float crowns = hNoise(at * 0.30) * 0.34 + hNoise(at * 0.71) * 0.36 + fine * 0.30;
+        float rock = smoothstep(0.62, 0.78, hNoise(at * vec2(0.05, 0.11) + 31.0) * 0.6 + hNoise(at * vec2(0.19, 0.42)) * 0.4);
         float wood = smoothstep(0.40, 0.56, gully * 0.55 + hNoise(at * 0.021) * 0.45);
-        vec3 open = diffuseColor.rgb * vec3(1.42, 1.28, 0.98) * (0.86 + 0.28 * hNoise(at * 0.09));
-        vec3 trees = diffuseColor.rgb * vec3(0.62, 0.78, 0.62) * (0.55 + 0.85 * crowns);
-        diffuseColor.rgb = mix(open, trees, wood) * (0.72 + 0.56 * gully) * clamp(1.0 + slope * 4.5, 0.55, 1.6);
+        vec3 open = diffuseColor.rgb * vec3(1.42, 1.28, 0.98) * (0.80 + 0.24 * hNoise(at * 0.09) + 0.18 * hNoise(at * vec2(0.6, 1.3)));
+        open = mix(open, vec3(0.30, 0.28, 0.25) * (0.7 + 0.6 * hNoise(at * vec2(0.9, 0.35))), rock * 0.55);
+        vec3 trees = diffuseColor.rgb * vec3(0.62, 0.78, 0.62) * (0.30 + 1.35 * crowns);
+        diffuseColor.rgb = mix(open, trees, wood) * (0.62 + 0.52 * gully) * clamp(1.0 + slope * 4.5, 0.55, 1.6);
         ${snow ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.84, 0.90), mix(0.92, 0.28 + 0.4 * smoothstep(0.55, 0.8, crowns), wood));' : ''}`);
+    // The far range keeps some of its own shape and colour in the haze
+    s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 0.80;\n gl_FragColor.rgb = mix('));
   };
   mat.customProgramCacheKey = () => `hillside-${snow}`;
   return mat;
@@ -1142,16 +1149,19 @@ export function createHorizon(track: TrackGeometryEngine, hippo: HippodromeConfi
  * Painted steel and plaster that have stood outside for years: uneven paint, rain streaks down the walls and, near the
  * ground, the mud and dust of the course.
  */
-export function weathered(material: THREE.MeshStandardMaterial, soil: THREE.ColorRepresentation, streaks: number) {
+export function weathered(material: THREE.MeshStandardMaterial, soil: THREE.ColorRepresentation, streaks: number, cast = false) {
   const uSoil = { value: new THREE.Color(soil) };
   material.onBeforeCompile = (s) => {
     s.uniforms.uSoil = uSoil;
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying float vUpright;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = (modelMatrix * vec4(position, 1.0)).xyz; vUpright = 1.0 - abs(normal.y);');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying float vUpright; varying float vLid;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = (modelMatrix * vec4(position, 1.0)).xyz; vUpright = 1.0 - abs(normal.y); vLid = normal.y;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec3 vAt; varying float vUpright; uniform vec3 uSoil;
+        varying vec3 vAt; varying float vUpright; varying float vLid; uniform vec3 uSoil;
+        // A dark line every so many metres that melts into its average before it can shimmer
+        float wSeam(float at, float every, float wide) { float w = fwidth(at) * 0.75 + wide, d = abs(fract(at / every + 0.5) - 0.5) * every;
+          return (1.0 - smoothstep(wide * 0.5, w, d)) * wide / w; }
         float wHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float wNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(wHash(i), wHash(i + vec2(1, 0)), f.x), mix(wHash(i + vec2(0, 1)), wHash(i + 1.0), f.x), f.y); }`)
@@ -1160,14 +1170,28 @@ export function weathered(material: THREE.MeshStandardMaterial, soil: THREE.Colo
           float along = vAt.x * 0.83 + vAt.z * 0.56, far = length(vViewPosition);
           float worn = wNoise(vec2(along * 0.7, vAt.y * 1.1)) * 0.6 + wNoise(vec2(along * 3.1, vAt.y * 4.3 + 7.0)) * 0.4;
           float streak = smoothstep(0.55, 0.85, wNoise(vec2(along * 5.0, vAt.y * 0.35))) * vUpright;
-          diffuseColor.rgb *= 0.93 + 0.12 * worn - ${streaks.toFixed(2)} * streak;
+          diffuseColor.rgb *= 0.80 + 0.17 * worn - ${streaks.toFixed(2)} * streak;
           float splash = smoothstep(0.75, 0.05, vAt.y) * (0.35 + 0.65 * wNoise(vec2(along * 9.0, vAt.y * 11.0))) * 0.55;
           float specks = smoothstep(0.74, 0.86, wNoise(vec2(along * 31.0, vAt.y * 37.0)) * 0.55 + wNoise(vec2(along * 67.0 + 3.0, vAt.y * 71.0)) * 0.45);
           splash = max(splash, specks * smoothstep(1.7, 0.7, vAt.y) * (1.0 - smoothstep(4.0, 9.0, far)) * 0.5);
           diffuseColor.rgb = mix(diffuseColor.rgb, uSoil, splash);
+          ${cast ? `
+          // Cast concrete: pores and cloudy cement, the joints between the pours, rain marks running down from every edge
+          float pores = smoothstep(0.66, 0.80, wNoise(vec2(along * 23.0, (vAt.y + vAt.z * 0.5) * 23.0))) * (1.0 - smoothstep(12.0, 34.0, far));
+          float cloud = wNoise(vec2(along * 0.23, (vAt.y + vAt.z) * 0.31)) * 0.6 + wNoise(vec2(along * 1.7, (vAt.y + vAt.z) * 1.9)) * 0.4;
+          float runs = smoothstep(0.48, 0.80, wNoise(vec2(vAt.x * 2.3, vAt.y * 0.12 + 5.0))) * vUpright;
+          float high = step(17.0, vAt.y);
+          diffuseColor.rgb *= 1.0 - 0.10 * pores - 0.16 * (1.0 - cloud) - 0.15 * runs * (1.0 - high);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.93, 0.95, 0.90), runs);
+          diffuseColor.rgb *= 1.0 - 0.45 * wSeam(vAt.x, 3.85, 0.035) * vUpright * (1.0 - high);
+          // The roof is folded sheet metal: standing seams along the fall, laps across it, water stains under the laps
+          float lid = high * smoothstep(0.55, 0.9, abs(vLid));
+          float lap = wSeam(vAt.z, 4.6, 0.04);
+          float stain = smoothstep(0.50, 0.85, wNoise(vec2(vAt.x * 0.9, vAt.z * 0.16))) * wNoise(vec2(vAt.x * 0.11, vAt.z * 0.2 + 9.0));
+          diffuseColor.rgb *= 1.0 - lid * (0.34 * wSeam(vAt.x, 0.62, 0.05) + 0.40 * lap + 0.22 * stain);` : ''}
         }`);
   };
-  material.customProgramCacheKey = () => `weathered-${streaks}`;
+  material.customProgramCacheKey = () => `weathered-${streaks}-${cast}`;
   return material;
 }
 
@@ -1186,6 +1210,47 @@ export function createGlassMaterial(night: boolean) {
   });
   tex.wrapS = THREE.RepeatWrapping;
   const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.16, metalness: 0.35, vertexColors: true });
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>
+        float gHash1(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        float gFrame;`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        {
+          // Behind every pane a room: its ceiling lamps, a drawn blind here and there, people standing at the glass
+          vec2 uv_ = vMapUv, pane = vec2(floor(uv_.x), step(0.47, fract(uv_.y)));
+          vec2 in_ = vec2(fract(uv_.x), fract(uv_.y));
+          float blur = clamp(fwidth(uv_.x) * 6.0, 0.02, 0.5);
+          gFrame = max(1.0 - smoothstep(0.03, 0.05 + blur * 0.3, in_.x), 1.0 - smoothstep(0.012, 0.03 + blur * 0.1, abs(in_.y - 0.525)));
+          float r1 = gHash1(vec2(pane.x, 3.0)), r2 = gHash1(vec2(pane.x, 11.0));
+          vec3 eye_ = normalize(vViewPosition);
+          float deep = in_.x + eye_.x * 0.35;
+          float body = 0.0;
+          for (float k = 0.0; k < 2.0; k++) {
+            float at = 0.28 + 0.46 * k + (gHash1(vec2(pane.x, 20.0 + k)) - 0.5) * 0.24, tall = 0.40 + 0.10 * gHash1(vec2(pane.x, 30.0 + k));
+            float there = step(0.42, gHash1(vec2(pane.x, 40.0 + k)));
+            vec2 q = vec2(deep - at, in_.y);
+            float head_ = length((q - vec2(0.0, tall)) * vec2(1.25, 0.85)) - 0.044;
+            float torso = max(abs(q.x) - 0.095 * sqrt(clamp((tall - 0.045 - q.y) * 14.0, 0.0, 1.0)), q.y - tall + 0.045);
+            body = max(body, there * (1.0 - smoothstep(0.0, blur, min(head_, torso))));
+          }
+          vec3 room = diffuseColor.rgb * (0.55 + 0.75 * r1);
+          ${night
+            ? 'room *= 1.0 - 0.62 * body;'
+            : `float lamp_ = (1.0 - smoothstep(0.02, 0.05 + blur * 0.3, abs(in_.y - 0.86))) * smoothstep(0.1, 0.2, fract(deep * 1.5)) * (1.0 - smoothstep(0.7, 0.8, fract(deep * 1.5)));
+          room = room * (1.0 - 0.72 * body) + vec3(0.50, 0.42, 0.28) * lamp_ * step(0.35, r2);`}
+          float blind = step(0.80, r2) * smoothstep(0.0, blur * 0.2 + 0.01, in_.y - 0.25 - 0.5 * r1);
+          room = mix(room, vec3(0.42, 0.40, 0.36) * (0.86 + 0.14 * sin(in_.y * 190.0) * (1.0 - smoothstep(0.02, 0.08, blur))), blind * 0.8);
+          diffuseColor.rgb = mix(room, diffuseColor.rgb, gFrame);
+        }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.07, 0.5, gFrame);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - gFrame;')
+      // No two panes hang quite true: each one throws back its own piece of the sky
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize(normal + (vec3(gHash1(vec2(floor(vMapUv.x), 51.0)), gHash1(vec2(floor(vMapUv.x), 52.0)), 0.5) - 0.5) * 0.07);`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= mix(diffuseColor.rgb / max(sampledDiffuseColor.rgb, vec3(0.02)), vec3(1.0), gFrame);');
+  };
+  m.customProgramCacheKey = () => `stand-glass-${night}`;
   if (night) {
     m.emissive.set('#ffffff');
     m.emissiveMap = tex;

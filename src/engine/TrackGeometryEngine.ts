@@ -167,15 +167,23 @@ export class TrackGeometryEngine {
 
   /** How far a point of the ground lies outside the centerline, negative on the infield side. */
   public lateralAt(x: number, z: number): number {
+    return this.placeAt(x, z).lat;
+  }
+
+  /** The same with the arc position next to it. */
+  public placeAt(x: number, z: number): { lat: number; s: number } {
     let best = Infinity;
+    let at = 0;
     for (const p of this.pieces) {
       const dx = x - p.x;
       const dy = -z - p.y;
       let lat: number;
+      let run: number;
       if (p.curvature === 0) {
         const u = dx * Math.cos(p.heading) + dy * Math.sin(p.heading);
         if (u < 0 || u > p.length) continue;
         lat = dx * Math.sin(p.heading) - dy * Math.cos(p.heading);
+        run = u;
       } else {
         const r = 1 / p.curvature;
         const cx = dx + Math.sin(p.heading) * r;
@@ -183,11 +191,15 @@ export class TrackGeometryEngine {
         const turned = (((Math.atan2(cx, -cy) - p.heading) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
         if (turned > p.length * p.curvature) continue;
         lat = Math.hypot(cx, cy) - r;
+        run = turned * r;
       }
-      if (Math.abs(lat) < Math.abs(best)) best = lat;
+      if (Math.abs(lat) < Math.abs(best)) {
+        best = lat;
+        at = p.from + run;
+      }
     }
     // Only the middle of the infield belongs to no stretch at all
-    return Number.isFinite(best) ? best : -this.turnRadius;
+    return { lat: Number.isFinite(best) ? best : -this.turnRadius, s: at };
   }
 
   /**

@@ -47,6 +47,7 @@ Ayrıca oyun içinde **Ayarlar & Simülasyon Doğrulama** ekranından aynı 11 f
   - Kemikli at ve jokey modeli (`src/assets/thoroughbred.bin`), kendi FK/IK dörtnal animasyonu, üç ayrıntı seviyesi. Üretim hattı: `tools/models/`.
   - Pist, tribün, seyirci, ağaçlar, gökyüzü, toz, toynak izi ve yağmur: `src/engine/RaceEnvironment.ts`, `src/engine/environment/*`.
   - Film ışığı: her koşu havasına göre kendi göğünü alır (altın, kızıl, gri bulutlu, fırtınadan güneşe, yıldızlı gece; `skyFor`) ve gök yarış boyunca değişebilir (`SkyMood`), son görüntüye güneş ışığı, camdaki damlalar ve hız bulanıklığı `RacePicture.ts` ile eklenir. Ayarlardaki "Yarış Işığı" ile kapatılır; yalnızca görüntüyü değiştirir, simülasyonu etkilemez.
+  - Zemin ayrıntısı: kameranın baktığı yerde gerçek 3B ot ve kum taneleri (`turfBlades.ts`; düşük kalitede kapalı), nal biçimli izler, her toynağın kendi temas gölgesi (`contactShade.ts`). Fırtına, altın, kızıl, gri ve yıldızlı gökler Poly Haven "Citrus Orchard (Pure Sky)" kaynağından üretilir (CC0).
   - Kamera yönetmeni (`CameraDirector.ts`): takip, jokey, TV, dron ve 360° kameralar; sollama, start ve finiş için sinematik çekimler.
   - Laf atma (`BanterDirector.ts`, `BanterBubbles.ts`): yalnızca sunumdur, simülasyona yazmaz; tohumlu determinizm korunur.
   - Adaptif çözünürlük ölçekleme ve tekrar modu. Geliştirici görüntüleyicileri: `npm run dev` ile `/tools/qa/race.html`, `track.html`, `rig.html`.

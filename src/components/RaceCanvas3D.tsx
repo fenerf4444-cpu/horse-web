@@ -423,6 +423,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         weather: savedReplay.weather,
         look: lookOf(savedReplay.weather, `${savedReplay.hippodromeId}${savedReplay.raceName}${savedReplay.distanceMeters}`),
         isSoftwareGl,
+        isCompactGpu,
         quality: effectiveQuality,
       });
       const camera = new THREE.PerspectiveCamera(54, w / h, 0.15, 1500);
@@ -543,6 +544,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       weather: raceConfig.weather,
       look: lookOf(raceConfig.weather, `${raceConfig.hippodrome.id}${raceConfig.raceName}${raceConfig.distanceMeters}`),
       isSoftwareGl,
+      isCompactGpu,
       quality: effectiveQuality,
     });
 

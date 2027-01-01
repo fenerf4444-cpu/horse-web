@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { HorseSimState, SurfaceType } from '../../types/game';
-import { Atmosphere } from './atmosphere';
+import { Atmosphere, sunDirection } from './atmosphere';
 
 const FOOT_PHASES = [0.02, 0.16, 0.34, 0.5];
 /** Hind right, hind left, fore right, fore left. */
@@ -182,24 +182,40 @@ export class TrackEffects {
         polygonOffsetUnits: -3,
         uniforms: {
           uDark: { value: new THREE.Color(surface === 'turf' ? '#141d0a' : '#2a1d12') },
-          uDeep: { value: surface === 'turf' ? 0.2 : 0.62 },
+          uDeep: { value: surface === 'turf' ? 0.2 : surface === 'dirt' ? 0.74 : 0.5 },
+          uSun: { value: sunDirection(atmosphere) },
+          uSoft: { value: 0.25 + 0.75 * atmosphere.shadowStrength },
         },
         vertexShader: /* glsl */ `
-          attribute vec4 iDat; varying vec2 vP; varying float vFar;
+          attribute vec4 iDat; varying vec2 vP, vAxis; varying float vFar, vOwn;
           void main() {
-            float c = cos(iDat.w), s = sin(iDat.w); vP = position.xz;
-            vec2 o = mat2(c, s, -s, c) * (position.xz * vec2(0.13, 0.11));
+            float c = cos(iDat.w), s = sin(iDat.w); vP = position.xz; vAxis = vec2(c, s); vOwn = fract(iDat.x * 3.7 + iDat.z * 5.3);
+            vec2 o = mat2(c, s, -s, c) * (position.xz * 0.165);
             vec4 mv = viewMatrix * vec4(iDat.x + o.x, iDat.y + 0.012, iDat.z + o.y, 1.0);
             vFar = 1.0 - smoothstep(16.0, 34.0, -mv.z);
             gl_Position = projectionMatrix * mv;
           }`,
         fragmentShader: /* glsl */ `
-          uniform vec3 uDark; uniform float uDeep; varying vec2 vP; varying float vFar;
+          uniform vec3 uDark, uSun; uniform float uDeep, uSoft; varying vec2 vP, vAxis; varying float vFar, vOwn;
+          float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+          float n(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
+            return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.0), f.x), f.y); }
+          // The shoe as it left the ground: an iron bow pressed in, the frog between its arms, sand pushed up behind and around
+          float rise(vec2 p) {
+            p += (vec2(n(p * 5.0 + vOwn * 40.0), n(p * 5.0 + 9.0 + vOwn * 40.0)) - 0.5) * 0.22;
+            float r = length(p * vec2(0.92, 1.08));
+            float sole = 1.0 - smoothstep(0.40, 0.60, r);
+            float bow = exp(-pow((r - 0.43) / 0.10, 2.0)) * smoothstep(-0.42, -0.20, p.x);
+            float rim = exp(-pow((r - 0.68) / 0.10, 2.0)) * (0.45 + 0.75 * smoothstep(0.1, -0.5, p.x));
+            return rim * 0.55 - sole * 0.55 - bow * 0.50 + (n(p * 13.0) - 0.5) * 0.30 * (1.0 - smoothstep(0.7, 1.0, r));
+          }
           void main() {
-            float r = length(vP * vec2(0.95, 1.0));
-            float hole = 1.0 - smoothstep(0.45, 0.78, r);
-            float rim = smoothstep(0.66, 0.82, r) * (1.0 - smoothstep(0.82, 1.0, r)) * step(vP.x, 0.2);
-            gl_FragColor = vec4(mix(uDark, vec3(0.75, 0.62, 0.45), rim), (hole * uDeep + rim * uDeep * 0.35) * vFar);
+            float e = 0.05, at = rise(vP);
+            vec2 g = vec2(rise(vP + vec2(e, 0.0)) - at, rise(vP + vec2(0.0, e)) - at) / e;
+            vec2 sun = vec2(dot(uSun.xz, vAxis), dot(uSun.xz, vec2(-vAxis.y, vAxis.x)));
+            float lit = clamp(-dot(g, sun) * 0.34, -1.0, 1.0) * uSoft + min(0.0, at) * 0.42;
+            float fade = (1.0 - smoothstep(0.78, 0.98, length(vP))) * uDeep * vFar;
+            gl_FragColor = lit < 0.0 ? vec4(uDark, min(0.85, -lit) * fade) : vec4(1.0, 0.86, 0.66, min(0.30, lit * 0.34) * fade);
           }`,
       })
     );

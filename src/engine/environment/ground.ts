@@ -10,6 +10,27 @@ import { TrackGeometryEngine } from '../TrackGeometryEngine';
 export const INNER_COURSE_GAP = 3.6;
 export const INNER_COURSE_WIDTH = 13;
 
+/** Noise and shade shared by the ground and the blades of grass that stand on it, so that the two always agree. */
+export const GROUND_GLSL = /* glsl */ `
+        float gHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        float gNoise(vec2 p) {
+          vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(gHash(i), gHash(i + vec2(1, 0)), f.x), mix(gHash(i + vec2(0, 1)), gHash(i + 1.0), f.x), f.y);
+        }
+        vec3 gTreeShade(vec2 p, float lat, float n1) {
+          float reach = smoothstep(uHalfW * 0.15, uHalfW * 1.05, abs(lat + (n1 - 0.5) * 7.0)) * (1.0 - smoothstep(uHalfW + 16.0, uHalfW + 46.0, abs(lat)));
+          float crown = gNoise(p * 0.092 + 3.0) * 0.72 + gNoise(p * 0.62) * 0.28;
+          float leaves = gNoise(p * 2.1) * 0.6 + gNoise(p * 5.3) * 0.4;
+          float shade = smoothstep(0.44, 0.56, crown + (leaves - 0.5) * 0.24) * (0.8 + 0.2 * smoothstep(0.75, 0.55, leaves)) * reach * uShade * (1.0 - uWet);
+          return mix(vec3(1.0), vec3(0.46, 0.52, 0.56), shade);
+        }
+        vec3 gCloudShade(vec2 p) {
+          if (uClouds.y < 0.01) return vec3(1.0);
+          vec2 cq = p * 0.0075 + uClouds.xz;
+          float cloud = smoothstep(0.50, 0.68, gNoise(cq) * 0.62 + gNoise(cq * 2.3 + 4.0) * 0.26 + gNoise(cq * 6.1) * 0.12);
+          return mix(vec3(1.0), vec3(0.60, 0.66, 0.74), cloud * uClouds.y);
+        }`;
+
 export interface GroundUniforms {
   uWet: { value: number };
   /** 0..1 of fresh snow lying on the ground. */
@@ -21,6 +42,10 @@ export interface GroundUniforms {
   /** Floodlights whose light the ground throws back at night. */
   uLamps: { value: THREE.Vector3[] };
   uLampOn: { value: number };
+  uHalfW: { value: number };
+  uLush: { value: number };
+  uShade: { value: number };
+  uDry: { value: number };
   /** Shadows of drifting clouds: x, z = how far they have travelled, y = how dark they are. */
   uClouds: { value: THREE.Vector3 };
 }
@@ -135,11 +160,7 @@ export function createGround(params: {
         uniform sampler2D tTurf, tTurfN, tDirt, tDirtN, tConcrete;
         uniform float uSnowy, uWet, uHalfW, uSurface, uFinish, uDry, uLush, uShade, uLap; uniform vec2 uInner, uApron; uniform vec4 uPack; uniform vec2 uMotion; uniform vec3 uLamps[4], uClouds; uniform float uLampOn;
         varying vec2 vTrack; varying vec3 vWPos;
-        float gHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-        float gNoise(vec2 p) {
-          vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(gHash(i), gHash(i + vec2(1, 0)), f.x), mix(gHash(i + vec2(0, 1)), gHash(i + 1.0), f.x), f.y);
-        }
+        ${GROUND_GLSL}
         float gBand(float x, float a, float b, float w) { return smoothstep(a - w, a + w, x) * (1.0 - smoothstep(b - w, b + w, x)); }
         vec3 gTurf(vec2 p, vec2 dx, vec2 dy, float macro) {
           vec3 a = textureGrad(tTurf, p * 0.42, dx * 0.42, dy * 0.42).rgb;
@@ -164,7 +185,7 @@ export function createGround(params: {
           }
           return r;
         }
-        vec3 gN;  float gRough; float gSpecAO;`
+        vec3 gN;  float gRough; float gGrass;`
       )
       .replace(
         '#include <map_fragment>',
@@ -173,7 +194,7 @@ export function createGround(params: {
           float lat = vTrack.x, s = vTrack.y;
           vec2 p = vWPos.xz, dx = dFdx(p), dy = dFdy(p);
           float px = max(length(dx), length(dy));
-          float still = 1.0 - 0.75 * smoothstep(0.01, 0.08, length(uMotion));
+          float still = 1.0 - 0.75 * smoothstep(0.02, 0.12, length(uMotion));
           if (dot(dx, uMotion) * dot(dx, uMotion) > dot(dy, uMotion) * dot(dy, uMotion)) dx += uMotion * sign(dot(dx, uMotion)); else dy += uMotion * sign(dot(dy, uMotion));
           float n1 = gNoise(p * 0.11), n2 = gNoise(p * 0.9), n3 = gNoise(p * 0.021);
           float edge = (gNoise(p * 2.3) - 0.5) * 0.35 + (n2 - 0.5) * 0.3;
@@ -237,7 +258,6 @@ export function createGround(params: {
           float near = clamp(1.0 - px * 55.0, 0.0, 1.0) * still;
           float crumb = gNoise(p * 46.0) * 0.6 + gNoise(p * 97.0) * 0.4;
           dirt *= 1.0 + (crumb - 0.5) * 0.42 * near;
-          dirt = mix(dirt, dirt * 1.75 + 0.02, step(0.985, gHash(floor(p * 34.0))) * near * 0.7);
           // Clods the size of a fist, lighter on their dry tops, with shade in the hollows between them.
           float mid = clamp(1.0 - px * 14.0, 0.0, 1.0) * mix(0.55, 1.0, still);
           // Turned and bent, so that the lattice of the noise never shows as rows
@@ -250,12 +270,12 @@ export function createGround(params: {
           dirt *= 1.0 - 0.16 * smoothstep(0.45, 0.75, gNoise(vec2(s * 0.05, lat * 0.45)) * 0.7 + n2 * 0.3);
           float trod = clamp(ran * 0.75 + (uSurface > 1.5 ? 0.0 : 0.10), 0.0, 1.0) * max(course, courseSoft);
           vec3 hoof = px < 0.05 ? gHoof(p * 2.5, trod * mix(0.7, 0.2, raceTurf)) * (1.0 - smoothstep(0.02, 0.05, px)) : vec3(0.0);
-          dirt *= 1.0 - hoof.z * 0.30;
+          dirt *= 1.0 - hoof.z * (0.10 + 0.22 * gNoise(p * 9.0));
           vec2 dn = textureGrad(tDirtN, p * 0.36, dx * 0.36, dy * 0.36).xy * 2.0 - 1.0;
           dn *= 1.5 + ran * 1.6;
           dn += vec2(gNoise(p * 46.0 + vec2(0.35, 0.0)) - gNoise(p * 46.0), gNoise(p * 46.0) - gNoise(p * 46.0 + vec2(0.0, 0.35))) * 0.9 * near;
           dn += vec2(gNoise(cp * 7.3 + vec2(0.3, 0.0)) - gNoise(cp * 7.3), gNoise(cp * 7.3) - gNoise(cp * 7.3 + vec2(0.0, 0.3))) * (0.9 + 1.4 * ran) * mid;
-          vec2 pit = vec2(hoof.x, -hoof.y) * 0.85;
+          vec2 pit = vec2(hoof.x, -hoof.y) * 1.25;
 
           // ---- paving ---------------------------------------------------------------------------------
           vec3 pave = textureGrad(tConcrete, p * 0.16, dx * 0.16, dy * 0.16).rgb * vec3(0.86, 0.84, 0.8);
@@ -279,17 +299,7 @@ export function createGround(params: {
           nn *= 1.0 - apron * 0.9;
 
           // Shade of the trees reaching over the rails: crowns with ragged edges and spots of sun between the leaves
-          float reach = smoothstep(uHalfW * 0.15, uHalfW * 1.05, abs(lat + (n1 - 0.5) * 7.0)) * (1.0 - smoothstep(uHalfW + 16.0, uHalfW + 46.0, abs(lat)));
-          float crown = gNoise(vec2(s * 0.085 + lat * 0.05, lat * 0.10 + 3.0)) * 0.72 + gNoise(p * 0.62) * 0.28;
-          float leaves = gNoise(p * 2.1) * 0.6 + gNoise(p * 5.3) * 0.4;
-          float shade = smoothstep(0.44, 0.56, crown + (leaves - 0.5) * 0.24) * (0.8 + 0.2 * smoothstep(0.75, 0.55, leaves)) * reach * uShade * (1.0 - uWet) * (1.0 - apron);
-          col *= mix(vec3(1.0), vec3(0.46, 0.52, 0.56), shade);
-
-          if (uClouds.y > 0.01) {
-            vec2 cq = p * 0.0075 + uClouds.xz;
-            float cloud = smoothstep(0.50, 0.68, gNoise(cq) * 0.62 + gNoise(cq * 2.3 + 4.0) * 0.26 + gNoise(cq * 6.1) * 0.12);
-            col *= mix(vec3(1.0), vec3(0.60, 0.66, 0.74), cloud * uClouds.y);
-          }
+          col *= mix(gTreeShade(p, lat, n1), vec3(1.0), apron) * gCloudShade(p);
 
           float line = 1.0 - smoothstep(0.11, 0.13 + px, abs(s - uFinish));
           col = mix(col, vec3(0.86) * (0.75 + 0.35 * n2), line * course * 0.85);
@@ -300,7 +310,7 @@ export function createGround(params: {
           col = mix(col, vec3(dot(col, vec3(0.34, 0.52, 0.14))) * vec3(1.10, 1.0, 0.88), 0.55 * uWet * isDirt);
           col = mix(col, vec3(dot(col, vec3(0.3, 0.55, 0.15))) * vec3(0.92, 1.12, 0.78), 0.42 * uWet * (1.0 - isDirt) * (1.0 - apron));
           col = mix(col, col * 0.80, puddle);
-          gRough = mix(mix(0.93, 0.98, isDirt), 0.55 - 0.13 * isDirt, uWet);
+          gRough = mix(mix(0.93, 0.98, isDirt), mix(0.80, 0.42, max(isDirt, apron)), uWet);
           gRough = mix(gRough, mix(0.2, 0.07, max(isDirt, apron)), puddle);
           if (uSnowy > 0.01) {
             // Fresh snow lies in the hollows and along the rails; where the field gallops it is trodden into the ground
@@ -322,8 +332,9 @@ export function createGround(params: {
           vec2 across = vec2(0.0);
           { vec2 g1 = vec2(dFdx(lat), dFdy(lat)); float det = dx.x * dy.y - dx.y * dy.x;
             if (abs(det) > 1e-12) across = vec2(g1.x * dy.y - g1.y * dx.y, g1.y * dx.x - g1.x * dy.x) / det; }
-          nn += across * cos(hx) * (-0.13 - 0.10 * uWet) * ridgeFade * isDirt * (1.0 - apron) * (1.0 - puddle);
+          nn += across * cos(hx) * (-0.13 - 0.10 * uWet) * ridgeFade * isDirt * (1.0 - apron) * (1.0 - 0.6 * puddle);
           gN = normalize(vec3(nn.x, 1.0, nn.y));
+          gGrass = (1.0 - isDirt) * (1.0 - apron) * (1.0 - 0.6 * puddle);
           diffuseColor.rgb = col;
         }`
       )
@@ -344,6 +355,8 @@ export function createGround(params: {
           totalEmissiveRadiance += vec3(1.0, 0.97, 0.90) * shine * uWet * uLampOn * mix(0.2, 1.7, 1.0 - gRough);
         }`
       )
+      // A sward swallows the glare that a flat sheet of its colour would throw back at a low sun
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= 1.0 - 0.75 * gGrass; material.specularColorBlended *= 1.0 - 0.75 * gGrass; material.specularF90 *= 1.0 - 0.75 * gGrass;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace(
         '#include <normal_fragment_maps>',
