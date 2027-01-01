@@ -587,6 +587,8 @@ export interface GameSettings {
   banterEnabled: boolean;
   /** The running order as a thin strip at the top right of the race. */
   orderStrip: boolean;
+  /** Held sideways: the field seen from the side across the top, or the order by name above the tempo buttons. */
+  fieldView?: 'top' | 'side';
   /** Small names over the heads of the other riders. */
   nameTags: boolean;
   /** The words of the race caller on the screen. */
