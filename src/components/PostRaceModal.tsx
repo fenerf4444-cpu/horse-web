@@ -28,7 +28,7 @@ interface PostRaceModalProps {
   onSaveReplay10s?: () => Promise<boolean> | boolean;
   onNextStage: () => void;
   onRetry: () => void;
-  onWatchReplay: (scope?: 'finish' | 'full') => void;
+  onWatchReplay: (scope?: 'finish' | 'full' | 'last500') => void;
   onUpgradeHorse: () => void;
   onMainMenu: () => void;
   onBackToTjkProgram?: () => void;
@@ -184,8 +184,9 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
                 <Clapperboard /> <span>Son 400 metreyi paylaş<small>Logolu video, Instagram, Facebook, X</small></span>
               </button>
               <button type="button" className="prz-big sky" onClick={() => setBoasting(true)}><Share2 /> Derece kartını paylaş</button>
+              <button type="button" className="prz-big white" onClick={() => onWatchReplay('last500')}><RotateCcw /> Son 500 metreyi tekrar izle</button>
               <div className="prz-pair">
-                <button type="button" className="prz-big white" onClick={() => onWatchReplay('finish')}><Play /> Tekrarı izle</button>
+                <button type="button" className="prz-big white" onClick={() => onWatchReplay('finish')}><Play /> Son virajdan</button>
                 {onSaveReplay10s && (
                   <button
                     type="button"

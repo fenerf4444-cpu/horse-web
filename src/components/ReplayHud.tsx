@@ -219,8 +219,8 @@ export const ReplayHud: React.FC<ReplayHudProps> = ({ state, title, controls, ca
         <div className="rph-row" role="group" aria-label="Kamera açısı">
           {cameras}
           {canChooseScope && (
-            <button type="button" className="scope" onClick={() => c()?.setScope(state.scope === 'finish' ? 'full' : 'finish')}>
-              {state.scope === 'finish' ? 'Bütün yarışı izle' : 'Son virajdan izle'}
+            <button type="button" className="scope" onClick={() => c()?.setScope(state.scope === 'full' ? 'last500' : 'full')}>
+              {state.scope === 'full' ? 'Son 500 metreyi izle' : 'Bütün yarışı izle'}
             </button>
           )}
         </div>

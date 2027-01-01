@@ -104,6 +104,7 @@ import { onCalledByPhone } from './online/phone';
 import { googleTicket, invitedTo } from './online/address';
 import { onlineRaceConfig } from './online/raceConfig';
 import { FirstRaceHud, FirstRaceOffer } from './components/FirstRace';
+import { MainMenu } from './components/MainMenu';
 import { firstRaceConfig, firstRaceSeen, isNewPlayer } from './engine/firstRace';
 import { count, countVisit } from './utils/metrics';
 import { online } from './online/RoomClient';
@@ -1038,6 +1039,16 @@ function Game() {
     setScreen(activeRaceConfig?.mode === 'tjk_live' ? 'tjk_live' : activeRaceConfig?.story ? 'career' : 'hub');
   }, [activeRaceConfig, backToRoom, save, raceResult, hud.phase, updateSave]);
 
+  /** "Son 500 metreyi izle" was asked for before the result was in: starts once it is. */
+  const [wantLast, setWantLast] = useState<typeof raceRunKey | null>(null);
+  useEffect(() => {
+    if (wantLast !== raceRunKey || !raceResult) return;
+    setWantLast(null);
+    setResultsModalOpen(true);
+    setInReplay(true);
+    controllerRef.current?.startReplay('last500');
+  }, [wantLast, raceRunKey, raceResult]);
+
   const leaveReplay = useCallback(() => {
     controllerRef.current?.stopReplay();
     setInReplay(false);
@@ -1186,133 +1197,26 @@ function Game() {
         )}
         {lastExitHint && <p className="exit-hint" role="status">Çıkmak için bir kez daha geri bas</p>}
         {introDone && (
-          <div
+          <MainMenu
             key={titleRevealKey}
-            className="relative z-10 h-full flex flex-col justify-between p-4 sm:p-10 lg:p-14 short:p-4 pointer-events-none"
-          >
-            {/* Top-right clay audio trigger when autoplay awaits first tap */}
-            <div className="flex justify-end gap-2 pointer-events-auto">
-              <button
-                type="button"
-                onClick={() => { playUiSound('tab', settings.masterVolume, false); setQuickSettings(true); }}
-                className="min-h-[44px] px-4 py-2 clay-btn-cream clay-press text-sm font-extrabold flex items-center gap-2 whitespace-nowrap shrink-0"
-              >
-                <Settings className="w-4 h-4" />
-                <span>Ayarlar</span>
-              </button>
-              {!musicRunning && musicLevel > 0.01 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    menuMusicEngine.setState(true, musicLevel, 'title');
-                    menuMusicEngine.unlock();
-                    window.setTimeout(() => setMusicRunning(menuMusicEngine.isRunning()), 80);
-                  }}
-                  className="min-h-[44px] px-4 py-2 clay-btn-amber clay-press text-xs font-extrabold flex items-center gap-2 whitespace-nowrap shrink-0"
-                >
-                  <Volume2 className="w-4 h-4" />
-                  <span>Müziği Aç</span>
-                </button>
-              )}
-            </div>
-
-            <div className="max-w-xl my-auto pointer-events-auto">
-              <div className="short:hidden anim-title-kicker inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full clay-card-soft text-[11px] sm:text-xs font-extrabold text-sky-900">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span>Türkiye Pist Şampiyonası · {CAREER_STAGES.length} Etap</span>
-              </div>
-
-              <h1 className="mt-3 anim-title-primary">
-                <img
-                  src="./brand/horsefun.webp"
-                  alt="horsefun"
-                  className="w-[min(70vw,460px)] short:w-[170px] drop-shadow-[0_6px_18px_rgba(12,26,56,0.55)]"
-                />
-              </h1>
-
-              <p className="short:hidden mt-3 text-xs sm:text-sm text-sky-50/95 max-w-md leading-relaxed font-medium anim-title-body drop-shadow">
-                Yarış ciddi, keyfi bol. Atını seç, rakibine laf at, son düzlükte tozu dumana kat.
-              </p>
-
-              {/* Active Stable Clay Badge */}
-              <div className="short:hidden mt-3.5 inline-flex items-center gap-2.5 px-4 py-2 rounded-full clay-card text-xs font-bold anim-title-body">
-                <span className="font-extrabold text-amber-600">{currentHorse.name}</span>
-                <span className="text-slate-300" aria-hidden="true">·</span>
-                <span className="text-sky-700">{currentJockey.name}</span>
-                <span className="text-slate-300" aria-hidden="true">·</span>
-                <span className="font-mono font-extrabold text-emerald-600 tabular-nums">{save.xp} XP</span>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-3 anim-title-actions">
-                <button
-                  onClick={() => {
-                    unlockSharedAudioContext();
-                    menuMusicEngine.setState(true, musicLevel, 'stable');
-                    menuMusicEngine.unlock();
-                    setScreen('career');
-                  }}
-                  className="min-h-[54px] px-7 py-3.5 clay-cushion-amber font-display-turf text-2xl font-black tracking-wide flex items-center gap-2.5 whitespace-nowrap shrink-0"
-                >
-                  <Play className="w-5 h-5 fill-current" />
-                  <span>{save.story ? 'KARİYERE DEVAM' : 'KARİYERE BAŞLA'}</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    unlockSharedAudioContext();
-                    menuMusicEngine.setState(true, musicLevel, 'map');
-                    menuMusicEngine.unlock();
-                    setScreen('tjk_live');
-                  }}
-                  className="min-h-[52px] px-6 py-3 clay-btn-emerald clay-press font-display-turf text-xl font-black tracking-wide flex items-center gap-2 whitespace-nowrap shrink-0"
-                >
-                  <Radio className="w-5 h-5" />
-                  <span>CANLI YARIŞ</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    unlockSharedAudioContext();
-                    menuMusicEngine.setState(true, musicLevel, 'hub');
-                    menuMusicEngine.unlock();
-                    setScreen('online');
-                  }}
-                  className="min-h-[52px] px-6 py-3 clay-btn-coral clay-press font-display-turf text-xl font-black tracking-wide flex items-center gap-2 whitespace-nowrap shrink-0"
-                >
-                  <Users className="w-5 h-5" />
-                  <span>ONLINE YARIŞ</span>
-                </button>
-
-                <div className="flex items-center gap-2.5">
-                  <button
-                    onClick={() => {
-                      unlockSharedAudioContext();
-                      menuMusicEngine.setState(true, musicLevel, 'hub');
-                      menuMusicEngine.unlock();
-                      setScreen('calendar');
-                    }}
-                    className="min-h-[46px] px-4 py-2.5 clay-btn-sky clay-press font-display-turf text-base font-extrabold tracking-wide flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                  >
-                    <MapPin className="w-4 h-4" />
-                    <span>HARİTA</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      unlockSharedAudioContext();
-                      menuMusicEngine.setState(true, musicLevel, 'hub');
-                      menuMusicEngine.unlock();
-                      setScreen('hub');
-                    }}
-                    className="min-h-[46px] px-4 py-2.5 clay-btn-cream clay-press font-display-turf text-base font-extrabold tracking-wide flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                  >
-                    <Flag className="w-4 h-4 text-emerald-600" />
-                    <span>HIZLI YARIŞ</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+            horse={currentHorse.name}
+            jockey={currentJockey.name}
+            xp={save.xp}
+            resume={!!save.story}
+            stages={CAREER_STAGES.length}
+            onSettings={() => { playUiSound('tab', settings.masterVolume, false); setQuickSettings(true); }}
+            onMusic={!musicRunning && musicLevel > 0.01 ? () => {
+              menuMusicEngine.setState(true, musicLevel, 'title');
+              menuMusicEngine.unlock();
+              window.setTimeout(() => setMusicRunning(menuMusicEngine.isRunning()), 80);
+            } : undefined}
+            onGo={(target) => {
+              unlockSharedAudioContext();
+              menuMusicEngine.setState(true, musicLevel, target === 'career' || target === 'stable' ? 'stable' : target === 'tjk_live' ? 'map' : 'hub');
+              menuMusicEngine.unlock();
+              setScreen(target);
+            }}
+          />
         )}
       </div>
     );
@@ -1500,7 +1404,7 @@ function Game() {
                 playUiSound('confirm', settings.masterVolume, false);
                 startTutorialRace();
               }}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-coral clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
+              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <GraduationCap className="w-3.5 h-3.5" />
               <span>Eğitim</span>
@@ -1508,7 +1412,7 @@ function Game() {
             <button
               type="button"
               onClick={() => navigateScreen('career', 'nav')}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-amber clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
+              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <Trophy className="w-3.5 h-3.5" />
               <span>Kariyer</span>
@@ -1516,7 +1420,7 @@ function Game() {
             <button
               type="button"
               onClick={() => navigateScreen('online', 'nav')}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-coral clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
+              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <Users className="w-3.5 h-3.5" />
               <span>Online yarış</span>
@@ -1524,7 +1428,7 @@ function Game() {
             <button
               type="button"
               onClick={() => navigateScreen('tjk_live', 'nav')}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-emerald clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
+              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <Radio className="w-3.5 h-3.5" />
               <span>Canlı yarış</span>
@@ -1532,7 +1436,7 @@ function Game() {
             <button
               type="button"
               onClick={() => navigateScreen('my_horse', 'nav')}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-violet clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
+              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Atım</span>
@@ -1540,7 +1444,7 @@ function Game() {
             <button
               type="button"
               onClick={() => navigateScreen('stable', 'nav')}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-sky clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
+              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <Shield className="w-3.5 h-3.5" />
               <span>Ahır</span>
@@ -1567,7 +1471,7 @@ function Game() {
                 playUiSound('tab', settings.masterVolume, false);
                 setHubDrawerOpen(true);
               }}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-violet clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
+              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Müze & Etap</span>
@@ -2548,6 +2452,12 @@ function Game() {
               setResultsModalOpen(true);
             }
           }}
+          onReplayLast={activeRaceConfig?.online ? undefined : () => {
+            controllerRef.current?.silenceCommentaryAndSfx();
+            menuMusicEngine.unlock();
+            if (!raceResult) controllerRef.current?.skipPostFinishCooldown();
+            setWantLast(raceRunKey);
+          }}
           tutorialStep={tutorialHint}
         />
       )}
@@ -2625,9 +2535,9 @@ function Game() {
         <OnlineResult
           photo={raceResult?.photoEntry.snapshotDataUrl}
           onVideo={raceResult ? () => setFilmingOnline(true) : undefined}
-          onReplay={() => {
+          onReplay={(scope) => {
             setInReplay(true);
-            controllerRef.current?.startReplay();
+            controllerRef.current?.startReplay(scope);
           }}
           onRoom={() => {
             const again = online.view.room?.open !== false;

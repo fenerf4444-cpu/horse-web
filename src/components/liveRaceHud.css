@@ -116,6 +116,7 @@
 
 .lrh-result { position: absolute; left: 50%; bottom: calc(var(--bottom) + 14px); transform: translateX(-50%); width: min(330px, calc(100% - 28px)); display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; background: var(--ink); border-radius: 18px; padding: 14px 16px 16px; animation: lrh-in 0.4s 0.5s both; }
 .lrh-result b { grid-row: span 2; font-size: 62px; line-height: 1; font-weight: 800; color: var(--gold); } .lrh-result span { font-size: 27px; font-weight: 800; } .lrh-result small { font-size: 16px; opacity: 0.85; }
+.lrh .lrh-result button.again { background: rgba(255, 255, 255, 0.14); color: #fff; margin-top: 8px; height: 46px; font-size: 18px; }
 .lrh-result button { grid-column: span 2; height: 56px; margin-top: 12px; border: 0; border-radius: 12px; background: var(--gold); color: #14181d; font: 800 22px var(--font-display); cursor: pointer; }
 
 /* Tempo gauge along the bottom edge */
@@ -226,10 +227,10 @@
 .lrh-star i { flex: none; width: 26px; display: flex; align-items: flex-end; } .lrh-star i b { display: block; width: 100%; height: 42%; }
 .lrh-star div { padding: 7px 16px 8px 12px; min-width: 0; } .lrh-star strong, .lrh-star span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lrh-star strong { font: 800 27px/1.05 var(--font-display); } .lrh-star span { font: 700 17px/1.25 var(--font-display); color: #c9d6e4; } .lrh-star.mine span { color: var(--gold); }
-.lrh-star.home { left: 50%; transform: translateX(-50%); width: min(330px, calc(100% - 28px)); border-radius: 14px; bottom: calc(var(--bottom) + 194px); animation: none; }
+.lrh-star.home { left: 50%; transform: translateX(-50%); width: min(330px, calc(100% - 28px)); border-radius: 14px; bottom: calc(var(--bottom) + 252px); animation: none; }
 .lrh-dare { position: absolute; left: 14px; right: 14px; top: calc(var(--top) + 78px); max-width: 440px; margin: 0 auto; padding: 10px 16px 12px; border-radius: 14px; background: #fff; color: #16202c; font: 700 17px/1.3 var(--font-sans); animation: banter-in 0.25s; }
 .lrh-dare b { display: block; font: 700 14px/1.3 var(--font-display); color: #55606d; } .lrh-dare em { display: block; margin-top: 6px; font: 800 18px/1.2 var(--font-display); color: #a4510a; }
-@media (orientation: landscape) and (max-height: 520px) { .lrh-star { left: auto; right: 18px; } .lrh-result { left: var(--left); bottom: var(--bottom); transform: none; width: 268px; padding: 8px 12px 12px; } .lrh-result b { font-size: 46px; } .lrh-result span { font-size: 22px; } .lrh-result small { font-size: 14px; } .lrh-result button { height: 48px; margin-top: 8px; font-size: 19px; } .lrh-star.home { left: auto; transform: none; width: auto; bottom: auto; right: var(--right); top: calc(var(--top) + 62px); } .lrh-dare { left: auto; right: 14px; top: 62px; width: 244px; padding: 8px 14px; font-size: 15px; } .lrh-dare em { font-size: 16px; } }
+@media (orientation: landscape) and (max-height: 520px) { .lrh-star { left: auto; right: 18px; } .lrh-result { left: var(--left); bottom: var(--bottom); transform: none; width: 268px; padding: 8px 12px 12px; } .lrh-result b { font-size: 46px; } .lrh-result span { font-size: 22px; } .lrh-result small { font-size: 14px; } .lrh-result button { height: 48px; margin-top: 8px; font-size: 19px; } .lrh .lrh-result button.again { height: 38px; margin-top: 6px; font-size: 15px; } .lrh-star.home { left: auto; transform: none; width: auto; bottom: auto; right: var(--right); top: calc(var(--top) + 62px); } .lrh-dare { left: auto; right: 14px; top: 62px; width: 244px; padding: 8px 14px; font-size: 15px; } .lrh-dare em { font-size: 16px; } }
 
 
 .lrh-skip.lrh-sound { right: 94px; padding: 0 14px; display: flex; align-items: center; gap: 7px; }
@@ -305,3 +306,26 @@
 .lrh-said svg { display: inline-block; vertical-align: -2px; margin-right: 6px; color: var(--gold); }
 @keyframes lrh-said { 0% { opacity: 0; transform: translateX(-14px); } 7%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (orientation: landscape) and (max-height: 520px) { .lrh-said { left: calc(var(--left) + 206px); top: calc(var(--top) + 6px); max-width: 36vw; } }
+
+/* The horse's breath: a meter of its own above the thumbs, where no hand or system bar covers it */
+.lrh .lrh-tempo.plain { order: -1; flex: 1 0 100%; }
+.lrh-breathbox { padding: 6px 10px 8px; margin-bottom: 4px; border-radius: 14px; background: var(--ink); }
+.lrh-breathhead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; font-size: 15px; font-weight: 800; white-space: nowrap; }
+.lrh-breathhead .name { text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; opacity: 0.85; }
+.lrh-breathhead strong { font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; } .lrh-breathhead strong.mid { color: #ffc52e; } .lrh-breathhead strong.low { color: #ff6a4d; }
+.lrh-breathhead .move { font-size: 14px; opacity: 0.8; } .lrh-breathhead .move.burn { color: #ffb066; opacity: 1; } .lrh-breathhead .move.fill { color: #7dffb4; opacity: 1; }
+.lrh-breathhead u { text-decoration: none; opacity: 0.85; font-variant-numeric: tabular-nums; } .lrh-breathhead u.on { color: #b9ffd6; opacity: 1; }
+.lrh-breathhead b { margin-left: auto; font-size: 13px; font-weight: 700; opacity: 0.85; font-variant-numeric: tabular-nums; }
+.lrh-breathbar { position: relative; }
+.lrh .lrh-breath, .lrh .lrh-tempo.plain .lrh-breath { height: 22px; margin: 0; padding: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.16); }
+/* Notches at every quarter */
+.lrh .lrh-breath::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), rgba(9, 20, 33, 0.6) calc(25% - 2px) 25%); }
+.lrh .lrh-breath i { background: #23b0e6; } .lrh .lrh-breath.mid i { background: #f0a52a; } .lrh .lrh-breath.low i { background: #e2352f; }
+.lrh .lrh-breath.fill i { background: #35c9a5; }
+.lrh .lrh-tempo p { margin: 0 0 4px; }
+.lrh .lrh-breathbar .lrh-due { bottom: -4px; height: 30px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .lrh .lrh-tempo.plain { order: 2; flex: 1 1 0; }
+  .lrh-breathbox { padding: 4px 9px 6px; margin: 0; } .lrh-breathhead { margin-bottom: 3px; gap: 6px; } .lrh-breathhead strong { font-size: 19px; } .lrh-breathhead b { display: none; }
+  .lrh .lrh-breath, .lrh .lrh-tempo.plain .lrh-breath { height: 16px; } .lrh .lrh-breathbar .lrh-due { height: 24px; }
+}
