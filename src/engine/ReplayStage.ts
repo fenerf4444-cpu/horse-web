@@ -170,6 +170,11 @@ export class ReplayStage {
     this.p.camera.clearViewOffset();
   }
 
+  /** The director cuts the film himself; the viewer has not picked a camera. */
+  get directed(): boolean {
+    return this.autoCamera;
+  }
+
   /** The viewer dragged the picture: from now on the camera is theirs. */
   takeCamera() {
     this.autoCamera = false;
