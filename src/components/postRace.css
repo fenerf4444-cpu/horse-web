@@ -168,3 +168,5 @@
 .prz-looks button { min-width: 48px; min-height: 48px; padding: 0 14px; border: 2px solid #3a5280; border-radius: 14px; background: #14284a; color: #fff; font: 700 15.5px/1 var(--font-sans); }
 .prz-looks button[aria-pressed='true'] { border-color: var(--gold); background: #274372; }
 .prz-looks .dot { padding: 0; border-radius: 50%; } .prz-looks .dot[aria-pressed='true'] { box-shadow: 0 0 0 3px #071122, 0 0 0 6px var(--gold); border-color: transparent; }
+
+.prz-why p + p { margin-top: 6px; }

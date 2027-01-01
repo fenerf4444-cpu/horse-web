@@ -207,6 +207,12 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
               </div>
             </div>
             <div>
+              {!!summary.whyBeaten?.length && (
+                <section className="prz-card prz-why">
+                  <h2>Neden geçildin?</h2>
+                  {summary.whyBeaten.map((w) => <p key={w}>{w}</p>)}
+                </section>
+              )}
               <section className="prz-card">
                 <h2>İlk üç</h2>
                 <ol className="prz-podium">

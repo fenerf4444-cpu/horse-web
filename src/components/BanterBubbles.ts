@@ -41,9 +41,9 @@ export class BanterBubbles {
   }
 
   update(dt: number, camera: THREE.PerspectiveCamera, width: number, height: number, directedShot: boolean, mirrored: boolean, anchorOf: (line: BanterLine) => THREE.Object3D | null) {
-    // Keep clear of the running order in the top-left corner.
+    // Keep clear of the running order and, held sideways, of the field across the top with the caller's line under it.
     const landscape = width > height;
-    const top = landscape ? 58 : directedShot ? height * 0.09 + 12 : 200;
+    const top = landscape ? 102 : directedShot ? height * 0.09 + 12 : 200;
     const left = landscape && !directedShot ? 160 : 8;
     const bottom = height * (height > width ? 0.64 : 0.7);
     for (let i = this.bubbles.length - 1; i >= 0; i--) {

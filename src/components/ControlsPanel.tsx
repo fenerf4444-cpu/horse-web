@@ -39,6 +39,12 @@ export const RaceViewPanel: React.FC<Props> = ({ settings, onChange }) => {
   return (
     <Card title="Yarış ekranında">
       <Switch label="Koşu sırası şeridi" on={!!settings.orderStrip} onChange={(orderStrip) => set({ orderStrip })} />
+      {settings.orderStrip && (
+        <Choice
+          label="Yatayda görünümü" value={settings.fieldView ?? 'top'} options={[['top', 'Üstte atlar'], ['side', 'Sağda liste']]} onPick={(fieldView) => set({ fieldView })}
+          note="Üstte: bütün atlar yandan, ekranın en üstünde. Sağda: isim listesi, tempo tuşlarının tam üstünde."
+        />
+      )}
       <Switch label="Biniciler üstünde isimler" on={settings.nameTags !== false} onChange={(nameTags) => set({ nameTags })} />
       <Switch label="Spikerin sözleri" on={settings.callerText !== false} onChange={(callerText) => set({ callerText })} />
       <Switch label="Büyük yazı" on={settings.hudTextScale === 'large'} onChange={(on) => set({ hudTextScale: on ? 'large' : 'normal' })} />
