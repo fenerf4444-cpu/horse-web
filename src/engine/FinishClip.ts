@@ -73,7 +73,7 @@ export class FinishClip {
     this.shade.addColorStop(1, 'rgba(6,14,28,0)');
     this.picture = canvas.captureStream(FPS);
     this.recorder = new MediaRecorder(new MediaStream([...this.picture.getVideoTracks(), ...(sound?.getAudioTracks() ?? [])]), {
-      mimeType: format, videoBitsPerSecond: 8_000_000, audioBitsPerSecond: 128_000,
+      mimeType: format, videoBitsPerSecond: 8_000_000, audioBitsPerSecond: 192_000,
     });
     this.recorder.ondataavailable = (e) => e.data.size > 0 && this.parts.push(e.data);
     this.done = new Promise((resolve, reject) => {

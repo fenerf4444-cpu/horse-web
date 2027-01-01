@@ -703,7 +703,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       (stage ??= new ReplayStage({
         frames: sim.replayFrames, horses: sim.horses, view, rigs, scene: sceneBundle, director: camDirector, camera, track: sim.track,
         distanceMeters: raceConfig.distanceMeters, wetness: sim.dynamicWeather.trackWetness, surface: raceConfig.surface,
-        onFrame: (field) => raceController.updateReplayGallop(field, camera),
+        onFrame: (field, subject, inSaddle) => raceController.updateReplayGallop(field, camera, subject, inSaddle),
       }));
     const stopReplay = () => {
       replayRef.current?.leave();

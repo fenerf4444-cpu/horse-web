@@ -85,7 +85,7 @@ interface StageParams {
   distanceMeters: number;
   surface: SurfaceType;
   wetness: number;
-  onFrame?: (horses: readonly HorseSimState[]) => void;
+  onFrame?: (horses: readonly HorseSimState[], subject: HorseSimState, inSaddle: boolean) => void;
 }
 
 /** Where the line stands in the film's last picture, from 0 at the left to 1, and how much of the lens it uses. */
@@ -234,7 +234,7 @@ export class ReplayStage {
     } else if (this.filming && camera.aspect < 1 && !inSaddle && director.mode !== 'photofinish') camera.setViewOffset(camera.aspect, 1, camera.aspect * 0.12, 0.1, camera.aspect * 0.76, 0.76);
     else if (this.covered && camera.aspect < 0.85) camera.setViewOffset(camera.aspect, 1, 0, director.mode === 'jockey' ? 0.18 : 0.11, camera.aspect, 1);
     else camera.clearViewOffset();
-    this.p.onFrame?.(horses);
+    this.p.onFrame?.(horses, subject, inSaddle);
   }
 
   /** Gives the film its next shot when the race reaches it; false in the mirror on the line, which is a camera of its own. */

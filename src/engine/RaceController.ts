@@ -288,11 +288,60 @@ export class RaceController {
     });
   }
 
-  /** Only the hooves are heard while a replay runs. */
-  public updateReplayGallop(field: readonly HorseSimState[], camera: Camera) {
+  /** What each horse was doing in the last replayed picture, to hear what has happened since. */
+  private readonly taped = new Map<string, { phase: number; distance: number; whips: number; sprint: boolean; breathAt: number }>();
+  private replaySnortAt = 0;
+
+  /**
+   * A replay, and the film cut from it, sound like the ride: hooves, the breath with every stride, snorts, the stick and
+   * the burst. `subject` is the horse being filmed; it is heard as the player's own is in the race.
+   */
+  public updateReplayGallop(field: readonly HorseSimState[], camera: Camera, subject: HorseSimState, inSaddle: boolean) {
     camera.getWorldDirection(_dir);
-    this.audio.updateListener(camera.position, _dir, 'follow');
+    this.audio.updateListener(camera.position, _dir, inSaddle ? 'jockey' : 'follow');
     this.audio.updateGallop(field, this.sim.config.surface, this.sim.dynamicWeather.trackWetness > 0.25);
+
+    const now = performance.now() / 1000;
+    const flat = Math.hypot(_dir.x, _dir.z) || 1;
+    for (const h of field) {
+      const own = h.id === subject.id;
+      const sprint = (h.sprint?.activeBoostRemaining ?? 0) > 0;
+      const whips = h.whipTriggerCount ?? 0;
+      let was = this.taped.get(h.id);
+      if (!was) this.taped.set(h.id, (was = { phase: h.stridePhase, distance: h.distance, whips, sprint, breathAt: 0 }));
+      // A jump along the tape is not a stride
+      const moved = Math.abs(h.distance - was.distance);
+      if (moved > 0 && moved < 12) {
+        const metres = own ? 0 : Math.hypot(h.worldX - subject.worldX, h.worldZ - subject.worldZ);
+        const pan = own ? 0 : Math.max(-0.95, Math.min(0.95, ((h.worldZ - subject.worldZ) * _dir.x - (h.worldX - subject.worldX) * _dir.z) / (flat * 14)));
+        const crossed = h.stridePhase >= was.phase ? was.phase < 0.5 && h.stridePhase >= 0.5 : was.phase - h.stridePhase > 0.5 && (was.phase < 0.5 || h.stridePhase >= 0.5);
+        if (crossed && h.speedKmh >= 34 && metres <= 6.5) {
+          const spent = Math.max(0, Math.min(1, (58 - h.stamina) / 52));
+          const home = h.distance > this.sim.config.distanceMeters - 420;
+          const effort = Math.min(1, 0.22 + Math.max(0, h.speedKmh - 50) * 0.018 + (sprint ? 0.28 : 0) + (home ? 0.12 : 0) + spent * 0.35);
+          // In slow motion the breath is as long as the stride on the screen
+          const gap = now - was.breathAt;
+          const strideSec = gap > 0.25 && gap < 1.6 ? gap : 1 / ((1.1 + (h.speedKmh / 65) * 1.6) * h.profile.morphology.strideFrequencyBias);
+          was.breathAt = now;
+          this.audio.breathe({ id: h.id, effort, spent, pan, strideSec, metres });
+        }
+        if (whips > was.whips && metres < 8) window.setTimeout(() => this.audio.playWhipCrack(own ? 1 : 0.32), WHIP_LANDS_MS);
+        if (own && sprint && !was.sprint) {
+          this.audio.playSprintWhoosh();
+          this.audio.playSaddleCreak(0.82);
+          this.audio.playHorseSnort(0.92, 0);
+          this.audio.playHorseCall('neigh', 1.45);
+        }
+        if (own && h.speedKmh > 22 && now >= this.replaySnortAt) {
+          this.replaySnortAt = now + 5 + Math.random() * 4;
+          this.audio.playHorseSnort(Math.max(0, Math.min(1, (h.speedKmh - 20) / 45)), (Math.random() - 0.5) * 0.24);
+        }
+      }
+      was.phase = h.stridePhase;
+      was.distance = h.distance;
+      was.whips = whips;
+      was.sprint = sprint;
+    }
   }
 
   public silenceCommentaryAndSfx() {

@@ -272,10 +272,10 @@
 .lrh-ladder .ask, .lrh-turn .ask { box-shadow: inset 0 0 0 4px var(--gold); animation: lrh-ask 0.6s infinite alternate; } .lrh-ladder .ask { color: var(--gold); border-radius: 6px; } .lrh-ladder .ask:first-child { border-radius: 22px 22px 6px 6px; } .lrh-ladder .ask:last-child { border-radius: 6px 6px 22px 22px; }
 @keyframes lrh-ask { to { background-color: rgba(255, 197, 46, 0.38); } }
 @media (orientation: landscape) and (max-height: 520px) {
-  /* Held sideways the running order is part of the right edge; the top buttons stand beside it */
-  .lrh .lrh-strip { right: calc(var(--right) - 10px); top: 0; width: 104px; height: calc(100% - 196px); max-height: 240px; border-radius: 0 0 0 12px; background: var(--ink); box-shadow: 0 0 0 3px var(--ink); }
-  .lrh .lrh-strip li { border-radius: 3px 0 0 3px; padding-right: 6px; }
-  .lrh .lrh-top { margin-right: 104px; }
+  /* Held sideways the running order stands right above the right-hand control, edge to edge with it */
+  .lrh .lrh-strip { right: var(--right); top: var(--top); width: calc(88px * var(--pad, 1)); height: calc(100% - var(--top) - var(--bottom) - 170px * var(--pad, 1) - 8px); border-radius: 12px; background: var(--ink); box-shadow: 0 0 0 3px var(--ink); overflow: hidden; }
+  .lrh .lrh-strip li { border-radius: 3px; padding-right: 6px; }
+  .lrh .lrh-top { margin-right: calc(88px * var(--pad, 1) + 6px); }
   .lrh-left .lrh-strip { height: calc(100% - 180px); }
 }
 
