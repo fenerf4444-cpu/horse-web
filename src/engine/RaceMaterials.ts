@@ -222,7 +222,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.55 });
   patch(
     mat,
-    'hrs-coat-15',
+    'hrs-coat-16',
     {
       ...u,
       uRelief,
@@ -387,9 +387,11 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         float rub = exp(-pow((b.x - .86 - .5 * (b.y - 1.42)) * 7., 2.)) * smoothstep(1.18, 1.3, b.y) * (1. - smoothstep(1.5, 1.6, b.y)) + exp(-pow((b.x - .40) * 11., 2.)) * smoothstep(1.0, 1.1, b.y) * (1. - smoothstep(1.3, 1.42, b.y)) * .8;
         float foam = smoothstep(.55, .85, uSweat) * sideOn * rub * smoothstep(.35, .75, hrsNoise(b * vec3(18., 26., 18.)) * .55 + hrsNoise(b * 95.) * .45) * (1. - uWet) * (mouthPart > .5 ? 0. : 1.);
         c = mix(c, c * .6 + vec3(.26, .25, .235), foam * .2);
+        // Groomed and fit: the colour is deep, not chalky
+        c = max(vec3(0.), mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.12));
         diffuseColor.rgb = c;`,
       rough: /* glsl */ `
-        roughnessFactor = mix(.64, .55, n1) + (fur - .5) * .08;
+        roughnessFactor = mix(.60, .50, n1) + (fur - .5) * .08;
         roughnessFactor = mix(roughnessFactor, .34, max(sweatM * .7, uWet * .8));
         // Seen from the saddle the coat is hair, not lacquer
         roughnessFactor += .20 * (1. - smoothstep(1.2, 3., length(vViewPosition)));
@@ -428,7 +430,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
           vec3 sunDir = directionalLights[0].direction;
           float th = dot(strand, normalize(sunDir + eye)) + (fur - .5) * .22;
           float lit = clamp(dot(reflectedLight.directDiffuse, vec3(.333)) / max(.02, dot(diffuseColor.rgb, vec3(.333))) , 0., 1.6);
-          float gloss = pow(max(0., 1. - th * th), 26.) * .38 + pow(max(0., 1. - th * th), 130.) * .30;
+          float gloss = pow(max(0., 1. - th * th), 26.) * .50 * (.8 + .6 * crown) + pow(max(0., 1. - th * th), 130.) * .44;
           gloss *= 1. - .7 * max(mane, 1. - smoothstep(1., 2.6, length(vViewPosition)));
           outgoingLight += (diffuseColor.rgb * 1.15 + .035) * gloss * lit * (1. + .8 * max(sweatM, uWet)) * (1. - hoof) * (1. - legs * .6);
         #endif`,
