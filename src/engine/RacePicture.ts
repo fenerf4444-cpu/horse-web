@@ -12,6 +12,8 @@ export interface PictureState {
   /** 0..1 how hard the edges of the picture rush past. */
   rush: number;
   time: number;
+  /** 0..1 how much the shot is graded like a film: for replays, the director's shots and the saved video. */
+  film?: number;
   /** What sticks to the rider's goggles, and 0..1 of sand or spray in the air before them. */
   /** 0..1 snow that lands on the glass and melts, 0..1 water flung up by the hooves in front, and how bright the day is. */
   flakes?: number;
@@ -117,12 +119,12 @@ export class RacePicture {
     this.final = pass(
       {
         tFar: null, uLong: 0, uSoft: new THREE.Vector2(),
-        tFrame: null, tGlow: null, uSun: new THREE.Vector2(), uSunColor: new THREE.Color(), uSunOn: 0, uAspect: 1, uDrops: 0, uRush: 0, uTime: 0,
+        tFrame: null, tGlow: null, uSun: new THREE.Vector2(), uSunColor: new THREE.Color(), uSunOn: 0, uAspect: 1, uDrops: 0, uRush: 0, uTime: 0, uFilm: 0,
         tGrit: NOTHING, uTexel: new THREE.Vector2(), uFlakes: 0, uSplash: 0, uLit: 1, uHaze: 0, uGrit: new THREE.Color(),
       },
       /* glsl */ `
       uniform sampler2D tFrame, tGlow, tGrit, tFar; uniform float uLong; uniform vec2 uSoft; uniform vec2 uSun; uniform vec3 uSunColor, uGrit; uniform float uHaze, uFlakes, uSplash, uLit; uniform vec2 uTexel;
-      uniform float uSunOn, uAspect, uDrops, uRush, uTime; varying vec2 vUv;
+      uniform float uSunOn, uAspect, uDrops, uRush, uTime, uFilm; varying vec2 vUv;
       vec3 rnd3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
       float soft(vec2 x) { vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(rnd3(vec3(i, 1.0)).x, rnd3(vec3(i + vec2(1.0, 0.0), 1.0)).x, f.x), mix(rnd3(vec3(i + vec2(0.0, 1.0), 1.0)).x, rnd3(vec3(i + 1.0, 1.0)).x, f.x), f.y); }
@@ -265,20 +267,33 @@ export class RacePicture {
         }
         vec3 glow = texture2D(tGlow, uv).rgb;
         vec2 s = (uv - uSun) * vec2(uAspect, 1.0); float ds = length(s);
-        glow = glow * 0.5 + uSunColor * uSunOn * (0.30 * exp(-ds * 4.0) + 0.07 * exp(-ds * 1.2));
+        glow = glow * (0.5 + 0.22 * uFilm) * mix(vec3(1.0), vec3(1.12, 1.0, 0.88), uFilm) + uSunColor * uSunOn * (0.30 * exp(-ds * 4.0) + (0.07 + 0.045 * uFilm) * exp(-ds * 1.2) + uFilm * 0.16 * exp(-abs(s.y) * 70.0) * exp(-abs(s.x) * 2.2));
         col = 1.0 - (1.0 - col) * (1.0 - clamp(glow, 0.0, 0.92));
         // Film grade: quieter colour, more depth, darker corners
         float l = dot(col, vec3(0.3, 0.59, 0.11));
         // Real film light keeps the greens and yellows quiet; only the strong reds stay strong
         col = mix(vec3(l), col, 0.95 + 0.30 * smoothstep(0.02, 0.22, col.r - max(col.g, col.b))
-          + 0.45 * smoothstep(0.08, 0.45, col.r - col.b) * smoothstep(0.45, 0.8, l));
+          + 0.45 * smoothstep(0.08, 0.45, col.r - col.b) * smoothstep(0.45, 0.8, l)
+          + 0.42 * smoothstep(0.03, 0.20, col.b - col.r) * smoothstep(-0.02, 0.06, col.b - col.g));
         // Grass keeps its own colour when low light turns everything else to honey
         float grass = smoothstep(0.0, 0.07, col.g - col.b) * smoothstep(-0.10, -0.01, col.g - col.r) * (1.0 - smoothstep(0.03, 0.12, col.g - col.r)) * (1.0 - smoothstep(0.42, 0.62, l));
         col = mix(col, vec3(l) + (col - vec3(l)) * 1.18 + l * vec3(-0.17, 0.085, -0.03), grass * 0.45);
         // Mown turf in full sun is green, not neon
-        col = mix(col, vec3(l) * vec3(1.03, 1.0, 0.94), 0.24 * smoothstep(0.06, 0.24, col.g - max(col.r, col.b)));
+        col = mix(col, vec3(l) * vec3(1.06, 1.0, 0.86), 0.46 * smoothstep(0.05, 0.24, col.g - max(col.r, col.b)));
+        // Sand, earth and brown coats stay brown under an orange sun instead of turning to clay; silks, whose red is pure, keep theirs
+        col = mix(col, vec3(l) * vec3(1.10, 0.99, 0.84), 0.25 * smoothstep(0.08, 0.34, col.r - col.b) * smoothstep(0.02, 0.07, col.g - col.b) * (1.0 - smoothstep(0.40, 0.70, l)));
         col = mix(col, col * col * (3.0 - 2.0 * col), 0.30);
-        col *= 1.0 - 0.24 * smoothstep(0.35, 1.05, length((uv - 0.5) * vec2(min(uAspect, 1.5), 1.05)));
+        col *= 1.0 - 0.24 * (1.0 - 0.6 * smoothstep(0.45, 0.85, l)) * smoothstep(0.35, 1.05, length((uv - 0.5) * vec2(min(uAspect, 1.5), 1.05)));
+        if (uFilm > 0.01) {
+          // Printed on film: cool shade, warm light, blacks that never quite close, and a grain that lives in the middle tones
+          float k = dot(col, vec3(0.3, 0.59, 0.11));
+          vec3 print_ = col + vec3(-0.012, 0.002, 0.020) * (1.0 - smoothstep(0.0, 0.42, k)) + vec3(0.030, 0.012, -0.022) * smoothstep(0.35, 0.9, k);
+          print_ = mix(print_, print_ * print_ * (3.0 - 2.0 * print_), 0.22);
+          print_ = 0.012 + print_ * 0.982;
+          float grain = rnd3(vec3(gl_FragCoord.xy * 0.71, floor(uTime * 24.0))).x + rnd3(vec3(gl_FragCoord.yx * 0.37, floor(uTime * 24.0) + 7.0)).y - 1.0;
+          print_ += grain * 0.020 * smoothstep(0.02, 0.3, k) * (1.0 - 0.7 * smoothstep(0.55, 1.0, k));
+          col = mix(col, print_, uFilm);
+        }
         gl_FragColor = vec4(col, 1.0);
       }`
     );
@@ -367,6 +382,7 @@ export class RacePicture {
       u.uTexel.value.set(1 / glass.width, 1 / glass.height);
     }
     u.uTime.value = p.time % 600;
+    u.uFilm.value = p.film ?? 0;
     u.tGrit.value = p.grit?.texture ?? NOTHING;
     u.uHaze.value = p.grit?.haze ?? 0;
     if (p.grit) u.uGrit.value.copy(p.grit.color);
@@ -415,7 +431,8 @@ export class FocusPuller {
     const open = least < half && distance < 70 ? wanted * (1 - 0.8 * high) : 0;
     const ease = cut || this.at === 0 ? 1 : 1 - Math.exp(-dt * 5);
     this.at += (Math.max(2, distance) - this.at) * (distance > 0 ? ease : 0);
-    this.open += (open - this.open) * (cut ? 1 : 1 - Math.exp(-dt * 4));
+    // Back in the saddle everything is sharp at once
+    this.open += (open - this.open) * (cut || wanted === 0 ? 1 : 1 - Math.exp(-dt * 4));
     out.distance = Math.max(2, this.at);
     out.open = this.open;
     out.smear = smear;

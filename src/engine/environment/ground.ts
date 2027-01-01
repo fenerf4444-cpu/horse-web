@@ -24,6 +24,14 @@ export const GROUND_GLSL = /* glsl */ `
           float shade = smoothstep(0.44, 0.56, crown + (leaves - 0.5) * 0.24) * (0.8 + 0.2 * smoothstep(0.75, 0.55, leaves)) * reach * uShade * (1.0 - uWet);
           return mix(vec3(1.0), vec3(0.46, 0.52, 0.56), shade);
         }
+        /** Where many fields have galloped the sward wears thin: x = how tired the grass is, y = how much bare earth shows. */
+        vec2 gWorn(vec2 p, float lat, float n2) {
+          float rail = smoothstep(uHalfW * 0.35, -uHalfW * 0.75, lat) * smoothstep(-uHalfW + 0.1, -uHalfW + 0.7, lat);
+          float broad = gNoise(p * vec2(0.13, 0.27) + 51.0) * 0.55 + gNoise(p * vec2(0.47, 0.83) + 13.0) * 0.45;
+          float torn = gNoise(p * vec2(1.9, 3.1) + 5.0) * 0.5 + gNoise(p * 5.7) * 0.3 + n2 * 0.2;
+          float much = smoothstep(0.46, 0.78, broad + rail * 0.20);
+          return vec2(much * (0.35 + 0.65 * rail), smoothstep(0.50, 0.70, torn + (much - 0.5) * 0.42) * much * (0.12 + 0.88 * rail));
+        }
         vec3 gCloudShade(vec2 p) {
           if (uClouds.y < 0.01) return vec3(1.0);
           vec2 cq = p * 0.0075 + uClouds.xz;
@@ -220,7 +228,10 @@ export function createGround(params: {
           float straw = smoothstep(0.45, 0.85, n3 * 0.6 + n1 * 0.4) * uDry * 0.20 * (1.0 - raceTurf);
           turf = mix(turf, vec3(0.36, 0.30, 0.17) * (0.6 + turf.g * 2.2), straw);
           // Racing turf is watered and rolled: it holds its green even under an orange sky
-          turf *= mix(vec3(0.62, 0.90, 0.52), vec3(0.70, 0.95, 0.50), raceTurf);
+          turf *= mix(vec3(0.62, 0.90, 0.52), vec3(0.80, 0.94, 0.52), raceTurf);
+          vec2 worn = gWorn(p, lat, n2) * raceTurf * (uSurface < 0.5 ? 1.0 : 0.3);
+          turf = mix(turf, vec3(dot(turf, vec3(0.3, 0.6, 0.1))) * vec3(1.26, 1.10, 0.60), worn.x * 0.62);
+          turf = mix(turf, vec3(0.165, 0.122, 0.078) * (0.55 + 0.9 * gNoise(p * 9.0)), worn.y * 0.72);
           // Off the course nobody waters or rolls: clover, tired patches and long tufts, no two metres the same
           float wild = 1.0 - raceTurf;
           float tuft = gNoise(p * 1.55) * 0.5 + gNoise(p * 4.3 + 9.0) * 0.5;

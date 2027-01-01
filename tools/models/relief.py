@@ -1,13 +1,14 @@
 """What lies under the skin: muscle bellies, tendons, ribs and veins of the horse, drawn from the side over the bind pose of
-src/assets/thoroughbred.bin, and a tile of short hair. Red and green hold the slope of the surface, blue the shade in the furrows.
+src/assets/thoroughbred.bin, with those of a real sculpture laid over them (sculpt_relief.py), and a tile of short hair. Red and green hold the slope of the surface, blue the shade in the furrows.
 Writes src/assets/race/relief.webp and src/assets/race/fur.webp.
     python3 tools/models/relief.py [--preview out.png]"""
-import sys
+import os, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.interpolate import CubicSpline
 from scipy.ndimage import gaussian_filter, map_coordinates
+import sculpt_relief
 
 OUT = Path(__file__).resolve().parents[2] / 'src/assets/race'
 X0, Y0, SX, SY, W, H = -.92, 0., 2.64, 1.98, 1024, 768      # the same frame as `RELIEF` in RaceMaterials.ts
@@ -117,6 +118,14 @@ vein([(1.47, 1.53), (1.42, 1.49), (1.35, 1.435)], .0042, 2); vein([(1.47, 1.53),
 vein([(-.36, 1.0), (-.45, .86), (-.56, .74), (-.62, .60)], .0042, 4); vein([(-.60, 1.10), (-.56, .99), (-.52, .90)], .0034, 3)
 vein([(.40, .90), (.41, .75), (.42, .62)], .0032, 2); vein([(.432, .49), (.430, .22)], .0026); vein([(-.665, .52), (-.662, .23)], .0026)
 veins = gaussian_filter(veins, .7)
+
+# The muscles of a real sculpture take the place of the drawn ones wherever it shows them well; the cannons stay as drawn
+carved, sure = sculpt_relief.relief(X, Y, Path(os.environ.get('RACE_WORK', '/tmp/race-work')) / 'ping-pong.glb')
+sure = gaussian_filter(sure * np.clip((Y - .78) / .12, 0, 1), 3)
+# The point of its hip stands out as on a lean riding horse; ours is rounder there
+sure *= 1 - .6 * np.exp(-((X + .27) / .07) ** 2) * np.clip((Y - 1.1) / .1, 0, 1)
+limit = .010; carved = limit * np.tanh(carved / limit)
+height = height * (1 - .55 * sure) + gaussian_filter(carved, 1.) * 1.35 * sure
 height += veins * 1.5 * mm
 
 gx = np.gradient(height, axis=1) / PX; gy = -np.gradient(height, axis=0) / PX
