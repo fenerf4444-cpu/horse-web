@@ -255,9 +255,9 @@ export function createCrowd(params: {
   const c = new THREE.Color();
   const palette = ['#f2f0ea', '#1f2a3d', '#b3202a', '#2f5d8c', '#d7b45a', '#3c4a3a', '#7f8791', '#c9c4b8', '#5b2333', '#b9793c', '#2b2b2e', '#86a8c4', '#c98f98', '#e4e1da', '#55606e', '#a9a294', '#33404f', params.accent[0]];
   const lowers = ['#20252e', '#2c3a55', '#4a443c', '#6b6459', '#15171a', '#38485c'];
-  const sit = [0, 1, 2, 3];
-  const stand = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
-  const calm = [4, 5, 9, 12, 15, 10];
+  const sit = [0, 1, 2, 3, 4, 5, 6, 7];
+  const stand = Array.from({ length: 22 }, (_, i) => i + 10);
+  const calm = [8, 9, 10, 11, 12, 13, 14, 15];
   for (const s of seats) {
     if (rnd() > keep) continue;
     pos.push(s.x, s.y, s.z);
@@ -298,12 +298,12 @@ export function createCrowd(params: {
         float own = fract(iDat.z * 71.3);
         // Some throw their arms up for a moment and take them down again
         float cheer = step(0.62, sin(uTime * (0.55 + own * 0.8) + iDat.z * 40.0)) * step(0.5, uMood) * step(own, 0.65);
-        float alt = mix(iDat.y, 6.0 + floor(fract(iDat.z * 13.7) * 2.0), cheer);
+        float alt = mix(iDat.y, 16.0 + floor(fract(iDat.z * 13.7) * 16.0), cheer);
         float cell = floor(mix(iDat.x, alt, up) + 0.5);
         float hop = up * cheer * uMood * 0.09 * abs(sin(uTime * (4.2 + iDat.z * 2.0) + iDat.z * 31.0));
         float size = 0.93 + 0.14 * fract(iDat.z * 5.1);
         float mir = fract(iDat.z * 9.7) < 0.5 ? uv.x : 1.0 - uv.x;
-        vUv = (vec2(mod(cell, 8.0), 1.0 - floor(cell / 8.0)) + vec2(mir * 0.98 + 0.01, uv.y * 0.99 + 0.005)) * vec2(0.125, 0.5);
+        vUv = (vec2(mod(cell, 8.0), 3.0 - floor(cell / 8.0)) + vec2(mir * 0.98 + 0.01, uv.y * 0.99 + 0.005)) * vec2(0.125, 0.25);
         // Weight goes from one foot to the other: the feet stay where they are
         float lean = sin(uTime * (0.5 + own * 0.7) + iDat.z * 53.0) * (0.02 + 0.045 * up * uMood) * position.y;
         vec3 w = iPos + side * (position.x * size + lean) + vec3(0.0, position.y * 2.0 * size + hop, 0.0);
@@ -320,12 +320,12 @@ export function createCrowd(params: {
       void main() {
         vec4 t = texture2D(tMap, vUv);
         // Far away a figure is a few pixels wide: it keeps its body instead of flickering in and out
-        vec2 px = max(fwidth(vUv) * vec2(1024.0, 512.0), vec2(1.0));
+        vec2 px = max(fwidth(vUv) * vec2(1536.0), vec2(1.0));
         if (t.a * (1.0 + log2(max(px.x, px.y)) * 0.3) < 0.45) discard;
         vec3 m = t.rgb / max(t.a, 0.5);
         vec3 c = m.r * vShirt + m.g * vPants + m.b * vSkin + vec3(0.012);
         // Under the roof a full stand reads as one dusky mass with a few bright coats in it, not as confetti
-        c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.62) * mix(0.72, 1.0, smoothstep(0.15, 0.6, vUv.y * 2.0 - floor(vUv.y * 2.0)));
+        c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.62) * mix(0.72, 1.0, smoothstep(0.15, 0.6, fract(vUv.y * 4.0)));
         gl_FragColor = vec4(c * uLight * vShade * vShade * 1.02, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

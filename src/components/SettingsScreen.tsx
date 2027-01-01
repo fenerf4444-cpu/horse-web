@@ -107,7 +107,7 @@ export const SettingsScreen: React.FC<Props> = ({ settings, onChange, onGuide, o
                 <Switch label="Yarıştan önce sürüşü anlat" note="Oyunu her açışında ilk yarıştan önce" on={settings.rideGuide !== false} onChange={(rideGuide) => set({ rideGuide })} />
               </Card>
               <Card title="Hakkında">
-                <p>horsefun bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur. Program ve AGF bilgileri TJK’nin herkese açık bülteninden, harita Natural Earth’ten alınır. Pistlerin biçimi © OpenStreetMap katkıcıları ve Copernicus Sentinel verilerinden çıkarıldı.</p>
+                <p>horsefun bağımsız bir oyundur, Türkiye Jokey Kulübü ile bağlantısı yoktur. Program ve AGF bilgileri TJK’nin herkese açık bülteninden, harita Natural Earth’ten alınır. Pistlerin biçimi © OpenStreetMap katkıcıları ve Copernicus Sentinel verilerinden çıkarıldı. Seyirciler: Made with Crayon Humans by Crayon (CC BY 4.0), değiştirilerek kullanıldı.</p>
                 {privacyChoices && <button type="button" className="st-plain" onClick={() => void showPrivacyChoices()}>Reklam ve gizlilik izinleri</button>}
               </Card>
             </>
