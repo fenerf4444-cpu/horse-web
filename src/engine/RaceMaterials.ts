@@ -496,7 +496,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
   }
   patch(
     mat,
-    'hrs-silk-14',
+    'hrs-silk-15',
     {
       ...u,
       uSilk,
@@ -537,9 +537,9 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
         // Thin cloth in the wind: crests run across the way it is pulled, never two alike, and travel back with the air
         float ridge_(vec3 q){ float r = 1. - abs(hrsNoise(q) * 2. - 1.); return r * r; }
         float folds(vec3 p, float s, int part, float t){
-          vec3 warp = vec3(hrsNoise(p * 9. + 1.3), hrsNoise(p * 8. + 7.1), hrsNoise(p * 10. + 3.7)) * 2.1;
+          vec3 warp = vec3(hrsNoise(p * 9. + 1.3), hrsNoise(p * 8. + 7.1), hrsNoise(p * 10. + 3.7)) * 1.3;
           vec3 q = part == 0 ? vec3(s * 15. + t, p.y * 6., p.z * 8.) : part == 1 ? vec3(p.x * 15. + t, p.y * 17., p.z * 6.) : vec3(p.x * 20., p.y * 23., p.z * 15.);
-          return ridge_(q + warp) * .68 + ridge_(q * 2.3 + warp * 1.7 + 5.) * .32;
+          return ridge_(q + warp) * .84 + ridge_(q * 1.9 + warp * .9 + 5.) * .16;
         }
         float star5(vec2 p, float r){ float a = atan(p.x, p.y) + 3.14159; float s = 6.28318 / 5.; float m = cos(floor(.5 + a / s) * s - a) * length(p); return smoothstep(.006, -.006, m - r * .62) * step(length(p), r * 1.25); }`,
       color: /* glsl */ `
@@ -637,7 +637,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
         else if (part == 4) roughnessFactor = .55; else if (part == 5) roughnessFactor = .34; else if (part == 7) roughnessFactor = .06; else if (part == 9) roughnessFactor = .05; else if (part == 11) roughnessFactor = .25; else if (part == 8) roughnessFactor = .46 + .16 * w2; else roughnessFactor = .5;`,
       normal: /* glsl */ `
         float vd = length(vViewPosition);
-        float hg = (part <= 1 ? w1 * (part == 1 ? .0066 : .0098) + hrsNoise(vBind * 620.) * .00022 : part == 2 ? w1 * .0034 + hrsNoise(vBind * 700.) * .0002 : part == 3 ? w1 * .0015 : part == 8 ? (abs(hrsNoise(vBind * vec3(46., 70., 58.)) * 2. - 1.) * .65 + abs(hrsNoise(vBind * 135. + 3.) * 2. - 1.) * .35) * .0032 : 0.);
+        float hg = (part <= 1 ? w1 * (part == 1 ? .0060 : .0078) + hrsNoise(vBind * 620.) * .00022 : part == 2 ? w1 * .0034 + hrsNoise(vBind * 700.) * .0002 : part == 3 ? w1 * .0015 : part == 8 ? (abs(hrsNoise(vBind * vec3(46., 70., 58.)) * 2. - 1.) * .65 + abs(hrsNoise(vBind * 135. + 3.) * 2. - 1.) * .35) * .0032 : 0.);
         normal = hrsBump(normal, -vViewPosition, hg, 1. - smoothstep(6., 18., vd));`,
       emissive: /* glsl */ `
         // The gloves in front of the lens face away from the sun: sky light along the knuckles keeps their creases readable
