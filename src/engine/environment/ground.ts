@@ -241,6 +241,8 @@ export function createGround(params: {
           vec3 da = textureGrad(tDirt, p * 0.36, dx * 0.36, dy * 0.36).rgb;
           vec3 db = textureGrad(tDirt, p.yx * 0.071, dx.yx * 0.071, dy.yx * 0.071).rgb;
           vec3 dirt = da * mix(vec3(1.0), db * 3.6, 0.5) * mix(vec3(1.05, 0.98, 0.88), vec3(0.86, 0.84, 0.82), step(1.5, uSurface));
+          // Racecourse sand is washed and screened: a pale grey brown, not red earth
+          dirt = mix(dirt, vec3(dot(dirt, vec3(0.34, 0.52, 0.14))) * vec3(1.16, 1.05, 0.90), 0.55) * 1.14;
           dirt *= 0.82 + 0.34 * macro;
           float wob = (gNoise(vec2(s * 0.09, floor(lat / 2.6))) - 0.5) * 0.9;
           // No two passes of the harrow leave the same comb
@@ -256,7 +258,9 @@ export function createGround(params: {
           dirt *= 1.0 - ran * (0.10 + 0.34 * smoothstep(0.62, 0.3, churn));
           // Loose crumbs and pebbles the photo texture is too soft to show up close.
           float near = clamp(1.0 - px * 55.0, 0.0, 1.0) * still;
-          float crumb = gNoise(p * 46.0) * 0.6 + gNoise(p * 97.0) * 0.4;
+          // Grains lie at every angle: turned layers keep the lattice of the noise out of the picture
+          vec2 ga = mat2(0.83, 0.56, -0.56, 0.83) * p * 46.0 + 1.6 * gNoise(p * 9.0), gb = mat2(0.42, -0.91, 0.91, 0.42) * p * 97.0;
+          float crumb = gNoise(ga) * 0.6 + gNoise(gb) * 0.4;
           dirt *= 1.0 + (crumb - 0.5) * 0.42 * near;
           // Clods the size of a fist, lighter on their dry tops, with shade in the hollows between them.
           float mid = clamp(1.0 - px * 14.0, 0.0, 1.0) * mix(0.55, 1.0, still);
@@ -273,7 +277,7 @@ export function createGround(params: {
           dirt *= 1.0 - hoof.z * (0.10 + 0.22 * gNoise(p * 9.0));
           vec2 dn = textureGrad(tDirtN, p * 0.36, dx * 0.36, dy * 0.36).xy * 2.0 - 1.0;
           dn *= 1.5 + ran * 1.6;
-          dn += vec2(gNoise(p * 46.0 + vec2(0.35, 0.0)) - gNoise(p * 46.0), gNoise(p * 46.0) - gNoise(p * 46.0 + vec2(0.0, 0.35))) * 0.9 * near;
+          dn += vec2(gNoise(ga + vec2(0.35, 0.0)) - gNoise(ga), gNoise(ga) - gNoise(ga + vec2(0.0, 0.35))) * 0.9 * near;
           dn += vec2(gNoise(cp * 7.3 + vec2(0.3, 0.0)) - gNoise(cp * 7.3), gNoise(cp * 7.3) - gNoise(cp * 7.3 + vec2(0.0, 0.3))) * (0.9 + 1.4 * ran) * mid;
           vec2 pit = vec2(hoof.x, -hoof.y) * 1.25;
 
@@ -283,7 +287,7 @@ export function createGround(params: {
           pave *= 1.0 - 0.35 * smoothstep(0.485 - px * 0.3, 0.497, max(slab.x, slab.y));
 
           // Turf the field has galloped over: bruised, scuffed, with divots down to the soil.
-          float blade = gNoise(p * vec2(31.0, 38.0)) * 0.55 + gNoise(p * 79.0) * 0.45;
+          float blade = gNoise(mat2(0.77, 0.64, -0.64, 0.77) * p * vec2(31.0, 38.0)) * 0.55 + gNoise(gb * 0.81) * 0.45;
           turf *= 1.0 + (blade - 0.5) * 0.5 * near;
           float scuff = raceTurf * trod;
           turf = mix(turf, vec3(dot(turf, vec3(0.3, 0.6, 0.1))) * vec3(1.02, 0.92, 0.62), scuff * 0.18 * smoothstep(0.35, 0.7, churn));

@@ -23,11 +23,34 @@ export type CinematicShot =
   | { kind: 'winner'; subject: HorseSimState; railAt: number }
   /** One horse at a time cantering past the stands. */
   | { kind: 'parade'; subject: HorseSimState }
-  | { kind: 'grandstand'; focus: THREE.Vector3; headingRad: number }
+  /** A drone that drops in over the course and flies along the stands, past the faces of the crowd. */
+  | { kind: 'grandstand'; focus: THREE.Vector3; headingRad: number; seconds: number }
   /** From behind, with the rider's horse on its way into the starting stalls. */
   | { kind: 'loading'; focus: THREE.Vector3; headingRad: number; side: number }
   | { kind: 'gates'; focus: THREE.Vector3; headingRad: number; span: number }
   | { kind: 'wire'; focus: THREE.Vector3; headingRad: number; halfWidth: number; subject: HorseSimState };
+
+/**
+ * The flight past the stands, metres from the winning post and from the outer edge of the track:
+ * along, out to the side, height; then the same for the point the lens looks at.
+ */
+const FLIGHT = [
+  [-205, -34, 34, -120, 20, 7],
+  [-168, -8, 15, -112, 24, 7],
+  [-122, 4, 6.4, -92, 20, 5.6],
+  [-76, 5.5, 5.4, -46, 20, 5.2],
+  [-32, 3, 6.6, 2, 16, 5],
+  [4, -9, 10, 62, -6, 2],
+];
+/** Where the drone is at `t` 0..1, on one smooth line through the points. */
+function flight(t: number): number[] {
+  const u = THREE.MathUtils.clamp(t, 0, 1) * (FLIGHT.length - 1);
+  const i = Math.min(FLIGHT.length - 2, Math.floor(u));
+  const f = u - i;
+  const at = (k: number) => FLIGHT[THREE.MathUtils.clamp(k, 0, FLIGHT.length - 1)];
+  const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+  return b.map((p, k) => p + 0.5 * f * (c[k] - a[k] + f * (2 * a[k] - 5 * p + 4 * c[k] - d[k] + f * (3 * (p - c[k]) + d[k] - a[k]))));
+}
 
 const HELD_ANGLES: ReadonlySet<CameraMode> = new Set(['heli', 'front', 'rail', 'low', 'crane']);
 export type DirectorAngle = 'chase' | 'crane' | 'rail' | 'front' | 'heli' | 'low' | 'jockey' | 'drone' | 'tv' | 'hero' | 'hooves' | 'arc' | 'flyby';
@@ -312,14 +335,16 @@ export class CameraDirector {
     } else if (s.kind === 'grandstand') {
       _forward.set(Math.cos(s.headingRad), 0, Math.sin(s.headingRad));
       _right.set(-Math.sin(s.headingRad), 0, Math.cos(s.headingRad));
-      _desiredPos
-        .copy(s.focus)
-        .addScaledVector(_forward, 34 - ease * 26)
-        .addScaledVector(_right, -(halfTrack + 6) + ease * 5);
-      _desiredPos.y = 15 - ease * 10.5;
-      _desiredLook.copy(s.focus).addScaledVector(_forward, -46).addScaledVector(_right, halfTrack + 6);
-      _desiredLook.y = 7;
-      fov = portrait ? 62 : 48;
+      // It sets off gently and hangs over the track for as long as the caller is still talking
+      const f = this.shotTime / s.seconds;
+      const at = f < 1 ? f * (0.72 + 0.56 * f - 0.28 * f * f) : 1;
+      const [along, side, high, ahead, aside, level] = flight(at);
+      const on = Math.max(0, this.shotTime - s.seconds) * 1.6;
+      _desiredPos.copy(s.focus).addScaledVector(_forward, along + on).addScaledVector(_right, halfTrack + side);
+      _desiredPos.y = s.focus.y + high + Math.sin(this.shotTime * 0.9) * 0.12;
+      _desiredLook.copy(s.focus).addScaledVector(_forward, ahead + on).addScaledVector(_right, halfTrack + aside);
+      _desiredLook.y = s.focus.y + level;
+      fov = portrait ? 66 : 54;
     } else if (s.kind === 'parade') {
       // From the infield, a little ahead of the horse, so the stands stand behind it
       const a = s.subject;
@@ -342,12 +367,14 @@ export class CameraDirector {
       // Over the quarters of the last horse, sinking towards the doors as they fall shut
       _forward.set(Math.cos(s.headingRad), 0, Math.sin(s.headingRad));
       _right.set(-Math.sin(s.headingRad), 0, Math.cos(s.headingRad));
+      // First the whole field on its way to the stalls, then down to the rider's own horse and its door
+      const near = THREE.MathUtils.smoothstep(t, 0.3, 0.92);
       const off = s.side * (portrait ? 1.9 : 3.1);
-      _desiredPos.copy(s.focus).addScaledVector(_forward, -(portrait ? 9.6 : 8.6) + ease * 1.9).addScaledVector(_right, off - ease * s.side * 0.7);
-      _desiredPos.y += 2.35 - ease * 0.75;
-      _desiredLook.copy(s.focus).addScaledVector(_forward, -1.6).addScaledVector(_right, s.side * 0.25);
-      _desiredLook.y += 1.45;
-      fov = portrait ? 56 : 44;
+      _desiredPos.copy(s.focus).addScaledVector(_forward, THREE.MathUtils.lerp(-17.5, portrait ? -8.2 : -6.9, near)).addScaledVector(_right, THREE.MathUtils.lerp(s.side * (portrait ? 5 : 8.5), off - s.side * 0.7, near));
+      _desiredPos.y += THREE.MathUtils.lerp(4.3, 1.65, near);
+      _desiredLook.copy(s.focus).addScaledVector(_forward, THREE.MathUtils.lerp(-4, -1.6, near)).addScaledVector(_right, s.side * THREE.MathUtils.lerp(1.4, 0.25, near));
+      _desiredLook.y += THREE.MathUtils.lerp(1.1, 1.45, near);
+      fov = portrait ? 58 : 46;
     } else if (s.kind === 'gates') {
       _forward.set(Math.cos(s.headingRad), 0, Math.sin(s.headingRad));
       _right.set(-Math.sin(s.headingRad), 0, Math.cos(s.headingRad));

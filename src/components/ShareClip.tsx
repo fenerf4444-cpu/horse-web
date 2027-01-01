@@ -113,7 +113,7 @@ export const ShareClip: React.FC<ShareClipProps> = ({ film, caption, cut, onClos
         ) : (
           <>
             <div className="prz-bar" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${done}%` }} /></div>
-            <p>Her açıdan çekilip fotofinişte bitiyor. Bu ekranı açık tut.</p>
+            <p>Jokeyin gözünden, yatay çekiliyor; fotofinişte bitiyor. Bu ekranı açık tut.</p>
           </>
         )}
       </footer>

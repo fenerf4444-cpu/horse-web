@@ -16,7 +16,10 @@ vec3 hrsBump(vec3 n, vec3 viewPos, float h, float k){
   vec3 dx = dFdx(viewPos), dy = dFdy(viewPos);
   vec3 r1 = cross(dy, n), r2 = cross(n, dx);
   float det = dot(dx, r1);
-  vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * k;
+  // Where two cloths meet the height jumps within one pixel: such a cliff would turn the pixel black
+  float lim = 1.2 * min(length(dx), length(dy));
+  vec2 rise = clamp(vec2(dFdx(h), dFdy(h)), -lim, lim);
+  vec3 g = sign(det) * (rise.x * r1 + rise.y * r2) * k;
   return normalize(abs(det) * n - g);
 }
 // The same for a surface whose rise per pixel across and up the screen is already known
@@ -50,9 +53,14 @@ float hrsFlex(vec3 p, float phase, float speed){
   float s = p.z < 0. ? -1. : 1.;
   vec3 a = (p - vec3(-.52, 1.2, s * .2)) * vec3(4.2, 4.2, 5.), b = (p - vec3(.44, 1.2, s * .18)) * vec3(5., 4.2, 5.);
   return (exp(-dot(a, a)) * sin(6.2832 * (phase + .10) + s * .35) + exp(-dot(b, b)) * sin(6.2832 * (phase + .55) + s * .35)) * .017 * speed;
+}
+// The same for all that lies on the coat: muscles, and the ribs that widen with every breath
+float hrsSwell(vec3 p, float phase, float speed, float time, float breath){
+  vec3 r = (p - vec3(-.02, 1.15, 0.)) * vec3(3.4, 3., 1.);
+  return hrsFlex(p, phase, speed) + exp(-dot(r, r)) * (.007 * sin(6.2832 * phase + time * 1.6 * (1. - speed)) - .013 * breath);
 }`;
 /** Carries straps and cloths along with the skin below them. */
-const RIDE_ON_SKIN = 'if (position.y > .75 && position.x < .85) transformed += normalize(vec3(0., (position.y - 1.2) * .5, position.z) + 1e-5) * (max(0., hrsFlex(position, uPhase, uSpeed)) + .004);';
+const RIDE_ON_SKIN = 'if (position.y > .75 && position.x < .85) transformed += normalize(vec3(0., (position.y - 1.2) * .5, position.z) + 1e-5) * (hrsSwell(position, uPhase, uSpeed, uTime, uBreath) + .002);';
 /** Depth of a point `cm` nearer to the eye, so that a bulging shoulder never swallows the strap that lies on it. */
 const onTop = (metres: string) => `{ float far = length(mvPosition.xyz); vec4 lifted = projectionMatrix * vec4(mvPosition.xyz * (1. - min(.2, (${metres}) / max(far, .01))), 1.); gl_Position.z = lifted.z / lifted.w * gl_Position.w; }`;
 
@@ -214,7 +222,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.55 });
   patch(
     mat,
-    'hrs-coat-14',
+    'hrs-coat-15',
     {
       ...u,
       uRelief,
@@ -239,8 +247,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
       vertexDecl: `uniform float uBreath;${FLEX}`,
       vertex: /* glsl */ `
         // Muscle bellies bunch and release with the stride
-        float rib = exp(-dot((position - vec3(-.02,1.15,0.)) * vec3(3.4,3.,1.), (position - vec3(-.02,1.15,0.)) * vec3(3.4,3.,1.)));
-        transformed += normal * (hrsFlex(position, uPhase, uSpeed) + rib * (.007 * sin(6.2832 * uPhase + uTime * 1.6 * (1. - uSpeed)) - .013 * uBreath));
+        transformed += normal * hrsSwell(position, uPhase, uSpeed, uTime, uBreath);
         // Nostrils open wide on every breath in
         vec3 nq = (vec3(position.xy, abs(position.z)) - vec3(1.652, 1.487, .052)) * vec3(24., 26., 30.);
         transformed += vec3(.004, .003, sign(position.z) * .011) * exp(-dot(nq, nq)) * (.45 - .55 * uBreath);`,
@@ -496,7 +503,7 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
   }
   patch(
     mat,
-    'hrs-silk-15',
+    'hrs-silk-17',
     {
       ...u,
       uSilk,
@@ -638,6 +645,8 @@ export function createJockeyMaterial(jockey: JockeyProfile, u: RigUniforms): THR
       normal: /* glsl */ `
         float vd = length(vViewPosition);
         float hg = (part <= 1 ? w1 * (part == 1 ? .0060 : .0078) + hrsNoise(vBind * 620.) * .00022 : part == 2 ? w1 * .0034 + hrsNoise(vBind * 700.) * .0002 : part == 3 ? w1 * .0015 : part == 8 ? (abs(hrsNoise(vBind * vec3(46., 70., 58.)) * 2. - 1.) * .65 + abs(hrsNoise(vBind * 135. + 3.) * 2. - 1.) * .35) * .0032 : 0.);
+        // Two cloths of different make meet at the waist: no step between their folds, or the seam sparkles
+        if (part == 0 || part == 2) hg *= smoothstep(.0, .014, abs(waist - 1.118));
         normal = hrsBump(normal, -vViewPosition, hg, 1. - smoothstep(6., 18., vd));`,
       emissive: /* glsl */ `
         // The gloves in front of the lens face away from the sun: sky light along the knuckles keeps their creases readable
@@ -658,15 +667,13 @@ export function createLeatherMaterial(accentHex: string, bridleHex: string, u: R
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0, envMapIntensity: 0.55, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   patch(
     mat,
-    `hrs-leather-7-${reins.join()}`,
+    `hrs-leather-8-${reins.join()}`,
     { ...u, uAccent: { value: new THREE.Color(accentHex) }, uBridle: { value: new THREE.Color(bridleHex) } },
     {
-      vertexDecl: `varying float vRein;${FLEX}`,
+      vertexDecl: `varying float vRein; uniform float uBreath;${FLEX}`,
       // Only the rein on this side of the neck is lifted off it: the far one stays hidden behind
-      project: onTop('vRein > .05 && aData.x < .5 ? .14 * smoothstep(-.3, .25, dot(modelMatrix[2].xyz, cameraPosition - modelMatrix[3].xyz) * sign(position.z)) : aData.x > 2.5 && aData.x < 3.5 ? .03 : aData.x > 1.5 && aData.x < 2.5 && position.x < .9 ? .045 : aData.x > .5 && aData.x < 1.5 ? .012 : .004'),
+      project: onTop('vRein > .05 && aData.x < .5 ? .14 * smoothstep(-.3, .25, dot(modelMatrix[2].xyz, cameraPosition - modelMatrix[3].xyz) * sign(position.z)) : aData.x > 2.5 && aData.x < 3.5 ? .035 : aData.x > 1.5 && aData.x < 2.5 && position.x < .9 ? .014 : aData.x > .5 && aData.x < 1.5 ? .009 : position.x < .5 ? .030 : .010'),
       vertex: `${RIDE_ON_SKIN}
-        // The breast strap runs on to the girth
-        if (aData.x > 1.5 && aData.x < 2.5 && position.x < .42 && position.y > 1.) transformed += vec3((position.x - .42) * 1.5, -(.42 - position.x) * .25, sign(position.z) * .012);
         vRein = 0.; ${reins.map((b) => `vRein += dot(skinWeight, vec4(equal(skinIndex, vec4(${b}.))));`).join(' ')}`,
       fragDecl: 'uniform vec3 uAccent, uBridle; uniform float uOwn; varying float vRein;',
       color: /* glsl */ `
@@ -691,10 +698,12 @@ export function createLeatherMaterial(accentHex: string, bridleHex: string, u: R
           c = mix(vec3(.046, .023, .013) * (.7 + .5 * hrsNoise(vBind * 46.)), vec3(.014, .013, .013) * (.6 + .9 * step(.45, hrsNoise(vBind * 330.))), grip_);
         }
         // Worn edges and a line of stitching on the straps
-        if (part == 0) c += .018 * smoothstep(.62, .9, hrsNoise(vBind * vec3(60., 60., 25.)));
+        if (part == 0 && vBind.x > .5) c += .018 * smoothstep(.62, .9, hrsNoise(vBind * vec3(60., 60., 25.)));
+        // The saddle: one piece of black calf, finely grained
+        if (part == 0 && vBind.x < .5) c = vec3(.016, .014, .013) * (.75 + .5 * hrsNoise(vBind * 320.));
         diffuseColor.rgb = c;`,
       emissive: 'outgoingLight += vec3(.75, .82, .9) * glint * (part == 4 ? 1. : 0.);',
-      rough: 'roughnessFactor = part == 5 ? .38 : part == 4 ? .04 : part == 3 ? .30 : part == 1 ? .8 : vRein > .05 ? .74 : .52;\n',
+      rough: 'roughnessFactor = part == 5 ? .38 : part == 4 ? .04 : part == 3 ? .30 : part == 1 ? .8 : vRein > .05 ? .74 : vBind.x < .5 ? .62 : .52;\n',
       normal: 'if (part == 3) metalnessFactor = .9;',
     }
   );
@@ -772,9 +781,9 @@ export function createNumberClothTexture(num: number, hex: string, trimHex: stri
 
 export function createClothMaterial(map: THREE.Texture, u: RigUniforms): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.78, side: THREE.DoubleSide });
-  patch(mat, 'hrs-cloth-2', { ...u }, {
-    vertexDecl: FLEX,
-    project: onTop('.022'),
+  patch(mat, 'hrs-cloth-3', { ...u }, {
+    vertexDecl: `uniform float uBreath;${FLEX}`,
+    project: onTop('.012'),
     vertex: RIDE_ON_SKIN + 'transformed += normal * uSpeed * .006 * smoothstep(.5, 0., min(uv.y, 1. - uv.y) * 2.6) * sin(uTime * 26. + position.x * 18.);',
     fragDecl: '',
     color: 'diffuseColor.rgb *= .85 + .2 * hrsNoise(vBind * 60.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.23,.165,.10), hrsGrime(vBind, uDirt * .7, length(vViewPosition)) * .7);',
@@ -787,9 +796,10 @@ export function createHoodMaterial(hex: string, accentHex: string, u: RigUniform
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, side: THREE.DoubleSide });
   patch(
     mat,
-    'hrs-hood-3',
+    'hrs-hood-4',
     { ...u, uCol: { value: new THREE.Color(hex) }, uAccent: { value: new THREE.Color(accentHex) } },
     {
+      project: onTop('.006'),
       fragDecl: 'uniform vec3 uCol, uAccent;',
       color: /* glsl */ `
         float ed = distance(vBind.xy, vec2(1.372, 1.631));
@@ -830,19 +840,21 @@ let strandTex: THREE.DataTexture | null = null;
  * the thread stands square to the light, and a deeper one in the colour of the hair a little further down.
  */
 export const HAIR_SHINE = /* glsl */ `
-  vec3 hairShine(vec3 normal, vec2 along, vec3 tone, float strand) {
+  vec3 threadShine(vec3 normal, vec3 thread, vec3 tone, float strand) {
     #if NUM_DIR_LIGHTS > 0
-      vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition); vec2 ux = dFdx(along), uy = dFdy(along);
-      vec3 thread = px * uy.x - py * ux.x; float size = length(thread);
-      if (size < 1e-9) return vec3(0.);
-      thread = normalize(thread / size + normal * (strand - .5) * .5);
+      thread = normalize(thread + normal * (strand - .5) * .5);
       vec3 half_ = normalize(directionalLights[0].direction + normalize(vViewPosition));
       float c = dot(thread, half_), d = dot(normalize(thread - normal * .16), half_);
       float lit = smoothstep(-.15, .5, dot(normal, directionalLights[0].direction));
-      return directionalLights[0].color * lit * (vec3(.010, .0095, .009) * pow(max(0., 1. - c * c), 46.) + (tone * .55 + .0012) * pow(max(0., 1. - d * d), 11.)) * (.35 + 1.3 * strand);
+      return directionalLights[0].color * lit * (vec3(.010, .0095, .009) * pow(max(0., 1. - c * c), 46.) + (tone * .42 + .0008) * pow(max(0., 1. - d * d), 11.)) * (.12 + 2.1 * strand * strand);
     #else
       return vec3(0.);
     #endif
+  }
+  vec3 hairShine(vec3 normal, vec2 along, vec3 tone, float strand) {
+    vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition); vec2 ux = dFdx(along), uy = dFdy(along);
+    vec3 thread = px * uy.x - py * ux.x; float size = length(thread);
+    return size < 1e-9 ? vec3(0.) : threadShine(normal, thread / size, tone, strand);
   }`;
 
 function getStrandTexture(): THREE.DataTexture {
@@ -909,10 +921,17 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   Object.defineProperty(mat, 'blendDstAlpha', { get: () => (HORSES_STAY_SHARP.value ? THREE.OneMinusSrcAlphaFactor : THREE.OneFactor), set: () => {} });
   patch(
     mat,
-    'hrs-hair-8',
+    'hrs-hair-11',
     { ...u, uHair: { value: maneColor(horse) } },
     {
-      vertexDecl: 'uniform float uOwn;',
+      vertexDecl: 'uniform float uOwn; varying vec3 vThread;',
+      // Which way the hair runs, bending with the bones: taken from the flat pieces of a card the shine would jump from piece to piece
+      project: /* glsl */ `
+        vec3 run = tail > .5 ? vec3(mix(-.06, -.72, smoothstep(1.05, 1.44, position.y)), -1., 0.) : vec3(-.25, -1., sign(position.z) * .25);
+        #ifdef USE_SKINNING
+          run = (bindMatrixInverse * skinMatrix * bindMatrix * vec4(run, 0.)).xyz;
+        #endif
+        vThread = (modelViewMatrix * vec4(run, 0.)).xyz;`,
       vertex: /* glsl */ `
         float r = aData.x / 255., rnd = aData.y / 255. * 6.283, tail = aData.z / 255.;
         float k = r * r;
@@ -934,7 +953,7 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         // The neck swells and turns under the mane: the locks ride on it, not in it
         transformed.z += sign(position.z) * r * (1. - tail) * .016;
         transformed += k * (1. - uSpeed) * vec3(.006 * sin(uTime * 1.3 + rnd), 0., .010 * sin(uTime * 1.1 + rnd));`,
-      fragDecl: 'uniform vec3 uHair; float hStrand;',
+      fragDecl: 'uniform vec3 uHair; varying vec3 vThread; float hStrand;',
       after: HAIR_SHINE,
       keepAlpha: true,
       color: /* glsl */ `
@@ -943,15 +962,16 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         float lensNear = 1. - smoothstep(.9, 2.6, length(vViewPosition));
         float hairs = hrsNoise(vec3(vMapUv.x * 72. + sin(vMapUv.y * 5. + vData.y) * .8, vMapUv.y * 1.6, vData.y)) * .7 + hrsNoise(vec3(vMapUv.x * 190., vMapUv.y * 2.4, 7.)) * .3;
         diffuseColor.a *= mix(1., smoothstep(.16 + .20 * r, .32 + .20 * r, hairs) * 1.3, lensNear);
-        if (vData.z > 127.) diffuseColor.a *= 1.35 + .5 * r;
+        // Locks that start further down grow out of the others hair by hair, not with a straight edge
+        if (vData.z > 127.) diffuseColor.a *= (1.35 + .5 * r) * smoothstep(0., .07, r - .16 * hrsHash(vec3(floor(vMapUv.x * 420.), vData.y, 3.)));
         lum *= mix(1., .55 + .9 * hairs, lensNear);
         hStrand = clamp(lum * .7 + hairs * .5, 0., 1.);
         // Deep shade at the roots, single sun-bleached hairs towards the tips
         diffuseColor.rgb = uHair * (.22 + .95 * lum) * (.40 + .60 * r) + vec3(.002, .0013, .001) * lum;
-        diffuseColor.rgb += (uHair * .45 + vec3(.003, .0018, .001)) * r * smoothstep(.72, .95, fract(vData.y * 3.7 + lum * 1.3));`,
+        diffuseColor.rgb += (uHair * .45 + vec3(.003, .0018, .001)) * r * r * smoothstep(.55, .95, hrsNoise(vec3(vMapUv.x * 300., vMapUv.y * 1.5, vData.y)));`,
       // Cards borrow the body's normal so hair shades as one mass instead of flat strips
       normal: 'normal = normalize(vNormal);',
-      emissive: '// Round threads do not gleam like a surface: their own shine takes the place of it\n outgoingLight -= .85 * (reflectedLight.directSpecular + reflectedLight.indirectSpecular); outgoingLight += hairShine(normal, vMapUv, uHair, hStrand);',
+      emissive: '// Round threads do not gleam like a surface: their own shine takes the place of it\n outgoingLight -= .85 * (reflectedLight.directSpecular + reflectedLight.indirectSpecular); outgoingLight += threadShine(normal, normalize(vThread), uHair, hStrand);',
     }
   );
   return mat;

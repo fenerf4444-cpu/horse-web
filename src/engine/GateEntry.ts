@@ -3,11 +3,11 @@ import { HorseSimState } from '../types/game';
 import { TrackGeometryEngine } from './TrackGeometryEngine';
 
 /** Seconds the picture stays with the horses going into their stalls. */
-export const ENTRY_SECONDS = 3;
-const WALK_KMH = 6.4;
+export const ENTRY_SECONDS = 9;
+const WALK_KMH = 5.2;
 const WALK = WALK_KMH / 3.6;
 /** The door swings shut behind the tail in this time. */
-const SHUT_SEC = 0.34;
+const SHUT_SEC = 0.5;
 /** The stall is this long; a horse walks in from a good length behind it. */
 const RUN_IN = 3.5;
 
@@ -16,7 +16,7 @@ const smooth = (t: number) => {
   return c * c * (3 - 2 * c);
 };
 
-/** The last three seconds of loading: the field walks into the starting stalls and the tail doors close, the rider's own horse last. */
+/** The loading, unhurried: the field walks into the starting stalls and the tail doors close, the rider's own horse last. */
 export class GateEntry {
   private time = 0;
   private readonly inAt: Map<HorseSimState, number>;
@@ -26,10 +26,10 @@ export class GateEntry {
   constructor(private readonly field: readonly HorseSimState[], private readonly track: TrackGeometryEngine) {
     this.player = field.find((h) => h.isPlayer);
     const others = field.filter((h) => !h.isPlayer);
-    // Odd stalls first, as it is done; the first few are in already when the picture starts
+    // Odd stalls first, as it is done; the first one is at its door when the picture starts
     others.sort((a, b) => (a.gateNumber % 2) - (b.gateNumber % 2) || a.gateNumber - b.gateNumber);
-    this.inAt = new Map(others.map((h, i) => [h, -0.8 + (i / Math.max(1, others.length - 1)) * 2.9]));
-    if (this.player) this.inAt.set(this.player, 2.25);
+    this.inAt = new Map(others.map((h, i) => [h, 1.2 + (i / Math.max(1, others.length - 1)) * 5.6]));
+    if (this.player) this.inAt.set(this.player, 7.9);
   }
 
   /** Returns the horses whose door has just fallen shut. */

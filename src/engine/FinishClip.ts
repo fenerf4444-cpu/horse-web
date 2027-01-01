@@ -1,8 +1,8 @@
 import { MIRROR_LINE, ReplayHud } from './ReplayStage';
 
-/** Upright, the shape Reels, Stories and Shorts want. */
-export const CLIP_WIDTH = 720;
-export const CLIP_HEIGHT = 1280;
+/** Lying down, as the race itself is watched: both rails, the field ahead and whoever comes alongside fit into the picture. */
+export const CLIP_WIDTH = 1280;
+export const CLIP_HEIGHT = 720;
 const FPS = 30;
 const END_CARD_SEC = 2.8;
 /** The first nose stands on the line this long before the card comes. */
@@ -11,7 +11,7 @@ const MIRROR_SEC = 2.3;
 const PATIENCE_SEC = 2.5;
 const TITLE_SEC = 2.1;
 /** Darkened sky behind the lettering. */
-const SHADE = 440;
+const SHADE = 190;
 const SITE = 'playhorsefun.pages.dev';
 const DISPLAY = '"Barlow Condensed", sans-serif';
 const TEXT = '"Plus Jakarta Sans", sans-serif';
@@ -60,7 +60,7 @@ export class FinishClip {
   static async create(canvas: HTMLCanvasElement, caption: ClipCaption, sound: MediaStream | null): Promise<FinishClip> {
     const format = clipFormat();
     if (!format) throw new Error('This phone cannot record video');
-    const [logo] = await Promise.all([loadLogo(560), document.fonts.load(`900 40px ${DISPLAY}`), document.fonts.load(`700 30px ${TEXT}`)]);
+    const [logo] = await Promise.all([loadLogo(480), document.fonts.load(`900 40px ${DISPLAY}`), document.fonts.load(`700 30px ${TEXT}`)]);
     return new FinishClip(canvas, caption, sound, logo, format);
   }
 
@@ -69,11 +69,11 @@ export class FinishClip {
     canvas.height = CLIP_HEIGHT;
     this.g = canvas.getContext('2d', { alpha: false })!;
     this.shade = this.g.createLinearGradient(0, 0, 0, SHADE);
-    this.shade.addColorStop(0, 'rgba(6,14,28,.72)');
+    this.shade.addColorStop(0, 'rgba(6,14,28,.55)');
     this.shade.addColorStop(1, 'rgba(6,14,28,0)');
     this.picture = canvas.captureStream(FPS);
     this.recorder = new MediaRecorder(new MediaStream([...this.picture.getVideoTracks(), ...(sound?.getAudioTracks() ?? [])]), {
-      mimeType: format, videoBitsPerSecond: 5_000_000, audioBitsPerSecond: 128_000,
+      mimeType: format, videoBitsPerSecond: 8_000_000, audioBitsPerSecond: 128_000,
     });
     this.recorder.ondataavailable = (e) => e.data.size > 0 && this.parts.push(e.data);
     this.done = new Promise((resolve, reject) => {
@@ -149,22 +149,24 @@ export class FinishClip {
     g.fillText(text, x, y, width);
   }
 
-  /** Everything sits at the top: the lower part of a reel lies under the app's own caption and buttons. */
+  /** Small and along the top, so that the race itself has the picture. */
   private live(tape: ReplayHud) {
     const { g } = this;
-    this.mark(236, 24, 84);
-    this.write(tape.remaining > 0 ? `${tape.remaining} m` : 'FİNİŞ', CLIP_WIDTH - 36, 154, `italic 900 88px ${DISPLAY}`, '#ffc52e', 'right');
-    if (tape.remaining > 0) this.write('finişe', CLIP_WIDTH - 40, 192, `700 28px ${TEXT}`, '#fff', 'right');
+    this.mark(176, 30, 22);
+    this.write(tape.remaining > 0 ? `${tape.remaining} m` : 'FİNİŞ', CLIP_WIDTH - 34, 84, `italic 900 66px ${DISPLAY}`, '#ffc52e', 'right');
     const own = tape.order.findIndex((h) => h.isPlayer);
     const shown = own > 2 ? [0, 1, own] : [0, 1, 2];
-    shown.forEach((i, row) => {
+    shown.forEach((i, col) => {
       const h = tape.order[i];
       if (!h) return;
-      const y = 280 + row * 44;
-      this.write(`${i + 1}`, 60, y, `italic 900 38px ${DISPLAY}`, h.isPlayer ? '#ffc52e' : '#fff', 'right');
+      const x = 262 + col * 214;
+      this.write(`${i + 1}`, x, 66, `italic 900 36px ${DISPLAY}`, h.isPlayer ? '#ffc52e' : '#fff', 'right');
+      // A pale rim: dark silks would be lost against a dark sky
+      g.fillStyle = 'rgba(255,255,255,.8)';
+      g.fillRect(x + 8, 39, 14, 30);
       g.fillStyle = h.silk;
-      g.fillRect(72, y - 26, 12, 28);
-      this.write(h.name, 96, y, `900 37px ${DISPLAY}`, h.isPlayer ? '#ffc52e' : '#fff', 'left', 300);
+      g.fillRect(x + 10, 41, 10, 26);
+      this.write(h.name, x + 30, 66, `900 33px ${DISPLAY}`, h.isPlayer ? '#ffc52e' : '#fff', 'left', 150);
     });
   }
 
@@ -173,13 +175,13 @@ export class FinishClip {
     const { g, caption } = this;
     const a = Math.min(1, age / 0.3, (TITLE_SEC - age) / 0.4);
     g.globalAlpha = Math.max(0, a);
-    const y = 800 + (1 - Math.min(1, age / 0.35)) * 26;
+    const y = 600 + (1 - Math.min(1, age / 0.35)) * 22;
     g.fillStyle = 'rgba(6,14,28,.62)';
-    g.fillRect(0, y - 76, CLIP_WIDTH, 146);
+    g.fillRect(0, y - 66, 720, 124);
     g.fillStyle = '#ffc52e';
-    g.fillRect(0, y - 76, 14, 146);
-    this.write(caption.raceName, 48, y - 6, `italic 900 62px ${DISPLAY}`, '#fff', 'left', CLIP_WIDTH - 90);
-    this.write(caption.place, 48, y + 42, `600 27px ${TEXT}`, '#ffd97a', 'left', CLIP_WIDTH - 90);
+    g.fillRect(0, y - 66, 12, 124);
+    this.write(caption.raceName, 42, y - 4, `italic 900 54px ${DISPLAY}`, '#fff', 'left', 650);
+    this.write(caption.place, 42, y + 36, `600 24px ${TEXT}`, '#ffd97a', 'left', 650);
     g.globalAlpha = 1;
   }
 
@@ -189,28 +191,29 @@ export class FinishClip {
     const t = this.ending;
     const first = tape.order[0];
     const shown = Math.min(1, t / 0.25);
-    this.mark(236, 24, 84);
+    this.mark(176, 30, 22);
     g.fillStyle = `rgba(255,48,48,${0.9 * shown})`;
-    g.fillRect(line - 1.5, 250, 3, 700);
+    g.fillRect(line - 1.5, 104, 3, 470);
     g.globalAlpha = shown;
     g.fillStyle = '#d8231f';
     g.beginPath();
-    g.roundRect(CLIP_WIDTH - 306, 96, 270, 66, 12);
+    g.roundRect(CLIP_WIDTH - 274, 26, 244, 58, 12);
     g.fill();
-    this.write('FOTO FİNİŞ', CLIP_WIDTH - 171, 144, `italic 900 46px ${DISPLAY}`, '#fff', 'center');
+    this.write('FOTO FİNİŞ', CLIP_WIDTH - 152, 69, `italic 900 41px ${DISPLAY}`, '#fff', 'center');
     if (first) {
-      const y = 1010 + (1 - shown) * 24;
+      const y = 592 + (1 - shown) * 20;
+      const x = CLIP_WIDTH / 2 - 320;
       g.fillStyle = first.isPlayer ? '#ffc52e' : 'rgba(6,14,28,.82)';
       g.beginPath();
-      g.roundRect(48, y, CLIP_WIDTH - 96, 116, 22);
+      g.roundRect(x, y, 640, 98, 20);
       g.fill();
       const ink = first.isPlayer ? '#14213d' : '#fff';
       g.fillStyle = first.silk;
       g.beginPath();
-      g.roundRect(76, y + 28, 18, 60, 6);
+      g.roundRect(x + 26, y + 23, 16, 52, 6);
       g.fill();
-      this.write(first.name, 116, y + 78, `italic 900 62px ${DISPLAY}`, ink, 'left', 330);
-      this.write(caption.podium[0]?.note ?? '', CLIP_WIDTH - 78, y + 74, `800 44px ${DISPLAY}`, ink, 'right', 200);
+      this.write(first.name, x + 62, y + 67, `italic 900 54px ${DISPLAY}`, ink, 'left', 340);
+      this.write(caption.podium[0]?.note ?? '', x + 612, y + 64, `800 40px ${DISPLAY}`, ink, 'right', 200);
     }
     g.globalAlpha = 1;
     // The shutter
@@ -220,31 +223,34 @@ export class FinishClip {
     }
   }
 
+  /** The name of the game and of the race on the left, who won it on the right. */
   private endCard(shown: number) {
     const { g, caption } = this;
     g.globalAlpha = shown;
     g.fillStyle = 'rgba(8,20,40,.78)';
     g.fillRect(0, 0, CLIP_WIDTH, CLIP_HEIGHT);
-    this.mark(520, 100, 150 + (1 - shown) * 30);
-    this.write(caption.raceName, CLIP_WIDTH / 2, 610, `italic 900 46px ${DISPLAY}`, '#fff', 'center', CLIP_WIDTH - 80);
-    this.write(caption.place, CLIP_WIDTH / 2, 654, `600 26px ${TEXT}`, '#c9dcf5', 'center', CLIP_WIDTH - 80);
+    const middle = 320;
+    const under = this.mark(430, middle - 215, 84 + (1 - shown) * 24);
+    this.write(caption.raceName, middle, under + 62, `italic 900 42px ${DISPLAY}`, '#fff', 'center', 540);
+    this.write(caption.place, middle, under + 102, `600 23px ${TEXT}`, '#c9dcf5', 'center', 540);
+    this.write(SITE, middle, under + 166, `800 31px ${TEXT}`, '#ffc52e', 'center', 540);
     caption.podium.forEach((p, i) => {
-      const y = 700 + i * 118;
+      const x = 640;
+      const y = 176 + i * 126;
       g.fillStyle = p.isPlayer ? '#ffc52e' : 'rgba(255,255,255,.13)';
       g.beginPath();
-      g.roundRect(48, y, CLIP_WIDTH - 96, 102, 22);
+      g.roundRect(x, y, 590, 108, 22);
       g.fill();
       const ink = p.isPlayer ? '#14213d' : '#fff';
-      this.write(`${i + 1}`, 104, y + 71, `italic 900 66px ${DISPLAY}`, ink, 'center');
+      this.write(`${i + 1}`, x + 54, y + 76, `italic 900 66px ${DISPLAY}`, ink, 'center');
       g.fillStyle = p.silk;
       g.beginPath();
-      g.roundRect(146, y + 24, 16, 54, 6);
+      g.roundRect(x + 96, y + 27, 16, 54, 6);
       g.fill();
-      this.write(p.name, 184, y + 50, `900 46px ${DISPLAY}`, ink, 'left', 270);
-      this.write(p.jockey, 184, y + 83, `600 25px ${TEXT}`, ink, 'left', 270);
-      this.write(p.note, CLIP_WIDTH - 76, y + 62, `800 32px ${DISPLAY}`, ink, 'right', 190);
+      this.write(p.name, x + 134, y + 54, `900 46px ${DISPLAY}`, ink, 'left', 250);
+      this.write(p.jockey, x + 134, y + 87, `600 24px ${TEXT}`, ink, 'left', 250);
+      this.write(p.note, x + 564, y + 66, `800 32px ${DISPLAY}`, ink, 'right', 170);
     });
-    this.write(SITE, CLIP_WIDTH / 2, 1118, `800 34px ${TEXT}`, '#ffc52e', 'center');
     g.globalAlpha = 1;
   }
 }

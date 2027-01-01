@@ -1126,14 +1126,14 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     s.seatV += ((saddleDy - s.seatY) * 95 - s.seatV * 13) * h;
     s.seatY += s.seatV * h;
   }
-  s.seatY = clamp(s.seatY, saddleDy - 0.10, saddleDy + 0.13);
+  s.seatY = clamp(s.seatY, saddleDy - 0.055, saddleDy + 0.13);
 
   const jp = ix.jpel;
   const greet = Math.abs(s.greet);
   const greetSide = s.greet < 0 ? -1 : 1;
   const upright = clamp(0.52 - 0.26 * s.move * (1 - s.rein) - s.lean + s.habit.crouch * s.move, -0.42, 0.5) * (1 - cel) * (1 - stand);
   s.pos[jp].copy(t.bind[jp]);
-  s.pos[jp].y += s.seatY + 0.03 * cel + upright * 0.05 - s.sprint * 0.05 - 0.024 * drive * beat - s.rein * 0.03 * (1 - stand) + stand * 0.045 - walk * (1 - stand) * 0.05;
+  s.pos[jp].y += s.seatY + 0.03 * cel + upright * 0.05 - s.sprint * 0.02 - 0.018 * drive * beat - s.rein * 0.03 * (1 - stand) + stand * 0.045 - walk * (1 - stand) * 0.05;
   s.pos[jp].x += saddleDx * 0.6 - s.rein * 0.05 * (1 - stand) - upright * 0.03 + 0.042 * drive * beat - cel * 0.02 + stand * 0.03;
   s.pos[jp].z = 0.03 * s.greet;
   const horsePitch = pitch[ix.chest];
@@ -1199,6 +1199,8 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
     const give = clamp((saddleDy - s.seatY) * 0.5, -0.03, 0.03) * s.move;
     _target.y += give;
     _target.x -= 0.018 * drive * beat;
+    // The boot hangs beside the barrel, not in it
+    _target.z += 0.062 * sd;
     _pole.set(0.9, 0.35, (0.34 + 0.05 * drive * beat) * sd);
     solveLimb(s, th, ix[`jsh${side}`], ft, _target, _pole.clone());
     s.rot[ft].setFromAxisAngle(Z_AXIS, horsePitch * 0.5 + 0.04 - give * 6 + 0.05 * drive * beat);

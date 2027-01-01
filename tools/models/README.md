@@ -13,6 +13,10 @@ python3 refine.py
 python3 sculpt.py
 # Bacaklar: ön kol, but, diz ve kirişler gerçek safkan ölçülerinde (sculpt.py'den sonra)
 python3 limbs.py
+# Örtü, başlık, kolan, göğüslük ve dizginler deriye oturur, hareket ederken bozulmaz (limbs.py'den sonra)
+python3 tack_fit.py
+# Jokeyin ince yapısı ve ayağın altına oturan üzengi (tack_fit.py'den sonra)
+python3 rider_fit.py
 # Kas, damar ve tüy dokuları: src/assets/race/relief.webp, fur.webp
 python3 relief.py
 # Hikaye kişileri: src/assets/people/ (--draft hızlı deneme)

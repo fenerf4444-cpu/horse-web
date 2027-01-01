@@ -232,7 +232,8 @@ export function createTurfBlades(params: {
           transformed.y += position.y * size * (0.5 + 0.5 * fract(iOwn.w * 13.1)) - size * 0.1;
           float n1 = gNoise(p * 0.11), macro = n1 * 0.55 + gNoise(p * 0.021) * 0.45;
           vec3 sand = vec3(0.2507, 0.1760, 0.1144) * (0.5 + 1.8 * vec3(0.2507, 0.1760, 0.1144)) * vec3(${params.surface === 'dirt' ? '1.05, 0.98, 0.88' : '0.60, 0.58, 0.60'}) * (0.82 + 0.34 * macro);
-          sand *= mix(0.62, 1.5, fract(iOwn.z * 17.3)) * gTreeShade(p, lat, n1) * gCloudShade(p);
+          sand = mix(sand, vec3(dot(sand, vec3(0.34, 0.52, 0.14))) * vec3(1.16, 1.05, 0.90), 0.55) * 1.14;
+          sand *= mix(0.55, 1.2, fract(iOwn.z * 17.3)) * gTreeShade(p, lat, n1) * gCloudShade(p);
           vBlade = mix(sand, vec3(dot(sand, vec3(0.34, 0.52, 0.14))) * vec3(0.62, 0.57, 0.50), uWet * 0.85);`);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vBlade;')

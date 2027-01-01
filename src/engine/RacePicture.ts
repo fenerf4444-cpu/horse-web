@@ -94,7 +94,8 @@ export class RacePicture {
         vec4 q = uRay * vec4(vUv * 2.0 - 1.0, -1.0, 1.0); vec3 ray = normalize(q.xyz / q.w);
         float d = ray.y < -0.0005 ? min(uHigh / -ray.y, 260.0) : 260.0;
         float off = abs(d - uFocus) / d;
-        float wide = uOpen * smoothstep(0.10, 0.75, off) * off;
+        // Only what lies well behind or before the horses softens, and never so far that it cannot be read
+        float wide = uOpen * smoothstep(0.30, 1.10, off) * min(off, 1.5);
         // The same point one frame ago: a camera that swings with the horses wipes the world behind them
         vec4 was = uWas * vec4(ray * d + uMoved, 1.0);
         vec2 swipe = was.w > 0.01 ? (was.xy / was.w * 0.5 + 0.5 - vUv) * uSmear : vec2(0.0);
@@ -225,19 +226,6 @@ export class RacePicture {
         }
         vec3 col = texture2D(tFrame, uv).rgb;
         if (uLong > 0.0) { vec4 soft_ = (texture2D(tFar, uv + uSoft * vec2(1.0, 0.4)) + texture2D(tFar, uv + uSoft * vec2(-0.4, 1.0)) + texture2D(tFar, uv + uSoft * vec2(-1.0, -0.4)) + texture2D(tFar, uv + uSoft * vec2(0.4, -1.0))) * 0.25; col = mix(col, soft_.rgb, soft_.a * texture2D(tFrame, uv).a); }
-        if (uRush > 0.01) {
-          // The world tears past at the rim of the picture while the horse underneath stays sharp
-          float r = length(c * vec2(min(uAspect, 1.4), 1.0));
-          float edge = smoothstep(0.34, 0.86, r) * uRush * (1.0 - 0.85 * smoothstep(0.30, 0.0, uv.y) * smoothstep(0.42, 0.2, abs(c.x)));
-          float moves = texture2D(tFrame, uv).a;
-          if (edge * moves > 0.004) {
-            // Horses mark their pixels: they are neither smeared themselves nor dragged into the world behind them
-            vec2 pull = -c * edge * 0.05; vec3 sum = vec3(0.0); float all = 0.0;
-            float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-            for (int i = 0; i < 8; i++) { vec4 s = texture2D(tFrame, uv + pull * (float(i) + j) / 8.0); float w = s.a + 0.001; sum += s.rgb * w; all += w; }
-            col = mix(col, sum / all, moves);
-          }
-        }
         if (drop.z > 0.01) {
           // A drop is a tiny wide lens: it shows the whole scene upside down, dark at the top rim and bright below
           vec2 look = uv - drop.xy * vec2(0.085 / uAspect, 0.085) * (0.25 + 1.2 * drop.w * drop.w);
@@ -349,7 +337,7 @@ export class RacePicture {
       l.uHigh.value = Math.max(0.3, camera.position.y - p.focus.ground);
       l.uFocus.value = p.focus.distance;
       // The longer the lens, the wider its glass
-      l.uOpen.value = Math.min(0.022, (0.0125 * long * long) / p.focus.distance) * p.focus.open;
+      l.uOpen.value = Math.min(0.0062, (0.0042 * long * long) / p.focus.distance) * p.focus.open;
       l.uAspect.value = w / h;
       l.uMoved.value.copy(camera.position).sub(this.was.at);
       l.uWas.value.copy(this.was.view);
@@ -424,7 +412,7 @@ export class FocusPuller {
     const half = THREE.MathUtils.degToRad(camera.fov) * 0.5 * Math.max(1, camera.aspect);
     // From high up a shallow focus turns racehorses into toys
     const high = THREE.MathUtils.smoothstep(camera.position.y - out.ground, 3, 9);
-    const open = least < half ? wanted * (1 - 0.8 * high) : 0;
+    const open = least < half && distance < 70 ? wanted * (1 - 0.8 * high) : 0;
     const ease = cut || this.at === 0 ? 1 : 1 - Math.exp(-dt * 5);
     this.at += (Math.max(2, distance) - this.at) * (distance > 0 ? ease : 0);
     this.open += (open - this.open) * (cut ? 1 : 1 - Math.exp(-dt * 4));

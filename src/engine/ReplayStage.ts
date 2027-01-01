@@ -52,14 +52,14 @@ const PROGRAMME: [number, CameraMode][] = [
 
 /** A shot of the film: until how many metres from the post, from where, of whom, and how much slower than life. */
 type Take = [until: number, angle: DirectorAngle, of?: 'leader', ramp?: number];
-/** Cuts of the last 400 metres. Every film draws one, so two races never look the same; all of them end in the mirror on the line. */
+/** Cuts of the last 400 metres. The film is ridden, not watched: it stays in the saddle and looks out of it only for a breath, and ends in the mirror on the line. */
 const FILMS: Take[][] = [
-  [[366, 'drone'], [334, 'chase'], [306, 'hooves', undefined, 0.6], [270, 'front', 'leader'], [234, 'jockey'], [200, 'arc'], [164, 'heli', 'leader'], [134, 'hero', undefined, 0.6], [100, 'flyby'], [70, 'rail'], [34, 'low'], [5.5, 'front', 'leader']],
-  [[362, 'heli', 'leader'], [328, 'jockey'], [292, 'rail'], [264, 'hero', undefined, 0.6], [226, 'flyby', 'leader'], [190, 'crane'], [162, 'hooves', undefined, 0.6], [128, 'front', 'leader'], [94, 'arc'], [66, 'chase'], [34, 'jockey'], [5.5, 'low', 'leader']],
-  [[364, 'crane'], [326, 'flyby', 'leader'], [298, 'hero', undefined, 0.6], [262, 'low'], [226, 'drone'], [192, 'front', 'leader'], [160, 'jockey'], [132, 'hooves', undefined, 0.6], [98, 'heli', 'leader'], [68, 'arc'], [34, 'chase'], [5.5, 'rail', 'leader']],
+  [[286, 'jockey'], [256, 'hero', undefined, 0.6], [146, 'jockey'], [118, 'front', 'leader'], [5.5, 'jockey']],
+  [[300, 'jockey'], [268, 'arc'], [160, 'jockey'], [132, 'hooves', undefined, 0.6], [5.5, 'jockey']],
+  [[276, 'jockey'], [244, 'flyby'], [150, 'jockey'], [120, 'chase'], [5.5, 'jockey']],
 ];
 /** Before the last 400 metres a longer cut goes round these, one after the other. */
-const EARLIER: DirectorAngle[] = ['chase', 'heli', 'hooves', 'rail', 'jockey', 'front', 'arc', 'low', 'flyby', 'drone', 'hero', 'crane'];
+const EARLIER: DirectorAngle[] = ['jockey', 'jockey', 'jockey', 'hero', 'jockey', 'jockey', 'jockey', 'heli', 'jockey', 'jockey', 'jockey', 'arc'];
 const EARLIER_METERS = 46;
 
 /** The television replay of the last 100 metres: three pictures, and then the wide lens on the post as they come into it. */
@@ -170,6 +170,18 @@ export class ReplayStage {
     this.p.camera.clearViewOffset();
   }
 
+  /** The director cuts the film himself; the viewer has not picked a camera. */
+  get directed(): boolean {
+    return this.autoCamera;
+  }
+
+  /** The horse whose rider's eyes the picture is taken through, if it is. */
+  get saddle(): HorseSimState | null {
+    const { director, view } = this.p;
+    if (this.autoCamera && this.take ? director.cuedAngle !== 'jockey' : director.mode !== 'jockey') return null;
+    return (this.take ? this.takeOf : this.tape.focus) === 'leader' ? this.order()[0] : (view.horses.find((h) => h.isPlayer) ?? this.order()[0]);
+  }
+
   /** The viewer dragged the picture: from now on the camera is theirs. */
   takeCamera() {
     this.autoCamera = false;
@@ -219,7 +231,7 @@ export class ReplayStage {
       // The line stands right of the middle, so that those who are beaten by a nose are in the picture too
       const z = MIRROR_ZOOM;
       camera.setViewOffset(camera.aspect, 1, camera.aspect * (0.5 - MIRROR_LINE * z), 0.53 - 0.5 * z, camera.aspect * z, z);
-    } else if (this.filming && !inSaddle && director.mode !== 'photofinish') camera.setViewOffset(camera.aspect, 1, camera.aspect * 0.12, 0.1, camera.aspect * 0.76, 0.76);
+    } else if (this.filming && camera.aspect < 1 && !inSaddle && director.mode !== 'photofinish') camera.setViewOffset(camera.aspect, 1, camera.aspect * 0.12, 0.1, camera.aspect * 0.76, 0.76);
     else if (this.covered && camera.aspect < 0.85) camera.setViewOffset(camera.aspect, 1, 0, director.mode === 'jockey' ? 0.18 : 0.11, camera.aspect, 1);
     else camera.clearViewOffset();
     this.p.onFrame?.(horses);
@@ -243,10 +255,12 @@ export class ReplayStage {
     const id = `${until}`;
     if (id !== this.take) {
       this.take = id;
+      this.tape.ramp = ramp ?? 1;
+      // Still in the same saddle: no cut
+      if (angle === 'jockey' && director.cuedAngle === 'jockey') return true;
       this.shots += 1;
       // Far behind the others the rider would be alone in every picture: then some of them belong to the winner
-      this.takeOf = of ?? (leader.distance - player.distance > 30 && i % 2 ? 'leader' : 'player');
-      this.tape.ramp = ramp ?? 1;
+      this.takeOf = angle === 'jockey' ? 'player' : of ?? (leader.distance - player.distance > 30 && i % 2 ? 'leader' : 'player');
       const who = this.takeOf === 'leader' ? leader : player;
       director.cue(angle, Math.max(1.2, (remaining - until) / Math.max(8, leader.speedMs) / (this.tape.scope === 'line' ? LINE_PACE : this.tape.ramp)), who, field, track);
     }
