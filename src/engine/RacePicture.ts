@@ -17,6 +17,8 @@ export interface PictureState {
   flakes?: number;
   splash?: number;
   lit?: number;
+  /** A long lens on a television camera: metres to what it is focused on and the height of the ground there, 0..1 how open it stands. */
+  focus?: { distance: number; ground: number; open: number; smear: number } | null;
   grit?: { texture: THREE.Texture; haze: number; color: THREE.Color } | null;
 }
 
@@ -36,7 +38,12 @@ export class RacePicture {
   private readonly bright: THREE.ShaderMaterial;
   private readonly shafts: THREE.ShaderMaterial;
   private readonly soften: THREE.ShaderMaterial;
+  private readonly lens: THREE.ShaderMaterial;
   private readonly final: THREE.ShaderMaterial;
+  /** The frame as the long lens draws what it is not focused on. */
+  private readonly far: THREE.WebGLRenderTarget;
+  private readonly was = { at: new THREE.Vector3(), view: new THREE.Matrix4(), known: false };
+  private readonly turn = new THREE.Matrix4();
   private readonly size = new THREE.Vector2();
   private readonly sun = new THREE.Vector3();
   private readonly gaze = new THREE.Vector3();
@@ -75,13 +82,45 @@ export class RacePicture {
         c += (texture2D(tFrame, vUv + uStep * 3.231).rgb + texture2D(tFrame, vUv - uStep * 3.231).rgb) * 0.0703;
         gl_FragColor = vec4(c, 1.0);
       }`);
+    this.far = target();
+    this.lens = pass(
+      {
+        tFrame: null, uRay: new THREE.Matrix4(), uWas: new THREE.Matrix4(), uMoved: new THREE.Vector3(), uHigh: 1, uFocus: 10, uOpen: 0, uAspect: 1, uSmear: 0,
+      },
+      /* glsl */ `
+      uniform sampler2D tFrame; uniform mat4 uRay, uWas; uniform vec3 uMoved; uniform float uHigh, uFocus, uOpen, uAspect, uSmear; varying vec2 vUv;
+      void main() {
+        // There is no depth to read back, but a racecourse is flat: where the ray meets the ground says how far away things are
+        vec4 q = uRay * vec4(vUv * 2.0 - 1.0, -1.0, 1.0); vec3 ray = normalize(q.xyz / q.w);
+        float d = ray.y < -0.0005 ? min(uHigh / -ray.y, 260.0) : 260.0;
+        float off = abs(d - uFocus) / d;
+        float wide = uOpen * smoothstep(0.10, 0.75, off) * off;
+        // The same point one frame ago: a camera that swings with the horses wipes the world behind them
+        vec4 was = uWas * vec4(ray * d + uMoved, 1.0);
+        vec2 swipe = was.w > 0.01 ? (was.xy / was.w * 0.5 + 0.5 - vUv) * uSmear : vec2(0.0);
+        float run = length(swipe * vec2(uAspect, 1.0)); swipe *= min(1.0, 0.03 / max(run, 1e-5)); run = min(run, 0.03);
+        // Every pixel turns its own pattern of samples; the final pass smooths the grain of it
+        float spin = 6.2832 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        vec3 sum = vec3(0.0); float all = 0.0;
+        for (int i = 0; i < 24; i++) {
+          float k = (float(i) + 0.5) / 24.0, a = float(i) * 2.39996 + spin;
+          vec2 at = vUv + sqrt(k) * wide * vec2(cos(a) / uAspect, sin(a)) + swipe * (fract(float(i) * 0.618034) - 0.5);
+          vec4 s = texture2D(tFrame, clamp(at, 0.001, 0.999));
+          // Horses stay out of it; lamps and the sky through the leaves open into discs
+          float w = (s.a + 0.0005) * (1.0 + 2.0 * smoothstep(0.80, 1.0, dot(s.rgb, vec3(0.3, 0.55, 0.15))));
+          sum += s.rgb * w; all += w;
+        }
+        gl_FragColor = vec4(sum / all, smoothstep(0.0008, 0.0035, max(wide, run * 0.5)));
+      }`
+    );
     this.final = pass(
       {
+        tFar: null, uLong: 0, uSoft: new THREE.Vector2(),
         tFrame: null, tGlow: null, uSun: new THREE.Vector2(), uSunColor: new THREE.Color(), uSunOn: 0, uAspect: 1, uDrops: 0, uRush: 0, uTime: 0,
         tGrit: NOTHING, uTexel: new THREE.Vector2(), uFlakes: 0, uSplash: 0, uLit: 1, uHaze: 0, uGrit: new THREE.Color(),
       },
       /* glsl */ `
-      uniform sampler2D tFrame, tGlow, tGrit; uniform vec2 uSun; uniform vec3 uSunColor, uGrit; uniform float uHaze, uFlakes, uSplash, uLit; uniform vec2 uTexel;
+      uniform sampler2D tFrame, tGlow, tGrit, tFar; uniform float uLong; uniform vec2 uSoft; uniform vec2 uSun; uniform vec3 uSunColor, uGrit; uniform float uHaze, uFlakes, uSplash, uLit; uniform vec2 uTexel;
       uniform float uSunOn, uAspect, uDrops, uRush, uTime; varying vec2 vUv;
       vec3 rnd3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
       float soft(vec2 x) { vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -185,6 +224,7 @@ export class RacePicture {
           if (ice.z > 0.05 && drop.z < 0.05) drop = vec4(ice.xy, ice.z * (1.0 - ice.w), length(ice.xy));
         }
         vec3 col = texture2D(tFrame, uv).rgb;
+        if (uLong > 0.0) { vec4 soft_ = (texture2D(tFar, uv + uSoft * vec2(1.0, 0.4)) + texture2D(tFar, uv + uSoft * vec2(-0.4, 1.0)) + texture2D(tFar, uv + uSoft * vec2(-1.0, -0.4)) + texture2D(tFar, uv + uSoft * vec2(0.4, -1.0))) * 0.25; col = mix(col, soft_.rgb, soft_.a * texture2D(tFrame, uv).a); }
         if (uRush > 0.01) {
           // The world tears past at the rim of the picture while the horse underneath stays sharp
           float r = length(c * vec2(min(uAspect, 1.4), 1.0));
@@ -247,6 +287,8 @@ export class RacePicture {
         // Grass keeps its own colour when low light turns everything else to honey
         float grass = smoothstep(0.0, 0.07, col.g - col.b) * smoothstep(-0.10, -0.01, col.g - col.r) * (1.0 - smoothstep(0.03, 0.12, col.g - col.r)) * (1.0 - smoothstep(0.42, 0.62, l));
         col = mix(col, vec3(l) + (col - vec3(l)) * 1.18 + l * vec3(-0.17, 0.085, -0.03), grass * 0.45);
+        // Mown turf in full sun is green, not neon
+        col = mix(col, vec3(l) * vec3(1.03, 1.0, 0.94), 0.24 * smoothstep(0.06, 0.24, col.g - max(col.r, col.b)));
         col = mix(col, col * col * (3.0 - 2.0 * col), 0.30);
         col *= 1.0 - 0.24 * smoothstep(0.35, 1.05, length((uv - 0.5) * vec2(min(uAspect, 1.5), 1.05)));
         gl_FragColor = vec4(col, 1.0);
@@ -273,6 +315,7 @@ export class RacePicture {
       this.frame?.dispose();
       this.frame = new THREE.FramebufferTexture(w, h);
       this.frame.minFilter = this.frame.magFilter = THREE.LinearFilter;
+      this.far.setSize(Math.ceil(w / 2), Math.ceil(h / 2));
       for (const t of this.glow) t.setSize(Math.ceil(w / 5), Math.ceil(h / 5));
     }
     r.copyFramebufferToTexture(this.frame);
@@ -296,6 +339,29 @@ export class RacePicture {
       this.draw(this.soften, to);
     }
     const u = this.final.uniforms;
+    u.uLong.value = p.focus && p.focus.open > 0.01 ? 1 : 0;
+    if (p.focus && u.uLong.value) {
+      const l = this.lens.uniforms;
+      const long = camera.projectionMatrix.elements[5];
+      l.tFrame.value = this.frame;
+      // Eye to world without the place of the camera, so that the numbers stay small
+      l.uRay.value.copy(camera.matrixWorld).setPosition(0, 0, 0).multiply(camera.projectionMatrixInverse);
+      l.uHigh.value = Math.max(0.3, camera.position.y - p.focus.ground);
+      l.uFocus.value = p.focus.distance;
+      // The longer the lens, the wider its glass
+      l.uOpen.value = Math.min(0.022, (0.0125 * long * long) / p.focus.distance) * p.focus.open;
+      l.uAspect.value = w / h;
+      l.uMoved.value.copy(camera.position).sub(this.was.at);
+      l.uWas.value.copy(this.was.view);
+      l.uSmear.value = this.was.known && l.uMoved.value.length() < 3 ? p.focus.smear : 0;
+      this.draw(this.lens, this.far);
+      u.tFar.value = this.far.texture;
+      u.uSoft.value.set(1.9 / w, 1.9 / h);
+    }
+    this.turn.copy(camera.matrixWorld).setPosition(0, 0, 0).invert();
+    this.was.view.multiplyMatrices(camera.projectionMatrix, this.turn);
+    this.was.at.copy(camera.position);
+    this.was.known = u.uLong.value === 1;
     u.tFrame.value = this.frame;
     u.tGlow.value = b.texture;
     u.uSun.value.set(sx, sy);
@@ -303,7 +369,8 @@ export class RacePicture {
     u.uSunOn.value = on;
     u.uAspect.value = w / h;
     u.uDrops.value = p.drops;
-    u.uRush.value = p.rush;
+    // The long lens wipes the world by itself
+    u.uRush.value = u.uLong.value ? 0 : p.rush;
     u.uFlakes.value = p.flakes ?? 0;
     u.uSplash.value = p.splash ?? 0;
     u.uLit.value = p.lit ?? 1;
@@ -320,8 +387,50 @@ export class RacePicture {
 
   dispose() {
     this.frame?.dispose();
-    for (const t of this.glow) t.dispose();
-    for (const m of [this.bright, this.shafts, this.soften, this.final]) m.dispose();
+    for (const t of [...this.glow, this.far]) t.dispose();
+    for (const m of [this.bright, this.shafts, this.soften, this.lens, this.final]) m.dispose();
     this.quad.geometry.dispose();
+  }
+}
+
+const _to = new THREE.Vector3();
+const _gaze = new THREE.Vector3();
+
+/** Pulls the focus of the television cameras: it sits on the horse nearest the middle of the picture and glides to the next one. */
+export class FocusPuller {
+  private at = 0;
+  private open = 0;
+  private readonly from = new THREE.Vector3();
+  private readonly out = { distance: 10, ground: 0, open: 0, smear: 0 };
+
+  /** `wanted` 0..1: how open the lens stands in this shot; 0 in the saddle and behind the player's own horse, where everything must stay readable. */
+  pull(camera: THREE.PerspectiveCamera, horses: readonly { worldX: number; worldY: number; worldZ: number }[], wanted: number, dt: number, smear: number) {
+    const out = this.out;
+    const cut = this.from.distanceToSquared(camera.position) > 9;
+    this.from.copy(camera.position);
+    camera.getWorldDirection(_gaze);
+    let least = Infinity;
+    let distance = 0;
+    for (const h of horses) {
+      _to.set(h.worldX, h.worldY + 1.1, h.worldZ).sub(camera.position);
+      const d = _to.length();
+      const off = Math.acos(THREE.MathUtils.clamp(_to.dot(_gaze) / Math.max(d, 0.01), -1, 1)) * (1 + d * 0.01);
+      if (off >= least) continue;
+      least = off;
+      distance = d;
+      out.ground = h.worldY;
+    }
+    // Nobody in the picture: then it is about the place, and the place is sharp
+    const half = THREE.MathUtils.degToRad(camera.fov) * 0.5 * Math.max(1, camera.aspect);
+    // From high up a shallow focus turns racehorses into toys
+    const high = THREE.MathUtils.smoothstep(camera.position.y - out.ground, 3, 9);
+    const open = least < half ? wanted * (1 - 0.8 * high) : 0;
+    const ease = cut || this.at === 0 ? 1 : 1 - Math.exp(-dt * 5);
+    this.at += (Math.max(2, distance) - this.at) * (distance > 0 ? ease : 0);
+    this.open += (open - this.open) * (cut ? 1 : 1 - Math.exp(-dt * 4));
+    out.distance = Math.max(2, this.at);
+    out.open = this.open;
+    out.smear = smear;
+    return out;
   }
 }
