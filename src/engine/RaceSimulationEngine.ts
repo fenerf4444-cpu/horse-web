@@ -212,6 +212,12 @@ const TRUST_BREATH = 0.16;
 /** Most a rival speeds up or waits to stay with the player before the straight, km/h. */
 const PACK_PULL = 0.6;
 const ONLINE_PACK_PULL = 1.7;
+/**
+ * Against the computer the field stays in one group: a rival that drops off the others finds up to this
+ * many km/h, and one that runs away from them gives a little back. Measured from the rivals alone, never from the player.
+ */
+const GROUP_KMH = 3.5;
+const LEAD_KMH = 0.3;
 /** Online: what a horse finds when another one comes up beside it in the straight, km/h. */
 const ANSWER_KMH = 1.6;
 /** Online: how hard the nearest chasers go after a player who leads into the straight, km/h. */
@@ -1132,6 +1138,9 @@ export class RaceSimulationEngine {
       return;
     }
 
+    const rivals = this.horses.filter((h) => !h.isPlayer).map((h) => h.distance).sort((x, y) => x - y);
+    this.packMiddle = rivals[Math.floor(rivals.length * 0.65)] ?? 0;
+
     // 1. Process inputs (player + AI decisions)
     for (const h of this.horses) {
       if (h.finished) {
@@ -1851,6 +1860,16 @@ export class RaceSimulationEngine {
     return me.rank === 1 && h.rank <= 3 && gap > 1 && gap < 14 && h.stamina > 8 ? CHASE_KMH * Math.min(1, (gap - 1) / 3) : 0;
   }
 
+  /** Metres run by one of the better placed of the computer's horses. */
+  private packMiddle = 0;
+
+  private cohesion(h: HorseSimState): number {
+    if (h.isPlayer || h.finished || this.config.online || this.phase !== 'racing' || this.raceTimeSec < 8) return 0;
+    const gap = this.packMiddle - h.distance;
+    if (gap > 2) return Math.min(GROUP_KMH, (gap - 2) * 0.6);
+    return gap < -4 ? -Math.min(LEAD_KMH, (-gap - 4) * 0.2) : 0;
+  }
+
   private readonly signatureContext: SignatureContext = { remaining: 0, progress: 0, company: 0 };
 
   /** Each horse gets its own surge once per race, as soon as it has earned it. */
@@ -2230,6 +2249,7 @@ export class RaceSimulationEngine {
         (h.isPlayer ? 0 : this.fieldKmh) +
         this.partGain(h) +
         this.rivalry(h, dt) +
+        this.cohesion(h) +
         rhythmBonus +
         sprintBonus +
         slingshotBonus +

@@ -8,6 +8,7 @@ import { HudSnapshot, RaceControllerHandle } from './RaceCanvas3D';
 import { RideEvent, WHIP_LIMIT } from '../engine/riding';
 import { IS_APP } from '../utils/platform';
 import { PLANS } from '../engine/tactics';
+import { FieldStrip } from './FieldStrip';
 import { RunningStrip } from './RunningStrip';
 import { StrokeBar } from './StrokeBar';
 import type { GaugeQuality } from '../engine/gauge';
@@ -384,6 +385,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
       </header>
 
       {!countdown && settings.orderStrip !== false && <RunningStrip runners={hud.runners} distance={hud.distanceMeters} rivalId={hud.dare?.kind === 'beat' ? hud.dare.rivalId : undefined} />}
+      {!countdown && settings.orderStrip !== false && <FieldStrip runners={hud.runners} distance={hud.distanceMeters} rivalId={hud.dare?.kind === 'beat' ? hud.dare.rivalId : undefined} />}
 
       {hud.said && settings.callerText !== false && !cinematic && !done && <p key={`c${hud.said.seq}`} className="lrh-said"><Mic size={14} aria-hidden="true" />{hud.said.text}</p>}
       {camLabel && <div className="lrh-cam"><CameraIcon size={18} aria-hidden="true" />{camLabel}</div>}

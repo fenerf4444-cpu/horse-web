@@ -145,6 +145,8 @@ export interface HudSnapshot {
     silkColor: string;
     number: number;
     progress: number;
+    lane: number;
+    coat: string;
   }[];
   weatherEventType?: DynamicWeatherEventType | null;
   weatherEventLabel?: string | null;
@@ -1926,6 +1928,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             silkColor: h.jockey.silkPrimary,
             number: h.saddleNumber ?? h.gateNumber + 1,
             progress: Math.max(0, h.distance / raceConfig.distanceMeters),
+            lane: h.lane,
+            coat: h.profile.visuals.coatHex,
           })),
           weatherEventType: sim.dynamicWeather.activeEvent,
           weatherEventLabel: sim.dynamicWeather.eventLabel,
