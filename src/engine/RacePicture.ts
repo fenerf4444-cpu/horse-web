@@ -94,7 +94,8 @@ export class RacePicture {
         vec4 q = uRay * vec4(vUv * 2.0 - 1.0, -1.0, 1.0); vec3 ray = normalize(q.xyz / q.w);
         float d = ray.y < -0.0005 ? min(uHigh / -ray.y, 260.0) : 260.0;
         float off = abs(d - uFocus) / d;
-        float wide = uOpen * smoothstep(0.10, 0.75, off) * off;
+        // Only what lies well behind or before the horses softens, and never so far that it cannot be read
+        float wide = uOpen * smoothstep(0.30, 1.10, off) * min(off, 1.5);
         // The same point one frame ago: a camera that swings with the horses wipes the world behind them
         vec4 was = uWas * vec4(ray * d + uMoved, 1.0);
         vec2 swipe = was.w > 0.01 ? (was.xy / was.w * 0.5 + 0.5 - vUv) * uSmear : vec2(0.0);
@@ -336,7 +337,7 @@ export class RacePicture {
       l.uHigh.value = Math.max(0.3, camera.position.y - p.focus.ground);
       l.uFocus.value = p.focus.distance;
       // The longer the lens, the wider its glass
-      l.uOpen.value = Math.min(0.022, (0.0125 * long * long) / p.focus.distance) * p.focus.open;
+      l.uOpen.value = Math.min(0.0062, (0.0042 * long * long) / p.focus.distance) * p.focus.open;
       l.uAspect.value = w / h;
       l.uMoved.value.copy(camera.position).sub(this.was.at);
       l.uWas.value.copy(this.was.view);

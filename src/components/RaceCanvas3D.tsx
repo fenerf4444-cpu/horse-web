@@ -495,7 +495,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         const wide = !stage.directed || camDirector.pov || held === 'photofinish' || held === 'heli' || held === 'drone';
         picture?.develop(camera, {
           sunDir: sceneBundle.sunDir, sunColor: sceneBundle.mood.sun, sunStrength: sceneBundle.sunShine(), drops: 0, rush: 0, time: now / 1000,
-          focus: picture && puller.pull(camera, tape.horses, wide ? 0 : 1, dt, settingsRef.current.reducedCameraMotion ? 0 : 0.5),
+          focus: picture && puller.pull(camera, tape.horses, wide ? 0 : 1, dt, settingsRef.current.reducedCameraMotion ? 0 : 0.15),
         });
         if (now - lastHudEmit > 60) {
           lastHudEmit = now;
@@ -916,7 +916,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let lensRain = 0;
     let lensSnow = 0;
     /** 1 in the saddle, less for the camera that rides along behind, 0 for the one by the track. */
-    const onLens = () => (replayRef.current ? 0 : camDirector.pov ? 1 : !camDirector.activeShot && (camDirector.onAir === 'follow' || camDirector.onAir === 'sprint') ? 0.4 : 0);
+    const onLens = () => (replayRef.current ? (camDirector.pov && replayRef.current.saddle ? 1 : 0) : camDirector.pov ? 1 : !camDirector.activeShot && (camDirector.onAir === 'follow' || camDirector.onAir === 'sprint') ? 0.4 : 0);
     /** Only the film shots have a long lens; whatever the player rides or watches by keeps the whole course sharp. */
     const longLens = () => {
       if (camDirector.pov || camDirector.activeShot === 'wire' || (!replayRef.current && sim.phase !== 'racing' && sim.phase !== 'cooldown')) return 0;
@@ -1354,6 +1354,14 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
 
         if (replayRef.current) {
           replayRef.current.frame(dt);
+          // What flew at the rider's goggles in the race flies at them again on the tape and in the film
+          const rider = picture && camDirector.pov ? replayRef.current.saddle : null;
+          if (rider) {
+            goggles.aspect = camera.aspect;
+            goggles.update(replayRef.current.tape.paused ? 0 : dt, sprayOn(rider, view.horses, raceConfig.surface, sim.dynamicWeather.trackWetness), sim.dynamicWeather.trackWetness, sceneBundle.rainfall(), true);
+            for (const hit of goggles.hits) audio.playGrit(hit.size, hit.mud);
+            if (goggles.changed) audio.playGoggles();
+          } else goggles.clear();
           if (encore === 'tape') {
             raceController.call(dt);
             const { held } = replayRef.current;
@@ -1799,9 +1807,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         flakes: still ? 0 : lensSnow,
         splash: still || lens === 0 ? 0 : goggles.splash,
         lit: Math.min(1, 0.25 + 0.75 * Math.sqrt(day.r * 0.3 + day.g * 0.55 + day.b * 0.15)),
-        rush: settingsRef.current.reducedCameraMotion || replayRef.current || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.wind,
+        rush: replayRef.current && lens > 0 && !still ? 0.6 : settingsRef.current.reducedCameraMotion || replayRef.current || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.wind,
         time: elapsedTotal,
-        focus: picture ? puller.pull(camera, view.horses, longLens(), dt, still ? 0 : 0.5) : null,
+        focus: picture ? puller.pull(camera, view.horses, longLens(), dt, still ? 0 : 0.15) : null,
         grit: lens > 0 && !still ? { texture: goggles.texture, haze: goggles.haze, color: goggles.air(gritColor, sceneBundle.mood, sim.dynamicWeather.trackWetness) } : null,
       });
       markOwnHorse();

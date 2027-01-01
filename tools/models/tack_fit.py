@@ -118,8 +118,9 @@ for c in range(label.max() + 1):
     girth = kind == 1; strap = kind == 2; saddle = kind == 0 and lo[0] < 0; bridle = kind == 0 and lo[0] > 1.1; metal = kind == 3 and lo[0] > 1.2
     if not (girth or strap or saddle or bridle or metal): continue
     if strap:
-        # It runs back and a little down until it disappears under the girth
-        k = np.clip((.42 - p[:, 0]) / (.42 - lo[0]), 0, 1); p[:, 0] -= k * (lo[0] - .125); p[:, 1] -= k ** 1.5 * .05
+        # One straight line from the breast back and down, well below the rider's boot, until it disappears under the girth
+        q = np.linspace(lo[0], hi[0], 12); mid = np.array([p[np.argsort(abs(p[:, 0] - v))[:8], 1].mean() for v in q]); mid = np.interp(p[:, 0], q, mid)
+        k = np.clip((.60 - p[:, 0]) / (.60 - lo[0]), 0, 1); p[:, 1] += np.interp(p[:, 0], [lo[0], .768], [.985, 1.105]) - mid; p[:, 0] -= k * (lo[0] - .125)
         at, up, _ = skin(p); p = at + up * (.0065 + .0015 * (np.arange(len(p)) % 2))[:, None] * 1.0
     if bridle and on.sum() == 64 and lo[0] > 1.19 and hi[0] < 1.30:
         mid, up = throat(np.sign(p[0, 2]), 16); rail = np.array([(-.005, .005), (-.005, .012), (.005, .012), (.005, .005)])
