@@ -198,7 +198,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   const hsl = { h: 0, s: 0, l: 0 };
   base.getHSL(hsl);
   // Chestnuts and bays read as paint when they are this pure: real coats are browner and deeper.
-  base.setHSL(hsl.h + (hsl.h < 0.09 ? (coat === 'al' ? 0.026 : 0.012) : 0), hsl.s * (coat === 'al' ? 0.84 : 0.78), Math.min(hsl.l, 0.78) * (coat === 'kir' ? 0.92 : coat === 'al' ? 0.68 : 0.92));
+  base.setHSL(hsl.h + (hsl.h < 0.09 ? (coat === 'al' ? 0.026 : 0.012) : 0), hsl.s * (coat === 'al' ? 0.9 : 0.92), Math.min(hsl.l, 0.78) * (coat === 'kir' ? 0.92 : coat === 'al' ? 0.68 : 0.92));
   second.getHSL(hsl);
   const grey = greyOf(horse);
   second.setHSL(hsl.h + (coat === 'al' ? 0.018 : 0), hsl.s * 0.8, hsl.l * (coat === 'kir' ? 0.96 : coat === 'al' ? 0.72 : 0.9));
@@ -211,7 +211,7 @@ export function createCoatMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
     muzzle.setRGB(0.045, 0.041, 0.043).lerp(new THREE.Color(0.2, 0.155, 0.145), Math.max(0, grey - 0.8) * 5);
   }
 
-  const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.7 });
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, envMapIntensity: 0.55 });
   patch(
     mat,
     'hrs-coat-14',
@@ -909,13 +909,20 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
   Object.defineProperty(mat, 'blendDstAlpha', { get: () => (HORSES_STAY_SHARP.value ? THREE.OneMinusSrcAlphaFactor : THREE.OneFactor), set: () => {} });
   patch(
     mat,
-    'hrs-hair-7',
+    'hrs-hair-8',
     { ...u, uHair: { value: maneColor(horse) } },
     {
       vertexDecl: 'uniform float uOwn;',
       vertex: /* glsl */ `
         float r = aData.x / 255., rnd = aData.y / 255. * 6.283, tail = aData.z / 255.;
         float k = r * r;
+        // A well kept tail is a full one: the locks stand off from the dock and part towards the tips
+        if (tail > .5) {
+          float mid = mix(mix(-.965, -.95, smoothstep(.82, 1.08, position.y)), -.80, smoothstep(1.08, 1.42, position.y));
+          float full = 1. + .85 * smoothstep(1.40, 1.05, position.y) * (.75 + .5 * sin(rnd * 5.) * .5);
+          transformed.xz = vec2(mid + (position.x - mid) * full, position.z * full * 1.1);
+          transformed.y -= .07 * r * r;
+        }
         float gust = sin(uTime * (9. + rnd) + rnd * 3. - r * 4.) ;
         vec3 mv = vec3(-.070, .042, .0) * (1. - tail) + vec3(-.05, .05, 0.) * tail;
         // Seen from the saddle the mane lies along the crest instead of whipping at the lens
@@ -936,6 +943,7 @@ export function createHairMaterial(horse: HorseProfile, u: RigUniforms): THREE.M
         float lensNear = 1. - smoothstep(.9, 2.6, length(vViewPosition));
         float hairs = hrsNoise(vec3(vMapUv.x * 72. + sin(vMapUv.y * 5. + vData.y) * .8, vMapUv.y * 1.6, vData.y)) * .7 + hrsNoise(vec3(vMapUv.x * 190., vMapUv.y * 2.4, 7.)) * .3;
         diffuseColor.a *= mix(1., smoothstep(.16 + .20 * r, .32 + .20 * r, hairs) * 1.3, lensNear);
+        if (vData.z > 127.) diffuseColor.a *= 1.35 + .5 * r;
         lum *= mix(1., .55 + .9 * hairs, lensNear);
         hStrand = clamp(lum * .7 + hairs * .5, 0., 1.);
         // Deep shade at the roots, single sun-bleached hairs towards the tips

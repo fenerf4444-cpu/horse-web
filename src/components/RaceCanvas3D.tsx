@@ -13,7 +13,7 @@ import { MOMENT_SEC, RideEvent, SHELTERED_SEC, DEEP_SEC } from '../engine/riding
 import { FieldRigs } from '../engine/FieldRigs';
 import { Kickback, sprayOn } from '../engine/Kickback';
 import { CLIP_HEIGHT, CLIP_WIDTH, ClipCaption, FinishClip } from '../engine/FinishClip';
-import { RacePicture } from '../engine/RacePicture';
+import { FocusPuller, RacePicture } from '../engine/RacePicture';
 import { planFor, rememberPlan } from '../engine/racePlans';
 import { placesOf, plansFor } from '../engine/tactics';
 import { allOutFrom, breathDue, whipWorthIt } from '../engine/pacing';
@@ -405,6 +405,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let isContextLost = renderer.getContext().isContextLost();
     // Film light is only the picture: going and race stay as the real weather made them
     const lookOf = (weather: WeatherType, race: string) => (settingsRef.current.cinematicSky === false ? undefined : skyFor(weather, race));
+    const puller = new FocusPuller();
     const picture = isSoftwareGl || effectiveQuality === 'low' ? null : new RacePicture(renderer);
 
     // -------------------- SAVED REPLAY --------------------
@@ -431,8 +432,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       cameraDirectorRef.current = camDirector;
       const rigs = new FieldRigs(sceneBundle.scene, horses, renderer.capabilities.getMaxAnisotropy(), (h) => h.equippedGear ?? h.profile.defaultGear, mirrored);
       const isWet = isRaining(savedReplay.weather);
+      const tape = new RaceView(horses);
       const stage = new ReplayStage({
-        frames: isOldCourse ? savedReplay.frames : onCourse(savedReplay.frames, track), horses, view: new RaceView(horses), rigs, scene: sceneBundle, director: camDirector, camera, track,
+        frames: isOldCourse ? savedReplay.frames : onCourse(savedReplay.frames, track), horses, view: tape, rigs, scene: sceneBundle, director: camDirector, camera, track,
         distanceMeters: savedReplay.distanceMeters, wetness: isWet ? 0.85 : 0, surface: savedReplay.surface,
       });
       stage.start('full');
@@ -486,8 +488,15 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         camDirector.reducedMotion = settingsRef.current.reducedCameraMotion;
         stage.frame(dt);
         rigs.draw(camera);
+        HORSES_STAY_SHARP.value = picture ? 1 : 0;
         renderer.render(sceneBundle.scene, camera);
-        picture?.develop(camera, { sunDir: sceneBundle.sunDir, sunColor: sceneBundle.mood.sun, sunStrength: sceneBundle.sunShine(), drops: 0, rush: 0, time: now / 1000 });
+        HORSES_STAY_SHARP.value = 0;
+        const held = camDirector.onAir;
+        const wide = camDirector.pov || held === 'photofinish' || held === 'heli' || held === 'drone' || held === 'follow' || held === 'sprint';
+        picture?.develop(camera, {
+          sunDir: sceneBundle.sunDir, sunColor: sceneBundle.mood.sun, sunStrength: sceneBundle.sunShine(), drops: 0, rush: 0, time: now / 1000,
+          focus: picture && puller.pull(camera, tape.horses, wide ? 0 : 1, dt, settingsRef.current.reducedCameraMotion ? 0 : 0.5),
+        });
         if (now - lastHudEmit > 60) {
           lastHudEmit = now;
           callbacksRef.current.onReplayUpdate?.(stage.hud());
@@ -904,6 +913,13 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let lensSnow = 0;
     /** 1 in the saddle, less for the camera that rides along behind, 0 for the one by the track. */
     const onLens = () => (replayRef.current ? 0 : camDirector.pov ? 1 : !camDirector.activeShot && (camDirector.onAir === 'follow' || camDirector.onAir === 'sprint') ? 0.4 : 0);
+    /** Television cameras have long lenses; the ones the player rides by keep the whole course sharp. */
+    const longLens = () => {
+      if (camDirector.pov || camDirector.activeShot === 'wire' || (!replayRef.current && sim.phase !== 'racing' && sim.phase !== 'cooldown')) return 0;
+      const on = camDirector.onAir;
+      if (on === 'photofinish' || on === 'heli' || on === 'drone') return 0;
+      return replayRef.current || camDirector.activeShot || sim.phase === 'cooldown' || (on !== 'follow' && on !== 'sprint') ? 1 : 0;
+    };
     const goggles = new Kickback(raceConfig.surface);
     const gritColor = new THREE.Color();
     let nextGritBuzz = 0;
@@ -1778,6 +1794,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         lit: Math.min(1, 0.25 + 0.75 * Math.sqrt(day.r * 0.3 + day.g * 0.55 + day.b * 0.15)),
         rush: settingsRef.current.reducedCameraMotion || replayRef.current || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.wind,
         time: elapsedTotal,
+        focus: picture ? puller.pull(camera, view.horses, longLens(), dt, still ? 0 : 0.5) : null,
         grit: lens > 0 && !still ? { texture: goggles.texture, haze: goggles.haze, color: goggles.air(gritColor, sceneBundle.mood, sim.dynamicWeather.trackWetness) } : null,
       });
       markOwnHorse();

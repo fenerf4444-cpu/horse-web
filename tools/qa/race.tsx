@@ -63,11 +63,14 @@ function App() {
   const [tape, setTape] = useState<ReplayState | null>(null);
   const [result, setResult] = useState<{ s: RaceResultSummary; photo: PhotoFinishEntry } | null>(null);
   const ctl = useRef<RaceControllerHandle | null>(null);
+  /** `watch()` after the finish plays the saved film of the race, as the yard does. */
+  const [saved, setSaved] = useState<ReturnType<RaceControllerHandle['buildLast10SecReplay']> | null>(null);
+  w.watch = () => setSaved(ctl.current!.buildLast10SecReplay());
   w.ctl = ctl;
   w.hud = hud;
   return (
     <div className="relative w-full h-[100dvh] overflow-hidden">
-      <RaceCanvas3D raceConfig={cfg} settings={settings} controllerRef={ctl} onHudUpdate={(h) => { w.hud = h; setHud(h); }} onReplayUpdate={(r) => { w.tape = r; setTape(r); }}
+      <RaceCanvas3D key={saved ? 'saved' : 'live'} savedReplay={saved ?? undefined} raceConfig={cfg} settings={settings} controllerRef={ctl} onHudUpdate={(h) => { w.hud = h; setHud(h); }} onReplayUpdate={(r) => { w.tape = r; setTape(r); }}
         onRaceFinished={(s, photo) => { w.result = s; if (q.has('results')) setResult({ s, photo }); }} onPauseToggle={() => {}} />
       {hud?.phase === 'replay' && tape && <ReplayHud state={tape} title={cfg.raceName} controls={() => ctl.current?.replay ?? null} canChooseScope onExit={() => {}}
         share={result ? { film: { make: (cv, cap, on, cut, voice) => ctl.current!.filmRace(cv, cap, on, cut, voice), cancel: () => ctl.current?.cancelFilm() }, caption: clipCaption(result.s, result.photo) } : undefined} />}
