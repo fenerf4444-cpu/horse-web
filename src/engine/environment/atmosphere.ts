@@ -4,11 +4,11 @@ import skyCirrusUrl from '../../assets/race/sky_cirrus.webp?url';
 import skyCumulusUrl from '../../assets/race/sky_cumulus.webp?url';
 import skyDayUrl from '../../assets/race/sky_day.webp?url';
 import skyOvercastUrl from '../../assets/race/sky_overcast.jpg?url';
-import skyGreyUrl from '../../assets/race/sky_grey.jpg?url';
-import skyRedUrl from '../../assets/race/sky_red.jpg?url';
-import skyStarsUrl from '../../assets/race/sky_stars.jpg?url';
-import skyGoldUrl from '../../assets/race/sky_gold.jpg?url';
-import skyStormUrl from '../../assets/race/sky_storm.jpg?url';
+import skyGreyUrl from '../../assets/race/sky_grey.webp?url';
+import skyRedUrl from '../../assets/race/sky_red.webp?url';
+import skyStarsUrl from '../../assets/race/sky_stars.webp?url';
+import skyGoldUrl from '../../assets/race/sky_gold.webp?url';
+import skyStormUrl from '../../assets/race/sky_storm.webp?url';
 import { WeatherType } from '../../types/game';
 
 export interface Atmosphere {
@@ -238,13 +238,13 @@ const NIGHT: Atmosphere = {
   sunAzimuth: deg(-100),
   sunElevation: deg(58),
   sunColor: '#fff6e4',
-  sunIntensity: 3.7,
+  sunIntensity: 3.1,
   envIntensity: 0.6,
   bounce: '#2c3230',
   fogColor: '#141c30',
   fogDensity: 0.0021,
   exposure: 1.12,
-  spriteLight: '#b3bfa6',
+  spriteLight: '#8c9785',
   shadowStrength: 0.75,
   night: true,
 };
@@ -256,7 +256,7 @@ function plainAtmosphere(weather: WeatherType): Atmosphere {
     case 'night':
       return NIGHT;
     case 'night_rain':
-      return { ...NIGHT, skyGain: '#6a7078', wetness: 0.85, rain: 0.7, wind: 1.6, fogColor: '#1a2233', fogDensity: 0.0034, sunIntensity: 3.3, exposure: 1.14 };
+      return { ...NIGHT, skyGain: '#6a7078', wetness: 0.85, rain: 0.7, wind: 1.6, fogColor: '#1a2233', fogDensity: 0.0034, sunIntensity: 2.8, exposure: 1.14 };
     case 'snow':
       return { ...GREY, skyGain: '#f2f5f8', fogColor: '#c3cad1', fogDensity: 0.0052, spriteLight: '#d3dade', wetness: 0.3, rain: 0.85, snow: true, wind: 1.2, exposure: 1.06 };
     case 'thunderstorm':
@@ -385,6 +385,7 @@ export function createSkyDome(
       uGain: { value: new THREE.Color(a.skyGain) },
       uHaze: { value: THREE.MathUtils.clamp(a.fogDensity * 60, 0.05, 0.45) },
       uBoost: { value: boostForReflections ? 1 : 0 },
+      uTexel: { value: new THREE.Vector2(1 / 4096, 1 / 1088) },
       uNight: { value: a.night && !boostForReflections ? 1 : 0 },
     },
     vertexShader: /* glsl */ `
@@ -395,15 +396,30 @@ export function createSkyDome(
         gl_Position = p.xyww;
       }`,
     fragmentShader: /* glsl */ `
-      uniform sampler2D tSky, tOpening; uniform float uMix, uTurn, uBoost, uHaze, uDrift, uNight; uniform vec3 uFog, uGround, uGain;
+      uniform sampler2D tSky, tOpening; uniform vec2 uTexel; uniform float uMix, uTurn, uBoost, uHaze, uDrift, uNight; uniform vec3 uFog, uGround, uGain;
       varying vec3 vDir;
       float hash3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+      float hash2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float wisp(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + 1.0), f.x), f.y); }
+      vec3 look(vec2 at) { return mix(textureLod(tOpening, at, 0.0).rgb, textureLod(tSky, at, 0.0).rgb, uMix); }
       void main() {
         vec3 d = normalize(vDir);
         float u = atan(d.z, d.x) / 6.2831853 + 0.5 + uTurn + uDrift;
         float v = acos(clamp(d.y, -1.0, 1.0)) / 3.14159265 / ${SKY_V_SPAN.toFixed(5)};
         vec2 at = vec2(u, 1.0 - min(v, 0.93));
-        vec3 c = mix(textureLod(tOpening, at, 0.0).rgb, textureLod(tSky, at, 0.0).rgb, uMix) * uGain;
+        vec3 c = look(at) * uGain;
+        if (uNight < 0.5 && uBoost < 0.5) {
+          // The photograph is softer than the lens: its cloud edges are torn finer and their contrast brought back.
+          // On a dome of d, not on the flat picture, so that the grain is as fine overhead as at the horizon
+          vec2 q = d.xz / (0.22 + max(d.y, 0.0)) * 46.0;
+          vec2 tear = vec2(wisp(q) * 0.5 + wisp(q * 2.3 + 7.0) * 0.3 + wisp(q * 5.1 + 3.0) * 0.2, wisp(q + 31.0) * 0.5 + wisp(q * 2.3 + 19.0) * 0.3 + wisp(q * 5.1 + 11.0) * 0.2) - 0.5;
+          vec2 to = at + tear * uTexel * 10.0, w = uTexel * 5.0;
+          vec3 sharp = look(to) * uGain;
+          vec3 round_ = (look(to + vec2(w.x, 0.0)) + look(to - vec2(w.x, 0.0)) + look(to + vec2(0.0, w.y)) + look(to - vec2(0.0, w.y))) * 0.25 * uGain;
+          float white = smoothstep(0.55, 0.12, (sharp.b - sharp.r) / max(0.05, sharp.b));
+          c = max(vec3(0.0), sharp + (sharp - round_) * 0.5 + (tear.x * 0.16) * sharp * white * smoothstep(0.02, 0.2, d.y));
+        }
         if (uNight > 0.5) {
           // The painted stars are as big as lamps: take them out, keep the clouds, and set fine ones of many strengths behind those
           vec3 low = vec3(0.0); float all = 0.0;

@@ -18,7 +18,7 @@ import { NATURAL } from '../data/look';
 import type { CharmStyle } from '../types/game';
 import { WALKS, WalkWay, walkLegs } from './walkGait';
 import { turnOut } from './ManeStyles';
-import { createContactShadowTexture } from './ProceduralTextures';
+import { createContactMaterial } from './contactShade';
 import { createSaddleView, type SaddleView } from './SaddleView';
 import { createGlovedHands, GlovedHands } from './GlovedHands';
 import type { HorseManner, RiderManner } from './afterRace';
@@ -230,6 +230,8 @@ interface RigState {
   u: RigUniforms;
   /** Seconds since the gates opened, -1 before. */
   leap: number;
+  /** Where each foot stands under the pair, and how near the ground it is. */
+  hoofShade: { value: THREE.Vector3[] };
   sprayed: number;
   stumble: number;
   meshes: { body?: THREE.SkinnedMesh; jockey?: THREE.SkinnedMesh; near: THREE.SkinnedMesh[]; whipL?: THREE.SkinnedMesh; whipR?: THREE.SkinnedMesh };
@@ -449,7 +451,7 @@ function poseReins(s: RigState, dt: number) {
     const mid = s.pos[ix[`rm${side}`]].addVectors(grip, _v).multiplyScalar(0.5);
     mid.y -= slack;
     // Lies along the side of the neck instead of running through it
-    mid.z = Math.max(0.225, Math.abs(grip.z) * 0.72) * sd;
+    mid.z = Math.max(0.262, Math.abs(grip.z) * 0.72) * sd;
   }
   const rest = _v.addVectors(gl, gr).multiplyScalar(0.5).add(_v2.set(0.07, -0.30, 0.20));
   if (!s.init || s.loop.distanceToSquared(rest) > 0.5) s.loop.copy(rest);
@@ -584,16 +586,10 @@ export function buildHorseRig(
   const horseAnchor = anchor(bodyPivot);
   horseAnchor.position.set(1.5, 1.75, 0);
 
-  const shadowMat = new THREE.MeshBasicMaterial({
-    map: createContactShadowTexture(),
-    transparent: true,
-    depthWrite: false,
-    opacity: 0.4,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-  });
+  const hoofShade = { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) };
+  const shadowMat = createContactMaterial(hoofShade);
   materials.push(shadowMat);
-  const shadowGeo = new THREE.PlaneGeometry(3.3, 1.35);
+  const shadowGeo = new THREE.PlaneGeometry(4.2, 1.9);
   shadowGeo.rotateX(-Math.PI / 2);
   const contact = new THREE.Mesh(shadowGeo, shadowMat);
   contact.position.y = 0.025;
@@ -612,6 +608,7 @@ export function buildHorseRig(
     shape: [],
     habit: { drive: 0.84 + 0.4 * trait(7), crouch: (trait(13) - 0.5) * 0.09, elbow: (trait(19) - 0.4) * 0.3, whip: trait(29) },
     leap: -1,
+    hoofShade,
     sprayed: 0,
     stumble: 0,
     skeleton: null,
@@ -1102,6 +1099,10 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   s.trunkY = s.init ? damp(s.trunkY, trunk, 1.6, dt) : trunk;
   if (p.ownEyes) s.bodyY = lerp(s.trunkY, trunk, lerp(1, 0.12, s.move)) - s.pos[body].y;
   for (let i = 0; i < t.horseBoneCount; i++) s.pos[i].y += s.bodyY;
+  t.hoofs.forEach((h, i) => {
+    _v.addVectors(h.tip, h.heel).multiplyScalar(0.5).sub(t.bind[h.bone]).applyQuaternion(s.rot[h.bone]).add(s.pos[h.bone]);
+    s.hoofShade.value[i].set(_v.x, _v.z, 1 - smooth(0, 0.3, _v.y));
+  });
 
   /* ================= JOCKEY ================= */
   const cel = s.celebrate;

@@ -14,8 +14,9 @@ import numpy as np
 from paths import REPO, WORK
 
 NAME = 'citrus_orchard_puresky'
-ROWS = 544  # +90 deg .. -5.6 deg, like every other panorama in the game
-SRC = f'{WORK}/dl/hdr/{NAME}.hdr'
+K = 2  # twice the first 2K edition
+ROWS = 544 * K  # +90 deg .. -5.6 deg, like every other panorama in the game
+SRC = f'{WORK}/dl/hdr/{NAME}_4k.hdr'
 OUT = f'{REPO}/src/assets/race/'
 
 
@@ -24,7 +25,7 @@ def fetch():
         return
     os.makedirs(os.path.dirname(SRC), exist_ok=True)
     info = json.loads(subprocess.check_output(['curl', '-s', f'https://api.polyhaven.com/files/{NAME}']))
-    subprocess.check_call(['curl', '-s', '-o', SRC, info['hdri']['2k']['hdr']['url']])
+    subprocess.check_call(['curl', '-s', '-o', SRC, info['hdri']['4k']['hdr']['url']])
 
 
 def blur(a, s):
@@ -43,13 +44,13 @@ def main():
     a = np.nan_to_num(cv2.imread(SRC, cv2.IMREAD_ANYDEPTH | cv2.IMREAD_COLOR)[..., ::-1], posinf=6e4).astype(np.float32)
     h, w = a.shape[:2]
     lum = a @ np.float32([0.25, 0.6, 0.15])
-    warm = blur(lum[: h // 2 + 20], 6)
+    warm = blur(lum[: h // 2 + 20 * K], 6 * K)
     sun_u = np.unravel_index(warm[h // 4 :].argmax(), warm[h // 4 :].shape)[1] / w
     print('sun at u =', round(sun_u, 4))
     a, lum = a[:ROWS], np.log(np.maximum(lum[:ROWS], 1e-4))
     # Clouds as relief: how bright a spot is for the part of the sky it stands in
-    fine = lum - blur(lum, 26)
-    broad = blur(lum, 26) - blur(lum, 120)
+    fine = lum - blur(lum, 26 * K)
+    broad = blur(lum, 26 * K) - blur(lum, 120 * K)
     relief = np.clip(0.5 + 0.62 * fine / fine.std() / 2.6 + 0.30 * broad / broad.std() / 2.2, 0, 1)
     # Cloud decks look flatter and more banded towards the horizon
     v, u = np.mgrid[0:ROWS, 0:w].astype(np.float32)
@@ -94,9 +95,9 @@ def main():
         # Evenly spread over the dome, not over the picture: fewer towards the zenith rows
         z = rng.uniform(0.02, 1, share)
         layer[np.clip(((90 - np.degrees(np.arcsin(z))) / 180 * h).astype(int), 0, ROWS - 1), rng.integers(0, w, share)] = rng.uniform(0.35, 1, share)
-        stars += cv2.GaussianBlur(layer, (0, 0), size) * power * 2 * np.pi * size**2
+        stars += cv2.GaussianBlur(layer, (0, 0), size * K) * power * 2 * np.pi * (size * K) ** 2
     way = np.exp(-(((el - 42 - 26 * np.sin(np.radians(az + 40))) / 11) ** 2))
-    dust = blur(rng.normal(size=(ROWS, w)).astype(np.float32), 9)
+    dust = blur(rng.normal(size=(ROWS, w)).astype(np.float32), 9 * K)
     way *= np.clip(0.6 + dust / dust.std() * 0.28, 0, 1.4)
     clear = (1 - np.clip((relief - 0.46) / 0.4, 0, 1) ** 0.8 * 0.92) * np.clip((el - 1) / 10, 0, 1)
     tint = 0.85 + 0.15 * np.sin(az * 7)[..., None] * np.float32([1, 0, -1])
@@ -113,7 +114,7 @@ def main():
         grey = c.mean(-1, keepdims=True)
         c = np.clip(grey + (c - grey) * (1.0 if name == 'grey' else 1.3), 0, 1) ** (1 / 2.2)
         c = (c * 255 + rng.uniform(-0.5, 0.5, c.shape)).clip(0, 255).astype(np.uint8)
-        cv2.imwrite(OUT + f'sky_{name}.jpg', c[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 84])
+        cv2.imwrite(OUT + f'sky_{name}.webp', c[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 82])
         if '--preview' in sys.argv:
             x = int(sun_u * w)
             cv2.imwrite(f'/tmp/sky/p_{name}.jpg', np.roll(c, w // 2 - x, 1)[230:, w // 2 - 420 : w // 2 + 420, ::-1])
