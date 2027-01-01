@@ -20,6 +20,8 @@ interface LiveRaceHudProps {
   controllerRef: React.MutableRefObject<RaceControllerHandle | null>;
   onPause: () => void;
   onOpenResults: () => void;
+  /** Shows the last 500 metres again; left out where there is no tape to show. */
+  onReplayLast?: () => void;
   tutorialStep?: string | null;
 }
 
@@ -134,7 +136,7 @@ const HorseCard: React.FC<{ card: ParadeCard }> = ({ card }) => (
 );
 
 export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
-  hud, settings, controllerRef, onPause, onOpenResults, tutorialStep,
+  hud, settings, controllerRef, onPause, onOpenResults, onReplayLast, tutorialStep,
 }) => {
   const ctl = () => controllerRef.current;
   const [pop, setPop] = useState<{ id: number; text: string; tone: string } | null>(null);
@@ -142,6 +144,14 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   const seen = useRef({ pop: 0, gate: 'none' as string, mode: hud.cameraMode as string });
 
   const flash = (text: string, tone: string) => setPop({ id: ++seen.current.pop, text, tone });
+
+  // Which way the breath is really going, read from the last three seconds of it
+  const breathTrail = useRef<[number, number][]>([]);
+  const trail = breathTrail.current;
+  if (trail.length && hud.raceTimeSec < trail[trail.length - 1][0]) trail.length = 0;
+  if (hud.phase === 'racing' && (!trail.length || hud.raceTimeSec - trail[trail.length - 1][0] >= 0.25)) trail.push([hud.raceTimeSec, hud.stamina]);
+  while (trail.length && hud.raceTimeSec - trail[0][0] > 3) trail.shift();
+  const breathMove = trail.length ? hud.stamina - trail[0][1] : 0;
 
   const inFlow = hud.pace?.revolution ?? false;
   const wasStretch = useRef(false);
@@ -313,7 +323,6 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
     ctl()?.setCameraMode(LIVE_CAMERAS[(i + 1) % LIVE_CAMERAS.length]);
   };
   const me = hud.runners.find((r) => r.isPlayer);
-  const tired = hud.stamina < 25;
   const pace = hud.pace;
   const pulling = (hud.ride?.rein ?? 0) > 0.3;
   const askTempo = (step: TempoStep) => (countdown ? step === 'all' && ctl()?.triggerStartGate() : ctl()?.setTempo(step));
@@ -328,8 +337,8 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
   const gauge = settings.tempoControl === 'gauge';
   const tempo = !pace || !racing ? null : gauge && hud.plan ? barText(hud) : buttons && hud.plan ? adviceText(hud) : pulling ? { text: 'Nefes topluyorsun', tone: 'go' } : tempoText(pace, hud.driveReady ?? false, hud.breathShort ?? 0, !hud.ride?.launch);
   const ride = hud.ride;
-  // Which way the breath is going, and how fast.
-  const flowing = pulling ? 'fill' : pace && racing && (pace.stretch || pace.effort > pace.high || hud.isSprinting) ? 'burn' : 'hold';
+  const flowing = !racing ? 'hold' : breathMove >= 1 ? 'fill' : breathMove <= -1 ? 'burn' : 'hold';
+  const level = hud.stamina < 25 ? 'low' : hud.stamina < 50 ? 'mid' : '';
   const strikes = ride?.strikes ?? 0;
   // Through the rider's eyes the hands and the neck belong at the bottom of the picture: the gauges slim down.
   const pov = racing && !cinematic && (hud.cameraMode === 'jockey' || hud.onAir === 'jockey');
@@ -475,14 +484,23 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
           </div>
           {pace && (
             <div className={`lrh-tempo ${tempo?.tone ?? ''} ${buttons || gauge ? 'plain' : ''}`}>
-              <div className={`lrh-breath ${flowing} ${tired ? 'low' : ''}`} role="meter" aria-label="Atın nefesi" aria-valuenow={hud.stamina} aria-valuemin={0} aria-valuemax={100}>
-                <i style={{ width: `${hud.stamina}%` }} />
-                <span>{ride?.burnout ? 'Nefes bitti' : 'Nefes'}{(ride?.windWon ?? 0) >= 0.1 && <u className={ride!.wind > 2 ? 'on' : ''}>+{ride!.windWon.toFixed(1).replace('.', ',')}</u>}</span>
-                <b>{(buttons || gauge) && racing ? `${gauge ? 'Atak' : 'Bastır'}: son ${Math.round((hud.allOutFrom ?? 0) / 10) * 10} m` : hud.stamina}</b>
+              <div className="lrh-breathbox">
+                <div className="lrh-breathhead">
+                  <span className="name">{ride?.burnout ? 'Nefes bitti' : 'Nefes'}</span>
+                  <strong className={level}>%{hud.stamina}</strong>
+                  <span className={`move ${flowing}`}>{flowing === 'burn' ? '▼ harcıyor' : flowing === 'fill' ? '▲ topluyor' : '● korunuyor'}</span>
+                  {(ride?.windWon ?? 0) >= 0.1 && <u className={ride!.wind > 2 ? 'on' : ''}>+{ride!.windWon.toFixed(1).replace('.', ',')}</u>}
+                  {(buttons || gauge) && racing && <b>{gauge ? 'Atak' : 'Bastır'}: son {Math.round((hud.allOutFrom ?? 0) / 10) * 10} m</b>}
+                </div>
+                <div className="lrh-breathbar">
+                  <div className={`lrh-breath ${flowing} ${level}`} role="meter" aria-label="Atın nefesi" aria-valuenow={hud.stamina} aria-valuemin={0} aria-valuemax={100}>
+                    <i style={{ width: `${hud.stamina}%` }} />
+                  </div>
+                  {(buttons || gauge) && racing && hud.breathDue !== undefined && (
+                    <em className={`lrh-due ${hud.stamina < hud.breathDue - 5 ? 'behind' : ''}`} style={{ left: `${hud.breathDue}%` }} title="İyi sürüşte nefesin burada olmalı" />
+                  )}
+                </div>
               </div>
-              {(buttons || gauge) && racing && hud.breathDue !== undefined && (
-                <em className={`lrh-due ${hud.stamina < hud.breathDue - 5 ? 'behind' : ''}`} style={{ left: `${hud.breathDue}%` }} title="İyi sürüşte nefesin burada olmalı" />
-              )}
               <p>{tempo?.text ?? (buttons || gauge ? (countdown ? 'Kapı açılınca Çık!' : '\u00a0') : 'Tempoyu yeşilde tut')}</p>
               {!buttons && !gauge && <div className="lrh-track">
                 {pace.stretch ? <span className="zone all" /> : <span className="zone" style={{ left: `${pace.low}%`, width: `${pace.high - pace.low}%` }}><i style={{ width: `${pace.flow * 100}%` }} /></span>}
@@ -499,6 +517,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
           <span>{hud.rank === 1 ? 'Kazandın!' : hud.rank <= 3 ? 'Kürsüdesin!' : 'Koşu tamamlandı'}</span>
           <small>{me?.name} · {formatRaceTime(hud.raceTimeSec)}</small>
           <button type="button" onClick={onOpenResults}>Sonuçları gör</button>
+          {onReplayLast && <button type="button" className="again" onClick={onReplayLast}>Son 500 metreyi tekrar izle</button>}
         </div>
       )}
     </div>

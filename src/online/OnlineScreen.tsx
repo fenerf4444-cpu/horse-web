@@ -564,7 +564,7 @@ const newsLine = ({ kind, before }: News, name: string, own: boolean) => {
 };
 
 /** The official order of the race that has just been run, filled in while the last horses come home. */
-export const OnlineResult: React.FC<{ onReplay: () => void; onRoom: () => void; onMenu: () => void; /** The picture from the finish. */ photo?: string | null; onVideo?: () => void; /** Off to a friends' room. */ onMeet: (code: string) => void }> = ({ onReplay, onRoom, onMenu, photo, onVideo, onMeet }) => {
+export const OnlineResult: React.FC<{ onReplay: (scope?: 'finish' | 'last500') => void; onRoom: () => void; onMenu: () => void; /** The picture from the finish. */ photo?: string | null; onVideo?: () => void; /** Off to a friends' room. */ onMeet: (code: string) => void }> = ({ onReplay, onRoom, onMenu, photo, onVideo, onMeet }) => {
   const [card, setCard] = useState<CardContent | null>(null);
   const { race, room, trouble, lost, again } = useSyncExternalStore(online.subscribe, online.snapshot);
   const people = useSyncExternalStore(hall.subscribe, hall.snapshot);
@@ -629,7 +629,8 @@ export const OnlineResult: React.FC<{ onReplay: () => void; onRoom: () => void; 
         {order && room?.open && riders > 1 && !again && <button type="button" className="ol-go clay-btn-emerald clay-press" disabled={asked} onClick={() => { setAsked(true); online.again(); }}><RotateCcw size={20} /> {asked ? 'Oda açılıyor' : 'Bu ekiple tekrar yarış'}</button>}
         <button type="button" className="ol-go clay-btn-amber clay-press" onClick={onRoom}>{room && !room.open ? 'Odaya dön' : 'Yeni yarışa katıl'}</button>
         <div>
-          <button type="button" className="clay-btn-sky clay-press" onClick={onReplay}>Tekrarı izle</button>
+          <button type="button" className="clay-btn-sky clay-press" onClick={() => onReplay('finish')}>Tekrarı izle</button>
+          <button type="button" className="clay-btn-sky clay-press" onClick={() => onReplay('last500')}>Son 500 m</button>
           <button type="button" className="clay-btn-cream clay-press" onClick={onMenu}>Ana menü</button>
         </div>
       </div>

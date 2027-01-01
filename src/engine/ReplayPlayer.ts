@@ -1,8 +1,8 @@
 import { ReplayFrame } from '../types/game';
 import { RaceView } from './RaceView';
 
-/** `clip` is the last 400 metres, `cut` the stretch the viewer picked; both are for filming. `line` is the television replay of the last 100. */
-export type ReplayScope = 'finish' | 'full' | 'clip' | 'cut' | 'line';
+/** `last500` is the last 500 metres, offered when the race is over; `clip` is the last 400 metres, `cut` the stretch the viewer picked; both are for filming. `line` is the television replay of the last 100. */
+export type ReplayScope = 'finish' | 'last500' | 'full' | 'clip' | 'cut' | 'line';
 /** A stretch of the full tape, both ends from 0 to 1. */
 export interface ReplayCut {
   from: number;
@@ -10,6 +10,7 @@ export interface ReplayCut {
 }
 const CLIP_METERS = 400;
 const LINE_METERS = 100;
+const LAST_METERS = 500;
 /** A horse is measured at the withers; its nose is there this much earlier. */
 const NOSE_METERS = 2.12;
 
@@ -46,7 +47,7 @@ export class ReplayPlayer {
   start(scope: ReplayScope, cut?: ReplayCut) {
     this.scope = scope;
     const f = this.frames;
-    const bend = f.findIndex((x) => x.leaderRemainingMeters <= (scope === 'clip' ? CLIP_METERS : scope === 'line' ? LINE_METERS : this.lastBend));
+    const bend = f.findIndex((x) => x.leaderRemainingMeters <= (scope === 'clip' ? CLIP_METERS : scope === 'line' ? LINE_METERS : scope === 'last500' ? LAST_METERS : this.lastBend));
     this.from = scope === 'full' || scope === 'cut' ? 0 : Math.max(0, bend);
     const last = f.length - 1;
     let home = f.findIndex((x) => x.leaderRemainingMeters <= 0);
