@@ -48,6 +48,8 @@ export interface RaceEnvironment {
   /** Seconds since the last lightning; the thunder follows it. */
   lastBolt: () => number;
   setTitle: (title: string) => void;
+  /** Gets the stands on their feet before the race, 0..1; 0 leaves the crowd to the race again. */
+  rouse: (much: number) => void;
   /** Swings the tail doors of a starting stall, 0 shut to 1 open. */
   openTail: (stall: number, open: number) => void;
   /** Puts a fresh picture of the leader on the big screen. */
@@ -221,6 +223,7 @@ export function buildRaceEnvironment(params: {
   let boardTimer = 0;
   let title = hippo.name.toLocaleUpperCase('tr-TR');
   let excitement = 0.15;
+  let roused = 0;
   let falling = mood.rain;
   let bolt = -9;
   let nextBolt = 3 + Math.random() * 5;
@@ -270,7 +273,8 @@ export function buildRaceEnvironment(params: {
       hemi.color.copy(mood.sprite.value);
       hemi.intensity = mood.skyFill;
     } else hemi.color.copy(mood.fog);
-    ground.uniforms.uMotion.value.set(effects.travel.x, effects.travel.z).multiplyScalar(0.0022);
+    // A short shutter: only enough drag to keep the grain from flickering, never a smear
+    ground.uniforms.uMotion.value.set(effects.travel.x, effects.travel.z).multiplyScalar(0.0009);
 
     // Shadow frustum follows the field in whole texels so edges never shimmer.
     const a = Math.round(focus.dot(lightRight) / texel) * texel;
@@ -306,7 +310,7 @@ export function buildRaceEnvironment(params: {
     }
 
     // Crowd gets on its feet as the field turns for home.
-    const wanted = !gateOpened ? 0.18 : remaining > 700 ? 0.2 : remaining > 0 ? 0.3 + 0.7 * (1 - remaining / 700) : 0.95;
+    const wanted = !gateOpened ? Math.max(0.18, roused) : remaining > 700 ? 0.2 : remaining > 0 ? 0.3 + 0.7 * (1 - remaining / 700) : 0.95;
     excitement += (wanted - excitement) * Math.min(1, dt * 1.5);
     crowd.setExcitement(excitement);
     flair.setExcitement(excitement);
@@ -361,6 +365,11 @@ export function buildRaceEnvironment(params: {
     muzzles: effects.muzzles,
     hoofSink: surface === 'dirt' ? 0.015 : surface === 'turf' ? 0.009 + atm.wetness * 0.007 : 0.003,
     openTail: gate.openTail,
+    rouse: (much) => {
+      roused = much;
+      // They were at it before the picture came on
+      excitement = Math.max(excitement, much);
+    },
     setTitle: (t) => (title = t.toLocaleUpperCase('tr-TR')),
     broadcast: (h, viewer) => {
       const at = video.group.position;

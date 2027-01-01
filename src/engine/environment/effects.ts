@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { HorseSimState, SurfaceType } from '../../types/game';
 import { Atmosphere, sunDirection } from './atmosphere';
 
@@ -78,9 +79,9 @@ export class TrackEffects {
     quad.setAttribute('iPos', this.puffPos);
     quad.setAttribute('iDat', this.puffDat);
     quad.instanceCount = puffCount;
-    this.dry.set(surface === 'dirt' ? '#c2a27c' : surface === 'turf' ? '#d9dcd2' : '#8d8478');
-    this.soaked.set(surface === 'dirt' ? '#a59683' : surface === 'turf' ? '#d9dcd2' : '#a3a09b');
-    const dust = surface === 'dirt' ? '#c2a27c' : surface === 'turf' ? '#d9dcd2' : '#8d8478';
+    this.dry.set(surface === 'dirt' ? '#bda98e' : surface === 'turf' ? '#d9dcd2' : '#8d8478');
+    this.soaked.set(surface === 'dirt' ? '#a09484' : surface === 'turf' ? '#d9dcd2' : '#a3a09b');
+    const dust = surface === 'dirt' ? '#bda98e' : surface === 'turf' ? '#d9dcd2' : '#8d8478';
     this.puffMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -134,12 +135,17 @@ export class TrackEffects {
 
     const clodCount = Math.round(760 * detail);
     this.clods = Array.from({ length: clodCount }, blank);
-    const clodGeo = new THREE.IcosahedronGeometry(1, detail > 0.5 ? 2 : 1);
+    // Corners shared by all faces: a crumbling lump is rounded, not cut like a stone
+    const ball = new THREE.IcosahedronGeometry(1, detail > 0.5 ? 3 : 2);
+    ball.deleteAttribute('uv');
+    ball.deleteAttribute('normal');
+    const clodGeo = mergeVertices(ball, 1e-3);
+    ball.dispose();
     const cp = clodGeo.getAttribute('position');
     for (let i = 0; i < cp.count; i++) {
       const [x, y, z] = [cp.getX(i), cp.getY(i), cp.getZ(i)];
       // A torn-off lump: broken lobes, and crumbs along every edge
-      const k = 0.72 + 0.3 * Math.abs(Math.sin(x * 3.1 + y * 2.3 + 1)) + 0.2 * Math.sin(y * 5.7 + z * 4.1) + 0.16 * Math.sin(x * 11 + z * 13) * Math.sin(y * 12);
+      const k = 0.72 + 0.24 * Math.abs(Math.sin(x * 3.1 + y * 2.3 + 1)) + 0.2 * Math.sin(y * 5.7 + z * 4.1) + 0.07 * Math.sin(x * 9 + z * 7) * Math.sin(y * 8 + x * 4);
       cp.setXYZ(i, cp.getX(i) * k, cp.getY(i) * k * 0.7, cp.getZ(i) * k);
     }
     clodGeo.computeVertexNormals();
@@ -147,11 +153,25 @@ export class TrackEffects {
     clodMat.onBeforeCompile = (shader) => {
       shader.uniforms.uNear = this.clodNear;
       // A clod flying past the lens would fill the picture; let it vanish first.
-      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uNear;').replace(
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uNear; varying vec3 vLump;').replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+        vLump = position * 1.7 + instanceMatrix[3].w;
         transformed *= smoothstep(uNear.x, uNear.y, distance((modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz, cameraPosition));`
       );
+      // Grains on the lump: each catches the light its own way, and the hollows between the lobes stay damp and dark
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          /* glsl */ `#include <common>
+          varying vec3 vLump;
+          float lumpHash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+          float lump(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(mix(lumpHash(i), lumpHash(i + vec3(1, 0, 0)), f.x), mix(lumpHash(i + vec3(0, 1, 0)), lumpHash(i + vec3(1, 1, 0)), f.x), f.y),
+              mix(mix(lumpHash(i + vec3(0, 0, 1)), lumpHash(i + vec3(1, 0, 1)), f.x), mix(lumpHash(i + vec3(0, 1, 1)), lumpHash(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`
+        )
+        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat coarse = lump(vLump * 2.6), fine = lump(vLump * 11.0);\ndiffuseColor.rgb *= (0.42 + 0.75 * coarse) * (0.62 + 0.76 * fine);')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + 0.9 * (vec3(lump(vLump * 11.0 + 5.0), lump(vLump * 11.0 + 23.0), lump(vLump * 11.0 + 41.0)) - 0.5) + 0.8 * (vec3(lump(vLump * 4.0 + 9.0), lump(vLump * 4.0 + 31.0), lump(vLump * 4.0 + 57.0)) - 0.5));');
     };
     this.clodMesh = new THREE.InstancedMesh(
       clodGeo,
@@ -353,7 +373,7 @@ export class TrackEffects {
       c.set('#8b959b').multiplyScalar(0.45 + Math.random() * 0.4);
       this.clods[this.clodCursor].size *= 0.45;
     } else {
-      c.set(this.surface === 'turf' ? (Math.random() < 0.35 ? '#4c5a26' : '#43381f') : this.surface === 'dirt' ? '#7d5f42' : '#3a332c');
+      c.set(this.surface === 'turf' ? (Math.random() < 0.35 ? '#4c5a26' : '#43381f') : this.surface === 'dirt' ? '#66584a' : '#3a332c');
       c.multiplyScalar((0.8 + Math.random() * 0.45) * (1 - 0.42 * Math.min(1, wetness)));
     }
     this.clodMesh.setColorAt(this.clodCursor, c);

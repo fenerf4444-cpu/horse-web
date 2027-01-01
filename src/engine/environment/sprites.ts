@@ -264,7 +264,7 @@ export function createCrowd(params: {
     const a = s.standing ? calm[Math.floor(rnd() * calm.length)] : sit[Math.floor(rnd() * sit.length)];
     dat.push(a, stand[Math.floor(rnd() * stand.length)], rnd(), s.shade);
     // Race-day clothes: mostly dark coats, a shirt here and there
-    c.set(palette[Math.floor(rnd() * palette.length)]).lerp(_grey.setScalar((c.r + c.g + c.b) / 3), 0.35).multiplyScalar(0.45 + 0.45 * rnd());
+    c.set(palette[Math.floor(rnd() * palette.length)]).lerp(_grey.setScalar((c.r + c.g + c.b) / 3), 0.18).multiplyScalar(0.45 + 0.5 * rnd());
     shirt.push(c.r, c.g, c.b);
     c.set(lowers[Math.floor(rnd() * lowers.length)]);
     pants.push(c.r, c.g, c.b);
@@ -297,7 +297,8 @@ export function createCrowd(params: {
         float up = step(iDat.z, uMood * 1.15 - 0.12);
         float own = fract(iDat.z * 71.3);
         // Some throw their arms up for a moment and take them down again
-        float cheer = step(0.62, sin(uTime * (0.55 + own * 0.8) + iDat.z * 40.0)) * step(0.5, uMood) * step(own, 0.65);
+        float wild = smoothstep(0.7, 0.92, uMood);
+        float cheer = step(mix(0.62, -0.1, wild), sin(uTime * (0.55 + own * 0.8) + iDat.z * 40.0)) * step(0.5, uMood) * step(own, 0.65 + 0.25 * wild);
         float alt = mix(iDat.y, 16.0 + floor(fract(iDat.z * 13.7) * 16.0), cheer);
         float cell = floor(mix(iDat.x, alt, up) + 0.5);
         float hop = up * cheer * uMood * 0.09 * abs(sin(uTime * (4.2 + iDat.z * 2.0) + iDat.z * 31.0));
@@ -325,7 +326,7 @@ export function createCrowd(params: {
         vec3 m = t.rgb / max(t.a, 0.5);
         vec3 c = m.r * vShirt + m.g * vPants + m.b * vSkin + vec3(0.012);
         // Under the roof a full stand reads as one dusky mass with a few bright coats in it, not as confetti
-        c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.62) * mix(0.72, 1.0, smoothstep(0.15, 0.6, fract(vUv.y * 4.0)));
+        c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.78) * mix(0.72, 1.0, smoothstep(0.15, 0.6, fract(vUv.y * 4.0)));
         gl_FragColor = vec4(c * uLight * vShade * vShade * 1.02, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -367,21 +368,23 @@ export function createGrass(params: {
 }): THREE.Mesh {
   const { track, atmosphere } = params;
   const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 64;
+  canvas.width = 256;
+  canvas.height = 128;
   const ctx = canvas.getContext('2d');
   const rnd = seededRandom(5);
   if (ctx) {
-    for (let i = 0; i < 30; i++) {
-      const x = 8 + rnd() * 112;
-      const h = 24 + rnd() * 36;
-      const lean = (rnd() - 0.5) * 26;
-      const v = Math.floor(140 + rnd() * 115);
-      ctx.fillStyle = `rgb(${v},${v},${v})`;
+    // A bunch, not a hedge: tall and close in the middle, leaning out and thinning towards the sides. Red how light, blue how dry a blade is
+    for (let i = 0; i < 74; i++) {
+      const off = (rnd() + rnd() + rnd()) / 1.5 - 1;
+      const x = 128 + off * 92;
+      const h = (40 + rnd() * 82) * (1 - 0.62 * Math.abs(off));
+      const lean = off * 34 + (rnd() - 0.5) * 40;
+      const w = 1.5 + rnd() * 1.5;
+      ctx.fillStyle = `rgb(${Math.floor(60 + rnd() * 195)},0,${rnd() < 0.13 ? 255 : 0})`;
       ctx.beginPath();
-      ctx.moveTo(x - 2, 64);
-      ctx.quadraticCurveTo(x - 1, 64 - h * 0.6, x + lean, 64 - h);
-      ctx.quadraticCurveTo(x + 2, 64 - h * 0.55, x + 2.4, 64);
+      ctx.moveTo(x - w, 128);
+      ctx.quadraticCurveTo(x - w * 0.7 + lean * 0.15, 128 - h * 0.6, x + lean, 128 - h);
+      ctx.quadraticCurveTo(x + w * 0.7 + lean * 0.15, 128 - h * 0.55, x + w, 128);
       ctx.fill();
     }
   }
@@ -404,6 +407,8 @@ export function createGrass(params: {
         uSnow: { value: atmosphere.snow ? 1 : 0 },
         tLateral: { value: null },
         uReach: { value: lateral.reach },
+        // Under the floodlights the grass is lit far brighter than the sky above it
+        uLamp: { value: atmosphere.night ? 4.2 : 1.45 },
         uHalfW: { value: halfW },
         uApron: { value: new THREE.Vector2(params.apron[0], params.apron[1]).subScalar(track.straightLength / 2) },
       },
@@ -426,8 +431,8 @@ export function createGrass(params: {
         float d = distance(p, cameraPosition.xz);
         keep *= 1.0 - smoothstep(R * 1.2, R * 1.75, d);
         float edge = exp(-pow((abs(lat) - uHalfW - 0.9) / 1.1, 2.0));
-        float clump = 0.55 + 0.75 * fract(sin(dot(floor(p * 0.6), vec2(12.9898, 78.233))) * 43758.5453);
-        float h = (0.13 + 0.17 * edge) * clump * (0.6 + 0.7 * iRnd.z) * step(0.05, keep) * keep;
+        float clump = 0.72 + 0.20 * sin(p.x * 1.3 + 2.0 * sin(p.y * 0.7)) + 0.16 * sin(p.y * 2.1 + p.x * 0.4);
+        float h = (0.10 + 0.15 * edge) * clump * (0.6 + 0.7 * iRnd.z) * step(0.05, keep) * keep;
         float a = iRnd.w * 3.14159;
         vec3 side = vec3(cos(a), 0.0, sin(a));
         float bend = sin(uTime * 2.4 + p.x * 0.7 + p.y * 0.9) * 0.05 * uWind * uv.y;
@@ -440,14 +445,14 @@ export function createGrass(params: {
     fragmentShader: /* glsl */ `
       #include <common>
       #include <fog_pars_fragment>
-      uniform sampler2D tMap; uniform vec3 uLight; uniform float uSnow; varying vec2 vUv; varying float vV;
+      uniform sampler2D tMap; uniform vec3 uLight; uniform float uSnow, uLamp; varying vec2 vUv; varying float vV;
       void main() {
         vec4 t = texture2D(tMap, vUv);
         if (t.a < 0.4) discard;
-        vec3 c = mix(vec3(0.075, 0.165, 0.03), vec3(0.17, 0.235, 0.06), vV) * (0.5 + 0.95 * vUv.y) * (0.6 + t.r * 0.6);
-        if (vV > 0.93) c = vec3(0.34, 0.30, 0.15) * (0.5 + 0.6 * vUv.y);
+        vec3 c = mix(vec3(0.052, 0.112, 0.024), vec3(0.112, 0.160, 0.046), vV) * (0.34 + 1.05 * vUv.y) * (0.55 + t.r * 0.75);
+        c = mix(c, vec3(0.20, 0.17, 0.085) * (0.45 + 0.7 * vUv.y), t.b * 0.8);
         c = mix(c, vec3(0.62, 0.67, 0.74), uSnow * smoothstep(0.25, 0.8, vUv.y) * 0.85);
-        gl_FragColor = vec4(c * uLight * 1.45, 1.0);
+        gl_FragColor = vec4(c * uLight * uLamp, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
