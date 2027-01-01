@@ -28,7 +28,7 @@ BONE = {b['n']: i for i, b in enumerate(head['bones'])}
 ZC = .146
 # Height: front, back (x) and half the width (z) the limb should have there
 FORE = np.array([(.13, 0, 0, 1.06), (.20, .480, .386, .0385), (.26, .474, .392, .030), (.35, .472, .391, .0285), (.44, .473, .391, .031), (.50, .486, .382, .046),
-                 (.56, .492, .378, .050), (.62, .487, .382, .049), (.68, .492, .366, .051), (.74, .504, .342, .060), (.80, .517, .318, .072), (.86, .526, .302, .081)])
+                 (.56, .492, .378, .050), (.62, .489, .381, .050), (.68, .500, .362, .056), (.74, .518, .333, .068), (.80, .536, .306, .081), (.86, .550, .290, .090), (.92, .562, .284, .094)])
 HIND = np.array([(.13, 0, 0, 1.06), (.20, -.612, -.706, .0385), (.26, -.618, -.699, .030), (.35, -.617, -.700, .0285), (.44, -.614, -.702, .031), (.50, -.606, -.709, .041),
                  (.56, -.590, -.722, .049), (.62, -.580, -.735, .051), (.68, -.520, -.706, .056), (.74, -.452, -.686, .067), (.80, -.392, -.680, .077), (.86, -.335, -.700, .087), (.91, -.290, -.724, .094), (.96, -.262, -.738, .105)])
 
@@ -60,15 +60,27 @@ def field(P, leg):
     x, y, z = P.T; Q = P.copy()
     for hind in (0, 1):
         on = (x < 0) if hind else (x > 0)
-        top = .96 if hind else .86; u = np.clip(y, .20, top)
+        top = .96 if hind else .92; u = np.clip(y, .20, top)
         f0, b0, h0 = [c[1](u) for c in LIMB[hind]]; f1, b1, h1 = [c[0](u) for c in LIMB[hind]]
-        fade = ss(.10, .19, y) * (ss(1.07, .90, y) if hind else ss(.99, .82, y)) * on * leg
+        fade = ss(.10, .19, y) * (ss(1.07, .90, y) if hind else ss(1.04, .87, y) * ss(.68, .57, x)) * on * leg
         m0, m1 = (f0 + b0) / 2, (f1 + b1) / 2
         nx = m1 + (x - m0) * (f1 - b1) / np.maximum(f0 - b0, .02)
         Q[:, 0] += (nx - x) * fade
         s = np.sign(z); c = np.abs(z) - ZC
         Q[:, 2] += s * c * (np.clip(h1 / np.maximum(h0, .015), .9, 1.7) - 1) * fade * (1 if not hind else ss(1.05, .9, y))
     return Q
+
+# Muscles that root the foreleg in the breast: centre (x, y, |z|), reach along each axis, swelling in metres
+MUSCLE = [((.585, .945, .100), (.120, .100, .080), .017),   # descending pectoral, the full breast above the forearm
+          ((.520, .865, .165), (.070, .100, .050), .016),   # extensor of the knee, the round front of the forearm
+          ((.545, 1.030, .190), (.110, .110, .080), .010),  # brachialis, upper arm into forearm
+          ((.330, .985, .190), (.085, .080, .060), .016),   # triceps down to the point of the elbow
+          ((.440, .840, .085), (.080, .090, .040), .010)]   # inner forearm, where the pectorals end
+def swell(P, N):
+    d = np.zeros(len(P))
+    for c, r, h in MUSCLE:
+        d += h * np.exp(-(((np.c_[P[:, :2], np.abs(P[:, 2])] - c) / r) ** 2).sum(1))
+    return P + N * d[:, None]
 
 def weld(P):
     key = np.unique(np.round(P, 4), axis=0, return_inverse=True)[1].ravel(); return key, key.max() + 1
@@ -89,8 +101,14 @@ def normals(P, F, key_from):
 
 NAMES = [b + s for b in ('hum', 'rad', 'fcan', 'fpas', 'fhoof', 'fem', 'tib', 'hcan', 'hpas', 'hhoof') for s in 'LR']
 out = bytearray(raw[base:])
-for name in ('body0', 'body1', 'body2', 'wraps'):
+for name in ('body0', 'body1', 'body2', 'wraps', 'leather'):
     m = head['meshes'][name]; P, F, n, J, W = get(name)
+    if name == 'leather':
+        # The breast girth goes out with the muscle below it
+        part = np.frombuffer(raw, 'u1', m['n'] * 4, base + m['col']).reshape(-1, 4)[:, 0]; on = part == 2
+        w = np.exp(-((P[on][:, None] - P0[None]) ** 2).sum(2) / (2 * .05 ** 2)); push = w @ MOVE / w.sum(1, keepdims=True)
+        Q = P.copy(); Q[on] += (push * [1.15, 0, 1.15] + .003 * np.sign(push) * [1, 0, 1]) * ss(.22, .36, P[on][:, :1])
+        out[m['pos']:m['pos'] + m['n'] * 6] = np.round(Q / S).astype('<i2').tobytes(); continue
     # Belly and breast between the legs stay out of it
     leg = ss(.15, .75, share(J, W, NAMES)) if name != 'wraps' else np.ones(len(P))
     leg = np.maximum(leg, ss(.84, .80, P[:, 1]))
@@ -101,6 +119,12 @@ for name in ('body0', 'body1', 'body2', 'wraps'):
         # The lower edge of the buttock fades into the back of the gaskin
         ledge = np.exp(-((y - .90) / .065) ** 2) * ss(-.52, -.60, x) * leg
         Q = relax(Q, F, ledge, {'body0': 22, 'body1': 5, 'body2': 1}[name], (.5,))
+        up = normals(Q, F, P); up *= np.sign((up * n[:, :3]).sum())
+        if name != 'body2': Q = swell(Q, up)
+        # One breast: what was added and what was there run into each other
+        breast = ss(.26, .36, x) * ss(.80, .88, y) * ss(1.20, 1.06, y)
+        Q = relax(Q, F, breast, {'body0': 10, 'body1': 2, 'body2': 0}[name], (.5,)); Q = relax(Q, F, breast, {'body0': 25, 'body1': 6, 'body2': 0}[name])
+        if name == 'body0': MOVE = Q - P
     else:
         # The bandage lies on the new tendon with a little air, or the skin cuts through it
         Q = Q + normals(Q, F, P) * np.sign((normals(Q, F, P) * n[:, :3]).sum()) * .0055
