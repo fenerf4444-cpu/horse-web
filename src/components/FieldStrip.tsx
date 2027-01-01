@@ -15,7 +15,7 @@ export const FieldStrip: React.FC<{ runners: HudSnapshot['runners']; distance: n
       {[...runners].sort((a, b) => Number(a.isPlayer) - Number(b.isPlayer) || b.lane - a.lane).map((r) => (
         <span
           key={r.id} className={`${r.isPlayer ? 'me' : ''} ${rivalId === r.id ? 'dare' : ''}`}
-          style={{ left: `calc((100% - 46px) * ${1 - behind(r) / span})`, bottom: `${3 + Math.min(9, Math.max(0, r.lane) * 1.4)}px`, animationDelay: `${-(r.number % 7) * 0.06}s` }}
+          style={{ left: `calc((100% - 46px) * ${1 - behind(r) / span})`, bottom: `${2 + Math.min(6, Math.max(0, r.lane))}px`, animationDelay: `${-(r.number % 7) * 0.06}s` }}
         >
           <svg viewBox="0 0 46 34" aria-hidden="true">
             <g className="legs a" stroke={r.coat} strokeWidth="2.4" fill="none" strokeLinecap="round"><path d="M15 23 L8 27 L3 31 M18 24 L15 29 L11 33 M29 24 L34 29 L40 30 M32 23 L38 25 L43 28" /></g>

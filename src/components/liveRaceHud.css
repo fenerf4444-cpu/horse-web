@@ -31,8 +31,8 @@
 .lrh-icon svg { animation: lrh-swap 0.25s cubic-bezier(0.2, 1.4, 0.4, 1); } @keyframes lrh-swap { from { transform: scale(0.4) rotate(-40deg); opacity: 0; } }
 
 /* Running order: a thin upright strip, the leader on top */
-.lrh-strip { position: absolute; right: calc(var(--right) + 6px); top: calc(var(--top) + 58px); width: 92px; height: min(36%, 290px); margin: 0; padding: 0; list-style: none; border-radius: 10px; background: rgba(9, 20, 33, 0.42); box-shadow: 0 0 0 4px rgba(9, 20, 33, 0.42); transition: opacity 0.2s; container-type: size; }
-.lrh-strip li { position: absolute; left: 0; right: 0; box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 2px 0 5px; border-left: 4px solid; border-radius: 3px; color: #fff; font: 700 clamp(11px, 6cqh, 14px)/1 var(--font-display); text-shadow: 0 1px 2px #000; transition: top 0.35s linear; }
+.lrh-strip { position: absolute; right: calc(var(--right) + 6px); top: calc(var(--top) + 58px); width: 68px; height: min(30%, 236px); margin: 0; padding: 0; list-style: none; border-radius: 10px; background: rgba(9, 20, 33, 0.42); box-shadow: 0 0 0 4px rgba(9, 20, 33, 0.42); transition: opacity 0.2s; container-type: size; }
+.lrh-strip li { position: absolute; left: 0; right: 0; box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 2px 0 4px; border-left: 3px solid; border-radius: 3px; color: #fff; font: 700 clamp(10px, 5.6cqh, 12.5px)/1 var(--font-display); text-shadow: 0 1px 2px #000; transition: top 0.35s linear; }
 .lrh-strip b { flex: 1; min-width: 0; font-weight: inherit; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lrh-strip small { font-size: 0.78em; opacity: 0.8; font-variant-numeric: tabular-nums; }
 .lrh-strip li.me { background: var(--gold); color: #14181d; font-weight: 800; text-shadow: none; }
@@ -270,7 +270,7 @@
 
 .lrh-field { display: none; position: absolute; left: 0; right: 0; top: 0; height: calc(58px + env(safe-area-inset-top, 0px)); overflow: hidden; pointer-events: none; transition: opacity 0.2s; background: linear-gradient(#2f6b3a, #3f8a47); border-bottom: 2px solid #fff; box-sizing: border-box; }
 .lrh-field::before { content: ''; position: absolute; left: 0; right: 0; bottom: 12px; border-top: 2px solid rgba(255, 255, 255, 0.55); }
-.lrh-field span { position: absolute; width: 46px; height: 50px; transition: left 0.1s linear; }
+.lrh-field span { position: absolute; width: 46px; height: 47px; transition: left 0.1s linear; }
 .lrh-field svg { position: absolute; left: 0; bottom: 0; width: 46px; height: 34px; overflow: visible; }
 .lrh-field b { position: absolute; left: 14px; top: 0; min-width: 17px; height: 15px; box-sizing: border-box; border: 2px solid; border-radius: 8px; background: rgba(9, 20, 33, 0.85); color: #fff; font: 800 10px/11px var(--font-display); text-align: center; }
 .lrh-field .me b { background: var(--gold); border-color: var(--gold); color: #14181d; }
@@ -349,3 +349,20 @@
   .lrh-breathbox { padding: 4px 9px 6px; margin: 0; } .lrh-breathhead { margin-bottom: 3px; gap: 6px; } .lrh-breathhead strong { font-size: 19px; } .lrh-breathhead b { display: none; }
   .lrh .lrh-breath, .lrh .lrh-tempo.plain .lrh-breath { height: 16px; } .lrh .lrh-breathbar .lrh-due { height: 24px; }
 }
+
+/* The speed stands with the metres to go, up in the map, and leaves the picture under the thumbs free */
+.lrh-remain { align-content: center; gap: 1px; line-height: 1; }
+.lrh-remain .lrh-kmh { font-size: 11px; font-weight: 700; line-height: 1; opacity: 0.95; transform-origin: 50% 0; white-space: nowrap; } .lrh-remain .lrh-kmh b { font-size: 15px; } .lrh-remain .lrh-kmh.up { transform: scale(1.1); } .lrh-remain .lrh-kmh.up::after { display: none; }
+@media (min-width: 900px) and (min-height: 521px) { .lrh-remain .lrh-kmh { font-size: 14px; } .lrh-remain .lrh-kmh b { font-size: 19px; } }
+/* The breath in one slim line: what is left, and the bar. Its colour says whether it comes or goes */
+.lrh-breathbox { display: flex; align-items: center; gap: 8px; padding: 4px 9px; margin-bottom: 0; border-radius: 10px; background: rgba(9, 20, 33, 0.6); }
+.lrh-breathhead { margin: 0; gap: 5px; flex: none; } .lrh-breathhead .name { font-size: 11px; } .lrh-breathhead strong { font-size: 17px; min-width: 2.1em; } .lrh-breathhead .move { font-size: 11px; width: 10px; }
+.lrh-breathbar { flex: 1; min-width: 0; }
+.lrh .lrh-breath, .lrh .lrh-tempo.plain .lrh-breath { height: 12px; border-radius: 6px; } .lrh .lrh-breathbar .lrh-due { bottom: -3px; height: 18px; width: 3px; }
+.lrh .lrh-tempo.plain p { font-size: 15px; }
+/* The plan: one short line, still a full thumb high to touch */
+.lrh-plan { min-height: 34px; display: flex; align-items: baseline; gap: 6px; padding: 7px 10px 9px; border-radius: 10px; background: rgba(9, 20, 33, 0.48); overflow: visible; white-space: nowrap; } .lrh-plan b { display: inline; font-size: 14px; } .lrh-plan span { font-size: 12px; }
+.lrh-plan::before { content: ''; position: absolute; inset: -6px 0; } .lrh-plan::after { left: 8px; width: calc(100% - 16px); bottom: 3px; height: 3px; border-radius: 2px; }
+/* Until the straight the whip only waits */
+.lrh-pads .lrh-whip.early { transform: scale(0.8); transform-origin: 50% 100%; opacity: 0.55; }
+@media (orientation: landscape) and (max-height: 520px) { .lrh-breathbox { padding: 3px 8px; } .lrh .lrh-breath, .lrh .lrh-tempo.plain .lrh-breath { height: 10px; } .lrh .lrh-breathbar .lrh-due { height: 16px; } .lrh-breathhead strong { font-size: 15px; } .lrh .lrh-tempo.plain { max-width: 340px; } }

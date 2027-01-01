@@ -378,7 +378,10 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
           <span>/{hud.totalRunners}</span>
         </div>
         <TrackMap outline={hud.minimapOutline} finish={hud.minimapFinish} distance={hud.distanceMeters} runners={hud.runners} rivalId={hud.dare?.kind === 'beat' ? hud.dare.rivalId : undefined}>
-          <b className="lrh-remain">{done ? 'Finiş' : `${hud.remainingMeters} m`}</b>
+          <b className="lrh-remain">
+            {done ? 'Finiş' : `${hud.remainingMeters} m`}
+            {!countdown && <span className={`lrh-kmh ${hud.surging ? 'up' : ''}`}><b>{Math.round(hud.speedKmh)}</b> km/sa</span>}
+          </b>
         </TrackMap>
         <button type="button" className="lrh-icon" onClick={nextCamera} aria-label={`Kamerayı değiştir. Şimdi: ${CAMERA_NAMES[hud.cameraMode] ?? hud.cameraMode}`}><CameraIcon key={hud.cameraMode} size={21} /></button>
         <button type="button" className="lrh-icon" onClick={onPause} aria-label="Duraklat"><Pause size={19} /></button>
@@ -414,10 +417,9 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
             {hud.plan && !pace?.stretch && !done && (
               <button type="button" className="lrh-plan" style={{ '--trust': hud.plan.trust } as React.CSSProperties} aria-label={`Taktik: ${PLANS[hud.plan.id].label}. Değiştirmek için dokun`} onPointerDown={press(() => ctl()?.nextPlan())}>
                 <b>{PLANS[hud.plan.id].label}</b>
-                <span>{hud.plan.places[0]}. ile {hud.plan.places[1]}. arası</span>
+                <span>{hud.plan.places[0]}. - {hud.plan.places[1]}.</span>
               </button>
             )}
-            <div className={`lrh-kmh ${hud.surging ? 'up' : ''}`}><b>{Math.round(hud.speedKmh)}</b> km/sa</div>
             {settings.steerControl === 'drag' ? <div className="lrh-steerhint">Sürükle: sağa sola yön, geri çekince dizgin</div>
               : <div className="lrh-steerhint">{settings.steerControl === 'tilt' ? 'Telefonu eğerek yön ver. ' : ''}Ekranı kaydır: etrafa bak</div>}
             {settings.steerControl === 'buttons' && (
@@ -490,9 +492,7 @@ export const LiveRaceHud: React.FC<LiveRaceHudProps> = ({
                 <div className="lrh-breathhead">
                   <span className="name">{ride?.burnout ? 'Nefes bitti' : 'Nefes'}</span>
                   <strong className={level}>%{hud.stamina}</strong>
-                  <span className={`move ${flowing}`}>{flowing === 'burn' ? '▼ harcıyor' : flowing === 'fill' ? '▲ topluyor' : '● korunuyor'}</span>
-                  {(ride?.windWon ?? 0) >= 0.1 && <u className={ride!.wind > 2 ? 'on' : ''}>+{ride!.windWon.toFixed(1).replace('.', ',')}</u>}
-                  {(buttons || gauge) && racing && <b>{gauge ? 'Atak' : 'Bastır'}: son {Math.round((hud.allOutFrom ?? 0) / 10) * 10} m</b>}
+                  <span className={`move ${flowing}`} aria-label={flowing === 'burn' ? 'harcıyor' : flowing === 'fill' ? 'topluyor' : 'korunuyor'}>{flowing === 'burn' ? '▼' : flowing === 'fill' ? '▲' : ''}</span>
                 </div>
                 <div className="lrh-breathbar">
                   <div className={`lrh-breath ${flowing} ${level}`} role="meter" aria-label="Atın nefesi" aria-valuenow={hud.stamina} aria-valuemin={0} aria-valuemax={100}>

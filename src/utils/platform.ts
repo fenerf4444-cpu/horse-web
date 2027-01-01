@@ -44,11 +44,25 @@ const asDataUrl = (blob: Blob) =>
     r.readAsDataURL(blob);
   });
 
+/** A film is too big to cross over to the phone's side in one go, so it goes a few megabytes at a time. Returns where it lies. */
+async function writeInPieces(blob: Blob, path: string): Promise<string> {
+  // Divisible by three, so that the pieces join up without a seam in base64
+  const PIECE = 3 * 1024 * 1024;
+  const at = { path, directory: Directory.Cache };
+  for (let from = 0; from === 0 || from < blob.size; from += PIECE) {
+    const url = await asDataUrl(blob.slice(from, from + PIECE));
+    const data = url.slice(url.indexOf(',') + 1);
+    if (from === 0) await Filesystem.writeFile({ ...at, data });
+    else await Filesystem.appendFile({ ...at, data });
+  }
+  return (await Filesystem.getUri(at)).uri;
+}
+
 /** Shares a file through the phone, or saves it where the browser cannot share files. */
 export async function shareFile(blob: Blob, fileName: string, title: string, text: string): Promise<'shared' | 'saved' | 'closed'> {
   try {
     if (IS_APP) {
-      await shareFromApp(await asDataUrl(blob), fileName, title, text);
+      await Share.share({ title, text, files: [await writeInPieces(blob, fileName)] });
       return 'shared';
     }
     const file = new File([blob], fileName, { type: blob.type });

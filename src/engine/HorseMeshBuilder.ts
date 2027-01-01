@@ -19,6 +19,7 @@ import type { CharmStyle } from '../types/game';
 import { WALKS, WalkWay, walkLegs } from './walkGait';
 import { turnOut } from './ManeStyles';
 import { createContactMaterial } from './contactShade';
+import { LegBlur } from './LegBlur';
 import { createSaddleView, type SaddleView } from './SaddleView';
 import { createGlovedHands, GlovedHands } from './GlovedHands';
 import type { HorseManner, RiderManner } from './afterRace';
@@ -234,6 +235,7 @@ interface RigState {
   hoofShade: { value: THREE.Vector3[] };
   sprayed: number;
   stumble: number;
+  blur?: LegBlur;
   meshes: { body?: THREE.SkinnedMesh; jockey?: THREE.SkinnedMesh; near: THREE.SkinnedMesh[]; whipL?: THREE.SkinnedMesh; whipR?: THREE.SkinnedMesh };
   lod: number;
   /** The lens is close enough to look at the hands. */
@@ -752,6 +754,11 @@ export function buildHorseRig(
         add('wraps', createWrapMaterial(gear.leg_wraps?.primaryColor ?? '#ecece6', gear.leg_wraps?.accentColor ?? jockey.silkPrimary, u), false)
       );
     }
+    const wrapped = gear.leg_wraps || seed % 3 === 0;
+    state.blur = new LegBlur(t.data.geometries.body1, skeleton, {
+      ...(state.meshes.body.material as THREE.Material).userData.legs, wrap: wrapped ? new THREE.Color(gear.leg_wraps?.primaryColor ?? '#ecece6') : null,
+    });
+    bodyPivot.add(state.blur.mesh);
     for (const [i, side] of (['L', 'R'] as const).entries()) {
       const at = t.data.geometries[`whip${side}`].getAttribute('position');
       const stick = state.sticks[i];
@@ -796,6 +803,7 @@ export function buildHorseRig(
     },
     dispose: () => {
       state.skeleton?.dispose();
+      state.blur?.dispose();
       state.own?.dispose();
       state.view?.dispose();
       materials.forEach((mat) => mat.dispose());
@@ -819,6 +827,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   }
   const t = s.t;
   const ix = t.index;
+  const blurFrom = s.lastT;
   const dt = s.init ? clamp(p.elapsedSec - s.lastT, 0, 0.1) : 1;
   s.lastT = p.elapsedSec;
   const time = p.elapsedSec;
@@ -1367,5 +1376,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   rig.jockeyAnchor.position.y += 0.32;
   rig.horseAnchor.position.copy(s.pos[ix.head]).add(_v.set(0.15, 0.32, 0));
   writeMatrices(s, !rig.jockeyHead.visible);
+  // Through the rider's own eyes his horse's legs are out of sight; far off a streak is thinner than a pixel
+  s.blur?.step(p.elapsedSec - blurFrom, !p.ownEyes && s.lod < 2 && s.speed > 18);
   s.init = true;
 }
