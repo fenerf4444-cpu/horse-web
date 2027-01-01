@@ -1,6 +1,6 @@
 import { WALK_STRIDE_METERS } from './walkGait';
 import { courseDragKmh } from '../data/aptitude';
-import { horsePoints } from './raceRating';
+import { horsePoints, shownRating } from './raceRating';
 import { isDark, isPouring, isRaining } from '../data/weather';
 import { wearing } from '../data/legends';
 import { CAREER_STAGES, HORSES, JOCKEYS } from '../data/roster';
@@ -210,11 +210,20 @@ const TRUST_KMH = 1.5;
 const TRUST_BREATH = 0.16;
 
 /** Most a rival speeds up or waits to stay with the player before the straight, km/h. */
-const PACK_PULL = 1.7;
-/** What a horse finds when another one comes up beside it in the straight, km/h. */
+const PACK_PULL = 0.6;
+const ONLINE_PACK_PULL = 1.7;
+/** Online: what a horse finds when another one comes up beside it in the straight, km/h. */
 const ANSWER_KMH = 1.6;
-/** How hard the nearest chasers go after a player who leads into the straight, km/h. */
+/** Online: how hard the nearest chasers go after a player who leads into the straight, km/h. */
 const CHASE_KMH = 1.3;
+/**
+ * Against the computer a horse runs to its quality: this many km/h from a plain horse to a fine one, and only this share of
+ * the speed that a part in the story or a surprise of the day would hand out. Online keeps its own figures.
+ */
+const QUALITY_KMH = 2.6;
+const ONLINE_QUALITY_KMH = 1.35;
+const PART_SHARE = 0.3;
+const SURPRISE_SHARE = 0.4;
 /** Km/h the riders of the field are worth: next to nothing in the first races, this much from the fifth step of the career on. */
 const FIELD_KMH = 0.42;
 
@@ -254,6 +263,8 @@ export class RaceSimulationEngine {
   private startOrderCaptured = false;
   private rankAtLast400: number | null = null;
   private passedInLast400 = 0;
+  /** Metres before the post at which the player's horse had nothing left. */
+  private emptyAt: number | null = null;
   private prevPlayerRank = 1;
   private lastRankByHorse = new Map<string, number>();
   private lastRankEventByHorse = new Map<string, number>();
@@ -451,7 +462,7 @@ export class RaceSimulationEngine {
   private dayGain(h: HorseSimState): number {
     // Online nobody wins on a horse that got out of bed on the right side
     if (!h.day || this.config.online) return 0;
-    const late = h.day.surprise && this.config.distanceMeters - h.distance < SURPRISE_METERS && h.stamina > 4 ? SURPRISE_KMH : 0;
+    const late = h.day.surprise && this.config.distanceMeters - h.distance < SURPRISE_METERS && h.stamina > 4 ? SURPRISE_KMH * SURPRISE_SHARE : 0;
     return h.isPlayer ? (dayKmh(h.day) + late) * OWN_DAY + (this.config.story?.form ?? 0) : dayKmh(h.day) + late;
   }
 
@@ -460,7 +471,7 @@ export class RaceSimulationEngine {
     const part = this.story.parts.get(h.id);
     if (!part || h.isPlayer || this.phase !== 'racing' || h.stamina < 1) return 0;
     const off = h.distance >= this.currentLeaderDist - 0.05 ? this.currentSecondDist - h.distance : this.currentLeaderDist - h.distance;
-    return partKmh(part, h.distance / this.config.distanceMeters, this.config.distanceMeters - h.distance, this.bendMeters, off, (h.rank - 1) / Math.max(1, this.horses.length - 1));
+    return (this.config.online ? 1 : PART_SHARE) * partKmh(part, h.distance / this.config.distanceMeters, this.config.distanceMeters - h.distance, this.bendMeters, off, (h.rank - 1) / Math.max(1, this.horses.length - 1));
   }
 
   private getTrackConditionWetnessFloor(): number {
@@ -1820,10 +1831,13 @@ export class RaceSimulationEngine {
     if (!h.pace.stretch) {
       const part = this.story.parts.get(h.id);
       if (part && part !== 'shadow' && part !== 'grinder') return 0;
-      if (gap > 3) return Math.min(PACK_PULL, (gap - 3) * 0.09);
-      if (gap < -5) return -Math.min(PACK_PULL, (-gap - 5) * 0.07);
+      const pull = this.config.online ? ONLINE_PACK_PULL : PACK_PULL;
+      if (gap > 3) return Math.min(pull, (gap - 3) * 0.09);
+      if (gap < -5) return -Math.min(pull, (-gap - 5) * 0.07);
       return 0;
     }
+    // No second wind just because the rider is alongside or in front: what is left is the horse's own
+    if (!this.config.online) return 0;
     let a = this.answers.get(h.id);
     if (!a) this.answers.set(h.id, (a = { left: 0, ready: 0 }));
     if (a.left > 0) {
@@ -2098,7 +2112,7 @@ export class RaceSimulationEngine {
     const speedNorm = (stats.speed - 80) / 20; // ~0.15 to 0.9
     const breedCruiseOffset =
       this.config.mode === 'tjk_live' && h.profile.morphology.breed === 'arap' ? -2.9 : 0;
-    let naturalSpeed = 56.2 + breedCruiseOffset + speedNorm * 1.35;
+    let naturalSpeed = 56.2 + breedCruiseOffset + speedNorm * (this.config.online ? ONLINE_QUALITY_KMH : QUALITY_KMH);
 
     const surfaceMatch = h.profile.preferredSurfaces.includes(surface);
     naturalSpeed += surfaceMatch ? 0.35 : -0.35;
@@ -2120,7 +2134,7 @@ export class RaceSimulationEngine {
     // Breath a tired horse keeps to itself is also speed it does not give
     const given = h.isPlayer && !h.pace.stretch ? this.heldBack(h) : 1;
     const asked = (h.pace.effort - 50) * EFFORT_KMH;
-    const rhythmBonus = (asked > 0 ? asked * given : asked) + (h.pace.revolution && !h.pace.stretch ? (h.isPlayer ? 0.55 : 0.9) : 0) + liftKmh(h.ride, this.isFighting(h));
+    const rhythmBonus = (asked > 0 ? asked * given : asked) + (h.pace.revolution && !h.pace.stretch ? (h.isPlayer || !this.config.online ? 0.55 : 0.9) : 0) + liftKmh(h.ride, this.isFighting(h));
 
     // 3. Sprint Bonus + Slipstream Slingshot + Rhythm-Sprint Timing Synergy (scaled by horse sprint ability)
     let sprintBonus = 0;
@@ -2772,7 +2786,9 @@ export class RaceSimulationEngine {
     if (remaining <= 400 && this.rankAtLast400 === null) {
       this.rankAtLast400 = player.rank;
       this.prevPlayerRank = player.rank;
-    } else if (remaining <= 400 && player.rank < this.prevPlayerRank) {
+    }
+    if (this.emptyAt === null && !player.finished && player.stamina < 6 && remaining > 40) this.emptyAt = remaining;
+    if (this.rankAtLast400 !== null && remaining <= 400 && player.rank < this.prevPlayerRank) {
       this.passedInLast400 += this.prevPlayerRank - player.rank;
       this.prevPlayerRank = player.rank;
     }
@@ -2927,6 +2943,23 @@ export class RaceSimulationEngine {
         rhythmHit: this.raceTimeSec - p.rhythm.lastTriggerTime < 0.6 ? p.rhythm.lastQuality : 'none',
       });
     }
+  }
+
+  /** In plain words what the winner had over the player, strongest reason first. Empty for a win. */
+  private whyBeaten(me: HorseSimState, winner: HorseSimState): string[] {
+    if (me === winner) return [];
+    const why: string[] = [];
+    const mine = shownRating(me);
+    const theirs = shownRating(winner);
+    if (theirs > mine) why.push(`${winner.profile.name} bugün senin atından güçlüydü: yarış puanı ${theirs}, seninki ${mine}.`);
+    if (this.emptyAt !== null) why.push(`Atının nefesi finişe ${Math.max(10, Math.round(this.emptyAt / 10) * 10)} m kala bitti. Daha uzun süre Rahat git, Bastır'a daha geç bas.`);
+    else if (me.stamina > 12) why.push(`Nefesinin %${Math.round(me.stamina)} kadarı kullanılmadan kaldı. Bastır'a daha erken basabilirdin.`);
+    if (distanceMisfit(me.profile.preferredDistances, this.config.distanceMeters) !== 0) why.push('Bu mesafe senin atına göre değil.');
+    if (!me.profile.preferredSurfaces.includes(this.config.surface)) why.push('Atın bu zemini sevmiyor.');
+    if (this.playerBoxedSec >= 2) why.push(`Önün ${Math.round(this.playerBoxedSec)} saniye kapalı kaldı. Sıkışınca yana açıl.`);
+    if (winner.day?.surprise) why.push(`${winner.profile.name} bugün beklenmedik derecede formdaydı.`);
+    if (!why.length) why.push(`${winner.profile.name} ile güçleriniz denkti; küçük farkı sürüş belirledi.`);
+    return why.slice(0, 3);
   }
 
   public getPlayerHorse(): HorseSimState {
@@ -3287,6 +3320,7 @@ export class RaceSimulationEngine {
       telemetry: this.telemetry,
       unlockedAchievements,
       passedInLast400: this.passedInLast400,
+      whyBeaten: this.whyBeaten(player, sorted[0]),
       drivingReport: {
         idealTempoRate,
         remainingStamina: Math.round(player.stamina),

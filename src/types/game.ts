@@ -930,6 +930,8 @@ export interface RaceResultSummary {
   telemetry: RaceTelemetryPoint[];
   unlockedAchievements: string[];
   passedInLast400?: number;
+  /** Why somebody else came home first, in sentences; empty for a win. */
+  whyBeaten?: string[];
   drivingReport?: {
     idealTempoRate: number;
     remainingStamina: number;
