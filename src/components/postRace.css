@@ -116,12 +116,21 @@
 .prz-film header button { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border: 0; border-radius: 14px; background: #1f3357; color: #fff; }
 .prz-film-stage { min-height: 0; display: grid; place-items: center; overflow: hidden; }
 .prz-film-stage canvas, .prz-film-stage video { min-height: 0; width: 100%; max-height: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 14px; background: #000; }
+.prz-film-stage.tall canvas, .prz-film-stage.tall video { width: auto; height: 100%; max-width: 100%; aspect-ratio: 9 / 16; }
 .prz-film-stage p { max-width: 30ch; padding: 0 20px; text-align: center; font-size: 18px; }
 .prz-film-stage img { width: 100%; height: 100%; object-fit: contain; }
 .prz-film-stage.zoomed { display: block; overflow: auto; }
 .prz-film-stage.zoomed img { width: auto; max-width: none; height: 100%; min-width: 230%; object-fit: cover; }
 .prz-film footer { display: grid; gap: 10px; padding: 12px 14px max(14px, env(safe-area-inset-bottom)); width: 100%; max-width: 560px; justify-self: center; }
 .prz-film-stage canvas[hidden] { display: none; }
+.prz-shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.prz-shapes button { min-height: 54px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1px 10px; padding: 6px 12px; border: 2px solid transparent; border-radius: 14px; background: #1f3357; color: #fff; text-align: left; }
+.prz-shapes svg { grid-row: 1 / 3; width: 26px; height: 26px; }
+.prz-shapes b { font: 800 17px/1.1 var(--font-sans); align-self: end; }
+.prz-shapes small { font: 600 13px/1.2 var(--font-sans); color: #c9dcf5; align-self: start; }
+.prz-shapes button[aria-checked='true'] { border-color: var(--gold); background: #2a4474; }
+.prz-shapes button[aria-checked='true'] small { color: var(--gold); }
+.prz-film .prz-shapes p { grid-column: 1 / 3; font-size: 14px; line-height: 1.3; color: #c9dcf5; }
 .prz-voice { min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 0; border-radius: 14px; background: #1f3357; color: #fff; font: 700 17px/1 var(--font-sans); }
 .prz-voice span { flex: 1; text-align: left; }
 .prz-voice i { position: relative; width: 50px; height: 28px; border-radius: 14px; background: #4b5f82; transition: background 0.15s; }

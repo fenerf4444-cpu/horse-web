@@ -1059,11 +1059,11 @@ function Game() {
 
   const film = useMemo<FilmMaker>(
     () => ({
-      make: async (canvas, caption, onProgress, cut, voice) => {
+      make: async (canvas, caption, onProgress, cut, voice, shape) => {
         const run = ++films.current;
         setFilming(true);
         try {
-          return (await controllerRef.current?.filmRace(canvas, caption, onProgress, cut, voice)) ?? null;
+          return (await controllerRef.current?.filmRace(canvas, caption, onProgress, cut, voice, shape)) ?? null;
         } finally {
           if (run === films.current) setFilming(false);
         }

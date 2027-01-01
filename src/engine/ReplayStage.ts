@@ -47,19 +47,22 @@ export interface ReplayControls {
 
 /** Metres left at which the director changes camera, first match wins. */
 const PROGRAMME: [number, CameraMode][] = [
-  [760, 'heli'], [620, 'rail'], [500, 'crane'], [390, 'front'], [280, 'low'], [170, 'rail'], [55, 'front'],
+  [760, 'heli'], [620, 'tv'], [500, 'front'], [390, 'rail'], [280, 'crane'], [170, 'tv'], [55, 'front'],
 ];
 
 /** A shot of the film: until how many metres from the post, from where, of whom, and how much slower than life. */
 type Take = [until: number, angle: DirectorAngle, of?: 'leader', ramp?: number];
-/** Cuts of the last 400 metres. The film is ridden, not watched: it stays in the saddle and looks out of it only for a breath, and ends in the mirror on the line. */
+/**
+ * Cuts of the last 400 metres. Ridden first of all: most of it is seen from the saddle, mud, rain and all. Three times the
+ * director looks up from it, once wide for the race, once close for the horse and once from the front as they come, and it ends in the mirror on the line.
+ */
 const FILMS: Take[][] = [
-  [[286, 'jockey'], [256, 'hero', undefined, 0.6], [146, 'jockey'], [118, 'front', 'leader'], [5.5, 'jockey']],
-  [[300, 'jockey'], [268, 'arc'], [160, 'jockey'], [132, 'hooves', undefined, 0.6], [5.5, 'jockey']],
-  [[276, 'jockey'], [244, 'flyby'], [150, 'jockey'], [120, 'chase'], [5.5, 'jockey']],
+  [[312, 'jockey'], [276, 'tv'], [196, 'jockey'], [174, 'hero', undefined, 0.6], [104, 'jockey'], [74, 'front'], [5.5, 'jockey']],
+  [[318, 'jockey'], [284, 'heli'], [204, 'jockey'], [182, 'hooves', undefined, 0.6], [110, 'jockey'], [78, 'tv'], [5.5, 'jockey']],
+  [[310, 'jockey'], [274, 'front'], [200, 'jockey'], [168, 'flyby'], [102, 'jockey'], [80, 'hero', undefined, 0.6], [5.5, 'jockey']],
 ];
 /** Before the last 400 metres a longer cut goes round these, one after the other. */
-const EARLIER: DirectorAngle[] = ['jockey', 'jockey', 'jockey', 'hero', 'jockey', 'jockey', 'jockey', 'heli', 'jockey', 'jockey', 'jockey', 'arc'];
+const EARLIER: DirectorAngle[] = ['jockey', 'jockey', 'tv', 'jockey', 'jockey', 'hero', 'jockey', 'jockey', 'front', 'jockey', 'jockey', 'heli'];
 const EARLIER_METERS = 46;
 
 /** The television replay of the last 100 metres: three pictures, and then the wide lens on the post as they come into it. */
