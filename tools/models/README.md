@@ -11,6 +11,8 @@ for s in legs hd asm mouth jockey tack export; do python3 $s.py; done
 python3 refine.py
 # Boyun, sırt ve sağrının son hali (refine.py'den sonra, bitmiş dosyanın üzerinden)
 python3 sculpt.py
+# Bacaklar: ön kol, but, diz ve kirişler gerçek safkan ölçülerinde (sculpt.py'den sonra)
+python3 limbs.py
 # Kas, damar ve tüy dokuları: src/assets/race/relief.webp, fur.webp
 python3 relief.py
 # Hikaye kişileri: src/assets/people/ (--draft hızlı deneme)
