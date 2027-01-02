@@ -828,10 +828,6 @@ export class SpatialAudioEngine {
     if (this.audible) this.foley?.grit(size, mud, (mud ? 0.42 : 0.3) * this.duckLevel);
   }
 
-  public playGoggles() {
-    if (this.audible) this.foley?.goggles(0.5 * this.duckLevel);
-  }
-
   /** Rain all around, and on the helmet when the picture is the rider's own. */
   public setRain(amount: number) {
     if (!this.foley) return;

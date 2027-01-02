@@ -15,6 +15,7 @@ import { formatRaceTime, formatTurfMargin } from '../utils/timeFormat';
 import { NewspaperTab } from './NewspaperTab';
 import { RidingSkillsCard } from './RidingSkillsCard';
 import { FilmMaker, ShareClip } from './ShareClip';
+import { posterShot } from '../engine/posterShot';
 import { ShareCard } from './ShareCard';
 import './postRace.css';
 
@@ -136,7 +137,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
       who: me.horseName, under: `Jokeyi: ${me.jockeyName}`, ribbon, big: clock(summary.totalTimeSec),
       place: `${summary.raceName}, ${summary.hippodromeName}, ${SURFACE_NAMES[summary.surface]}`,
       facts: [['Sıralama', `${rank}. / ${summary.standings.length}`], ['Mesafe', `${summary.distanceMeters} m`], ['En yüksek hız', `${Math.round(summary.maxSpeedKmh)} km/sa`]],
-      course: hippodrome && { hippodrome: hippodrome.id, surface: summary.surface }, photo: photoEntry.snapshotDataUrl, dare: 'Geçebilir misin?',
+      course: hippodrome && { hippodrome: hippodrome.id, surface: summary.surface }, photo: photoEntry.snapshotDataUrl, hero: posterShot.get(), dare: 'Geçebilir misin?',
       text: `${summary.raceName}, ${summary.distanceMeters} m: ${clock(summary.totalTimeSec)}. Geçebilir misin? https://${SITE}`, file: `horsefun-${slug(summary.raceName)}`,
     };
   }, [summary, photoEntry, rank, won]);
@@ -183,7 +184,7 @@ export const PostRaceModal: React.FC<PostRaceModalProps> = ({
               <button type="button" className="prz-big video" onClick={() => setFilming(true)}>
                 <Clapperboard /> <span>Son 400 metreyi paylaş<small>Logolu video, Instagram, Facebook, X</small></span>
               </button>
-              <button type="button" className="prz-big sky" onClick={() => setBoasting(true)}><Share2 /> Derece kartını paylaş</button>
+              <button type="button" className="prz-big sky" onClick={() => setBoasting(true)}><Share2 /> Derece posterini paylaş</button>
               <button type="button" className="prz-big white" onClick={() => onWatchReplay('last500')}><RotateCcw /> Son 500 metreyi tekrar izle</button>
               <div className="prz-pair">
                 <button type="button" className="prz-big white" onClick={() => onWatchReplay('finish')}><Play /> Son virajdan</button>

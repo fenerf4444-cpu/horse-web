@@ -16,12 +16,12 @@ interface ShareCardProps {
 export const ShareCard: React.FC<ShareCardProps> = ({ card, onClose, onVideo }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [shape, setShape] = useState<Shape>('story');
-  const [theme, setTheme] = useState<Theme>('dusk');
-  const [withPhoto, setWithPhoto] = useState(true);
+  const [theme, setTheme] = useState<Theme>('night');
   const [note, setNote] = useState('');
   const [ready, setReady] = useState(false);
-  const { photo } = card;
-  const shown = withPhoto ? card : { ...card, photo: null };
+  const pictures = ([['hero', 'Poster'], ['photo', 'Foto finiş']] as const).filter(([k]) => card[k]);
+  const [chosen, setChosen] = useState<'hero' | 'photo'>(card.hero ? 'hero' : 'photo');
+  const shown = chosen === 'hero' ? card : { ...card, hero: null };
   const key = JSON.stringify(shown);
 
   useEffect(() => {
@@ -39,23 +39,23 @@ export const ShareCard: React.FC<ShareCardProps> = ({ card, onClose, onVideo }) 
     return () => void (gone = true);
   }, [key, shape, theme]);
 
-  const file = () => new Promise<Blob | null>((done) => canvas.current!.toBlob(done, 'image/jpeg', 0.92));
+  const file = () => new Promise<Blob | null>((done) => canvas.current!.toBlob(done, 'image/jpeg', 0.95));
   const share = async () => {
     const blob = await file();
-    if (!blob) return setNote('Kart hazırlanamadı. Tekrar dener misin?');
-    if ((await shareFile(blob, `${card.file}.jpg`, 'horsefun', card.text)) === 'saved') setNote('Bu tarayıcı doğrudan paylaşamıyor, kart indirildi.');
+    if (!blob) return setNote('Poster hazırlanamadı. Tekrar dener misin?');
+    if ((await shareFile(blob, `${card.file}.jpg`, 'horsefun', card.text)) === 'saved') setNote('Bu tarayıcı doğrudan paylaşamıyor, poster indirildi.');
   };
   const save = async () => {
     const blob = await file();
     if (blob) saveFile(blob, `${card.file}.jpg`);
-    setNote(blob ? 'Kart indirildi.' : 'Kart hazırlanamadı. Tekrar dener misin?');
+    setNote(blob ? 'Poster indirildi.' : 'Poster hazırlanamadı. Tekrar dener misin?');
   };
 
   return (
-    <div className="prz-film prz-share" role="dialog" aria-label="Paylaşım kartı">
+    <div className="prz-film prz-share" role="dialog" aria-label="Derece posteri">
       <OnBack run={onClose} />
       <header>
-        <h2>Paylaşım kartın</h2>
+        <h2>Derece posterin</h2>
         <button type="button" aria-label="Kapat" onClick={onClose}><X /></button>
       </header>
       <div className="prz-film-stage">
@@ -71,10 +71,14 @@ export const ShareCard: React.FC<ShareCardProps> = ({ card, onClose, onVideo }) 
               <button key={t} type="button" className="dot" aria-label={THEMES[t].label} aria-pressed={t === theme} style={{ background: `linear-gradient(135deg, ${THEMES[t].from}, ${THEMES[t].to})` }} onClick={() => setTheme(t)} />
             ))}
           </div>
-          {photo && <button type="button" className="one" aria-pressed={withPhoto} onClick={() => setWithPhoto(!withPhoto)}>Fotoğraf</button>}
+          {pictures.length > 1 && (
+            <div role="group" aria-label="Görsel">
+              {pictures.map(([k, label]) => <button key={k} type="button" aria-pressed={k === chosen} onClick={() => setChosen(k)}>{label}</button>)}
+            </div>
+          )}
         </div>
         {note && <p role="status">{note}</p>}
-        <button type="button" className="prz-big" disabled={!ready} onClick={() => void share()}><Share2 /> Kartı paylaş</button>
+        <button type="button" className="prz-big" disabled={!ready} onClick={() => void share()}><Share2 /> Posteri paylaş</button>
         {(onVideo || !IS_APP) && (
           <div className="prz-pair">
             {onVideo && <button type="button" className="prz-big white" onClick={onVideo}><Clapperboard /> Video çek</button>}

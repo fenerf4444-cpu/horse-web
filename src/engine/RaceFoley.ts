@@ -254,25 +254,6 @@ export class RaceFoley {
     this.play(list[Math.floor(Math.random() * list.length)], gain * (0.3 + 0.7 * size), (Math.random() - 0.5) * 0.9, 0.85 + Math.random() * 0.35);
   }
 
-  /** The dirty goggles go down with one pull. */
-  goggles(gain: number) {
-    const src = this.ctx.createBufferSource();
-    src.buffer = this.noise;
-    const f = this.ctx.createBiquadFilter();
-    f.type = 'bandpass';
-    f.Q.value = 1.4;
-    const g = this.ctx.createGain();
-    const t = this.ctx.currentTime;
-    f.frequency.setValueAtTime(2600, t);
-    f.frequency.exponentialRampToValueAtTime(700, t + 0.22);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(gain, t + 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
-    src.connect(f).connect(g).connect(this.bus);
-    src.onended = () => g.disconnect();
-    src.start(t, Math.random() * 2, 0.3);
-  }
-
   /** `under`: heard from beneath the helmet. */
   rain(amount: number, under: boolean) {
     const t = this.ctx.currentTime;

@@ -9,6 +9,7 @@ import { findHorse, horseName, stableHorses, trainingFor } from '../data/stable'
 import { WEATHER_NAMES } from '../data/weather';
 import { playUiSound } from '../engine/AudioEngine';
 import { LEG_TYPES } from '../engine/pacing';
+import { posterShot } from '../engine/posterShot';
 import { CardContent, clock } from '../engine/shareCard';
 import { IS_APP } from '../utils/platform';
 import { useBack } from '../utils/backStack';
@@ -587,7 +588,7 @@ export const OnlineResult: React.FC<{ onReplay: (scope?: 'finish' | 'last500') =
   // A course record says it all; the room and the personal best go without saying
   const told = news?.filter((n) => (n.kind === 'best' ? feat?.kind === 'best' && n === feat : n.kind === 'course' || !news.some((o) => o.kind === 'course' && o.index === n.index))) ?? [];
   const boast = () => mine && time !== null && setCard(featCard({
-    course: ran.course, who: mine.name ?? '', horse: mine.horse, dress: mine.dress, time, place, field: ran.field.length, kind: feat?.kind, before: feat?.before, code: room && !room.open ? room.code : undefined, photo,
+    course: ran.course, who: mine.name ?? '', horse: mine.horse, dress: mine.dress, time, place, field: ran.field.length, kind: feat?.kind, before: feat?.before, code: room && !room.open ? room.code : undefined, photo, hero: posterShot.get(),
   }));
   const won = points?.get(ran.field.findIndex((f) => f.seat === seat));
   if (card) return <ShareCard card={card} onVideo={onVideo && (() => { setCard(null); onVideo(); })} onClose={() => setCard(null)} />;

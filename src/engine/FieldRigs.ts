@@ -21,6 +21,8 @@ interface FieldPose {
   everyDetail: boolean;
   /** Rider whose own eyes the camera is looking through. */
   eyesOf?: string | null;
+  /** Whoever has the poster taken at this moment. */
+  composed?: string;
   /** Filled with where the nostrils are, for the breath in cold air. */
   muzzles?: Map<string, THREE.Vector3>;
   sink: number;
@@ -125,6 +127,7 @@ export class FieldRigs {
         jockeySurprise: talk?.jockeySurprise,
         horseTongue: h.ride.burnout && !h.finished ? 1 : talk?.horseTongue,
         finished: h.finished,
+        composed: p.composed === h.id,
         spent: h.finished ? spentness(h) : 0,
         urging: h.finished ? 0 : Math.min(1, Math.max(0, (h.pace.effort - 58) / 34)),
         ownEyes: h.id === p.eyesOf,
