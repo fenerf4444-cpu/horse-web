@@ -3,13 +3,12 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { OnBack } from '../utils/backStack';
 import { createPortal } from 'react-dom';
 import {
+  ArrowLeft,
   Check,
-  ChevronDown,
   ChevronRight,
   Compass,
-  Flag,
   Lock,
-  MapPin,
+  Play,
   RefreshCw,
   SlidersHorizontal,
   Trophy,
@@ -43,6 +42,7 @@ import { HorsePicker, Suitability } from './HorsePicker';
 import {
   CityCustomRaceConfig,
 } from './TurkeyCareerMapScreen';
+import './quickRace.css';
 
 type FlowStep = 1 | 2 | 3;
 type RaceTabMode = 'regional' | 'career' | 'custom';
@@ -151,15 +151,27 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
     opponentCount: 9,
   });
 
+  /** The next race that is still to be won, in the town last raced in or the nearest one after it: one touch and it is on. */
+  const nextUp = useMemo(() => {
+    const last = save.raceHistory[0]?.hippodromeName;
+    const from = Math.max(0, HIPPODROMES.findIndex((h) => (last ? h.name === last : h.id === selectedHippoId)));
+    for (let i = 0; i < HIPPODROMES.length; i++) {
+      const hippo = HIPPODROMES[(from + i) % HIPPODROMES.length];
+      const prog = getRegionalProgress(save, hippo.id);
+      const race = getRegionalRaces(hippo.id).find((r) => r.tier <= prog.highestUnlockedTier && !prog.races[r.tier]?.wins);
+      if (race) return { hippo, race };
+    }
+    return null;
+    // Only when the results change, not with every town that is looked at
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [save]);
+
   const handlePickCity = (hippo: HippodromeConfig) => {
     playUiSound('confirm', masterVolume, false);
     setSelectedHippoId(hippo.id);
     setCustomSurface(getPreferredSurface(hippo));
     setChosenSelection(null);
-    const hasCareer = CAREER_STAGES.some(
-      (s) => s.hippodromeId === hippo.id && s.level <= save.highestUnlockedStage
-    );
-    setRaceTab(hasCareer ? 'regional' : 'regional');
+    setRaceTab('regional');
     setStep(2);
   };
 
@@ -310,469 +322,104 @@ export const CascadeRaceFlow: React.FC<CascadeRaceFlowProps> = ({
   };
 
   return (
-    <div className="w-full flex flex-col gap-2.5 min-h-0">
+    <div className="qr-flow">
       {step > 1 && <OnBack run={() => (step === 3 ? backToRaces() : jumpToStep(1))} />}
-      {/* Guided 3-Step Breadcrumb Strip */}
-      <div className="clay-card px-3 py-2 flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={() => jumpToStep(1)}
-            className={`min-h-[36px] px-2.5 py-1 rounded-xl text-xs font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
-              step === 1
-                ? 'clay-btn-amber'
-                : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-            }`}
-          >
-            {step > 1 ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <span>1.</span>}
-            <span>Şehir</span>
-          </button>
+      <div className="qr-steps" role="img" aria-label={`Adım ${step}, toplam 3`}>{[1, 2, 3].map((n) => <i key={n} className={n <= step ? 'on' : ''} />)}</div>
 
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-
-          <button
-            type="button"
-            disabled={step < 2}
-            onClick={() => jumpToStep(2)}
-            className={`min-h-[36px] px-2.5 py-1 rounded-xl text-xs font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
-              step === 2
-                ? 'clay-btn-amber'
-                : step > 2
-                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                  : 'bg-slate-200/75 text-slate-400 cursor-not-allowed'
-            }`}
-          >
-            {step > 2 ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <span>2.</span>}
-            <span>Koşu</span>
-          </button>
-
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-
-          <button
-            type="button"
-            disabled={!chosenSelection}
-            onClick={() => jumpToStep(3)}
-            className={`min-h-[36px] px-2.5 py-1 rounded-xl text-xs font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
-              step === 3
-                ? 'clay-btn-emerald'
-                : 'bg-slate-200/75 text-slate-400 cursor-not-allowed'
-            }`}
-          >
-            <span>3.</span>
-            <span>At & Başla</span>
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onClick={onOpenFullMap}
-          className="min-h-[36px] px-2.5 py-1 clay-btn-sky clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
-          title="İnteraktif Türkiye Haritası"
-        >
-          <Compass className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Harita</span>
-        </button>
-      </div>
-
-      {/* STEP 1: ŞEHİR SEÇ */}
-      {step > 1 ? (
-        <div className="clay-card-soft px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 compact:hidden">
-          <div className="min-w-0 flex items-center gap-2">
-            <span className="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center shrink-0">
-              <Check className="w-3.5 h-3.5 stroke-[3]" />
-            </span>
-            <div className="min-w-0">
-              <div className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wide">
-                1. Şehir
-              </div>
-              <div className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
-                {selectedHippo.city} · {selectedHippo.name}
-              </div>
-            </div>
+      {step === 1 ? (
+        <>
+          <div className="qr-head">
+            <div><h2>Şehrini seç</h2><p>Sonra koşu, sonra at</p></div>
+            <button type="button" onClick={onOpenFullMap}><Compass /> Harita</button>
           </div>
-          <button
-            type="button"
-            onClick={() => jumpToStep(1)}
-            className="min-h-[38px] px-3 py-1.5 clay-btn-cream clay-press text-xs font-extrabold shrink-0"
-          >
-            Değiştir
-          </button>
-        </div>
-      ) : (
-        <section className="anim-tab-panel clay-card p-3.5 sm:p-4 flex flex-col gap-3 min-h-0 flex-1 overflow-hidden">
-          <div className="flex items-center justify-between gap-2 shrink-0">
-            <div>
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5" />
-                <span>Adım 1 / 3</span>
-              </div>
-              <h2 className="font-display-turf font-black italic text-2xl sm:text-3xl text-slate-900 leading-none mt-0.5">
-                ŞEHİR SEÇ
-              </h2>
-            </div>
-            <span className="text-xs font-semibold text-slate-500">
-              11 Türkiye Hipodromu
-            </span>
-          </div>
-
-          <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid auto-rows-max content-start grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="qr-list">
+            {nextUp && (
+              <button type="button" className="qr-row next" onClick={() => { setSelectedHippoId(nextUp.hippo.id); handlePickRegionalRace(nextUp.race); }}>
+                <i><Play fill="currentColor" /></i>
+                <span><strong>{nextUp.race.raceName}</strong><small>Sıradaki koşun: {nextUp.hippo.city}, {nextUp.race.distanceMeters} m {SURFACE_TR[nextUp.race.surface].toLocaleLowerCase('tr')}</small></span>
+                <ChevronRight />
+              </button>
+            )}
             {HIPPODROMES.map((hippo) => {
-              const prog = getRegionalProgress(save, hippo.id);
-              const wins = Object.values(prog.races).filter((r) => r.wins > 0).length;
-              const prefSurf = getPreferredSurface(hippo);
-              const hasUnlockedCareer = CAREER_STAGES.some(
-                (s) => s.hippodromeId === hippo.id && s.level <= save.highestUnlockedStage
-              );
-              const isLastPicked = hippo.id === selectedHippoId;
-
+              const wins = Object.values(getRegionalProgress(save, hippo.id).races).filter((r) => r.wins > 0).length;
               return (
-                <button
-                  key={hippo.id}
-                  type="button"
-                  onClick={() => handlePickCity(hippo)}
-                  className={`min-h-[68px] p-3 text-left clay-press flex items-center justify-between gap-2 ${
-                    isLastPicked ? 'clay-btn-cream ring-2 ring-amber-400' : 'clay-btn-cream'
-                  }`}
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-display-turf font-black italic text-lg text-slate-900 truncate">
-                        {hippo.city}
-                      </span>
-                      {hasUnlockedCareer && (
-                        <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                      )}
-                    </div>
-                    <div className="text-[11px] font-bold text-slate-600 truncate">
-                      {hippo.name}
-                    </div>
-                    <div className="mt-0.5 text-[10.5px] font-semibold text-sky-700">
-                      {SURFACE_TR[prefSurf]} · {wins}/10 Zafer
-                    </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-amber-600 shrink-0" />
+                <button key={hippo.id} type="button" className="qr-row" onClick={() => handlePickCity(hippo)}>
+                  <span><strong>{hippo.city}</strong><small>{hippo.name}, {SURFACE_TR[getPreferredSurface(hippo)].toLocaleLowerCase('tr')}</small></span>
+                  <em aria-label={`${wins} zafer, 10 koşu`}>{wins}/10</em>
+                  <ChevronRight />
                 </button>
               );
             })}
           </div>
-        </section>
-      )}
-
-      {/* STEP 2: KOŞUYU SEÇ (Açıla açıla ortaya çıkar) */}
-      {step === 3 && (
-        <div className="clay-card-soft px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 compact:hidden">
-          <div className="min-w-0 flex items-center gap-2">
-            <span className="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center shrink-0">
-              <Check className="w-3.5 h-3.5 stroke-[3]" />
-            </span>
-            <div className="min-w-0">
-              <div className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wide">
-                2. Koşu · {seasonalRoll.summaryLabel}
-              </div>
-              <div className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
-                {raceContext.label}
-              </div>
-            </div>
+        </>
+      ) : (
+        <>
+          <div className="qr-head">
+            <button type="button" aria-label="Şehirlere dön" onClick={() => jumpToStep(1)}><ArrowLeft /></button>
+            <div><h2>{selectedHippo.city}</h2><p>{seasonalRoll.summaryLabel}</p></div>
+            <button type="button" aria-expanded={prefsOpen} onClick={() => { playUiSound('tab', masterVolume, false); setPrefsOpen((o) => !o); }}><SlidersHorizontal /> Hava</button>
           </div>
-          <button
-            type="button"
-            onClick={() => jumpToStep(2)}
-            className="min-h-[38px] px-3 py-1.5 clay-btn-cream clay-press text-xs font-extrabold shrink-0"
-          >
-            Değiştir
-          </button>
-        </div>
-      )}
-
-      {step === 2 && (
-        <section className="anim-tab-panel clay-card p-3.5 sm:p-4 flex flex-col gap-2.5 min-h-0 flex-1 overflow-hidden">
-          <div className="flex items-center justify-between gap-2 shrink-0">
-            <div>
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 flex items-center gap-1">
-                <Flag className="w-3.5 h-3.5" />
-                <span>Adım 2 / 3 · {selectedHippo.city}</span>
-              </div>
-              <h2 className="font-display-turf font-black italic text-2xl sm:text-3xl text-slate-900 leading-none mt-0.5">
-                KOŞUYU SEÇ
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                playUiSound('tab', masterVolume, false);
-                setPrefsOpen((o) => !o);
-              }}
-              className="min-h-[38px] px-2.5 py-1.5 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 shrink-0"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-sky-600" />
-              <span>Hava & İddia</span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform ${prefsOpen ? 'rotate-180' : ''}`}
-              />
-            </button>
-          </div>
-
           {prefsOpen && (
-            <div className="clay-inset p-2.5 flex flex-col gap-2 shrink-0">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-700">
-                <span className="truncate">{seasonalRoll.summaryLabel}</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playUiSound('nav', masterVolume, false);
-                    setKuraSeed(Math.floor(Math.random() * 90000) + 10000);
-                  }}
-                  className="min-h-[32px] px-2.5 py-1 clay-btn-cream clay-press text-[10.5px] font-extrabold flex items-center gap-1 shrink-0"
-                >
-                  <RefreshCw className="w-3 h-3" />
-                  <span>Hava Kurası</span>
-                </button>
+            <div className="qr-prefs">
+              <p><span>Pist: {TRACK_CONDITION_LABELS[seasonalRoll.trackCondition]}</span>
+                <button type="button" onClick={() => { playUiSound('nav', masterVolume, false); setKuraSeed(Math.floor(Math.random() * 90000) + 10000); }}><RefreshCw /> Havayı değiştir</button></p>
+              <div className="qr-seg" role="group" aria-label="Mevsim">
+                {SEASONS.map((v) => <button key={v} type="button" aria-pressed={season === v} onClick={() => setSeason(v)}>{SEASON_LABELS[v]}</button>)}
               </div>
-              <div className="grid grid-cols-4 gap-1">
-                {SEASONS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSeason(s)}
-                    className={`min-h-[34px] rounded-xl text-[11px] font-extrabold ${
-                      season === s ? 'clay-btn-sky' : 'bg-white/80 text-slate-700'
-                    }`}
-                  >
-                    {SEASON_LABELS[s]}
-                  </button>
+              <div className="qr-seg" role="group" aria-label="İddia">
+                {([['standard', 'Standart 1×'], ['elite', 'Elit 1,3×'], ['legendary', 'Efsane 1,65×']] as [StakesTier, string][]).map(([id, label]) => (
+                  <button key={id} type="button" aria-pressed={stakesTier === id} onClick={() => setStakesTier(id)}>{label}</button>
                 ))}
-              </div>
-              <div className="grid grid-cols-3 gap-1">
-                {(
-                  [
-                    { id: 'standard', label: 'Standart 1.0×' },
-                    { id: 'elite', label: 'Elit 1.3×' },
-                    { id: 'legendary', label: 'Efsane 1.65×' },
-                  ] as const
-                ).map((tier) => (
-                  <button
-                    key={tier.id}
-                    type="button"
-                    onClick={() => setStakesTier(tier.id)}
-                    className={`min-h-[34px] rounded-xl text-[11px] font-extrabold ${
-                      stakesTier === tier.id ? 'clay-btn-amber' : 'bg-white/80 text-slate-700'
-                    }`}
-                  >
-                    {tier.label}
-                  </button>
-                ))}
-              </div>
-              <div className="text-[10.5px] font-semibold text-slate-600">
-                Pist Durumu: {TRACK_CONDITION_LABELS[seasonalRoll.trackCondition]}
               </div>
             </div>
           )}
-
-          {/* Mode Tabs */}
-          <div className="grid grid-cols-3 gap-1 clay-inset p-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                playUiSound('tab', masterVolume, false);
-                setRaceTab('regional');
-              }}
-              className={`min-h-[36px] rounded-xl text-xs font-extrabold transition-colors ${
-                raceTab === 'regional' ? 'clay-btn-amber' : 'text-slate-600'
-              }`}
-            >
-              Bölge Ligi (10)
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                playUiSound('tab', masterVolume, false);
-                setRaceTab('career');
-              }}
-              className={`min-h-[36px] rounded-xl text-xs font-extrabold transition-colors ${
-                raceTab === 'career' ? 'clay-btn-amber' : 'text-slate-600'
-              }`}
-            >
-              Kariyer ({cityCareerStages.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                playUiSound('tab', masterVolume, false);
-                setRaceTab('custom');
-              }}
-              className={`min-h-[36px] rounded-xl text-xs font-extrabold transition-colors ${
-                raceTab === 'custom' ? 'clay-btn-amber' : 'text-slate-600'
-              }`}
-            >
-              Özel Pist
-            </button>
+          <div className="qr-seg" role="group" aria-label="Koşu türü">
+            {([['regional', 'Bölge ligi'], ['career', `Kariyer (${cityCareerStages.length})`], ['custom', 'Özel koşu']] as [RaceTabMode, string][]).map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={raceTab === id} onClick={() => { playUiSound('tab', masterVolume, false); setRaceTab(id); }}>{label}</button>
+            ))}
           </div>
-
-          {/* Race List for City */}
-          <div className="flex-1 min-h-0 overflow-y-auto pr-1 flex flex-col gap-2">
-            {raceTab === 'regional' &&
-              regionalRaces.map((race) => {
-                const unlocked = race.tier <= regionalProg.highestUnlockedTier;
-                const stat = regionalProg.races[race.tier];
-                const won = Boolean(stat && stat.wins > 0);
-                return (
-                  <button
-                    key={race.id}
-                    type="button"
-                    disabled={!unlocked}
-                    onClick={() => handlePickRegionalRace(race)}
-                    className={`min-h-[58px] p-3 text-left flex items-center justify-between gap-2 ${
-                      unlocked
-                        ? 'clay-btn-cream clay-press'
-                        : 'bg-slate-200/70 rounded-2xl border border-white/60 text-slate-400 cursor-not-allowed'
-                    }`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-black text-xs text-amber-700">
-                          S{race.tier}
-                        </span>
-                        <span className="font-extrabold text-sm text-slate-900 truncate">
-                          {race.raceName}
-                        </span>
-                        {won && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 stroke-[3]" />}
-                      </div>
-                      <div className="text-[11px] font-semibold text-slate-600 truncate mt-0.5">
-                        {race.distanceMeters}m · {SURFACE_TR[race.surface]} · {race.difficultyLabel} · +
-                        {race.rewardTokens} Jeton
-                      </div>
-                    </div>
-                    {unlocked ? (
-                      <ChevronRight className="w-4 h-4 text-amber-600 shrink-0" />
-                    ) : (
-                      <Lock className="w-4 h-4 text-slate-400 shrink-0" />
-                    )}
-                  </button>
-                );
-              })}
-
-            {raceTab === 'career' &&
-              (cityCareerStages.length > 0 ? (
-                cityCareerStages.map((stage) => {
-                  const unlocked = stage.level <= save.highestUnlockedStage;
-                  const cleared = save.clearedStages[stage.level];
-                  return (
-                    <button
-                      key={stage.level}
-                      type="button"
-                      disabled={!unlocked}
-                      onClick={() => handlePickCareerStage(stage)}
-                      className={`min-h-[60px] p-3 text-left flex items-center justify-between gap-2 ${
-                        unlocked
-                          ? 'clay-btn-cream clay-press'
-                          : 'bg-slate-200/70 rounded-2xl border border-white/60 text-slate-400 cursor-not-allowed'
-                      }`}
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-black text-xs text-amber-700">
-                            Etap {stage.level}
-                          </span>
-                          <span className="font-extrabold text-sm text-slate-900 truncate">
-                            {stage.raceName}
-                          </span>
-                          {cleared?.trophyWon && (
-                            <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                          )}
-                        </div>
-                        <div className="text-[11px] font-semibold text-slate-600 truncate mt-0.5">
-                          {stage.distanceMeters}m · {SURFACE_TR[stage.surface]} · +{stage.purseXpBonus} XP
-                        </div>
-                      </div>
-                      {unlocked ? (
-                        <ChevronRight className="w-4 h-4 text-amber-600 shrink-0" />
-                      ) : (
-                        <Lock className="w-4 h-4 text-slate-400 shrink-0" />
-                      )}
-                    </button>
-                  );
-                })
-              ) : (
-                <div className="clay-inset p-4 text-center text-xs font-semibold text-slate-600">
-                  {selectedHippo.city} için resmi kariyer etabı yok; <strong>Bölge Ligi</strong> veya{' '}
-                  <strong>Özel Pist</strong> seçebilirsin.
-                </div>
-              ))}
-
-            {raceTab === 'custom' && (
-              <div className="clay-card-soft p-3 flex flex-col gap-3">
-                <div>
-                  <div className="text-[11px] font-extrabold text-slate-700 mb-1.5">Zemin</div>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {(['turf', 'dirt', 'synthetic'] as SurfaceType[]).map((surf) => (
-                      <button
-                        key={surf}
-                        type="button"
-                        onClick={() => setCustomSurface(surf)}
-                        className={`min-h-[40px] rounded-xl text-xs font-extrabold ${
-                          customSurface === surf ? 'clay-btn-emerald' : 'clay-btn-cream'
-                        }`}
-                      >
-                        {SURFACE_TR[surf]}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-[11px] font-extrabold text-slate-700 mb-1.5">Mesafe</div>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {DISTANCES.map((d) => (
-                      <button
-                        key={d}
-                        type="button"
-                        onClick={() => setCustomDistance(d)}
-                        className={`min-h-[38px] rounded-xl text-xs font-mono font-extrabold ${
-                          customDistance === d ? 'clay-btn-amber' : 'clay-btn-cream'
-                        }`}
-                      >
-                        {d}m
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-[11px] font-extrabold text-slate-700 mb-1.5">Zorluk</div>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[
-                      { label: 'Rahat', val: 0.58 },
-                      { label: 'Rekabetçi', val: 0.78 },
-                      { label: 'Şampiyon', val: 0.94 },
-                    ].map((d) => (
-                      <button
-                        key={d.label}
-                        type="button"
-                        onClick={() => setCustomDifficulty(d.val)}
-                        className={`min-h-[38px] rounded-xl text-xs font-extrabold ${
-                          Math.abs(customDifficulty - d.val) < 0.05
-                            ? 'clay-btn-sky'
-                            : 'clay-btn-cream'
-                        }`}
-                      >
-                        {d.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handlePickCustomRace}
-                  className="min-h-[46px] px-4 py-2 clay-btn-amber clay-press font-display-turf font-black text-lg flex items-center justify-center gap-1.5"
-                >
-                  <span>BU KOŞUYU SEÇ · AT SEÇİMİNE GEÇ</span>
-                  <ChevronRight className="w-4 h-4" />
+          <div className="qr-list" key={raceTab}>
+            {raceTab === 'regional' && regionalRaces.map((race) => {
+              const unlocked = race.tier <= regionalProg.highestUnlockedTier;
+              const won = (regionalProg.races[race.tier]?.wins ?? 0) > 0;
+              return (
+                <button key={race.id} type="button" disabled={!unlocked} className={`qr-row ${won ? 'won' : ''}`} onClick={() => handlePickRegionalRace(race)}>
+                  <b>{won ? <Check aria-label="Kazanıldı" /> : race.tier}</b>
+                  <span><strong>{race.raceName}</strong><small>{race.distanceMeters} m {SURFACE_TR[race.surface].toLocaleLowerCase('tr')}, {race.difficultyLabel}</small></span>
+                  <em>+{race.rewardTokens}</em>
+                  {unlocked ? <ChevronRight /> : <Lock aria-label="Kilitli" />}
                 </button>
+              );
+            })}
+            {raceTab === 'career' && cityCareerStages.map((stage) => {
+              const unlocked = stage.level <= save.highestUnlockedStage;
+              const won = !!save.clearedStages[stage.level]?.trophyWon;
+              return (
+                <button key={stage.level} type="button" disabled={!unlocked} className={`qr-row ${won ? 'won' : ''}`} onClick={() => handlePickCareerStage(stage)}>
+                  <b>{won ? <Trophy aria-label="Kupa kazanıldı" /> : stage.level}</b>
+                  <span><strong>{stage.raceName}</strong><small>{stage.distanceMeters} m {SURFACE_TR[stage.surface].toLocaleLowerCase('tr')}</small></span>
+                  <em>+{stage.purseXpBonus} XP</em>
+                  {unlocked ? <ChevronRight /> : <Lock aria-label="Kilitli" />}
+                </button>
+              );
+            })}
+            {raceTab === 'career' && cityCareerStages.length === 0 && <p className="qr-empty">{selectedHippo.city} için kariyer etabı yok. Bölge ligini ya da özel koşuyu seçebilirsin.</p>}
+            {raceTab === 'custom' && (
+              <div className="qr-form">
+                <section><h3>Zemin</h3><div className="qr-seg">
+                  {(['turf', 'dirt', 'synthetic'] as SurfaceType[]).map((v) => <button key={v} type="button" aria-pressed={customSurface === v} onClick={() => setCustomSurface(v)}>{SURFACE_TR[v]}</button>)}
+                </div></section>
+                <section><h3>Mesafe</h3><div className="qr-seg four">
+                  {DISTANCES.map((d) => <button key={d} type="button" aria-pressed={customDistance === d} onClick={() => setCustomDistance(d)}>{d} m</button>)}
+                </div></section>
+                <section><h3>Zorluk</h3><div className="qr-seg">
+                  {([['Rahat', 0.58], ['Rekabetçi', 0.78], ['Şampiyon', 0.94]] as [string, number][]).map(([label, v]) => <button key={label} type="button" aria-pressed={Math.abs(customDifficulty - v) < 0.05} onClick={() => setCustomDifficulty(v)}>{label}</button>)}
+                </div></section>
+                <button type="button" className="qr-go" onClick={handlePickCustomRace}>Atını seç <ChevronRight /></button>
               </div>
             )}
           </div>
-        </section>
+        </>
       )}
 
       {/* STEP 3: at seçimi bütün ekranı kullanır */}

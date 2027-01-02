@@ -237,7 +237,7 @@ export const Showcase3DCanvas: React.FC<Showcase3DCanvasProps> = ({
       camera.aspect = aspect;
       camera.fov = framed ? 42 : portrait ? 56 : 40;
       if (lift) camera.setViewOffset(vw, vh, 0, vh * lift, vw, vh);
-      else if (cur.mode === 'hub') camera.setViewOffset(vw, vh, -vw * 0.27, 0, vw, vh); // menu sits on the left
+      else if (cur.mode === 'hub') camera.setViewOffset(vw, vh, Math.min(vw * 0.56, 540) / 2, 0, vw, vh); // the sheet stands on the right
       else if (picking) camera.setViewOffset(vw, vh, vh <= 520 ? vw * 0.24 : vw * 0.02, 0, vw, vh);
       else camera.clearViewOffset();
       camera.updateProjectionMatrix();
