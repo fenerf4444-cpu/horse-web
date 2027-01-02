@@ -229,6 +229,7 @@ function Game() {
   /** The room a friend's link leads to. */
   const [invitation] = useState(invitedTo);
   const [ticket, setTicket] = useState(googleTicket);
+  const [onlineStart, setOnlineStart] = useState<'records'>();
   /** The room a tapped notification leads to. */
   const [calledTo, setCalledTo] = useState<string | null>(null);
   const [filmingOnline, setFilmingOnline] = useState(false);
@@ -517,6 +518,7 @@ function Game() {
     setInReplay(false);
     setPaused(false);
     online.leaveRace();
+    setOnlineStart(undefined);
     // An open race has no room to go back to: on to the next one
     if (online.view.room?.open !== false) online.quit();
     setScreen('online');
@@ -1212,7 +1214,9 @@ function Game() {
               unlockSharedAudioContext();
               menuMusicEngine.setState(true, musicLevel, target === 'career' || target === 'stable' ? 'stable' : target === 'tjk_live' ? 'map' : 'hub');
               menuMusicEngine.unlock();
-              setScreen(target);
+              // The record hunt lives with the online races, where every horse is level
+              setOnlineStart(target === 'hunt' ? 'records' : undefined);
+              setScreen(target === 'hunt' ? 'online' : target);
             }}
           />
         )}
@@ -2108,6 +2112,7 @@ function Game() {
     return (
       <OnlineScreen
         horseId={save.selectedHorseId}
+        start={onlineStart}
         dress={(id) => dressFor(save, id)}
         masterVolume={settings.masterVolume}
         invitation={invitation}
@@ -2117,7 +2122,7 @@ function Game() {
         onTicketUsed={() => setTicket(null)}
         onMyHorse={() => { setMyHorseBack('online'); navigateScreen('my_horse', 'nav'); }}
         onHorse={(id) => updateSave({ ...save, selectedHorseId: id })}
-        onBack={() => navigateScreen('title', 'back')}
+        onBack={() => { setOnlineStart(undefined); navigateScreen('title', 'back'); }}
       />
     );
   }
