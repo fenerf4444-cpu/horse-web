@@ -14,6 +14,7 @@ import { WindStreaks } from '../engine/environment/windStreaks';
 import { MOMENT_SEC, RideEvent, SHELTERED_SEC, DEEP_SEC } from '../engine/riding';
 import { FieldRigs } from '../engine/FieldRigs';
 import { Kickback, sprayOn } from '../engine/Kickback';
+import { POSTER_SIZE, posterShot } from '../engine/posterShot';
 import { ClipCaption, ClipShape, clipSize, FinishClip } from '../engine/FinishClip';
 import { FocusPuller, RacePicture } from '../engine/RacePicture';
 import { planFor, rememberPlan } from '../engine/racePlans';
@@ -693,7 +694,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let filmRun = 0;
     /** Settles when the film before has packed up; asked for again, the next one waits for that. */
     let studio: Promise<unknown> = Promise.resolve();
-    let film: { clip: FinishClip; onProgress: (done: number) => void; caller: Announcer | null } | null = null;
+    let film: { clip: FinishClip; onProgress: (done: number) => void; caller: Announcer | null; width: number; height: number; scale: number; times: number[] } | null = null;
     const startReplay = (scope: ReplayScope = 'finish') => {
       if (sim.replayFrames.length < 2) return;
       ensureStage().start(scope);
@@ -832,6 +833,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         let caller: Announcer | null = null;
         const density = renderer.getPixelRatio();
         // A phone that keeps up with the race with time to spare films it in Full HD
+        const painted = renderer.getDrawingBufferSize(new THREE.Vector2());
         const fullHd = !isSoftwareGl && !isConstrainedCaps && frameTimeEmaMs < 21;
         try {
           if (voice) caller = await raceController.callFilm(settingsRef.current);
@@ -848,7 +850,11 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           camera.updateProjectionMatrix();
           if (cut && replayRef.current) replayRef.current.startCut(cut);
           else startReplay('clip');
-          film = { clip, onProgress, caller };
+          // Thirty pictures a second leave twice the time of sixty: so much more than the screen had may each of them cost
+          const afford = Math.sqrt((painted.x * painted.y * 1.8 * Math.min(1, 17 / frameTimeEmaMs)) / (width * height));
+          const scale = isSoftwareGl ? 1 : Math.min(1, Math.max(0.55, afford));
+          if (scale < 0.97) renderer.setSize(Math.round(width * scale), Math.round(height * scale), false);
+          film = { clip, onProgress, caller, width, height, scale, times: [] };
           raw = await clip.done;
         } finally {
           caller?.reset();
@@ -934,6 +940,8 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     /** Water on the rider's goggles, building up and drying off slowly. */
     let lensRain = 0;
     let lensSnow = 0;
+    /** Cutting back into the saddle, the glass is as wet as it was. */
+    let lensWas = 0;
     /** 1 in the saddle, less for the camera that rides along behind, 0 for the one by the track. */
     const onLens = () => (replayRef.current ? (camDirector.pov && replayRef.current.saddle ? 1 : 0) : camDirector.pov ? 1 : !camDirector.activeShot && (camDirector.onAir === 'follow' || camDirector.onAir === 'sprint') ? 0.4 : 0);
     /** Only the film shots have a long lens; whatever the player rides or watches by keeps the whole course sharp. */
@@ -946,6 +954,15 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     };
     const goggles = new Kickback(raceConfig.surface);
     const gritColor = new THREE.Color();
+    /** The moment of the gallop that looks fastest in a still. */
+    const POSTER_STRIDE = 0.55;
+    /** 0..1: how hard the wind of the gallop presses on the glass. */
+    const rush = (h: HorseSimState) => Math.min(1, h.speedKmh / 62);
+    /** Picture heights a second that water runs down the glass: a crawl while the horse stands, a stream at full gallop. */
+    const fallOf = (h: HorseSimState) => 0.02 + 0.26 * rush(h) ** 1.5;
+    /** How far the water has run so far. */
+    let lensFlow = 0;
+    let inStands = false;
     let nextGritBuzz = 0;
     /** The big screen shows the race itself where the graphics card has room for a second picture. */
     const liveScreen = !isSoftwareGl && !isCompactGpu && !isConstrainedCaps && (effectiveQuality === 'high' || effectiveQuality === 'ultra');
@@ -1233,6 +1250,9 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     };
     let winnerWireSnapshotUrl: string | undefined = undefined;
     let victorySnapshotUrl: string | undefined = undefined;
+    let posterTaken = false;
+    let posterWait = 0;
+    if (!savedReplay) posterShot.set(null);
     let marked = false;
     let leftGate = false; // the gates give one kick; the flag itself stays up all race
     const _markPos = new THREE.Vector3();
@@ -1356,9 +1376,14 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       }
       // The display's own clock: frame times measured in code wobble, and the picture would wobble with them.
       const now = stamp ?? performance.now();
+      // The film has thirty pictures a second. Drawing only those leaves the phone time to draw and to write every one of them
+      if (film && !isSoftwareGl && now - lastTime < 29) {
+        frameId = requestAnimationFrame(tick);
+        return;
+      }
       const rawDt = (now - lastTime) / 1000;
       lastTime = now;
-      const dt = Math.min(isSoftwareGl ? 0.25 : 0.05, Math.max(0.001, rawDt));
+      const dt = Math.min(isSoftwareGl || film ? 0.25 : 0.05, Math.max(0.001, rawDt));
 
       raceController.syncSettings(settingsRef.current, mutedRef.current);
       camDirector.reducedMotion = settingsRef.current.reducedCameraMotion;
@@ -1374,12 +1399,19 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         if (replayRef.current) {
           replayRef.current.frame(dt);
           // What flew at the rider's goggles in the race flies at them again on the tape and in the film
-          const rider = picture && camDirector.pov ? replayRef.current.saddle : null;
+          const stage = replayRef.current;
+          const rider = picture ? stage.saddle ?? (stage.directed ? view.of(sim.getPlayerHorse()) : null) : null;
           if (rider) {
             goggles.aspect = camera.aspect;
-            goggles.update(replayRef.current.tape.paused ? 0 : dt, sprayOn(rider, view.horses, raceConfig.surface, sim.dynamicWeather.trackWetness), sim.dynamicWeather.trackWetness, sceneBundle.rainfall(), true);
-            for (const hit of goggles.hits) audio.playGrit(hit.size, hit.mud);
-            if (goggles.changed) audio.playGoggles();
+            // While the film looks elsewhere the glass stays as it was worn, and what is on it runs on
+            const tapeDt = stage.tape.paused ? 0 : dt * Math.min(1, stage.tape.rate);
+            goggles.update(tapeDt, sprayOn(rider, view.horses, raceConfig.surface, sim.dynamicWeather.trackWetness), sim.dynamicWeather.trackWetness, sceneBundle.rainfall(), rush(rider));
+            lensFlow += tapeDt * fallOf(rider);
+            if (camDirector.pov) for (const hit of goggles.hits) audio.playGrit(hit.size, hit.mud);
+            if (stage.stands !== inStands) {
+              inStands = stage.stands;
+              if (inStands) audio.crowdAtmosphere.triggerRoarWave(1, settingsRef.current.crowdVolume, 1);
+            }
           } else goggles.clear();
           if (encore === 'tape') {
             raceController.call(dt);
@@ -1557,7 +1589,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           const lens = picture ? onLens() : 0;
           if (lens > 0) {
             goggles.aspect = camera.aspect;
-            goggles.update(dt * timeScale, spray * lens, sim.dynamicWeather.trackWetness, sceneBundle.rainfall(), isJockeyPov);
+            goggles.update(dt * timeScale, spray * lens, sim.dynamicWeather.trackWetness, sceneBundle.rainfall(), rush(player));
             for (const hit of goggles.hits) audio.playGrit(hit.size, hit.mud);
             const worst = goggles.hits.reduce((m, x) => Math.max(m, x.size), 0);
             if (worst > 0.55 && elapsedTotal > nextGritBuzz) {
@@ -1565,11 +1597,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
               buzz('grit');
               camDirector.triggerShake(0.05 + worst * 0.05, 0.16);
             }
-            if (goggles.changed) audio.playGoggles();
           } else {
-            goggles.clear();
+            // Another camera: what is on the glass runs off unseen
+            goggles.update(dt * timeScale, 0, 0, 0, 1);
             if (spray > 0.3 && Math.random() < dt * 5 * spray) audio.playGrit(spray * 0.3, false);
           }
+          lensFlow += dt * timeScale * fallOf(player);
           audio.setRain(sceneBundle.rainfall());
 
           sceneBundle.updateWeatherAndEffects(
@@ -1582,7 +1615,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           );
 
           /** One landscape still of the live scene, whatever shape the screen has. */
-          const renderStill = (width: number, height: number, quality: number, aim: () => void): string | undefined => {
+          const renderStill = (width: number, height: number, quality: number, aim: () => void, finish?: () => void): string | undefined => {
             const size = renderer.getSize(new THREE.Vector2());
             const ratio = renderer.getPixelRatio();
             savedCamPos.copy(camera.position);
@@ -1594,7 +1627,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             aim();
             camera.updateProjectionMatrix();
             rigs.draw(camera);
+            HORSES_STAY_SHARP.value = finish && picture ? 1 : 0;
             renderer.render(sceneBundle.scene, camera);
+            HORSES_STAY_SHARP.value = 0;
+            finish?.();
             let url: string | undefined;
             try {
               url = snapshot(quality);
@@ -1693,6 +1729,33 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             return renderStill(854, 480, 0.86, () => camDirector.applyVictorySnapshotPose(camera, winnerHorse));
           };
 
+          const capturePoster = (me: HorseSimState) => {
+            if (disposed || isContextLost || renderer.getContext().isContextLost()) return undefined;
+            rigs.pose(field, { ...posed(false), composed: me.id }, me.id);
+            sceneBundle.seenBy(null);
+            const lat = sim.track.laneToLateralOffset(me.lane);
+            /** How many horses stand between the lens and the rider on this side. */
+            const between = (side: number) =>
+              field.filter((o) => {
+                const ahead = o.distance - me.distance;
+                const across = (sim.track.laneToLateralOffset(o.lane) - lat) * side;
+                return o !== me && ahead > -1.5 && ahead < 7.5 && across > -0.9 && across < 4;
+              }).length;
+            const side = between(-1) <= between(1) ? -1 : 1;
+            const [width, height] = isConstrainedCaps ? [720, 1280] : POSTER_SIZE;
+            const url = renderStill(width, height, 0.93, () => camDirector.applyPosterPose(camera, me, side, lat + sim.track.config.trackWidth / 2), () =>
+              picture?.develop(camera, {
+                sunDir: sceneBundle.sunDir, sunColor: sceneBundle.mood.sun, sunStrength: sceneBundle.sunShine(), drops: 0, rush: 0, time: elapsedTotal, film: 0.6,
+                focus: { distance: 5.4, ground: me.worldY, open: 1, smear: 0 },
+              })
+            );
+            if (isJockeyPov) {
+              rigs.pose(field, posed(true), me.id);
+              sceneBundle.seenBy(me.id);
+            }
+            return url;
+          };
+
           // Capture the REAL Photo-Finish at the exact instant Rank 1 crosses the finish wire!
           if (!winnerWireSnapshotUrl && sim.horses.some((h) => h.finished)) {
             winnerWireSnapshotUrl = capturePhotoFinishFrame();
@@ -1717,6 +1780,17 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             sim.raceTimeSec - (winnerHorse.finishTimeSec ?? sim.raceTimeSec) > 2.3
           ) {
             victorySnapshotUrl = captureVictoryHeroFrame(winnerHorse);
+          }
+
+          // The picture for the poster: in full stride past the post, just after the official one
+          if (player.finished && !posterTaken) {
+            posterWait += dt;
+            const sinceHome = sim.raceTimeSec - (player.finishTimeSec ?? sim.raceTimeSec);
+            const stride = player.stridePhase % 1;
+            if ((sinceHome > 0.12 && Math.abs(stride - POSTER_STRIDE) < 0.06) || posterWait > 1.4 || sim.phase === 'finished') {
+              posterTaken = true;
+              posterShot.set(capturePoster(player) ?? null);
+            }
           }
 
           // Live post-finish flow: automatically transition into TV Broadcast -> 360° Victory Showcase while horses decelerate smoothly
@@ -1823,8 +1897,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       HORSES_STAY_SHARP.value = 0;
       const lens = onLens();
       const still = settingsRef.current.reducedCameraMotion;
-      lensRain += (sceneBundle.rainfall() * lens - lensRain) * (lens > 0 ? 0.03 : 1);
-      lensSnow += (sceneBundle.snowfall() * lens - lensSnow) * (lens > 0 ? 0.03 : 1);
+      lensRain += (sceneBundle.rainfall() * lens - lensRain) * (lens > 0 && lensWas > 0 ? 0.03 : 1);
+      lensSnow += (sceneBundle.snowfall() * lens - lensSnow) * (lens > 0 && lensWas > 0 ? 0.03 : 1);
+      lensWas = lens;
+      if (lens > 0 && !still) goggles.paint(renderer);
       const day = sceneBundle.mood.sprite.value;
       picture?.develop(camera, {
         sunDir: sceneBundle.sunDir,
@@ -1836,6 +1912,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         lit: Math.min(1, 0.25 + 0.75 * Math.sqrt(day.r * 0.3 + day.g * 0.55 + day.b * 0.15)),
         rush: replayRef.current && lens > 0 && !still ? 0.6 : settingsRef.current.reducedCameraMotion || replayRef.current || camDirector.activeShot || sim.phase !== 'racing' ? 0 : camDirector.wind,
         time: elapsedTotal,
+        flow: lensFlow,
         film: replayRef.current ? 1 : camDirector.activeShot || sim.phase !== 'racing' ? 0.7 : 0.25,
         focus: picture ? puller.pull(camera, view.horses, longLens(), dt, still ? 0 : 0.15) : null,
         grit: lens > 0 && !still ? { texture: goggles.texture, haze: goggles.haze, color: goggles.air(gritColor, sceneBundle.mood, sim.dynamicWeather.trackWetness) } : null,
@@ -1995,6 +2072,21 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
         callbacksRef.current.onHudUpdate(snap);
         if (replayRef.current && !encore) callbacksRef.current.onReplayUpdate?.(replayRef.current.hud());
         else callbacksRef.current.tutorialHook?.(snap);
+      }
+
+      // A phone that falls behind while it films draws smaller pictures; the film keeps its size and, above all, its speed
+      if (film && !isSoftwareGl && rawDt < 0.25) {
+        film.times.push(rawDt);
+        if (film.times.length >= 24) {
+          const middle = film.times.sort((a, b) => a - b)[12];
+          film.times.length = 0;
+          if (middle > 0.037 && film.scale > 0.45) {
+            if (!sharpness.lean) thinTurf(sceneBundle.scene);
+            sharpness.lean = true;
+            film.scale = Math.max(0.45, film.scale * Math.max(0.7, Math.sqrt(0.034 / middle)));
+            renderer.setSize(Math.round(film.width * film.scale), Math.round(film.height * film.scale), false);
+          }
+        }
       }
 
       // Dynamic adaptive resolution scaling: keeps frame budget steady on heavy mobile GPUs

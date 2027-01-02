@@ -12,7 +12,7 @@ const CLIP_METERS = 400;
 const LINE_METERS = 100;
 const LAST_METERS = 500;
 /** A horse is measured at the withers; its nose is there this much earlier. */
-const NOSE_METERS = 2.12;
+export const NOSE_METERS = 2.12;
 
 /** Recorded frames per second; the view fills in the rest. */
 export const REPLAY_HZ = 30;
@@ -28,6 +28,8 @@ export class ReplayPlayer {
   focus: 'player' | 'leader' = 'player';
   /** How much slower than usual the film runs at this moment, for its slow motion shots. */
   ramp = 1;
+  /** The tape stops with the first nose on the line. */
+  atPost = false;
   private cursor = 0;
   private from = 0;
   private to = 1;
@@ -58,8 +60,15 @@ export class ReplayPlayer {
     home = Math.max(home, own);
     this.to = Math.max(this.from + 1, Math.min(last, home + Math.round(AFTER_FINISH_SEC * REPLAY_HZ)));
     // The official picture takes over the moment the first nose is there
-    if (scope === 'line' || scope === 'clip') this.to = Math.max(this.from + 1, f.findIndex((x) => x.leaderRemainingMeters <= NOSE_METERS), won - 6);
-    if (cut) [this.from, this.to] = [cut.from * this.to, Math.max(cut.from * this.to + 1, cut.to * this.to)];
+    const post = Math.max(f.findIndex((x) => x.leaderRemainingMeters <= NOSE_METERS), won - 6);
+    this.atPost = scope === 'line' || scope === 'clip';
+    if (this.atPost) this.to = Math.max(this.from + 1, post);
+    if (cut) {
+      [this.from, this.to] = [cut.from * this.to, Math.max(cut.from * this.to + 1, cut.to * this.to)];
+      // Running on past the post would leave the last picture to an empty track
+      this.atPost = this.to >= post && this.from < post - REPLAY_HZ;
+      if (this.atPost) this.to = post;
+    }
     this.restart();
   }
 
@@ -77,7 +86,7 @@ export class ReplayPlayer {
     // The television replay is slow from its first metre and slowest on the line
     if (this.scope === 'line') return 0.6 - 0.4 * Math.min(1, Math.max(0, (74 - now.leaderRemainingMeters) / 60));
     // The film rides its shots at full speed and stretches the last strides into the mirror
-    if (this.scope === 'clip') return this.ramp * (1 - 0.8 * Math.min(1, Math.max(0, (34 - now.leaderRemainingMeters) / 22)));
+    if (this.atPost) return this.ramp * (1 - 0.76 * Math.min(1, Math.max(0, (32 - now.leaderRemainingMeters) / 26)));
     const toPost = (d: number | undefined) => (d === undefined ? now.leaderRemainingMeters : Math.abs(this.totalMeters - d));
     const lead = now.horses[0]?.distance === undefined ? undefined : Math.max(...now.horses.map((h) => h.distance!));
     const rem = Math.min(toPost(lead), toPost(this.playerIn(now)?.distance));
@@ -88,6 +97,12 @@ export class ReplayPlayer {
   /** Race seconds on the stretch being shown. */
   get seconds(): number {
     return (this.to - this.from) / REPLAY_HZ;
+  }
+
+  /** Metres the leader had left where the shown stretch begins and ends. */
+  get stretch(): [from: number, to: number] {
+    const at = (i: number) => this.frames[Math.min(this.frames.length - 1, Math.floor(i))].leaderRemainingMeters;
+    return [at(this.from), at(this.to)];
   }
 
   /** Shows the full tape without moving from the present picture. */

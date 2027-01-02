@@ -48,7 +48,7 @@ export interface RaceEnvironment {
   /** Seconds since the last lightning; the thunder follows it. */
   lastBolt: () => number;
   setTitle: (title: string) => void;
-  /** Gets the stands on their feet before the race, 0..1; 0 leaves the crowd to the race again. */
+  /** Gets the stands on their feet, 0..1; 0 leaves the crowd to the race again. */
   rouse: (much: number) => void;
   /** Swings the tail doors of a starting stall, 0 shut to 1 open. */
   openTail: (stall: number, open: number) => void;
@@ -310,7 +310,7 @@ export function buildRaceEnvironment(params: {
     }
 
     // Crowd gets on its feet as the field turns for home.
-    const wanted = !gateOpened ? Math.max(0.18, roused) : remaining > 700 ? 0.2 : remaining > 0 ? 0.3 + 0.7 * (1 - remaining / 700) : 0.95;
+    const wanted = !gateOpened ? Math.max(0.18, roused) : Math.max(roused, remaining > 700 ? 0.2 : remaining > 0 ? 0.3 + 0.7 * (1 - remaining / 700) : 0.95);
     excitement += (wanted - excitement) * Math.min(1, dt * 1.5);
     crowd.setExcitement(excitement);
     flair.setExcitement(excitement);

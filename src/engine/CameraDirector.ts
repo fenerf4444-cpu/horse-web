@@ -55,8 +55,11 @@ function flight(t: number): number[] {
   return b.map((p, k) => p + 0.5 * f * (c[k] - a[k] + f * (2 * a[k] - 5 * p + 4 * c[k] - d[k] + f * (3 * (p - c[k]) + d[k] - a[k]))));
 }
 
+/** The part of that flight a film shows: close along the faces. */
+const FLIGHT_FACES = [0.4, 0.6];
+
 const HELD_ANGLES: ReadonlySet<CameraMode> = new Set(['heli', 'front', 'rail', 'low', 'crane']);
-export type DirectorAngle = 'chase' | 'crane' | 'rail' | 'front' | 'heli' | 'low' | 'jockey' | 'drone' | 'tv' | 'hero' | 'hooves' | 'arc' | 'flyby';
+export type DirectorAngle = 'chase' | 'crane' | 'rail' | 'front' | 'heli' | 'low' | 'jockey' | 'drone' | 'tv' | 'hero' | 'hooves' | 'arc' | 'flyby' | 'stands';
 /** Angles that are cameras of their own; the rest are framed by the director. */
 const FULL_CAMERAS: Partial<Record<DirectorAngle, CameraMode>> = { chase: 'follow', jockey: 'jockey', drone: 'drone', tv: 'tv' };
 
@@ -229,6 +232,8 @@ export class CameraDirector {
 
   /** The lens on the post takes in the whole width of the finish, not just the first two. */
   wideLine = false;
+  /** Metres the winner's nose is still short of the line while the lens on it pans home with them; 0 looks square along the line. */
+  linePan = 0;
 
   /** The horse answers: a stroke, a crack of the whip, the gates. */
   public kick(size: number) {
@@ -535,6 +540,26 @@ export class CameraDirector {
     camera.fov = 38;
     camera.updateProjectionMatrix();
     camera.lookAt(winner.worldX + fwdX * 0.25, winner.worldY + 1.38, winner.worldZ + fwdZ * 0.25);
+    camera.updateMatrixWorld(true);
+  }
+
+  /**
+   * The picture for the rider's poster: low before the horse's shoulder on the infield side, the head and the rider against the stands.
+   * `railAt` metres inside of the horse runs the rail; `side` -1 is the infield.
+   */
+  public applyPosterPose(camera: THREE.PerspectiveCamera, horse: HorseSimState, side: number, railAt: number) {
+    _forward.set(Math.cos(horse.headingRad), 0, Math.sin(horse.headingRad));
+    _right.set(-Math.sin(horse.headingRad), 0, Math.cos(horse.headingRad));
+    camera.up.set(0, 1, 0);
+    camera.position
+      .set(horse.worldX, horse.worldY + 1.0, horse.worldZ)
+      .addScaledVector(_forward, 5.0)
+      .addScaledVector(_right, side * (side < 0 ? Math.min(2.7, Math.max(0.7, railAt - 0.4)) : 2.7));
+    camera.fov = 46;
+    camera.near = 0.14;
+    camera.updateProjectionMatrix();
+    // The lettering has the lower third
+    camera.lookAt(_desiredLook.set(horse.worldX, horse.worldY + 1.02, horse.worldZ).addScaledVector(_forward, 0.75));
     camera.updateMatrixWorld(true);
   }
 
@@ -904,6 +929,19 @@ export class CameraDirector {
         _desiredPos.y += 3.1 - t * 1.4;
         _desiredLook.addScaledVector(_forward, 1.4 - t * 1.4);
         targetFov = portrait ? 58 : 46;
+      } else if (this.angle === 'stands') {
+        // Along the front rows while they shout the horses home
+        const [along, side, high, ahead, aside, level] = flight(THREE.MathUtils.lerp(FLIGHT_FACES[0], FLIGHT_FACES[1], this.reducedMotion ? 0.5 : run));
+        _forward.set(Math.cos(finishLineHeading), 0, Math.sin(finishLineHeading));
+        _right.set(-Math.sin(finishLineHeading), 0, Math.cos(finishLineHeading));
+        _desiredPos.copy(finishLinePos).addScaledVector(_forward, along).addScaledVector(_right, halfW + side);
+        _desiredPos.y = finishLinePos.y + high;
+        _desiredLook.copy(finishLinePos).addScaledVector(_forward, ahead).addScaledVector(_right, halfW + aside);
+        _desiredLook.y = finishLinePos.y + level;
+        targetFov = portrait ? 58 : 44;
+        posDamp = 60;
+        lookDamp = 60;
+        travels = false;
       } else if (this.angle === 'flyby') {
         // Stands at the rail while the field storms up, past and away.
         _desiredPos.copy(this.post);
@@ -1165,9 +1203,13 @@ export class CameraDirector {
         _desiredPos.y += 0.8;
       }
       const across = Math.hypot(_desiredPos.x - _desiredLook.x, _desiredPos.z - _desiredLook.z);
+      _desiredLook.x -= Math.cos(finishLineHeading) * this.linePan;
+      _desiredLook.z -= Math.sin(finishLineHeading) * this.linePan;
+      // They keep their size in the picture while they come nearer, growing a little as the line does
+      const reach = across / Math.hypot(across, this.linePan * 0.85);
       // Wide enough for about eight metres of track at the line, whatever shape the screen has.
-      targetFov = isReplay ? THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((this.wideLine ? 7.5 : 4) / camAspect / across)), 24, this.wideLine ? 74 : 58) : 19.5;
-      posDamp = isReplay ? 5 : 42;
+      targetFov = isReplay ? THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((this.wideLine ? 7.5 : 4) / camAspect / across) * reach), this.linePan > 0 ? 9 : 24, this.wideLine ? 74 : 58) : 19.5;
+      posDamp = this.linePan > 0 ? 24 : isReplay ? 5 : 42;
       lookDamp = posDamp;
     }
 

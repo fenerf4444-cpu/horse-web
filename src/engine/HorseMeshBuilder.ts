@@ -90,6 +90,8 @@ export interface HorseAnimParams {
   jockeySurprise?: number;
   /** 0..1 how far the horse's tongue hangs out. */
   horseTongue?: number;
+  /** Posing for the poster: no tongue, no gaping mouth. */
+  composed?: boolean;
   /** Goggles on the helmet instead of over the eyes. */
   gogglesUp?: boolean;
   /** Past the post: the rider stands up and lets the horse run out. */
@@ -1028,19 +1030,21 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   // Mouth: chews the words while talking, breathes through it when spent, and the tongue lolls to one side
   const horseTired = Math.max(s.fatigue * 0.8, s.stand * lerp(0.05, 1, spent) * (1 - smooth(lerp(5, 14, spent), lerp(9, 20, spent), s.sinceHome)));
   s.tongue = k(s.tongue, Math.max(clamp(p.horseTongue ?? 0, 0, 1), horseTired), 6);
+  // Before the photographer it keeps its mouth shut
+  const tongue = p.composed ? 0 : s.tongue;
   const chew = s.talk * (0.10 + 0.13 * Math.sin(time * 15 + s.seed) + 0.07 * Math.sin(time * 23.7));
-  s.gape = Math.max(0, chew, s.tongue * (0.20 + 0.03 * Math.sin(time * 5)), horseTired * (0.09 + 0.03 * Math.sin(time * 6)), s.rein * s.move * 0.08);
+  s.gape = Math.max(0, chew, tongue * (0.20 + 0.03 * Math.sin(time * 5)), (p.composed ? 0 : horseTired) * (0.09 + 0.03 * Math.sin(time * 6)), s.rein * s.move * 0.08);
   const jaw = ix.hjaw;
   const loll = (s.seed * 10) % 2 < 1 ? -1 : 1;
-  const flap = s.tongue * (0.10 * Math.sin(time * 9.5 + s.seed) + 0.12 * s.move * Math.sin(TAU * p.stridePhase));
+  const flap = tongue * (0.10 * Math.sin(time * 9.5 + s.seed) + 0.12 * s.move * Math.sin(TAU * p.stridePhase));
   pitch[jaw] = pitch[ix.head] - s.gape;
   yaw[jaw] = yaw[ix.head] + s.talk * 0.05 * Math.sin(time * 11);
-  pitch[ix.tng1] = pitch[jaw] + s.tongue * 0.06;
-  yaw[ix.tng1] = yaw[jaw] + loll * s.tongue * 0.16;
-  pitch[ix.tng2] = pitch[jaw] - s.tongue * 0.62 + flap;
-  yaw[ix.tng2] = yaw[jaw] + loll * s.tongue * 0.42;
-  pitch[ix.tng3] = pitch[jaw] - s.tongue * 1.25 + flap * 1.8;
-  yaw[ix.tng3] = yaw[jaw] + loll * s.tongue * 0.62;
+  pitch[ix.tng1] = pitch[jaw] + tongue * 0.06;
+  yaw[ix.tng1] = yaw[jaw] + loll * tongue * 0.16;
+  pitch[ix.tng2] = pitch[jaw] - tongue * 0.62 + flap;
+  yaw[ix.tng2] = yaw[jaw] + loll * tongue * 0.42;
+  pitch[ix.tng3] = pitch[jaw] - tongue * 1.25 + flap * 1.8;
+  yaw[ix.tng3] = yaw[jaw] + loll * tongue * 0.62;
   // Tail streams with speed and lags lateral motion
   s.swayV += (-lateral * 0.22 - s.sway) * 42 * dt - s.swayV * 6 * dt;
   s.sway = clamp(s.sway + s.swayV * dt, -0.8, 0.8);
@@ -1070,7 +1074,7 @@ export function updateHorseRigAnimation(rig: HorseRig, p: HorseAnimParams): void
   for (let i = 0; i < t.horseBoneCount; i++) {
     setRot(i);
     if (t.parent[i] >= 0) placeChild(s, i);
-    if (i === ix.tng1) s.pos[i].add(_v.set(0.088, -0.034, 0).multiplyScalar(s.tongue).applyQuaternion(s.rot[jaw]));
+    if (i === ix.tng1) s.pos[i].add(_v.set(0.088, -0.034, 0).multiplyScalar(tongue).applyQuaternion(s.rot[jaw]));
   }
   // Ground contact: lowest hoof follows the measured clearance curve, never sinks into the track
   const floorOf = (h: Template['hoofs'][number]) => {
