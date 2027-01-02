@@ -690,7 +690,7 @@ export class CameraDirector {
     this.angleAge = 0;
   }
 
-  /** A rider looks round: at the horse beside him, over his shoulder at the one coming, at the stands. Never when it matters. */
+  /** Now and then a slow look at the horse alongside. Small and seldom: a view that keeps turning is a race that does not flow. */
   private look(dt: number, player: HorseSimState, remaining: number, field: readonly HorseSimState[], track: TrackGeometryEngine) {
     this.glanceLeft -= dt;
     const eyesFront =
@@ -701,7 +701,7 @@ export class CameraDirector {
     } else if (this.glanceLeft <= 0) {
       if (this.glanceTo !== 0) {
         this.glanceTo = 0;
-        this.glanceLeft = 2.2 + Math.random() * 2.4;
+        this.glanceLeft = 7 + Math.random() * 6;
       } else {
         const lat = track.laneToLateralOffset(player.lane);
         let beside: HorseSimState | null = null;
@@ -709,13 +709,11 @@ export class CameraDirector {
           const ahead = o.distance - player.distance;
           if (o !== player && ahead > -2.6 && ahead < 5 && Math.abs(track.laneToLateralOffset(o.lane) - lat) < 7 && (!beside || Math.abs(ahead) < Math.abs(beside.distance - player.distance))) beside = o;
         }
-        // The outer side is where the stands are
-        if (beside) this.glanceTo = (track.laneToLateralOffset(beside.lane) > lat ? 1 : -1) * (beside.distance > player.distance + 1 ? 0.5 : 0.8);
-        else this.glanceTo = Math.abs(player.curvature) < 0.001 && Math.random() < 0.7 ? 0.62 : -0.5;
-        this.glanceLeft = 0.9 + Math.random() * 0.5;
+        if (beside) this.glanceTo = (track.laneToLateralOffset(beside.lane) > lat ? 1 : -1) * (beside.distance > player.distance + 1 ? 0.16 : 0.24);
+        this.glanceLeft = beside ? 1.6 + Math.random() * 0.6 : 3;
       }
     }
-    this.glance = THREE.MathUtils.damp(this.glance, this.glanceTo, this.glanceTo === 0 ? 5 : 4, dt);
+    this.glance = THREE.MathUtils.damp(this.glance, this.glanceTo, 2.2, dt);
   }
 
   public update(params: {
@@ -995,17 +993,18 @@ export class CameraDirector {
       const forward = ((player.isCheckingRein ? 0.33 : 0.4 + crouch * 0.04) + (isSprinting ? 0.03 : 0)) * THREE.MathUtils.lerp(1, bodyLength, 0.7);
       const eyeHeight = ((player.isCheckingRein ? 2.2 : 2.14 - crouch * 0.03) - (isSprinting ? 0.03 : 0)) * THREE.MathUtils.lerp(1, legLength, 0.7);
 
-      // The gallop goes through the whole rider: a drop into each landing, a surge with each push, a sway from lead to lead
+      // A good rider's back and knees take up the gallop: the horizon all but stands still and the horse works under it.
+      // What is left is a slow breath of the stride, never a shake
       const strideRad = player.stridePhase * Math.PI * 2;
-      const motionScale = (this.reducedMotion ? 0.2 : 1.0) * THREE.MathUtils.smoothstep(player.speedKmh, 8, 48) * (1 + boost * 0.55);
+      const motionScale = (this.reducedMotion ? 0.2 : 1.0) * THREE.MathUtils.smoothstep(player.speedKmh, 8, 48) * (1 + boost * 0.2);
       // When the horse goes, the rider is left behind for a moment, then folds down over the neck
       const thrown = this.reducedMotion || isReplay ? 0 : THREE.MathUtils.clamp(this.gaining, -2, 4) * 0.022;
-      const drop = (Math.sin(strideRad) * 0.034 + Math.sin(strideRad * 2 + 0.7) * 0.012) * motionScale;
-      const surge = Math.cos(strideRad) * 0.03 * motionScale;
-      const sway = Math.sin(strideRad * 0.5) * 0.029 * motionScale;
+      const drop = (Math.sin(strideRad) * 0.014) * motionScale;
+      const surge = Math.cos(strideRad) * 0.012 * motionScale;
+      const sway = Math.sin(strideRad * 0.5) * 0.008 * motionScale;
 
       // A gust takes hold of the head: a fine tremble, never a rattle
-      const buffet = this.reducedMotion || isReplay ? 0 : this.wind * this.gust * 0.0042;
+      const buffet = this.reducedMotion || isReplay ? 0 : this.wind * this.gust * 0.0006;
       const shiver = (Math.sin(this.windClock * 41) + 0.7 * Math.sin(this.windClock * 67 + 1.3)) * buffet;
       const tug = Math.sin(this.windClock * 5.3) * buffet * 1.6;
 
@@ -1021,16 +1020,16 @@ export class CameraDirector {
 
       const apexAnticipation = -player.curvature * 5.0;
       this.look(dt, player, isReplay ? 0 : remaining, params.field ?? [], params.track);
-      const lookAngle = h + this.glance * (portrait ? 0.62 : 0.85) + headYaw + ((headYaw === 0 ? player.jockeyLookYaw * 1.15 : 0) + apexAnticipation) * (portrait ? 0.4 : 0.8) + Math.sin(strideRad * 0.5 + 0.6) * 0.004 * motionScale + tug * 0.6;
+      const lookAngle = h + this.glance * (portrait ? 0.62 : 0.85) + headYaw + ((headYaw === 0 ? player.jockeyLookYaw * 1.15 : 0) + apexAnticipation) * (portrait ? 0.4 : 0.8) + Math.sin(strideRad * 0.5 + 0.6) * 0.001 * motionScale + tug * 0.6;
       // Eyes on the horses ahead; the nod of the head lags a little behind the seat
-      const nod = Math.sin(strideRad - 0.9) * 0.27 * motionScale;
+      const nod = Math.sin(strideRad - 0.9) * 0.022 * motionScale;
       const lookPitchDrop = (portrait ? -4.6 : isReplay ? -3.9 : -2.95) + nod + shiver * 7 - this.headPitch * 18;
       _jockeyLookOffset.set(Math.cos(lookAngle) * 18.5, lookPitchDrop, Math.sin(lookAngle) * 18.5);
       _desiredLook.copy(_desiredPos).add(_jockeyLookOffset);
 
       targetRoll = this.reducedMotion
         ? 0
-        : THREE.MathUtils.clamp(-player.curvature * 16.0 - player.lateralVelocity * 0.032, -0.14, 0.14) + sway * 0.9 + tug + this.glance * 0.05;
+        : THREE.MathUtils.clamp(-player.curvature * 16.0 - player.lateralVelocity * 0.032, -0.14, 0.14) + sway * 0.2 + tug + this.glance * 0.05;
       targetFov = (portrait ? 74 : 60) + speedFrac * 5.0 + (isSprinting ? 5.0 : 0) + boost * 11;
       posDamp = 32;
       lookDamp = 26;
@@ -1238,7 +1237,7 @@ export class CameraDirector {
       // One soft bump that dies away, not a rattle.
       this.shakeTimer -= dt;
       const left = Math.max(0, this.shakeTimer / this.shakeLength);
-      camera.position.y += Math.sin((1 - left) * Math.PI * 3) * this.shakeIntensity * 0.3 * left * left;
+      camera.position.y += Math.sin((1 - left) * Math.PI * 3) * this.shakeIntensity * (activeMode === 'jockey' ? 0.1 : 0.16) * left * left;
     } else if (
       !this.reducedMotion &&
       !isPostFinish &&
@@ -1246,7 +1245,7 @@ export class CameraDirector {
       (activeMode === 'follow' || activeMode === 'sprint') &&
       player.speedKmh > 52
     ) {
-      const speedShake = Math.min(1, (player.speedKmh - 52) / 14) * (isSprinting ? 0.024 : 0.013) + boost * 0.02;
+      const speedShake = Math.min(1, (player.speedKmh - 52) / 14) * (isSprinting ? 0.008 : 0.005) + boost * 0.005;
       const gallopWave = Math.sin(player.stridePhase * Math.PI * 2);
       camera.position.y += gallopWave * speedShake;
       camera.position.x += Math.cos(player.stridePhase * Math.PI * 4) * speedShake * 0.45;

@@ -61,9 +61,11 @@ export class FieldRigs {
     }
   }
 
-  pose(horses: readonly HorseSimState[], p: FieldPose) {
-    this.frame += 1;
+  /** `only` poses one horse of the field again within the same frame. */
+  pose(horses: readonly HorseSimState[], p: FieldPose, only?: string) {
+    if (!only) this.frame += 1;
     for (const h of horses) {
+      if (only && h.id !== only) continue;
       const rig = this.byId.get(h.id);
       if (!rig) continue;
       rig.jockeyHead.visible = h.id !== p.eyesOf;

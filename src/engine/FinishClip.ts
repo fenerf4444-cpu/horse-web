@@ -1,3 +1,4 @@
+import { toSocialVideo } from './socialVideo';
 import { MIRROR_LINE, ReplayHud } from './ReplayStage';
 
 /**
@@ -87,14 +88,20 @@ export class FinishClip {
     this.shade.addColorStop(1, 'rgba(6,14,28,0)');
     this.picture = canvas.captureStream(FPS);
     this.recorder = new MediaRecorder(new MediaStream([...this.picture.getVideoTracks(), ...(sound?.getAudioTracks() ?? [])]), {
-      mimeType: format, videoBitsPerSecond: hd ? 18_000_000 : 10_000_000, audioBitsPerSecond: 192_000,
+      mimeType: format, videoBitsPerSecond: hd ? 14_000_000 : 8_000_000, audioBitsPerSecond: 192_000,
     });
     this.recorder.ondataavailable = (e) => e.data.size > 0 && this.parts.push(e.data);
     this.done = new Promise((resolve, reject) => {
       this.recorder.onstop = () => {
         this.picture.getTracks().forEach((t) => t.stop());
         document.removeEventListener('visibilitychange', this.onVisibility);
-        resolve(this.cancelled || this.parts.length === 0 ? null : new Blob(this.parts, { type: format.split(';')[0] }));
+        if (this.cancelled || this.parts.length === 0) return resolve(null);
+        const raw = new Blob(this.parts, { type: format.split(';')[0] });
+        // Better a film that only some apps take than none
+        toSocialVideo(raw).then(resolve, (e) => {
+          console.warn('The film stays as the browser wrote it', e);
+          resolve(raw);
+        });
       };
       this.recorder.onerror = () => reject(new Error('Recording failed'));
     });

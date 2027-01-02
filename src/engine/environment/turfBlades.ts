@@ -82,6 +82,7 @@ export function createTurfBlades(params: {
 }): THREE.Group {
   const { track, ground } = params;
   const group = new THREE.Group();
+  group.name = 'turfblades';
   const halfW = track.config.trackWidth / 2;
   const where = plan(track);
   const finish = track.sampleCenterline(track.finishArcS);
@@ -256,4 +257,15 @@ export function createTurfBlades(params: {
   ring(Math.round(8500 * d), 20, 9, 1, 0.5, 0.005, -1);
   (group.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material.addEventListener('dispose', () => where.texture.dispose());
   return group;
+}
+
+/** Takes out half the blades, once, for a phone that cannot keep up. They lie in no order, so the sward thins evenly. */
+export function thinTurf(scene: THREE.Scene) {
+  const group = scene.getObjectByName('turfblades');
+  if (!group || group.userData.thinned) return;
+  group.userData.thinned = true;
+  group.traverse((o) => {
+    const geo = (o as THREE.Mesh).geometry as THREE.InstancedBufferGeometry | undefined;
+    if (geo?.isInstancedBufferGeometry) geo.instanceCount = Math.ceil(geo.instanceCount * 0.5);
+  });
 }

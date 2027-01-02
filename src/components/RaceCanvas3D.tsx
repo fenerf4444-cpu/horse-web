@@ -7,6 +7,8 @@ import { HIPPODROMES } from '../data/roster';
 import { signatureOf } from '../data/signatures';
 import { courseFor } from '../data/tracks';
 import { SpatialAudioEngine, unlockSharedAudioContext } from '../engine/AudioEngine';
+import { AdaptiveResolution } from '../engine/AdaptiveResolution';
+import { thinTurf } from '../engine/environment/turfBlades';
 import { CameraDirector } from '../engine/CameraDirector';
 import { WindStreaks } from '../engine/environment/windStreaks';
 import { MOMENT_SEC, RideEvent, SHELTERED_SEC, DEEP_SEC } from '../engine/riding';
@@ -913,7 +915,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
     let frameId = 0;
     let frameTick = 0;
     let frameTimeEmaMs = 16.6;
-    let currentDprScale = renderer.getPixelRatio();
+    const sharpness = new AdaptiveResolution(renderer.getPixelRatio(), maxDprCap);
     let disposed = false;
     let lastTime = performance.now();
     let accumulator = 0;
@@ -1527,11 +1529,12 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             camera.near = wantNear;
             camera.updateProjectionMatrix();
           }
-          rigs.pose(field, {
+          const posed = (inSaddle: boolean) => ({
             camera: camera.position, clock, remaining: raceConfig.distanceMeters - leader.distance, wetness: sim.dynamicWeather.trackWetness, surface: raceConfig.surface,
-            everyDetail: sim.phase === 'cooldown' || sim.phase === 'countdown', eyesOf: isJockeyPov ? player.id : null,
-            sink: sim.phase === 'countdown' ? 0 : sceneBundle.hoofSink, muzzles: sceneBundle.muzzles, talk: (h) => banter.poseFor(h),
+            everyDetail: sim.phase === 'cooldown' || sim.phase === 'countdown', eyesOf: inSaddle ? player.id : null,
+            sink: sim.phase === 'countdown' ? 0 : sceneBundle.hoofSink, muzzles: sceneBundle.muzzles, talk: (h: HorseSimState) => banter.poseFor(h),
           });
+          rigs.pose(field, posed(isJockeyPov));
 
           if (introRef.current && introShot === 1) _focusVec.copy(sceneBundle.finishLinePos);
           else _focusVec.set(player.worldX, player.worldY, player.worldZ);
@@ -1741,6 +1744,13 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             isPostFinish: sim.phase === 'cooldown',
             field,
           });
+          // The cut falls here, after the horses were posed: whoever was ridden has to get a head and a full pose in this very frame
+          if (camDirector.pov !== isJockeyPov) {
+            rigs.pose(field, posed(camDirector.pov), player.id);
+            sceneBundle.seenBy(camDirector.pov ? player.id : null);
+            camera.near = camDirector.pov ? 0.08 : 0.14;
+            camera.updateProjectionMatrix();
+          }
 
           if (sim.events.gateOpened && !leftGate) {
             leftGate = true;
@@ -1978,20 +1988,10 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       // Dynamic adaptive resolution scaling: keeps frame budget steady on heavy mobile GPUs
       if (!isSoftwareGl && !film && !camDirector.activeShot && settingsRef.current.adaptiveResolution && rawDt > 0 && rawDt < 0.25) {
         frameTimeEmaMs = frameTimeEmaMs * 0.92 + rawDt * 1000 * 0.08;
-        if (frameTick % 45 === 0 && frameTick > 0) {
-          // The same ceiling as at the start: a 90 or 120 Hz phone must not be pushed past what it was given
-          const maxTargetDpr = Math.min(
-            window.devicePixelRatio || 1,
-            settingsRef.current.graphicsQuality === 'low' ? 1 : maxDprCap
-          );
-          if (frameTimeEmaMs > 22.5 && currentDprScale > 0.78) {
-            // A phone that is far behind gets there in one step instead of stuttering through several
-            currentDprScale = Math.max(0.75, Math.round((currentDprScale - (frameTimeEmaMs > 28 ? 0.3 : 0.15)) * 100) / 100);
-            renderer.setPixelRatio(currentDprScale);
-          } else if (frameTimeEmaMs < 13.0 && currentDprScale < maxTargetDpr) {
-            currentDprScale = Math.min(maxTargetDpr, Math.round((currentDprScale + 0.1) * 100) / 100);
-            renderer.setPixelRatio(currentDprScale);
-          }
+        // The same ceiling as at the start: a 90 or 120 Hz phone must not be pushed past what it was given
+        if (sharpness.step(rawDt * 1000, Math.min(window.devicePixelRatio || 1, settingsRef.current.graphicsQuality === 'low' ? 1 : maxDprCap))) {
+          if (sharpness.lean) thinTurf(sceneBundle.scene);
+          if (Math.abs(renderer.getPixelRatio() - sharpness.scale) > 0.01) renderer.setPixelRatio(sharpness.scale);
         }
       }
 
