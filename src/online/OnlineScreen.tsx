@@ -15,12 +15,13 @@ import { useBack } from '../utils/backStack';
 import { cleanCode, COURSES, FIELD_SIZE, HORSE_IDS, isCode, News, ROOM_CODE_LENGTH, TITLE_LENGTH } from './protocol';
 import { ChatBox } from './ChatBox';
 import { ago, courseLine, featCard, inviteLink, SURFACES } from './courses';
+import { beatsMaster, medalOf, nextMark } from './marks';
 import { CallBanner, CallsCard, FriendsScreen, HallWord, ReportsScreen } from './FriendsScreen';
 import { hall, HallView } from './HallClient';
 import { backFromGoogle, calledOnline, guestName, hideRoom, myName, myRooms } from './identity';
 import type { MyRoom } from './league';
 import { LeagueScreen, NameCard, StandingCard } from './LeagueScreen';
-import { RecordsScreen } from './RecordsScreen';
+import { Board, RecordsScreen } from './RecordsScreen';
 import { RiderScreen } from './RiderScreen';
 import { renewCalls } from './phone';
 import { lastRoom, newCode, online, Room, RoomView, Trouble } from './RoomClient';
@@ -37,6 +38,8 @@ const TROUBLES: Record<Trouble, string> = {
 };
 
 interface OnlineScreenProps {
+  /** Opens on the record hunt, coming from the main menu. */
+  start?: 'records';
   horseId: string;
   /** How that horse is turned out. */
   dress: (horseId: string) => Dress;
@@ -53,7 +56,7 @@ interface OnlineScreenProps {
   onMyHorse: () => void;
 }
 
-export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, masterVolume, invitation, called, onCalledIn, ticket, onTicketUsed, onHorse, onBack, onMyHorse }) => {
+export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, masterVolume, invitation, called, onCalledIn, ticket, onTicketUsed, onHorse, onBack, onMyHorse, start }) => {
   const view = useSyncExternalStore(online.subscribe, online.snapshot);
   const place = useSyncExternalStore(hall.subscribe, hall.snapshot);
   const [tab, setTab] = useState<Tab>(lastTab);
@@ -61,7 +64,7 @@ export const OnlineScreen: React.FC<OnlineScreenProps> = ({ horseId, dress, mast
   /** The friend to call as soon as we are in a room. */
   const [bring, setBring] = useState('');
   const [named, setNamed] = useState(() => calledOnline() !== '');
-  const [page, setPage] = useState<Page>({ at: 'home' });
+  const [page, setPage] = useState<Page>({ at: start ?? 'home' });
   const [signedIn, setSignedIn] = useState(false);
   const [signIn, setSignIn] = useState('');
   const [code, setCode] = useState(invitation ?? '');
@@ -583,9 +586,13 @@ export const OnlineResult: React.FC<{ onReplay: (scope?: 'finish' | 'last500') =
   const training = mine && order ? trainingFor(mine.horse, place) : 0;
   const time = rows.find((r) => ran.field[r.index].seat === seat)?.time ?? null;
   // The greatest feat is the one to tell
-  const feat = (['course', 'room', 'best'] as const).map((k) => news?.find((n) => n.kind === k && ran.field[n.index].seat === seat)).find(Boolean);
+  // A course record counts only below the master's time
+  const counted = news?.filter((n) => n.kind !== 'course' || beatsMaster(ran.course, rows.find((r) => r.index === n.index)?.time ?? Infinity));
+  const medal = time === null ? null : medalOf(ran.course, time);
+  const next = time === null ? null : nextMark(ran.course, time);
+  const feat = (['course', 'room', 'best'] as const).map((k) => counted?.find((n) => n.kind === k && ran.field[n.index].seat === seat)).find(Boolean);
   // A course record says it all; the room and the personal best go without saying
-  const told = news?.filter((n) => (n.kind === 'best' ? feat?.kind === 'best' && n === feat : n.kind === 'course' || !news.some((o) => o.kind === 'course' && o.index === n.index))) ?? [];
+  const told = counted?.filter((n) => (n.kind === 'best' ? feat?.kind === 'best' && n === feat : n.kind === 'course' || !counted.some((o) => o.kind === 'course' && o.index === n.index))) ?? [];
   const boast = () => mine && time !== null && setCard(featCard({
     course: ran.course, who: mine.name ?? '', horse: mine.horse, dress: mine.dress, time, place, field: ran.field.length, kind: feat?.kind, before: feat?.before, code: room && !room.open ? room.code : undefined, photo,
   }));
@@ -600,6 +607,9 @@ export const OnlineResult: React.FC<{ onReplay: (scope?: 'finish' | 'last500') =
           ? <p className={`ol-won ${won > 0 ? 'some' : ''}`}>{won > 0 ? <><b>+{won}</b> lig puanı</> : 'İlk dörde giremedin, lig puanı yok.'}</p>
           : <p className="ol-won">Lig puanı için en az iki oyuncu gerekir.</p>)}
         {told.map((n) => <p key={`${n.kind}${n.index}`} className="ol-news"><Timer size={20} /> {newsLine(n, ran.field[n.index].name ?? '', ran.field[n.index].seat === seat)}</p>)}
+        {order && time !== null && (
+          <p className="ol-won some">{medal ? <><b>{medal.name}</b> derecesi{next && <>. {next.name} için {(time - next.time).toFixed(2)} sn</>}</> : next && <>{next.name} madalyasına {(time - next.time).toFixed(2)} sn kaldı</>}</p>
+        )}
         {order && !myName() && <p className="ol-won">Misafir derecesi saklanmaz. Kayıtlı oynarsan rekorlara adın yazılır.</p>}
         {training > 0 && <p className="ol-won some"><b>+{training}</b> GP: {horseName(mine!.horse, mine!.dress)} güçlenmeye hazır</p>}
         {!order && (trouble || lost) && <p className="ol-won">{lost ? 'Bağlantı koptu, yeniden bağlanılıyor. Resmî sonuç gelecek.' : 'Bağlantı kurulamadı, resmî sonuç alınamadı.'}</p>}
@@ -625,6 +635,12 @@ export const OnlineResult: React.FC<{ onReplay: (scope?: 'finish' | 'last500') =
             );
           })}
         </ol>
+        {order && (
+          <section className="ol-board">
+            <h3>{courseLine(ran.course)} sıralaması</h3>
+            <Board key={news?.length ?? 0} course={ran.course} />
+          </section>
+        )}
         {order && time !== null && <button type="button" className="ol-go ol-boast clay-btn-coral clay-press" onClick={boast}><Share2 size={20} /> Derecemi paylaş</button>}
         {order && room?.open && riders > 1 && !again && <button type="button" className="ol-go clay-btn-emerald clay-press" disabled={asked} onClick={() => { setAsked(true); online.again(); }}><RotateCcw size={20} /> {asked ? 'Oda açılıyor' : 'Bu ekiple tekrar yarış'}</button>}
         <button type="button" className="ol-go clay-btn-amber clay-press" onClick={onRoom}>{room && !room.open ? 'Odaya dön' : 'Yeni yarışa katıl'}</button>

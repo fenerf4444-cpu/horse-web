@@ -10,6 +10,7 @@ import { hall } from './HallClient';
 import { career, myName } from './identity';
 import { Career, paceMark, rankOf, xpOf } from './league';
 import { AccountCard, OFFLINE } from './LeagueScreen';
+import { beatsMaster } from './marks';
 import { COURSES, FIELD_SIZE } from './protocol';
 
 const mostRidden = (c: Career) => {
@@ -17,7 +18,7 @@ const mostRidden = (c: Career) => {
   for (const r of c.runs) count.set(r.horse, (count.get(r.horse) ?? 0) + 1);
   return [...count].sort((a, b) => b[1] - a[1])[0]?.[0];
 };
-const recordsHeld = (c: Career) => c.records.filter((r) => r.name === c.name).length;
+const recordsHeld = (c: Career) => c.records.filter((r) => r.name === c.name && beatsMaster(r.course, r.time)).length;
 
 /** 0 to 100: how close the latest races came to the records of their courses. */
 function formOf(c: Career): number | null {

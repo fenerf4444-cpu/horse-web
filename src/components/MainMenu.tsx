@@ -1,8 +1,8 @@
 import React from 'react';
-import { ChevronRight, Flag, Image as ImageIcon, MapPin, Play, Radio, Settings, ShoppingBag, Users, Volume2, Warehouse } from 'lucide-react';
+import { ChevronRight, Flag, Image as ImageIcon, MapPin, Play, Radio, Settings, ShoppingBag, Timer, Users, Volume2, Warehouse } from 'lucide-react';
 import './mainMenu.css';
 
-export type MenuTarget = 'career' | 'hub' | 'online' | 'tjk_live' | 'calendar' | 'stable' | 'gear_shop' | 'gallery';
+export type MenuTarget = 'career' | 'hub' | 'online' | 'tjk_live' | 'calendar' | 'stable' | 'gear_shop' | 'gallery' | 'hunt';
 
 interface MainMenuProps {
   horse: string;
@@ -28,6 +28,7 @@ const DOCK: { id: MenuTarget; label: string; icon: React.ReactNode }[] = [
   { id: 'stable', label: 'Ahır', icon: <Warehouse /> },
   { id: 'gear_shop', label: 'Mağaza', icon: <ShoppingBag /> },
   { id: 'gallery', label: 'Galeri', icon: <ImageIcon /> },
+  { id: 'hunt', label: 'Rekor Avı', icon: <Timer /> },
 ];
 
 export const MainMenu: React.FC<MainMenuProps> = ({ horse, jockey, xp, resume, stages, onGo, onSettings, onMusic }) => (

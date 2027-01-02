@@ -116,6 +116,10 @@ main > .ol-link { justify-self: start; margin: -6px 0 -4px 4px; }
 .ol-courses > li > button svg { flex: none; transition: transform 0.15s; } .ol-courses [aria-expanded='true'] svg { transform: rotate(180deg); }
 .ol-courses li > p { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0 16px 8px; font-size: 14.5px; font-weight: 600; color: #2c3a58; } .ol-courses li > p button { margin-left: auto; min-height: 44px; display: flex; align-items: center; gap: 6px; color: #1c4f96; font-size: 15px; }
 .ol-courses .ol-table { padding: 0 10px 10px; }
+.ol-hunt .title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; } .ol-hunt .title b { font: italic 900 24px/1.1 var(--font-display); } .ol-hunt .title span { font-weight: 800; }
+.ol-hunt progress { width: 100%; height: 12px; margin: 6px 0; accent-color: #d98a0b; }
+.ol-medal { flex: none; padding: 3px 9px; border-radius: 999px; font: 800 13px/1.2 var(--font-display); font-style: normal; color: #14181d; } .ol-medal.usta { background: #16202c; color: #ffd457; } .ol-medal.altin { background: #ffd457; } .ol-medal.gumus { background: #d7dee8; } .ol-medal.bronz { background: #e4a56f; }
+.ol-result .ol-board h3 { margin: 10px 0 6px; font: 800 15px/1.2 var(--font-display); } .ol-result .ol-board { margin-bottom: 10px; color: #16202c; } .ol-result .ol-board ol { max-height: 200px; overflow-y: auto; }
 .ol-hero { position: relative; overflow: hidden; display: grid; gap: 4px; padding: 18px 16px 14px; border-radius: 22px; background: linear-gradient(120deg, #14213d, #1f4d93); color: #fff; }
 .ol-hero img { position: absolute; right: -6px; top: 0; width: 132px; height: 132px; opacity: 0.95; } .ol-hero > div:not(.ol-xp) { padding-right: 116px; min-height: 76px; }
 .ol-hero h2 { font-size: 36px; overflow-wrap: anywhere; } .ol-hero p { margin: 6px 0 0; font-size: 15px; font-weight: 700; } .ol-hero .next { position: relative; margin: 2px 0 0; font-size: 14px; }
@@ -132,7 +136,7 @@ main > .ol-link { justify-self: start; margin: -6px 0 -4px 4px; }
 .ol-result .ol-news { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; padding: 9px 12px; border-radius: 12px; background: #ffe6a3; color: #4a2c00; font-size: 15px; font-weight: 800; } .ol-news svg { flex: none; }
 .ol-result .ol-go { min-height: 50px; margin-top: 10px; flex: none; }
 .ol-result ol { min-height: 120px; }
-@media (orientation: landscape) and (max-height: 520px) { .ol-hero, .ol-stats, .ol-courses, main > .ol-link { grid-column: 1 / -1; } .ol-result > div { overflow-y: auto; } .ol-result ol { flex: none; max-height: none; overflow: visible; } }
+@media (orientation: landscape) and (max-height: 520px) { .ol-hero, .ol-stats, .ol-courses, .ol-hunt, main > .ol-link { grid-column: 1 / -1; } .ol-result > div { overflow-y: auto; } .ol-result ol { flex: none; max-height: none; overflow: visible; } }
 .ol-result { grid-template: minmax(0, 1fr) / minmax(0, 1fr); justify-items: center; }
 .ol-result ol { grid-template-columns: minmax(0, 1fr); } .ol-result li b { overflow: hidden; text-overflow: ellipsis; }
 .ol-main { grid-auto-rows: max-content; }
@@ -185,3 +189,4 @@ main > .ol-link { justify-self: start; margin: -6px 0 -4px 4px; }
   .ol-me { grid-column: auto; align-self: start; } .ol-tabs.three { margin-bottom: 6px; } .ol-write { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-block: 6px; } .ol-write > p { width: 100%; margin: 0; } .ol-write form { flex: 1; } .ol-quick { margin: 0; max-width: 45%; }
 }
 @media (prefers-reduced-motion: reduce) { .ol-call, .ol-word { animation: none; } }
+.ol-result .ol-board img { display: none; } .ol-result .ol-board span small { display: block; }

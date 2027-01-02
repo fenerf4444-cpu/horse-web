@@ -3112,9 +3112,8 @@ export class RaceSimulationEngine {
       xpBreakdown.push({ label: 'Yüksek At-Jokey Uyumu', amount: Math.min(10, Math.round((avgHarmony - 55) / 3)) });
     }
 
-    const isNewRecord =
-      player.rank === 1 &&
-      (this.config.existingRecordSec == null || playerTime < this.config.existingRecordSec);
+    // A first finish is a time, not yet a record: there has to be one to beat
+    const isNewRecord = player.rank === 1 && this.config.existingRecordSec != null && playerTime < this.config.existingRecordSec;
     if (isNewRecord) {
       xpBreakdown.push({ label: 'Kişisel Pist Rekoru', amount: 15 });
     }

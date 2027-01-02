@@ -27,8 +27,8 @@
 .mm-modes svg { color: #ffc52e; }
 .mm-modes strong { display: block; font-size: 19px; font-weight: 800; line-height: 1.05; text-transform: uppercase; }
 .mm-modes small { display: block; font: 600 11.5px/1.25 var(--font-sans); color: #b8c5da; }
-.mm-dock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.mm .mm-dock button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; border-radius: 10px; font-size: 16px; font-weight: 800; text-transform: uppercase; }
+.mm-dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mm .mm-dock button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; border-radius: 10px; font-size: 13px; font-weight: 800; text-transform: uppercase; }
 .mm-dock svg { width: 18px; height: 18px; opacity: 0.8; }
 
 @media (orientation: landscape) and (max-height: 520px), (min-width: 900px) {
