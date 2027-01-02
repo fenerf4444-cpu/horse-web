@@ -8,20 +8,21 @@ import { wearing } from './data/legends';
 import { inOwnColours } from './engine/silkNames';
 import { OnBack, useRootBack } from './utils/backStack';
 import {
+  ArrowLeft,
   Award,
   BarChart3,
   Camera,
   Check,
-  Clapperboard,
-  Mic,
   ChevronLeft,
   ChevronRight,
+  Clapperboard,
   Coins,
   Flag,
   Gift,
   GraduationCap,
   Home,
   Image as ImageIcon,
+  LayoutGrid,
   Lock,
   MapPin,
   Play,
@@ -31,13 +32,10 @@ import {
   Settings,
   Shield,
   ShoppingBag,
-  SlidersHorizontal,
   Sparkles,
   Trophy,
   User,
-  Volume2,
   X,
-  Users,
 } from 'lucide-react';
 import { CinematicIntroOverlay } from './components/CinematicIntroOverlay';
 import { CAREER_STAGES, HIPPODROMES, HORSES, JOCKEYS, getRegionalRaces } from './data/roster';
@@ -1059,11 +1057,11 @@ function Game() {
 
   const film = useMemo<FilmMaker>(
     () => ({
-      make: async (canvas, caption, onProgress, cut, voice, shape) => {
+      make: async (canvas, caption, onProgress, cut, voice, shape, onPacking) => {
         const run = ++films.current;
         setFilming(true);
         try {
-          return (await controllerRef.current?.filmRace(canvas, caption, onProgress, cut, voice, shape)) ?? null;
+          return (await controllerRef.current?.filmRace(canvas, caption, onProgress, cut, voice, shape, onPacking)) ?? null;
         } finally {
           if (run === films.current) setFilming(false);
         }
@@ -1250,19 +1248,6 @@ function Game() {
 
     const dailyReady = canClaimDailyBonus(save);
 
-    const navTabs: { id: ScreenId; label: string }[] = [
-      { id: 'career', label: 'Kariyer' },
-      { id: 'my_horse', label: 'Atım' },
-      { id: 'online', label: 'Online yarış' },
-      { id: 'tjk_live', label: 'Canlı yarış' },
-      { id: 'calendar', label: 'Türkiye Haritası' },
-      { id: 'stable', label: 'Ahır' },
-      { id: 'gear_shop', label: 'Mağaza' },
-      { id: 'gallery', label: 'Galeri' },
-      { id: 'scenarios', label: 'Senaryolar' },
-      { id: 'stats', label: 'İstatistik' },
-    ];
-
     const museumLinks: { id: ScreenId; label: string; sub: string; icon: React.ReactNode }[] = [
       {
         id: 'trophies',
@@ -1320,183 +1305,18 @@ function Game() {
           />
         </div>
 
-        {/* Gentle Top & Bottom Sky Mist (zero center obstruction, zero backdrop-filter) */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#2f5ea6]/65 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#244a8a]/80 via-[#244a8a]/32 to-transparent" />
-
-        {/* Top Claymorphism Bar (Single-Row, Mobile-Friendly) */}
-        <header className={`relative z-20 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 pt-3 pb-1.5 ${pickingHorse ? 'invisible' : ''}`}>
-          <button
-            type="button"
-            onClick={() => {
-              setTitleRevealKey((k) => k + 1);
-              navigateScreen('title', 'back');
-            }}
-            className="min-h-[44px] px-3.5 py-2 clay-btn-cream clay-press font-display-turf font-black italic text-base sm:text-xl tracking-wide text-slate-900 whitespace-nowrap shrink-0 flex items-center gap-1.5"
-          >
-            <img src="./brand/icon-192.png" alt="" className="w-7 h-7 -ml-1 shrink-0" />
-            <span>horse<span className="text-amber-600">fun</span></span>
-          </button>
-
-          {/* Desktop Quick Nav Pill Rail */}
-          <nav className="hidden lg:flex short:flex min-w-0 items-center gap-1.5 px-2.5 py-1.5 clay-card rounded-full overflow-x-auto no-scrollbar">
-            {navTabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => navigateScreen(tab.id, 'tab')}
-                className="min-h-[34px] px-3 py-1 rounded-full text-xs font-extrabold text-slate-700 hover:bg-sky-100 hover:text-sky-900 transition-colors whitespace-nowrap shrink-0"
-              >
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                playUiSound('confirm', settings.masterVolume, false);
-                setDailyBonusOpen(true);
-              }}
-              className={`min-h-[44px] px-3 py-2 clay-press text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                dailyReady ? 'clay-btn-amber anim-clay-pulse' : 'clay-btn-cream'
-              }`}
-              title="Günlük jeton ödülü"
-            >
-              <Gift className="w-4 h-4 text-amber-700" />
-              <span className="hidden sm:inline">
-                {dailyReady ? 'Günlük Ödül' : 'Bonus'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigateScreen('gear_shop', 'nav')}
-              className="min-h-[44px] px-3 py-2 clay-btn-cream clay-press text-xs font-mono font-extrabold text-amber-700 flex items-center gap-1.5 tabular-nums whitespace-nowrap shrink-0"
-              title="Jetonlar ve teçhizat mağazası"
-            >
-              <Coins className="w-4 h-4 text-amber-500" />
-              <span>{save.tokens ?? 0}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigateScreen('settings', 'nav')}
-              aria-label="Ayarlar"
-              className="min-w-[44px] min-h-[44px] px-3 py-2 clay-btn-cream clay-bubble clay-press text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0"
-            >
-              <Settings className="w-4 h-4 text-sky-600" />
-              <span className="hidden md:inline">Ayarlar</span>
-            </button>
-          </div>
-        </header>
-
-        {/* Main Interactive Stage: Cascading Şehir -> Koşu -> At Menu + Live 3D Showcase */}
         {hubDrawerOpen && <OnBack run={() => setHubDrawerOpen(false)} />}
         {confirmNewCareer && <OnBack run={() => setConfirmNewCareer(false)} />}
-        <main className={`anim-screen-enter relative z-10 flex-1 min-h-0 flex flex-col px-3 sm:px-6 pb-3 sm:pb-5 pt-1 gap-2 pointer-events-none overflow-hidden ${pickingHorse ? 'invisible' : ''}`}>
-          {/* Compact Mobile Quick-Access Bar (keeps all modes 1 tap away without any bottom KOŞ! dock) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto shrink-0 lg:hidden short:hidden pb-0.5">
-            <button
-              type="button"
-              onClick={() => {
-                unlockSharedAudioContext();
-                playUiSound('confirm', settings.masterVolume, false);
-                startTutorialRace();
-              }}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
-            >
-              <GraduationCap className="w-3.5 h-3.5" />
-              <span>Eğitim</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateScreen('career', 'nav')}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
-            >
-              <Trophy className="w-3.5 h-3.5" />
-              <span>Kariyer</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateScreen('online', 'nav')}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>Online yarış</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateScreen('tjk_live', 'nav')}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
-            >
-              <Radio className="w-3.5 h-3.5" />
-              <span>Canlı yarış</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateScreen('my_horse', 'nav')}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Atım</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateScreen('stable', 'nav')}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
-            >
-              <Shield className="w-3.5 h-3.5" />
-              <span>Ahır</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateScreen('gear_shop', 'nav')}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
-            >
-              <ShoppingBag className="w-3.5 h-3.5 text-violet-600" />
-              <span>Mağaza</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateScreen('gallery', 'nav')}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
-            >
-              <ImageIcon className="w-3.5 h-3.5 text-sky-600" />
-              <span>Galeri</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                playUiSound('tab', settings.masterVolume, false);
-                setHubDrawerOpen(true);
-              }}
-              className="min-h-[36px] px-2.5 py-1 clay-btn-cream clay-press text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap shrink-0"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>Müze & Etap</span>
-            </button>
-          </div>
-
-          <div className="flex-1 min-h-0 flex flex-col lg:flex-row short:flex-row items-stretch gap-3 overflow-hidden">
-            {/* Mobile Top Window: Lets 3D Horse & Jockey shine visibly above the cascading menu */}
-            <div className="h-[27dvh] min-h-[132px] lg:hidden short:hidden shrink-0 flex flex-col items-center justify-end pb-1 pointer-events-none">
-              {horseTapToast ? (
-                <div
-                  key={horseTapToast}
-                  className="anim-clay-bounce px-3.5 py-1 rounded-full clay-btn-amber text-xs font-extrabold shadow-md"
-                >
-                  {horseTapToast}
-                </div>
-              ) : (
-                <div className="px-3 py-1 rounded-full clay-card-dark text-[11px] font-semibold text-sky-100 opacity-90">
-                  {currentHorse.name} · {currentJockey.name} · Dokun & Sürükle 360°
-                </div>
-              )}
-            </div>
-
-            {/* Cascading Step-by-Step Unfolding Menu: Şehir Seç -> Koşuyu Seç -> Atı Seç -> Yarış Başlasın */}
-            <div className="w-full lg:w-[530px] short:w-[58%] xl:w-[560px] flex-1 lg:flex-none short:flex-none min-h-0 flex flex-col pointer-events-auto">
+        <div className={`qr anim-screen-enter ${pickingHorse ? 'away' : ''}`}>
+          <header className="qr-top">
+            <button type="button" aria-label="Ana menü" onClick={() => { setTitleRevealKey((k) => k + 1); navigateScreen('title', 'back'); }}><ArrowLeft /></button>
+            <h1>Hızlı Yarış</h1>
+            <button type="button" aria-label="Günlük ödül" className={dailyReady ? 'ready' : ''} onClick={() => { playUiSound('confirm', settings.masterVolume, false); setDailyBonusOpen(true); }}><Gift /></button>
+            <button type="button" aria-label={`${save.tokens ?? 0} jeton, mağaza`} onClick={() => navigateScreen('gear_shop', 'nav')}><Coins />{save.tokens ?? 0}</button>
+            <button type="button" aria-label="Ayarlar" onClick={() => navigateScreen('settings', 'nav')}><Settings /></button>
+          </header>
+          <p key={horseTapToast} className={`qr-horse ${horseTapToast ? 'toast' : ''}`}>{horseTapToast ?? `${currentHorse.name}, ${currentJockey.name}`}</p>
+          <div className="qr-sheet">
               <CascadeRaceFlow
                 save={save}
                 masterVolume={settings.masterVolume}
@@ -1543,57 +1363,18 @@ function Game() {
                 onOpenFullMap={() => navigateScreen('calendar', 'nav')}
                 onPickingChange={setPickingHorse}
               />
-            </div>
-
-            {/* Desktop Right-Side 3D Showcase Framing & Quick Console Drawer Pill */}
-            <div className="hidden lg:flex lg:flex-1 flex-col items-end justify-between py-1 pointer-events-none">
-              <div className="flex items-center gap-2 pointer-events-auto">
-                <button
-                  type="button"
-                  onClick={() => {
-                    unlockSharedAudioContext();
-                    playUiSound('confirm', settings.masterVolume, false);
-                    startTutorialRace();
-                  }}
-                  className="min-h-[40px] px-3.5 py-1.5 clay-btn-coral clay-press text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <GraduationCap className="w-4 h-4" />
-                  <span>Eğitim Yarışı</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playUiSound('tab', settings.masterVolume, false);
-                    setHubDrawerOpen(true);
-                  }}
-                  className="min-h-[40px] px-3.5 py-1.5 clay-btn-violet clay-press text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <SlidersHorizontal className="w-4 h-4" />
-                  <span>Etaplar & Müze</span>
-                </button>
-              </div>
-
-              <div className="self-center mb-4">
-                {horseTapToast ? (
-                  <div
-                    key={horseTapToast}
-                    className="anim-clay-bounce px-4 py-1.5 rounded-full clay-btn-amber text-xs font-extrabold shadow-md"
-                  >
-                    {horseTapToast}
-                  </div>
-                ) : (
-                  <div className="px-3.5 py-1.5 rounded-full clay-card-dark text-xs font-semibold text-sky-100 opacity-90">
-                    {currentHorse.name} · {currentJockey.name} · Atına dokun zıplasın · Sürükle 360°
-                  </div>
-                )}
-              </div>
-            </div>
+            <nav className="qr-dock" aria-label="Diğer bölümler">
+              <button type="button" onClick={() => { unlockSharedAudioContext(); playUiSound('confirm', settings.masterVolume, false); startTutorialRace(); }}><GraduationCap />Eğitim</button>
+              <button type="button" onClick={() => navigateScreen('my_horse', 'nav')}><Sparkles />Atım</button>
+              <button type="button" onClick={() => { playUiSound('tab', settings.masterVolume, false); setHubDockTab('launch'); setHubDrawerOpen(true); }}><Trophy />Etaplar</button>
+              <button type="button" onClick={() => { playUiSound('tab', settings.masterVolume, false); setHubDockTab('modes'); setHubDrawerOpen(true); }}><LayoutGrid />Daha fazla</button>
+            </nav>
           </div>
-        </main>
+        </div>
 
         {/* Clay Slide-Up / Centered Console Drawer (12 Stages, Squad, Museum & Modes) */}
         {hubDrawerOpen && (
-          <div className="fixed inset-0 z-40 bg-[#0d1c38]/70 flex items-end sm:items-center justify-center p-2 sm:p-4">
+          <div className="qr-drawer fixed inset-0 z-40 flex justify-center">
             <div className="anim-modal-enter w-full max-w-xl max-h-[86dvh] clay-card p-4 sm:p-5 flex flex-col gap-3 overflow-hidden">
               {/* Drawer Top Row: L1/R1 Tabs + Close Bubble */}
               <div className="shrink-0 flex items-center gap-2">
@@ -2054,7 +1835,7 @@ function Game() {
                             setHubDrawerOpen(false);
                             navigateScreen('gear_shop', 'nav');
                           }}
-                          className="min-h-[46px] px-3 py-2 clay-btn-amber clay-press text-xs font-extrabold flex items-center gap-2 whitespace-nowrap"
+                          className="min-h-[46px] px-3 py-2 clay-btn-cream clay-press text-xs font-extrabold flex items-center gap-2 whitespace-nowrap"
                         >
                           <ShoppingBag className="w-4 h-4 shrink-0" />
                           <span>Kozmetik Mağaza</span>

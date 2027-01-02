@@ -74,9 +74,9 @@ function App() {
       <RaceCanvas3D key={saved ? 'saved' : 'live'} savedReplay={saved ?? undefined} raceConfig={cfg} settings={settings} controllerRef={ctl} onHudUpdate={(h) => { w.hud = h; setHud(h); }} onReplayUpdate={(r) => { w.tape = r; setTape(r); }}
         onRaceFinished={(s, photo) => { w.result = s; if (q.has('results')) setResult({ s, photo }); }} onPauseToggle={() => {}} />
       {hud?.phase === 'replay' && tape && <ReplayHud state={tape} title={cfg.raceName} controls={() => ctl.current?.replay ?? null} canChooseScope onExit={() => {}}
-        share={result ? { film: { make: (cv, cap, on, cut, voice, shape) => ctl.current!.filmRace(cv, cap, on, cut, voice, shape), cancel: () => ctl.current?.cancelFilm() }, caption: clipCaption(result.s, result.photo) } : undefined} />}
+        share={result ? { film: { make: (...a) => ctl.current!.filmRace(...a), cancel: () => ctl.current?.cancelFilm() }, caption: clipCaption(result.s, result.photo) } : undefined} />}
       {hud && hud.phase !== 'replay' && <LiveRaceHud hud={hud} settings={settings} controllerRef={ctl} onPause={() => {}} onOpenResults={() => {}} />}
-      {result && <PostRaceModal summary={result.s} photoEntry={result.photo} hasNextStage={false} onNextStage={() => {}} onRetry={() => {}} onWatchReplay={() => {}} onSaveReplay10s={() => true} film={{ make: (cv, cap, on, cut, voice, shape) => ctl.current!.filmRace(cv, cap, on, cut, voice, shape), cancel: () => ctl.current?.cancelFilm() }} onUpgradeHorse={() => {}} onMainMenu={() => {}} onDoublePrize={q.has('ads') ? async () => true : undefined} />}
+      {result && <PostRaceModal summary={result.s} photoEntry={result.photo} hasNextStage={false} onNextStage={() => {}} onRetry={() => {}} onWatchReplay={() => {}} onSaveReplay10s={() => true} film={{ make: (...a) => ctl.current!.filmRace(...a), cancel: () => ctl.current?.cancelFilm() }} onUpgradeHorse={() => {}} onMainMenu={() => {}} onDoublePrize={q.has('ads') ? async () => true : undefined} />}
     </div>
   );
 }

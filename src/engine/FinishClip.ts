@@ -1,4 +1,3 @@
-import { toSocialVideo } from './socialVideo';
 import { MIRROR_LINE, ReplayHud } from './ReplayStage';
 
 /**
@@ -55,11 +54,14 @@ async function loadLogo(width: number): Promise<HTMLCanvasElement> {
 
 /** Films the race picture with the game's name on it. The caller hands over every frame right after it is rendered. */
 export class FinishClip {
+  /** The film as the browser wrote it; `toSocialVideo` makes it one that can be shared. */
   readonly done: Promise<Blob | null>;
   private readonly g: CanvasRenderingContext2D;
-  private readonly recorder: MediaRecorder;
+  private recorder: MediaRecorder | null = null;
   private readonly parts: Blob[] = [];
-  private readonly picture: MediaStream;
+  private picture: MediaStream | null = null;
+  /** Starts the recorder, once there is a picture: the first one is what the apps show before the film is played. */
+  private readonly roll: () => void;
   private readonly shade: CanvasGradient;
   private readonly w: number;
   private readonly h: number;
@@ -70,6 +72,9 @@ export class FinishClip {
   private sinceCut = 9;
   private late = 0;
   private cancelled = false;
+  private lastCall = 0;
+  private wrapUp = () => {};
+  private fail: (e: Error) => void = () => {};
 
   static async create(canvas: HTMLCanvasElement, caption: ClipCaption, sound: MediaStream | null, shape: ClipShape = 'wide', hd = false): Promise<FinishClip> {
     const format = clipFormat();
@@ -86,43 +91,45 @@ export class FinishClip {
     this.shade = this.g.createLinearGradient(0, 0, 0, SHADES[shape]);
     this.shade.addColorStop(0, 'rgba(6,14,28,.55)');
     this.shade.addColorStop(1, 'rgba(6,14,28,0)');
-    this.picture = canvas.captureStream(FPS);
-    this.recorder = new MediaRecorder(new MediaStream([...this.picture.getVideoTracks(), ...(sound?.getAudioTracks() ?? [])]), {
-      mimeType: format, videoBitsPerSecond: hd ? 14_000_000 : 8_000_000, audioBitsPerSecond: 192_000,
-    });
-    this.recorder.ondataavailable = (e) => e.data.size > 0 && this.parts.push(e.data);
     this.done = new Promise((resolve, reject) => {
-      this.recorder.onstop = () => {
-        this.picture.getTracks().forEach((t) => t.stop());
+      this.wrapUp = () => {
+        window.clearTimeout(this.lastCall);
+        this.picture?.getTracks().forEach((t) => t.stop());
         document.removeEventListener('visibilitychange', this.onVisibility);
         if (this.cancelled || this.parts.length === 0) return resolve(null);
-        const raw = new Blob(this.parts, { type: format.split(';')[0] });
-        // Better a film that only some apps take than none
-        toSocialVideo(raw).then(resolve, (e) => {
-          console.warn('The film stays as the browser wrote it', e);
-          resolve(raw);
-        });
+        resolve(new Blob(this.parts, { type: format.split(';')[0] }));
       };
-      this.recorder.onerror = () => reject(new Error('Recording failed'));
+      this.fail = reject;
     });
-    document.addEventListener('visibilitychange', this.onVisibility);
-    this.recorder.start(1000);
+    this.roll = () => {
+      this.picture = canvas.captureStream(FPS);
+      const recorder = new MediaRecorder(new MediaStream([...this.picture.getVideoTracks(), ...(sound?.getAudioTracks() ?? [])]), {
+        mimeType: format, videoBitsPerSecond: hd ? 14_000_000 : 8_000_000, audioBitsPerSecond: 192_000,
+      });
+      recorder.ondataavailable = (e) => e.data.size > 0 && this.parts.push(e.data);
+      recorder.onstop = this.wrapUp;
+      recorder.onerror = () => this.fail(new Error('Recording failed'));
+      document.addEventListener('visibilitychange', this.onVisibility);
+      recorder.start(1000);
+      this.recorder = recorder;
+    };
   }
 
   /** The game stands still in the background, so the film does too. */
   private readonly onVisibility = () => {
-    if (document.hidden && this.recorder.state === 'recording') this.recorder.pause();
-    else if (!document.hidden && this.recorder.state === 'paused') this.recorder.resume();
+    if (document.hidden && this.recorder?.state === 'recording') this.recorder.pause();
+    else if (!document.hidden && this.recorder?.state === 'paused') this.recorder.resume();
   };
 
   cancel() {
     this.cancelled = true;
-    if (this.recorder.state !== 'inactive') this.recorder.stop();
+    if (!this.recorder) this.wrapUp();
+    else if (this.recorder.state !== 'inactive') this.recorder.stop();
   }
 
   /** Returns how much of the film is done, 1 when it is finished. */
   frame(race: HTMLCanvasElement, mirrored: boolean, tape: ReplayHud, dt: number, speaking = false): number {
-    if (this.recorder.state === 'inactive') return 1;
+    if (this.recorder?.state === 'inactive') return 1;
     const { g } = this;
     this.age += dt;
     this.sinceCut += dt;
@@ -147,12 +154,21 @@ export class FinishClip {
       if (this.ending >= hold) this.endCard(Math.min(1, (this.ending - hold) / 0.45));
       if (this.ending >= hold + END_CARD_SEC) {
         if (speaking && (this.late += dt) < PATIENCE_SEC) return 0.99;
-        this.recorder.stop();
+        this.recorder?.stop();
+        // Some phones never say that they have stopped; what was written by then is the film
+        this.lastCall = window.setTimeout(this.wrapUp, 5000);
         return 1;
       }
     } else {
       this.live(tape);
       if (this.age < TITLE_SEC) this.title(this.age);
+    }
+    if (!this.recorder) {
+      try {
+        this.roll();
+      } catch (e) {
+        this.fail(e as Error);
+      }
     }
     return tape.progress * 0.85 + Math.min(1, this.ending / (MIRROR_SEC + END_CARD_SEC)) * 0.14;
   }

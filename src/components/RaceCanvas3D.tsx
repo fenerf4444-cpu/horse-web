@@ -221,7 +221,7 @@ export interface RaceControllerHandle {
   startReplay: (scope?: ReplayScope) => void;
   stopReplay: () => void;
   /** Films the last 400 metres, or the given stretch, into `canvas`; null when it was called off. */
-  filmRace: (canvas: HTMLCanvasElement, caption: ClipCaption, onProgress: (done: number) => void, cut?: ReplayCut, voice?: boolean, shape?: ClipShape) => Promise<Blob | null>;
+  filmRace: (canvas: HTMLCanvasElement, caption: ClipCaption, onProgress: (done: number) => void, cut?: ReplayCut, voice?: boolean, shape?: ClipShape, onPacking?: (done: number) => void) => Promise<Blob | null>;
   cancelFilm: () => void;
   replay: ReplayControls | null;
   toggleMute: () => boolean;
@@ -817,7 +817,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
       },
       startReplay,
       stopReplay,
-      filmRace: async (canvas, caption, onProgress, cut, voice = true, shape = 'wide') => {
+      filmRace: async (canvas, caption, onProgress, cut, voice = true, shape = 'wide', onPacking) => {
         const run = ++filmRun;
         const before = studio;
         let packedUp = () => {};
@@ -828,6 +828,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           return null;
         }
         const sound = audio.openTap(voice);
+        let raw: Blob | null = null;
         let caller: Announcer | null = null;
         const density = renderer.getPixelRatio();
         // A phone that keeps up with the race with time to spare films it in Full HD
@@ -848,7 +849,7 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
           if (cut && replayRef.current) replayRef.current.startCut(cut);
           else startReplay('clip');
           film = { clip, onProgress, caller };
-          return await clip.done;
+          raw = await clip.done;
         } finally {
           caller?.reset();
           sound?.close();
@@ -863,6 +864,17 @@ export const RaceCanvas3D: React.FC<RaceCanvas3DProps> = ({
             }
           }
           packedUp();
+        }
+        if (!raw || disposed || run !== filmRun) return null;
+        // The race is off the screen by now, so the phone has its hands free for this
+        try {
+          onPacking?.(0);
+          const { toSocialVideo } = await import('../engine/socialVideo');
+          return await toSocialVideo(raw, onPacking);
+        } catch (e) {
+          // Better a film that only some apps take than none
+          console.warn('The film stays as the browser wrote it', e);
+          return raw;
         }
       },
       cancelFilm: () => {
